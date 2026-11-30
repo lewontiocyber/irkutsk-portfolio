@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script>try{document.documentElement.classList.add(localStorage.getItem("siteMode")==="2d"?"mode-2d":"mode-3d");}catch(e){document.documentElement.classList.add("mode-3d");}</script>
+<link rel="stylesheet" href="site-mode.css" />
+<meta name="theme-color" content="#070708" />
+<title>Портфолио — сайты для бизнеса в Иркутске</title>
+<meta name="description" content="Сайты для локального бизнеса в Иркутске: зоогостиница «Теремок», студия маникюра Gulchin_nails и визитки автосервиса, салона красоты и кофейни." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #070708;
+  --ink: #f4f1ea;
+  --muted: #8c877d;
+  --line: rgba(244,241,234,.12);
+  --gold: #d4b483;
+  --gold-2: #e8c36a;
+  --red: #c81e1e;
+  --nav-h: 52px;
+  --ease: cubic-bezier(.22,1,.36,1);
+  --ease-flow: cubic-bezier(.16, 1, .32, 1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--ink); }
+html { scroll-behavior: smooth; }
+body {
+  font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body.is-entering { overflow: hidden; }
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% 20%, rgba(200,30,30,.12), transparent 55%),
+    var(--bg);
+  transform: translateY(0);
+  animation: pageCurtainOut 1.05s var(--ease) forwards;
+}
+.page-curtain__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 42%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--red), transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: pageCurtainLine .85s var(--ease) .12s forwards;
+}
+@keyframes pageCurtainLine {
+  to { transform: scaleX(1); opacity: 0; }
+}
+@keyframes pageCurtainOut {
+  0% { opacity: 1; transform: translateY(0); }
+  55% { opacity: 1; transform: translateY(-6%); }
+  100% { opacity: 0; transform: translateY(-102%); visibility: hidden; }
+}
+body.is-ready .hero .hero__kicker.reveal { animation: heroIn .75s var(--ease) .05s both; }
+body.is-ready .hero h1.reveal { animation: heroIn .85s var(--ease) .14s both; }
+body.is-ready .hero .hero__line.reveal { animation: heroIn .85s var(--ease) .24s both; }
+@keyframes heroIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+a { text-decoration: none; color: inherit; }
+img { display: block; max-width: 100%; pointer-events: none; -webkit-user-drag: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+
+.pf-switch {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  height: var(--nav-h);
+  background: rgba(7,7,8,.88);
+  color: #f4f4f5;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.pf-switch__inner {
+  height: 100%;
+  width: min(1180px, calc(100% - 20px));
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pf-switch__links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pf-switch__links::-webkit-scrollbar { display: none; }
+.pf-switch a {
+  color: #d4d4d8;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 7px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.pf-switch a:hover { color: #fff; background: rgba(255,255,255,.08); }
+.pf-switch a.is-current { color: #111114; background: #fafafa; }
+.pf-switch a.pf-switch__cta {
+  margin-left: auto;
+  flex-shrink: 0;
+  background: #fbbf24;
+  color: #1c1404;
+  font-weight: 800;
+}
+.pf-switch a.pf-switch__cta:hover { background: #fcd34d; color: #1c1404; }
+
+.hero {
+  min-height: calc(100dvh - var(--nav-h));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(28px, 6vh, 48px) 0;
+  scroll-margin-top: var(--nav-h);
+}
+.hero .wrap {
+  width: min(1180px, calc(100% - 40px));
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(240px, .95fr);
+  align-items: center;
+  gap: clamp(8px, 2vh, 24px) clamp(12px, 3vw, 36px);
+}
+.hero__copy { min-width: 0; }
+.hero-orb {
+  position: relative;
+  width: min(100%, 540px);
+  height: min(58vh, 560px);
+  min-height: 320px;
+  justify-self: end;
+}
+.hero-orb canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+html.mode-2d .hero,
+body.mode-2d .hero {
+  min-height: auto;
+  padding: clamp(64px, 12vh, 128px) 0 clamp(28px, 5vh, 56px);
+}
+html.mode-2d .hero .wrap,
+body.mode-2d .hero .wrap {
+  display: block;
+  width: min(820px, calc(100% - 48px));
+}
+html.mode-2d .hero h1,
+body.mode-2d .hero h1 {
+  font-size: clamp(40px, 6.4vw, 78px);
+  max-width: 13ch;
+}
+html.mode-2d .hero-orb,
+body.mode-2d .hero-orb { display: none; }
+.flat-head { display: none; }
+.hero h1 .reveal-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(1.15em);
+}
+.hero h1.reveal.is-in .reveal-word {
+  animation: wordRise .82s var(--ease) forwards;
+}
+.hero__line {
+  display: block;
+  overflow: hidden;
+}
+.hero__line.reveal.is-in {
+  animation: lineUnmask .9s var(--ease) forwards;
+}
+@keyframes wordRise {
+  to { opacity: 1; transform: none; }
+}
+@keyframes lineUnmask {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.hero__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+.hero__kicker::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  background: var(--red);
+}
+.hero h1 {
+  font-size: clamp(30px, 5.2vw, 64px);
+  line-height: .94;
+  letter-spacing: -.045em;
+  font-weight: 800;
+  max-width: 14ch;
+  margin-bottom: 10px;
+}
+.hero p {
+  max-width: 42ch;
+  color: var(--muted);
+  font-size: 15.5px;
+}
+
+.flow-band {
+  position: relative;
+  width: 100%;
+  height: clamp(200px, 36vh, 380px);
+  margin: 0;
+  overflow: visible;
+  pointer-events: none;
+  background: transparent;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+}
+.flow-band__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.flow-band__glow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(200,30,30,.12), transparent);
+  opacity: .55;
+  animation: flowGlow 10s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes flowGlow {
+  0%, 100% { transform: translateX(-42%); opacity: .22; }
+  50% { transform: translateX(42%); opacity: .7; }
+}
+
+.order-pin {
+  height: auto;
+  position: relative;
+}
+.order {
+  position: relative;
+  height: auto;
+  padding: clamp(28px, 6vh, 64px) 0 clamp(36px, 7vh, 72px);
+  scroll-margin-top: var(--nav-h);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  overflow: visible;
+}
+.order .wrap {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+.order__card {
+  border-top: 0;
+  padding: clamp(12px, 3vh, 24px) 0 0;
+  display: block;
+  position: relative;
+  width: 100%;
+  margin: 0;
+  min-height: min(68vh, 620px);
+}
+.order__head {
+  text-align: left;
+  position: absolute;
+  left: clamp(16px, 3.2vw, 40px);
+  top: clamp(8px, 2vh, 24px);
+  width: min(280px, 24vw);
+  z-index: 2;
+}
+.order__head h2 {
+  font-size: clamp(28px, 4.6vw, 48px);
+  letter-spacing: -.04em;
+  line-height: 1.02;
+  font-weight: 800;
+  max-width: 14ch;
+}
+.order__head p {
+  margin-top: 14px;
+  color: var(--muted);
+  max-width: 42ch;
+  font-size: clamp(15px, 2vw, 17px);
+  line-height: 1.55;
+}
+.terms {
+  display: grid;
+  gap: 0;
+}
+.terms--stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  border-top: 0;
+  width: min(580px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+  min-height: min(68vh, 620px);
+  overflow: visible;
+  padding: 4px 6px 8px;
+}
+.term {
+  display: block;
+  text-align: center;
+  align-items: start;
+}
+.term__n {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .2em;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+.term h3 {
+  font-size: clamp(22px, 3.2vw, 30px);
+  letter-spacing: -.03em;
+  font-weight: 750;
+  margin-bottom: 0;
+  line-height: 1.15;
+}
+.term p {
+  color: var(--muted);
+  font-size: clamp(16px, 2.1vw, 18.5px);
+  line-height: 1.55;
+  max-width: 42ch;
+  margin: 0 auto;
+}
+.term__hint {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(244,241,234,.42);
+}
+.term__more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition:
+    grid-template-rows .7s var(--ease-flow),
+    opacity .55s var(--ease-flow),
+    margin-top .55s var(--ease-flow);
+}
+.term__more-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.terms--stack .term--step {
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transform: translateY(26px) scale(0.94);
+  filter: blur(6px);
+  padding: 0 20px;
+  margin: 0;
+  border: 0;
+  border-radius: 28px;
+  background: rgba(255,255,255,.03);
+  box-shadow: none;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  transition:
+    opacity 1.25s var(--ease-flow),
+    transform 1.35s var(--ease-flow),
+    max-height 1.35s var(--ease-flow),
+    padding 1.15s var(--ease-flow),
+    margin 1.15s var(--ease-flow),
+    filter 1.25s var(--ease-flow),
+    box-shadow 1.2s var(--ease-flow),
+    background 1.05s var(--ease-flow),
+    flex-basis 1.15s var(--ease-flow);
+  pointer-events: none;
+}
+.terms--stack .term--step.is-in {
+  opacity: 1;
+  max-height: 140px;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+  padding: 22px clamp(22px, 3.4vw, 32px);
+  background: rgba(255,255,255,.045);
+  box-shadow: 0 22px 48px rgba(0,0,0,.3);
+  pointer-events: auto;
+}
+.terms--stack .term--step.is-in:hover {
+  background: rgba(255,255,255,.06);
+}
+.terms--stack .term--step.is-active:not(.is-open):not(.is-away-up):not(.is-away-down) {
+  transform: translateY(-3px) scale(1.015);
+  background: rgba(255,255,255,.06);
+  box-shadow: 0 28px 60px rgba(0,0,0,.38);
+}
+.terms--stack .term--step.is-open {
+  max-height: 640px;
+  z-index: 4;
+  transform: translateY(0) scale(1.04);
+  padding: clamp(26px, 4.4vh, 36px) clamp(24px, 4vw, 38px);
+  background: rgba(255,255,255,.07);
+  box-shadow: 0 30px 70px rgba(0,0,0,.42);
+  cursor: default;
+}
+.terms--stack .term--step.is-open .term__more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 14px;
+}
+.terms--stack .term--step.is-open .term__hint { display: none; }
+.terms--stack.is-opening { gap: 0; }
+.terms--stack .term--step.is-away-up,
+.terms--stack .term--step.is-away-down {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: visible;
+  pointer-events: none;
+  filter: blur(5px);
+  z-index: 0;
+}
+.terms--stack .term--step.is-away-up {
+  transform: translateY(-38vh) scale(0.82);
+  opacity: .2;
+}
+.terms--stack .term--step.is-away-down {
+  transform: translateY(38vh) scale(0.82);
+  opacity: .2;
+}
+.terms--stack .messengers {
+  justify-content: center;
+  margin-top: 16px;
+}
+.terms--stack .gis {
+  justify-content: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+.mill-gate {
+  height: min(12vh, 96px);
+  width: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+.messengers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  transition: transform .25s var(--ease), background .25s var(--ease), border-color .25s var(--ease);
+}
+.msg svg { width: 16px; height: 16px; }
+.msg:hover { transform: translateY(-2px); border-color: rgba(244,241,234,.32); background: rgba(255,255,255,.04); }
+.msg--max { color: #d7c6ff; }
+.msg--tg { color: #7fd4f5; }
+.msg--wa { color: #7ee0a8; }
+.gis {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--gold-2);
+  font-weight: 700;
+  font-size: 14px;
+  transition: color .25s var(--ease), transform .25s var(--ease);
+}
+.gis:hover { color: #f2dba0; transform: translateX(3px); }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity .85s var(--ease), transform .85s var(--ease);
+}
+.reveal-slide {
+  opacity: 0;
+  transform: translateX(-22px);
+}
+.reveal-slide.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity .9s var(--ease), transform .9s var(--ease);
+}
+.term:nth-child(even).reveal-slide { transform: translateX(22px); }
+.reveal-pop {
+  opacity: 0;
+  transform: translateY(10px) scale(.96);
+}
+.reveal-pop.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity .65s var(--ease), transform .65s var(--ease);
+}
+.reveal-d1.is-in { transition-delay: .06s; }
+.reveal-d2.is-in { transition-delay: .14s; }
+.reveal-d3.is-in { transition-delay: .22s; }
+.hero__kicker.reveal.is-in { transition-delay: .02s; }
+.hero h1.reveal.is-in { transition-delay: .1s; }
+.hero p.reveal.is-in { transition-delay: .18s; }
+.order__head.reveal-slide.is-in { transition-delay: .04s; }
+.terms .term.reveal-slide.is-in:nth-child(1) { transition-delay: .1s; }
+.terms .term.reveal-slide.is-in:nth-child(2) { transition-delay: .2s; }
+.terms .term.reveal-slide.is-in:nth-child(3) { transition-delay: .3s; }
+.messengers .msg.reveal-pop.is-in:nth-child(1) { transition-delay: .38s; }
+.messengers .msg.reveal-pop.is-in:nth-child(2) { transition-delay: .46s; }
+.messengers .msg.reveal-pop.is-in:nth-child(3) { transition-delay: .54s; }
+.term .gis.reveal-pop.is-in { transition-delay: .36s; }
+.scene.reveal { transform: translateY(28px); }
+.scene.reveal.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 1s var(--ease), transform 1.1s var(--ease);
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  min-height: calc(100dvh - var(--nav-h));
+  height: calc(100dvh - var(--nav-h));
+  margin-top: 0;
+  padding-bottom: 0;
+  scroll-margin-top: var(--nav-h);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  isolation: isolate;
+  background:
+    radial-gradient(1200px 520px at 50% -6%, rgba(212,180,131,.12), transparent 58%),
+    radial-gradient(700px 380px at 8% 88%, rgba(200,30,30,.10), transparent 50%),
+    radial-gradient(640px 340px at 92% 80%, rgba(40,70,90,.18), transparent 55%),
+    linear-gradient(180deg, var(--bg) 0%, rgba(7,7,8,.92) 14%, var(--bg) 32%, var(--bg) 100%),
+    var(--bg);
+  overflow: hidden;
+}
+.scene--locked {
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0;
+  padding: 0 !important;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.scene.is-unlocked {
+  height: calc(100dvh - var(--nav-h));
+  min-height: calc(100dvh - var(--nav-h));
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.scene__flow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  height: 100%;
+  margin: 0;
+  opacity: .82;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+.scene__flow .flow-band__glow { opacity: .4; }
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(120px, 18vh, 200px);
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(7,7,8,.72) 38%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+.scene__up {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  z-index: 12;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(244,241,234,.18);
+  background: rgba(7,7,8,.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--gold-2);
+  opacity: 0;
+  transform: translateX(-50%) translateY(-16px) scale(.94);
+  pointer-events: none;
+  transition: opacity .55s var(--ease), transform .55s var(--ease), border-color .25s var(--ease), background .25s var(--ease);
+}
+.scene__up svg { width: 18px; height: 18px; }
+.scene__up.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+  pointer-events: auto;
+}
+.scene__up:hover {
+  border-color: rgba(232,195,106,.45);
+  background: rgba(18,18,22,.78);
+  color: #fff;
+}
+.scene__tail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(120px, 18vh, 220px);
+  pointer-events: none;
+  z-index: 6;
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(7,7,8,.15) 28%, rgba(7,7,8,.82) 62%, var(--bg) 100%),
+    radial-gradient(900px 180px at 50% 0%, rgba(200,30,30,.08), transparent 62%),
+    radial-gradient(700px 160px at 18% 100%, rgba(212,180,131,.14), transparent 68%),
+    radial-gradient(640px 160px at 82% 100%, rgba(40,70,90,.16), transparent 68%);
+}
+.scene__watermark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38%;
+  text-align: center;
+  font-size: clamp(72px, 16vw, 200px);
+  font-weight: 800;
+  letter-spacing: -.08em;
+  line-height: .8;
+  color: rgba(244,241,234,.028);
+  pointer-events: none;
+  z-index: 1;
+}
+.scene__floor {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 160%;
+  height: 70%;
+  transform: translateX(-50%) rotateX(74deg);
+  transform-origin: center top;
+  background-image:
+    linear-gradient(rgba(212,180,131,.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212,180,131,.14) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 18%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 18%, transparent 72%);
+  pointer-events: none;
+  opacity: .5;
+}
+.scene__hub {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 120px;
+  height: 120px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(212,180,131,.12);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+}
+.scene__hub::after {
+  content: "";
+  position: absolute;
+  inset: 38%;
+  border-radius: 50%;
+  background: rgba(212,180,131,.16);
+}
+.scene__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(7,7,8,.12) 0%, transparent 18%, transparent 70%, rgba(7,7,8,.35) 92%, transparent 100%),
+    radial-gradient(ellipse at 50% 48%, transparent 42%, rgba(7,7,8,.45) 100%);
+  z-index: 3;
+}
+
+.stage {
+  position: relative;
+  z-index: 4;
+  min-height: 0;
+  height: 100%;
+  padding-top: clamp(52px, 9vh, 68px);
+  perspective: 1280px;
+  perspective-origin: 50% 42%;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.stage.is-dragging { cursor: grabbing; }
+.stage.is-hot { cursor: ns-resize; }
+.stage__tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.stage__world {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(16deg);
+}
+
+.card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(340px, 72vw);
+  height: min(400px, 48vh);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  transform-style: preserve-3d;
+  will-change: transform;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.card__face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #121214;
+  border: 1px solid rgba(244,241,234,.16);
+  transform: translateZ(0);
+  box-shadow: 0 28px 60px -28px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.12);
+  transition: border-color .4s var(--ease), box-shadow .4s var(--ease);
+}
+.card.is-front .card__face {
+  border-color: rgba(232,195,106,.42);
+  box-shadow:
+    0 30px 64px -24px rgba(0,0,0,.88),
+    0 0 0 1px rgba(232,195,106,.18),
+    inset 0 1px 0 rgba(255,255,255,.14);
+}
+.card:hover .card__face {
+  border-color: rgba(244,241,234,.42);
+  box-shadow:
+    0 34px 72px -22px rgba(0,0,0,.92),
+    0 0 0 1px rgba(232,195,106,.28);
+}
+.card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+  transform: translateZ(1px) scale(1.04);
+  transition: transform .9s var(--ease);
+}
+.card:hover .card__img { transform: translateZ(1px) scale(1.09); }
+.card__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7,7,8,.06) 0%, transparent 34%, rgba(7,7,8,.2) 58%, rgba(7,7,8,.92) 100%);
+  pointer-events: none;
+}
+.card__shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.1) 48%, transparent 58%);
+  transform: translateX(-70%);
+  pointer-events: none;
+  transition: transform .7s var(--ease);
+}
+.card:hover .card__shine { transform: translateX(40%); }
+.card__meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 18px 16px;
+  pointer-events: none;
+}
+.card__index {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.card__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(232,195,106,.16);
+  color: var(--gold-2);
+  letter-spacing: .08em;
+}
+.card__live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5ee0a0;
+  box-shadow: 0 0 0 3px rgba(94,224,160,.18);
+}
+.card h2 {
+  font-size: clamp(22px, 2.4vw, 28px);
+  letter-spacing: -.03em;
+  line-height: 1.12;
+  font-weight: 750;
+  margin-bottom: 6px;
+}
+.card p {
+  color: rgba(244,241,234,.72);
+  font-size: 13.5px;
+  max-width: 34ch;
+}
+.card__go {
+  pointer-events: auto;
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+  position: relative;
+  z-index: 2;
+  transition: color .25s var(--ease), letter-spacing .25s var(--ease);
+}
+.card__go:hover { color: #fff; letter-spacing: .16em; }
+
+@media (max-width: 860px) {
+  .hero { min-height: auto; padding: 28px 0 8px; }
+  .hero .wrap { grid-template-columns: 1fr; }
+  .hero-orb {
+    width: 100%;
+    height: 300px;
+    min-height: 260px;
+    justify-self: stretch;
+  }
+}
+@media (min-width: 860px) {
+  .terms--stack {
+    width: min(600px, 54vw);
+    margin: 0 auto;
+    padding-top: clamp(8px, 2vh, 20px);
+  }
+}
+@media (max-width: 720px) {
+  .hero { padding: 20px 0 8px; }
+  .hero h1 { max-width: 12ch; }
+  .hero p { font-size: 14px; }
+  .scene.is-unlocked {
+    height: calc(100dvh - var(--nav-h));
+    min-height: calc(100dvh - var(--nav-h));
+  }
+  .stage { perspective: 820px; }
+  .stage__world { transform: rotateX(12deg); }
+  .card { width: min(250px, 68vw); height: min(340px, 44vh); }
+  .controls { gap: 10px; }
+  .nav-btn { width: 42px; height: 42px; }
+  .terms--stack .term { display: block; }
+  .term { grid-template-columns: 64px 1fr; gap: 10px; }
+  .order__head {
+    position: static;
+    width: min(100%, 22ch);
+    margin: 0 auto 18px;
+    text-align: center;
+  }
+  .terms--stack { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .order-pin { height: auto; }
+  .order { position: relative; height: auto; }
+  .terms--stack .term--step,
+  .terms--stack .term--step.is-open,
+  .terms--stack .term--step.is-away-up,
+  .terms--stack .term--step.is-away-down {
+    opacity: 1;
+    max-height: none;
+    transform: none;
+    filter: none;
+    pointer-events: auto;
+    padding: 22px 24px;
+  }
+  .term__more { grid-template-rows: 1fr; opacity: 1; margin-top: 12px; }
+  .term__hint { display: none; }
+  .page-curtain { display: none; }
+  .flow-band__glow { animation: none; opacity: .35; }
+  .reveal, .reveal-slide, .reveal-pop, .term, .hero__kicker, .hero h1, .hero p { opacity: 1; transform: none; transition: none; animation: none; }
+  .stage { perspective: none; cursor: default; }
+  .stage__world { transform: none; }
+  .card__img, .card__shine, .card__go, .msg, .gis { transition: none; }
+}
+</style>
+</head>
+<body class="is-entering">
+
+<div class="page-curtain" aria-hidden="true"><span class="page-curtain__line" aria-hidden="true"></span></div>
+
+<nav class="pf-switch" aria-label="Навигация по портфолио">
+  <div class="pf-switch__inner">
+    <div class="pf-switch__links">
+      <a href="index.html" class="is-current" aria-current="page">Все проекты</a>
+      <a href="auto.html">Автосервис</a>
+      <a href="beauty.html">Салон красоты</a>
+      <a href="coffee.html">Кофейня</a>
+      <a href="gulchin-nails/index.html">Gulchin_nails</a>
+    </div>
+    <div class="mode-switch" role="group" aria-label="Режим отображения">
+      <button type="button" data-mode-toggle data-mode="2d" aria-pressed="false">2D</button>
+      <button type="button" data-mode-toggle data-mode="3d" aria-pressed="true">3D</button>
+    </div>
+    <a class="pf-switch__cta" href="#order">Заказать сайт</a>
+  </div>
+</nav>
+
+<header class="hero" id="hero">
+  <div class="wrap">
+    <div class="hero__copy">
+      <p class="hero__kicker reveal">Иркутск · сайты для локального бизнеса</p>
+      <h1 class="reveal" id="heroTitle">Работы, которые уже принимают гостей</h1>
+      <p class="hero__line reveal reveal-d1">Пять проектов: зоогостиница «Теремок», студия маникюра Gulchin_nails и визитки автосервиса, салона красоты и кофейни.</p>
+    </div>
+    <div class="hero-orb" id="heroOrb">
+      <canvas id="orbCanvas" aria-label="Сфера из светящихся частиц"></canvas>
+    </div>
+  </div>
+</header>
+
+<div class="order-pin" id="orderPin">
+<section class="order" id="order">
+  <div class="wrap">
+    <div class="order__card">
+      <div class="order__head reveal-slide">
+        <h2>Условия для бизнеса в Иркутске</h2>
+        <p>Соберу визитку под ваш цвет, прайс и запись. Как у «Теремка»: гость понимает услугу с телефона и пишет сам.</p>
+      </div>
+      <div class="terms terms--stack" id="termsStack">
+        <article class="term term--step" data-term="1" role="button" tabindex="0" aria-expanded="false">
+          <span class="term__n">01</span>
+          <div>
+            <h3>Запуск за 2–3 дня</h3>
+            <span class="term__hint">открыть</span>
+            <div class="term__more">
+              <div class="term__more-inner">
+                <p>Одна страница, которая открывается с телефона: услуги, цена, адрес и понятная кнопка записи.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="term term--step" data-term="2" role="button" tabindex="0" aria-expanded="false">
+          <span class="term__n">02</span>
+          <div>
+            <h3>MAX · Telegram · WhatsApp</h3>
+            <span class="term__hint">открыть</span>
+            <div class="term__more">
+              <div class="term__more-inner">
+                <p>Кнопки мессенджеров на сайте и связь со мной по тому каналу, которым пользуетесь вы.</p>
+                <div class="messengers">
+                  <a class="msg msg--max reveal-pop" href="https://max.ru/u/f9LHodD0cOJIs0Dwpn4rBK7mQYv37tppBgAx5n08OoXUXhkRObZygCHh5ps" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 20V6.5L10 15l4-8.5 6 2V20h-3v-8.4l-3 1-4 8.5-3-4.6V20H4z"/></svg>
+                    MAX
+                  </a>
+                  <a class="msg msg--tg reveal-pop" href="https://t.me/ter_emok" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6c.2-1-.6-1.8-1.6-1.4L2.6 10.2c-1.1.4-1 2 .1 2.3l4.6 1.5 1.8 5.6c.3 1 1.5 1.2 2.2.4l2.6-2.6 4.8 3.5c.9.6 2.1.2 2.3-.8l2.9-15.5zM8.3 13.6l9.2-7.4c.2-.2.5.1.3.3l-8.5 8.1c-.3.3-.5.7-.5 1.1l-.2 2-1.5-3.6c-.1-.3.1-.6.4-.7z"/></svg>
+                    Telegram
+                  </a>
+                  <a class="msg msg--wa reveal-pop" href="https://wa.me/79148858605?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%20%D1%81%D0%B0%D0%B9%D1%82%20%D0%B4%D0%BB%D1%8F%20%D0%B1%D0%B8%D0%B7%D0%BD%D0%B5%D1%81%D0%B0%20%D0%B2%20%D0%98%D1%80%D0%BA%D1%83%D1%82%D1%81%D0%BA%D0%B5." target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.6-5.9c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 .9-1 2.3s1 2.7 1.2 2.8c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>
+                    WhatsApp
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="term term--step" data-term="3" role="button" tabindex="0" aria-expanded="false">
+          <span class="term__n">03</span>
+          <div>
+            <h3>Живой кейс в 2ГИС</h3>
+            <span class="term__hint">открыть</span>
+            <div class="term__more">
+              <div class="term__more-inner">
+                <p>Зоогостиница «Теремок» уже принимает гостей: рейтинг 5.0 и отзывы хозяев прямо на карте города.</p>
+                <a class="gis reveal-pop" href="https://2gis.ru/irkutsk/firm/70000001057734790" target="_blank" rel="noopener">Открыть «Теремок» в 2ГИС →</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div id="millGate" class="mill-gate" aria-hidden="true"></div>
+
+<section class="scene scene--locked reveal" id="works" aria-label="3D-мельница проектов">
+  <div class="flow-band scene__flow" id="flowBand" aria-hidden="true">
+    <canvas class="flow-band__canvas" id="flowCanvas"></canvas>
+    <div class="flow-band__glow"></div>
+  </div>
+  <a class="scene__up" id="sceneUp" href="#order" aria-label="К условиям работы">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6"/></svg>
+  </a>
+  <div class="scene__watermark" aria-hidden="true">IRKUTSK</div>
+  <div class="scene__floor" aria-hidden="true"></div>
+  <div class="scene__hub" aria-hidden="true"></div>
+  <div class="scene__vignette" aria-hidden="true"></div>
+  <div class="scene__tail" aria-hidden="true"></div>
+
+  <div class="flat-head">
+    <span>01 — 05</span>
+    <h2>Витрина</h2>
+  </div>
+  <div class="stage" id="stage" role="region" aria-roledescription="карусель" aria-label="Проекты в 3D">
+    <div class="stage__tilt" id="tilt">
+      <div class="stage__world" id="world">
+        <article class="card" data-i="0" data-href="https://teremok38.ru" data-blank="1">
+          <div class="card__face">
+            <img class="card__img" src="teremok/animalsinboxes.jpg" alt="Питомцы зоогостиницы «Теремок»" width="800" height="1000" decoding="async" />
+            <div class="card__shade"></div>
+            <div class="card__shine"></div>
+            <div class="card__meta">
+              <div class="card__index">01 <span class="card__live">Live · 2ГИС 5.0</span></div>
+              <h2>Зоогостиница «Теремок»</h2>
+              <p>Калькулятор цены, отзывы и запись в мессенджеры.</p>
+              <a class="card__go" href="https://teremok38.ru" target="_blank" rel="noopener">Открыть сайт →</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-i="1" data-href="auto.html">
+          <div class="card__face">
+            <img class="card__img" src="images/avtoservice1.jpg" alt="Бокс автосервиса «АвтоПрактик»" width="800" height="1000" decoding="async" />
+            <div class="card__shade"></div>
+            <div class="card__shine"></div>
+            <div class="card__meta">
+              <div class="card__index">02 · Автосервис</div>
+              <h2>Автосервис «АвтоПрактик»</h2>
+              <p>Графитовый прайс, фото бокса и эвакуатор 24/7.</p>
+              <a class="card__go" href="auto.html">Смотреть страницу →</a>
+            </div>
+          </div>
+        </article>
+        <article class="card card--beauty" data-i="2" data-href="beauty.html">
+          <div class="card__face">
+            <img class="card__img" src="images/hair2.jpg" alt="Окрашивание в салоне красоты «Люмьер»" width="800" height="1000" decoding="async" />
+            <div class="card__shade"></div>
+            <div class="card__shine"></div>
+            <div class="card__meta">
+              <div class="card__index">03 · Салон красоты</div>
+              <h2>Салон красоты «Люмьер»</h2>
+              <p>Журнальная вёрстка, прайс и ближайшие окна записи.</p>
+              <a class="card__go" href="beauty.html">Смотреть страницу →</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-i="3" data-href="coffee.html">
+          <div class="card__face">
+            <img class="card__img" src="images/coffee1.jpg" alt="Напитки кофейни «Тёплый край»" width="800" height="1000" decoding="async" />
+            <div class="card__shade"></div>
+            <div class="card__shine"></div>
+            <div class="card__meta">
+              <div class="card__index">04 · Кофейня</div>
+              <h2>Кофейня «Тёплый край»</h2>
+              <p>Витрина меню, карта гостя и бронь столика.</p>
+              <a class="card__go" href="coffee.html">Смотреть страницу →</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-i="4" data-href="gulchin-nails/index.html">
+          <div class="card__face">
+            <img class="card__img" src="gulchin-nails/beatifulnails.webp" alt="Маникюр студии Gulchin_nails" width="800" height="1000" decoding="async" />
+            <div class="card__shade"></div>
+            <div class="card__shine"></div>
+            <div class="card__meta">
+              <div class="card__index">05 · Маникюр</div>
+              <h2>Gulchin_nails</h2>
+              <p>Студия на Байкальской: прайс, работы и запись в Telegram.</p>
+              <a class="card__go" href="gulchin-nails/index.html">Смотреть страницу →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce) {
+    window.setTimeout(function () {
+      document.body.classList.remove("is-entering");
+      document.body.classList.add("is-ready");
+      document.querySelectorAll(".hero .reveal").forEach(function (el) { el.classList.add("is-in"); });
+    }, 680);
+  } else {
+    document.body.classList.remove("is-entering");
+    document.body.classList.add("is-ready");
+  }
+  const names = [
+    "Зоогостиница «Теремок»",
+    "Автосервис «АвтоПрактик»",
+    "Салон красоты «Люмьер»",
+    "Кофейня «Тёплый край»",
+    "Gulchin_nails"
+  ];
+  const N = 5;
+  const STEP = 360 / N;
+  const scene = document.getElementById("works");
+  const stage = document.getElementById("stage");
+  const tiltEl = document.getElementById("tilt");
+  const cards = Array.from(document.querySelectorAll(".card"));
+  const sceneUp = document.getElementById("sceneUp");
+  const millGate = document.getElementById("millGate");
+  let millDocked = false;
+  let dockArmed = false;
+  let holdDock = false;
+  let termsDone = false;
+  let lastScrollY = window.scrollY;
+  let scrollingDown = true;
+
+  function navH() {
+    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 46;
+  }
+  function getDockY() {
+    return Math.max(0, scene.offsetTop - navH());
+  }
+
+  function dockMill() {
+    if (millDocked || reduce || !scene || holdDock) return;
+    millDocked = true;
+    dockArmed = false;
+    scene.classList.add("is-docked");
+    window.scrollTo({ top: getDockY(), behavior: "smooth" });
+    if (sceneUp) sceneUp.classList.add("is-visible");
+  }
+
+  function undockMill() {
+    millDocked = false;
+    dockArmed = !holdDock;
+    if (scene) scene.classList.remove("is-docked");
+  }
+
+  function bindReveal(el) {
+    if (reduce) { el.classList.add("is-in"); return; }
+    const key = el.id || el.className;
+    const persist = el.id === "works";
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-in");
+          if (!persist) io.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: el.id === "works" ? 0.12 : el.id === "order" ? 0.16 : 0.2,
+      rootMargin: el.id === "order" ? "0px 0px -10% 0px" : "0px 0px -8% 0px"
+    });
+    io.observe(el);
+  }
+
+  document.querySelectorAll(".reveal, .reveal-slide, .reveal-pop").forEach(function (el) {
+    if (el.id === "works") return;
+    bindReveal(el);
+  });
+
+  const heroTitle = document.getElementById("heroTitle");
+  if (heroTitle && !reduce) {
+    const parts = heroTitle.textContent.trim().split(/\s+/);
+    heroTitle.textContent = "";
+    parts.forEach(function (word, i) {
+      const s = document.createElement("span");
+      s.className = "reveal-word";
+      s.style.animationDelay = (0.06 + i * 0.075) + "s";
+      s.textContent = word;
+      heroTitle.appendChild(s);
+      if (i < parts.length - 1) heroTitle.appendChild(document.createTextNode(" "));
+    });
+  }
+
+  let flowResize = null;
+  const orderPin = document.getElementById("orderPin");
+  const termSteps = Array.from(document.querySelectorAll(".term--step"));
+  const termsStack = document.getElementById("termsStack");
+  let openTerm = -1;
+  let termsPlayed = false;
+
+  function setOpenTerm(index) {
+    openTerm = index;
+    termSteps.forEach(function (term, i) {
+      const isOpen = i === index;
+      term.classList.toggle("is-open", isOpen);
+      term.classList.toggle("is-away-up", index >= 0 && i < index);
+      term.classList.toggle("is-away-down", index >= 0 && i > index);
+      term.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
+    if (termsStack) termsStack.classList.toggle("is-opening", index >= 0);
+  }
+
+  termSteps.forEach(function (term, i) {
+    function toggleTerm(e) {
+      if (e.target.closest("a")) return;
+      if (!term.classList.contains("is-in")) return;
+      setOpenTerm(openTerm === i ? -1 : i);
+    }
+    term.addEventListener("click", toggleTerm);
+    term.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      toggleTerm(e);
+    });
+  });
+
+  function unlockMillScene() {
+    if (!scene || termsDone || reduce) return;
+    termSteps.forEach(function (t) { t.classList.add("is-in"); });
+    termsDone = true;
+    scene.classList.remove("scene--locked");
+    scene.classList.add("is-unlocked", "is-in");
+    dockArmed = true;
+    window.requestAnimationFrame(function () {
+      if (flowResize) flowResize();
+    });
+  }
+
+  function playTerms() {
+    if (termsPlayed || reduce) return;
+    termsPlayed = true;
+    termSteps.forEach(function (term, i) {
+      window.setTimeout(function () {
+        term.classList.add("is-in");
+        term.querySelectorAll(".reveal-pop").forEach(function (el) { el.classList.add("is-in"); });
+        if (i === termSteps.length - 1) unlockMillScene();
+      }, 240 + i * 360);
+    });
+  }
+
+  if (reduce) {
+    termSteps.forEach(function (t) { t.classList.add("is-in", "is-active"); });
+    unlockMillScene();
+  } else if (orderPin && "IntersectionObserver" in window) {
+    const pinIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) playTerms();
+      });
+    }, { threshold: 0.28 });
+    pinIo.observe(orderPin);
+  } else {
+    playTerms();
+  }
+
+  if (sceneUp) {
+    sceneUp.addEventListener("click", function (e) {
+      e.preventDefault();
+      holdDock = true;
+      undockMill();
+      const order = document.getElementById("order");
+      const top = order ? Math.max(0, order.getBoundingClientRect().top + window.scrollY - navH()) : 0;
+      window.scrollTo({ top: top, behavior: "smooth" });
+    });
+  }
+
+  function releaseDockHold() {
+    if (!holdDock) return;
+    if (window.scrollY + window.innerHeight * 0.4 < getDockY()) {
+      holdDock = false;
+      dockArmed = true;
+    }
+  }
+  window.addEventListener("wheel", function (e) {
+    if (e.deltaY > 12) releaseDockHold();
+  }, { passive: true });
+  let touchY = 0;
+  window.addEventListener("touchstart", function (e) {
+    if (e.touches[0]) touchY = e.touches[0].clientY;
+  }, { passive: true });
+  window.addEventListener("touchmove", function (e) {
+    if (!e.touches[0]) return;
+    const dy = touchY - e.touches[0].clientY;
+    touchY = e.touches[0].clientY;
+    if (dy > 12) releaseDockHold();
+  }, { passive: true });
+
+  window.addEventListener("scroll", function () {
+    const y = window.scrollY;
+    scrollingDown = y >= lastScrollY - 1;
+    if (y < getDockY() - 48) undockMill();
+    lastScrollY = y;
+  }, { passive: true });
+
+  if (!reduce && millGate) {
+    const gateIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting || millDocked || !dockArmed || !termsDone || !scrollingDown) return;
+        dockMill();
+      });
+    }, { threshold: [0, 0.45, 0.85] });
+    gateIo.observe(millGate);
+  }
+
+  if (!stage || !tiltEl || !cards.length) return;
+
+  const state = cards.map(function () { return { x: 0, y: 0, z: 0, rx: 0, ry: 0, s: 1, o: 1 }; });
+  let rot = 0;
+  let targetRot = 0;
+  let active = 0;
+  let w = window.innerWidth;
+  let dragging = false;
+  let dragged = false;
+  let axis = null;
+  let startX = 0;
+  let startY = 0;
+  let lastX = 0;
+  let lastT = 0;
+  let vx = 0;
+  let mx = 0;
+  let my = 0;
+  let tx = 0;
+  let ty = 0;
+  let t0 = performance.now();
+  let running = true;
+  let hoverMill = false;
+
+  function pad(i) { return String(i + 1).padStart(2, "0"); }
+  function wrapIndex(i) { return (i % N + N) % N; }
+  function nearestIndex(angle) { return wrapIndex(Math.round(-angle / STEP)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function shortestTo(index) {
+    const destBase = -index * STEP;
+    const turns = Math.round((targetRot - destBase) / 360);
+    let dest = destBase + turns * 360;
+    const alt = dest + (dest >= targetRot ? -360 : 360);
+    return Math.abs(dest - targetRot) <= Math.abs(alt - targetRot) ? dest : alt;
+  }
+
+  function syncUI() {
+    cards.forEach(function (c, i) {
+      c.classList.toggle("is-front", i === active);
+      if (i === active) c.setAttribute("aria-current", "true");
+      else c.removeAttribute("aria-current");
+    });
+  }
+
+  function go(i) {
+    const next = wrapIndex(i);
+    targetRot = shortestTo(next);
+    active = next;
+    syncUI();
+  }
+
+  function openCard(i) {
+    const el = cards[i];
+    const href = el.getAttribute("data-href");
+    if (!href) return;
+    if (el.getAttribute("data-blank")) window.open(href, "_blank", "noopener");
+    else window.location.href = href;
+  }
+
+  function layout(i) {
+    const compact = w < 720;
+    const radius = compact ? 168 : 320;
+    const a = ((i * STEP + rot) * Math.PI) / 180;
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    const depth = (cos + 1) / 2;
+    return {
+      x: sin * radius,
+      y: sin * (compact ? 6 : 14) - (1 - depth) * (compact ? 10 : 18),
+      z: cos * radius,
+      rx: cos * -6,
+      ry: -sin * (compact ? 28 : 38),
+      s: 0.7 + 0.3 * depth,
+      o: 0.42 + 0.58 * depth
+    };
+  }
+
+  function applyCard(i, now, immediate) {
+    const to = layout(i);
+    const st = state[i];
+    const f = immediate ? 1 : 0.16;
+    const floatY = reduce ? 0 : Math.sin(now * 0.00115 + i * 1.25) * 6;
+    st.x = lerp(st.x, to.x, f);
+    st.y = lerp(st.y, to.y + floatY, f);
+    st.z = lerp(st.z, to.z, f);
+    st.rx = lerp(st.rx, to.rx, f);
+    st.ry = lerp(st.ry, to.ry, f);
+    st.s = lerp(st.s, to.s, f);
+    st.o = lerp(st.o, to.o, f);
+    cards[i].style.transform =
+      "translate3d(calc(-50% + " + st.x.toFixed(2) + "px), calc(-50% + " + st.y.toFixed(2) + "px), " + st.z.toFixed(2) + "px) rotateX(" + st.rx.toFixed(2) + "deg) rotateY(" + st.ry.toFixed(2) + "deg) scale(" + st.s.toFixed(3) + ")";
+    cards[i].style.zIndex = String(1000 + Math.round(st.z));
+    cards[i].style.opacity = st.o.toFixed(3);
+    cards[i].style.pointerEvents = st.z > -40 ? "auto" : "none";
+  }
+
+  function isFlat() { return document.documentElement.classList.contains("mode-2d"); }
+  function releaseFlat() {
+    cards.forEach(function (c) {
+      c.style.transform = "";
+      c.style.opacity = "";
+      c.style.zIndex = "";
+      c.style.pointerEvents = "";
+    });
+    if (tiltEl) tiltEl.style.transform = "";
+  }
+  document.addEventListener("sitemode", function (e) {
+    if (e.detail === "2d") releaseFlat();
+  });
+  if (isFlat()) releaseFlat();
+  function frame(now) {
+    if (!running) return;
+    if (isFlat()) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    const dt = Math.min(32, now - t0);
+    t0 = now;
+    const k = 1 - Math.pow(0.0012, dt / 16.7);
+    rot = lerp(rot, targetRot, 0.16 + k * 0.08);
+    const near = nearestIndex(rot);
+    if (near !== active) { active = near; syncUI(); }
+    for (let i = 0; i < N; i++) applyCard(i, now, false);
+    const tiltAmp = w < 720 || reduce ? 0 : 1;
+    tx = lerp(tx, mx * 6 * tiltAmp, 0.08);
+    ty = lerp(ty, my * -4 * tiltAmp, 0.08);
+    tiltEl.style.transform = "rotateX(" + ty.toFixed(2) + "deg) rotateY(" + tx.toFixed(2) + "deg)";
+    requestAnimationFrame(frame);
+  }
+
+  function wheelStep(delta) {
+    const ad = Math.abs(delta);
+    if (ad < 0.5) return 0;
+    const gain = ad < 48 ? 0.62 : 0.38;
+    const step = delta * gain;
+    return Math.abs(step) < 6 ? Math.sign(step) * 6 : step;
+  }
+
+  function onPointerDown(e) {
+    if (e.target.closest(".card__go")) return;
+    dragging = true;
+    dragged = false;
+    axis = null;
+    startX = lastX = e.clientX;
+    startY = e.clientY;
+    lastT = performance.now();
+    vx = 0;
+  }
+  function onPointerMove(e) {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!axis && (Math.abs(dx) > 9 || Math.abs(dy) > 9)) axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    if (axis !== "x") return;
+    const now = performance.now();
+    vx = (e.clientX - lastX) / Math.max(8, now - lastT);
+    lastX = e.clientX;
+    lastT = now;
+    if (Math.abs(dx) > 12) {
+      dragged = true;
+      stage.classList.add("is-dragging");
+      targetRot += (e.movementX || 0) * 0.42;
+    }
+  }
+  function onPointerUp() {
+    if (!dragging) return;
+    dragging = false;
+    stage.classList.remove("is-dragging");
+    if (axis === "x" && dragged) {
+      if (Math.abs(vx) > 0.35) targetRot += vx > 0 ? 48 : -48;
+    }
+    window.setTimeout(function () { dragged = false; }, 40);
+    axis = null;
+  }
+
+  stage.addEventListener("pointerdown", onPointerDown);
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("pointercancel", onPointerUp);
+
+  scene.addEventListener("pointerenter", function () {
+    hoverMill = true;
+    stage.classList.add("is-hot");
+  });
+  scene.addEventListener("pointerleave", function () {
+    hoverMill = false;
+    stage.classList.remove("is-hot");
+  });
+  scene.addEventListener("wheel", function (e) {
+    if (reduce || !millDocked || isFlat()) return;
+    e.preventDefault();
+    targetRot -= wheelStep(e.deltaY);
+  }, { passive: false });
+
+  cards.forEach(function (card, i) {
+    card.addEventListener("click", function (e) {
+      if (dragged) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      const goLink = e.target.closest(".card__go");
+      if (goLink) return;
+      if (i !== active) {
+        e.preventDefault();
+        go(i);
+        return;
+      }
+      openCard(i);
+    });
+  });
+
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(active - 1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); go(active + 1); }
+  });
+
+  window.addEventListener("pointermove", function (e) {
+    if (dragging) return;
+    mx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    my = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+  }, { passive: true });
+
+  window.addEventListener("resize", function () { w = window.innerWidth; }, { passive: true });
+  document.addEventListener("visibilitychange", function () {
+    running = !document.hidden;
+    if (running) { t0 = performance.now(); requestAnimationFrame(frame); }
+  });
+
+  syncUI();
+  if (reduce) {
+    for (let i = 0; i < N; i++) applyCard(i, 0, true);
+  } else {
+    requestAnimationFrame(frame);
+  }
+
+  (function initFlowBand() {
+    const band = document.getElementById("flowBand");
+    const canvas = document.getElementById("flowCanvas");
+    if (!band || !canvas || reduce) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let w = 0;
+    let h = 0;
+    let t = 0;
+    let active = true;
+    const lines = Array.from({ length: 13 }, function (_, i) {
+      return {
+        y: 0.1 + i * 0.068,
+        sp: 0.22 + i * 0.04,
+        amp: 10 + (i % 4) * 5,
+        phase: i * 0.62,
+        wave: 2.8 + (i % 5) * 0.45
+      };
+    });
+    const sparks = Array.from({ length: 52 }, function () {
+      return {
+        x: Math.random(),
+        y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.00032,
+        vy: (Math.random() - 0.5) * 0.00022,
+        r: 0.8 + Math.random() * 2.2,
+        a: 0.18 + Math.random() * 0.55
+      };
+    });
+
+    function resize() {
+      w = band.clientWidth;
+      h = band.clientHeight;
+      canvas.width = Math.max(1, Math.round(w * dpr));
+      canvas.height = Math.max(1, Math.round(h * dpr));
+      canvas.style.width = w + "px";
+      canvas.style.height = h + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function draw() {
+      if (!active) return;
+      t += 0.016;
+      ctx.clearRect(0, 0, w, h);
+      lines.forEach(function (ln, idx) {
+        const yBase = h * ln.y + Math.sin(t * ln.sp + ln.phase) * ln.amp;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 8) {
+          const y = yBase + Math.sin((x / w) * Math.PI * ln.wave + t * 1.45 + ln.phase) * (7 + idx * 0.55);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        const isRed = idx % 3 === 0;
+        ctx.strokeStyle = isRed
+          ? "rgba(200,30,30," + (0.24 + (idx % 2) * 0.12) + ")"
+          : "rgba(244,241,234," + (0.06 + idx * 0.01) + ")";
+        ctx.lineWidth = isRed ? 1.4 : 1.05;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      });
+      sparks.forEach(function (s) {
+        s.x += s.vx;
+        s.y += s.vy;
+        if (s.x < 0 || s.x > 1) s.vx *= -1;
+        if (s.y < 0 || s.y > 1) s.vy *= -1;
+        const pulse = 0.4 + Math.sin(t * 2.2 + s.x * 16) * 0.28;
+        ctx.beginPath();
+        ctx.fillStyle = "rgba(" + (s.x > 0.5 ? "200,30,30," : "212,180,131,") + (s.a * pulse).toFixed(3) + ")";
+        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+
+    resize();
+    flowResize = resize;
+    window.addEventListener("resize", resize, { passive: true });
+    const bandIo = new IntersectionObserver(function (entries) {
+      active = entries.some(function (e) { return e.isIntersecting; });
+      if (active) requestAnimationFrame(draw);
+    }, { threshold: 0.05 });
+    bandIo.observe(band);
+    requestAnimationFrame(draw);
+  })();
+})();
+</script>
+<script>
+(function () {
+  var canvas = document.getElementById("orbCanvas");
+  var orb = document.getElementById("heroOrb");
+  if (!canvas || !orb) return;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ctx = canvas.getContext("2d", { alpha: true });
+  if (!ctx) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var w = 0;
+  var h = 0;
+  var radius = 160;
+  var spin = 0;
+  var running = false;
+  var raf = 0;
+  var pointer = { x: 0, y: 0, on: false, tx: 0, ty: 0 };
+  var count = Math.min(820, window.innerWidth < 760 ? 420 : 760);
+  var gold = Math.PI * (3 - Math.sqrt(5));
+  var parts = [];
+  for (var i = 0; i < count; i++) {
+    var y = 1 - (i / (count - 1)) * 2;
+    var ring = Math.sqrt(Math.max(0, 1 - y * y));
+    var th = gold * i;
+    parts.push({
+      hx: Math.cos(th) * ring,
+      hy: y,
+      hz: Math.sin(th) * ring,
+      x: Math.cos(th) * ring,
+      y: y,
+      z: Math.sin(th) * ring,
+      vx: 0, vy: 0, vz: 0,
+      warm: i % 11 === 0 ? 2 : (i % 5 === 0 ? 1 : 0),
+      r: i % 17 === 0 ? 2.15 : 1.15 + (i % 4) * 0.22
+    });
+  }
+
+  function flat() { return document.documentElement.classList.contains("mode-2d"); }
+
+  var placed = false;
+  function placeParticles() {
+    for (var n = 0; n < parts.length; n++) {
+      parts[n].x = parts[n].hx * radius;
+      parts[n].y = parts[n].hy * radius;
+      parts[n].z = parts[n].hz * radius;
+      parts[n].vx = 0;
+      parts[n].vy = 0;
+      parts[n].vz = 0;
+    }
+    placed = true;
+  }
+
+  function resize() {
+    if (flat()) return false;
+    var rect = orb.getBoundingClientRect();
+    if (rect.width < 8 || rect.height < 8) return false;
+    w = rect.width;
+    h = rect.height;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var nextR = Math.min(w, h) * 0.36;
+    if (!placed || Math.abs(nextR - radius) > 12) {
+      radius = nextR;
+      placeParticles();
+    } else {
+      radius = nextR;
+    }
+    return true;
+  }
+
+  function kick() {
+    if (running || flat() || reduce) return;
+    running = true;
+    raf = requestAnimationFrame(frame);
+  }
+
+  function stop() {
+    running = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  function frame() {
+    if (!running) return;
+    if (flat() || document.hidden) {
+      running = false;
+      return;
+    }
+    spin += 0.0032;
+    var cos = Math.cos(spin);
+    var sin = Math.sin(spin);
+    if (pointer.on) {
+      pointer.x += (pointer.tx - pointer.x) * 0.28;
+      pointer.y += (pointer.ty - pointer.y) * 0.28;
+    }
+    var reach = radius * 0.62;
+    var reach2 = reach * reach;
+    var cam = radius * 3.4;
+    var cx = w * 0.5;
+    var cy = h * 0.5;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      var hx = (p.hx * cos - p.hz * sin) * radius;
+      var hy = p.hy * radius;
+      var hz = (p.hx * sin + p.hz * cos) * radius;
+      var ax = (hx - p.x) * 0.062;
+      var ay = (hy - p.y) * 0.062;
+      var az = (hz - p.z) * 0.062;
+      if (pointer.on) {
+        var dx = p.x - pointer.x;
+        var dy = p.y - pointer.y;
+        var dz = p.z;
+        var d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < reach2 && d2 > 0.4) {
+          var dist = Math.sqrt(d2);
+          var fall = 1 - dist / reach;
+          var push = fall * fall * 28;
+          ax += (dx / dist) * push;
+          ay += (dy / dist) * push;
+          az += (dz / dist) * push;
+        }
+      }
+      p.vx = (p.vx + ax) * 0.8;
+      p.vy = (p.vy + ay) * 0.8;
+      p.vz = (p.vz + az) * 0.8;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.z += p.vz;
+    }
+    ctx.clearRect(0, 0, w, h);
+    var glow = ctx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius * 1.25);
+    glow.addColorStop(0, "rgba(212,180,131,.16)");
+    glow.addColorStop(0.45, "rgba(200,30,30,.05)");
+    glow.addColorStop(1, "rgba(7,7,8,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+    parts.sort(function (a, b) { return a.z - b.z; });
+    ctx.globalCompositeOperation = "lighter";
+    for (var j = 0; j < parts.length; j++) {
+      var q = parts[j];
+      var scale = cam / (cam - q.z);
+      var sx = cx + q.x * scale;
+      var sy = cy + q.y * scale;
+      var depth = (q.z / radius + 1) * 0.5;
+      var alpha = 0.28 + depth * 0.72;
+      var rad = q.r * scale * (0.85 + depth * 0.55);
+      if (q.warm === 2) ctx.fillStyle = "rgba(200,30,30," + alpha.toFixed(3) + ")";
+      else if (q.warm === 1) ctx.fillStyle = "rgba(244,241,234," + alpha.toFixed(3) + ")";
+      else ctx.fillStyle = "rgba(232,195,106," + alpha.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+    raf = requestAnimationFrame(frame);
+  }
+
+  function setPointer(clientX, clientY, on) {
+    var rect = canvas.getBoundingClientRect();
+    pointer.tx = clientX - rect.left - rect.width * 0.5;
+    pointer.ty = clientY - rect.top - rect.height * 0.5;
+    pointer.on = on;
+    if (on && !pointer.x && !pointer.y) {
+      pointer.x = pointer.tx;
+      pointer.y = pointer.ty;
+    }
+  }
+
+  canvas.addEventListener("pointerdown", function (e) {
+    canvas.setPointerCapture(e.pointerId);
+    setPointer(e.clientX, e.clientY, true);
+    kick();
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch" && !e.buttons) return;
+    setPointer(e.clientX, e.clientY, true);
+  });
+  canvas.addEventListener("pointerup", function () { pointer.on = false; });
+  canvas.addEventListener("pointercancel", function () { pointer.on = false; });
+  canvas.addEventListener("pointerleave", function (e) {
+    if (e.pointerType === "touch") return;
+    pointer.on = false;
+  });
+
+  function showOrb() {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (resize()) kick();
+      });
+    });
+  }
+
+  document.addEventListener("sitemode", function (e) {
+    if (e.detail === "2d") stop();
+    else showOrb();
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) stop();
+    else kick();
+  });
+  window.addEventListener("resize", resize);
+
+  if (reduce) {
+    resize();
+    pointer.on = false;
+    running = true;
+    frame();
+    running = false;
+  } else {
+    resize();
+    if (!flat()) kick();
+  }
+})();
+</script>
+<script src="site-mode.js"></script>
+</body>
+</html>

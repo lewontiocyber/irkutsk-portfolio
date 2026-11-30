@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script>try{document.documentElement.classList.add(localStorage.getItem("siteMode")==="2d"?"mode-2d":"mode-3d");}catch(e){document.documentElement.classList.add("mode-3d");}</script>
+<link rel="stylesheet" href="site-mode.css" />
+<title>Автосервис «АвтоПрактик» — Иркутск, ул. Примерная, 12</title>
+<meta name="description" content="Автосервис «АвтоПрактик» в Иркутске: диагностика, ремонт подвески, шиномонтаж, заправка кондиционеров. Честная смета, гарантия 6 месяцев, эвакуатор 24/7." />
+<style>
+/* ============================================================
+   АВТОСЕРВИС «АвтоПрактик» — индустриальный дашборд
+   ============================================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif;
+  line-height: 1.6;
+}
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+.wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+section { scroll-margin-top: 132px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 15px 26px;
+  border-radius: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+.btn--wa { background: #25d366; color: #fff; box-shadow: 0 12px 26px -12px rgba(37,211,102,.65); }
+.btn--wa:hover { background: #1eb856; }
+.btn--tg { background: #229ed9; color: #fff; box-shadow: 0 12px 26px -12px rgba(34,158,217,.65); }
+.btn--tg:hover { background: #1a8ac0; }
+.btn--max { background: #5b4bdb; color: #fff; box-shadow: 0 12px 26px -12px rgba(91,75,219,.55); }
+.btn--max:hover { background: #4a3cc4; }
+.a-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 0;
+  align-self: start;
+  height: auto;
+}
+.a-gallery figure {
+  margin: 0;
+  min-height: 0;
+  height: auto;
+  background: transparent;
+  color: #fff;
+}
+.a-gallery img { width: 100%; height: 210px; object-fit: cover; display: block; }
+.a-gallery figcaption {
+  margin-top: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.a-add {
+  grid-column: 1;
+  justify-self: start;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.a-service.is-picked { border-color: #1D63ED; }
+.a-service.is-picked .a-add { background: #1D63ED; color: #fff; border-color: #1D63ED; }
+.a-quote {
+  position: sticky;
+  bottom: 14px;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px 18px;
+  background: #1D63ED;
+  color: #fff;
+}
+.a-quote a { color: #fff; font-weight: 700; }
+@media (max-width: 760px) {
+  .a-gallery { grid-template-columns: 1fr; }
+  .a-gallery img { height: 220px; }
+  .a-hero__inner { display: block; }
+  .a-stats { display: grid; }
+}
+
+body.theme-auto {
+  --bg: #0B0D12;
+  --panel: #12151C;
+  --panel-2: #1D63ED;
+  --ink: #FFFFFF;
+  --soft: #A8B0BD;
+  --accent: #1D63ED;
+  --accent-2: #2563EB;
+  --line: rgba(255,255,255,.14);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+}
+body.theme-auto .btn--wa,
+body.theme-auto .btn--tg,
+body.theme-auto .btn--max {
+  background: #1D63ED;
+  color: #fff;
+  border-radius: 0;
+  box-shadow: none;
+  letter-spacing: .08em;
+}
+body.theme-auto .btn--tg,
+body.theme-auto .btn--max {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.4);
+}
+body.theme-auto .btn--tg:hover,
+body.theme-auto .btn--max:hover,
+body.theme-auto .btn--wa:hover { background: #2563EB; color: #fff; border-color: #2563EB; }
+.a-mono { font-variant-numeric: tabular-nums; }
+
+/* ---------- Шапка ---------- */
+.a-header {
+  position: sticky;
+  top: 46px;
+  z-index: 50;
+  background: rgba(11,13,18,.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.a-header__inner { display: flex; align-items: center; gap: 24px; padding: 14px 0; }
+.a-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.a-logo .mark {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  background: #1D63ED;
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.a-logo span span { color: var(--accent); }
+.a-nav { display: none; gap: 22px; margin-left: auto; }
+.a-nav a {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--soft);
+  transition: color .25s ease;
+}
+.a-nav a:hover { color: var(--accent-2); }
+.a-header .btn { margin-left: auto; padding: 11px 18px; font-size: 12.5px; }
+@media (min-width: 760px) {
+  .a-nav { display: flex; }
+  .a-header .btn { margin-left: 0; }
+}
+
+/* ---------- Hero ---------- */
+.a-hero { padding: 28px 0 0; position: relative; overflow: hidden; }
+.a-hero__giant {
+  position: absolute;
+  left: -2vw;
+  top: 6%;
+  z-index: 0;
+  margin: 0;
+  font-size: clamp(92px, 16vw, 220px);
+  font-weight: 800;
+  letter-spacing: -.07em;
+  line-height: .78;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.08);
+  pointer-events: none;
+  user-select: none;
+}
+body.mode-3d .a-hero__giant {
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(37,99,235,.55);
+  transform: perspective(800px) rotateX(18deg) rotateY(-22deg);
+  transform-origin: left center;
+}
+.a-hero__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr);
+  gap: 28px 40px;
+  align-items: center;
+}
+.a-hero__status, .a-hero h2, .a-hero__lead, .a-hero__cta { grid-column: 1; }
+.a-lift {
+  position: relative;
+  height: 420px;
+  cursor: pointer;
+}
+.a-lift img {
+  position: absolute;
+  left: 8%;
+  width: 84%;
+  height: 250px;
+  object-fit: cover;
+  box-shadow: 0 16px 28px rgba(0,0,0,.35);
+  transition: transform .7s cubic-bezier(.2,.7,.2,1), opacity .7s ease;
+}
+body.mode-3d .a-lift { perspective: 1000px; }
+.a-stats, .a-gallery, .a-bays { grid-column: 1 / -1; }
+.a-bays {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.a-bays p, .a-bays strong { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.a-bays strong { margin-left: auto; color: #9DB4FF; }
+.a-bays button {
+  border: 1px solid rgba(255,255,255,.2);
+  background: transparent;
+  color: #fff;
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.a-bays button:disabled { opacity: .35; cursor: default; }
+.a-bays button.is-on { background: #1D63ED; border-color: #1D63ED; }
+.a-hero__status { display: none; }
+.a-lift { grid-column: 2; grid-row: 1 / 5; }
+.a-hero h2 {
+  font-size: clamp(34px, 7.5vw, 66px);
+  font-weight: 560;
+  letter-spacing: -.045em;
+  text-transform: none;
+  margin-bottom: 18px;
+}
+.a-hero h2 .outline { color: transparent; -webkit-text-stroke: 1.5px #fff; }
+.a-hero h2 .fill { color: var(--accent); }
+.a-hero__lead { color: var(--soft); font-size: 17px; max-width: 52ch; margin-bottom: 30px; }
+.a-hero__lead strong { color: var(--ink); }
+.a-hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 44px; }
+
+.a-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.a-stats div { padding: 28px 8px; text-align: left; }
+.a-stats div + div { border-left: 1px solid var(--line); }
+.a-stats b { display: block; font-size: clamp(42px, 5.4vw, 68px); font-weight: 520; letter-spacing: -.06em; color: #fff; line-height: .9; }
+.a-stats span { font-size: 12.5px; color: var(--soft); text-transform: uppercase; letter-spacing: .08em; }
+
+.a-hazard {
+  height: 1px;
+  margin-top: 48px;
+  background: #1D63ED;
+  opacity: .9;
+}
+
+/* ---------- Секции ---------- */
+.a-section { padding: 62px 0 0; }
+.a-section__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 30px; flex-wrap: wrap; }
+.a-section__head h3 { font-size: clamp(24px, 4.6vw, 36px); font-weight: 800; text-transform: uppercase; }
+.a-section__head h3::before { content: "// "; color: var(--accent); }
+.a-section__head p { color: var(--soft); font-size: 14.5px; }
+
+.a-brands { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.a-brands span {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--soft);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 8px 16px;
+  transition: color .25s ease, border-color .25s ease;
+}
+.a-brands span:hover { color: var(--accent-2); border-color: var(--accent); }
+
+/* ---------- Услуги ---------- */
+.a-services { display: grid; gap: 12px; }
+.a-service {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 20px;
+  position: relative;
+  transition: border-color .25s ease, transform .25s ease;
+}
+.a-service:hover { border-color: var(--accent); }
+body.mode-2d .a-service:hover,
+body.mode-2d .a-why article:hover { transform: none; }
+.a-service::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 14px; bottom: 14px;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 3px;
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.a-service:hover::before { opacity: 1; }
+.a-service h4 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.a-service .tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #fff;
+  background: #1D63ED;
+  border-radius: 4px;
+  padding: 3px 8px;
+}
+.a-service .desc { color: var(--soft); font-size: 14px; }
+.a-service .meta { grid-column: 1; display: flex; gap: 16px; color: var(--soft); font-size: 13px; }
+.a-service .price {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: center;
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 520;
+  letter-spacing: -.04em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* ---------- Этапы ---------- */
+.a-steps { display: grid; gap: 0; }
+.a-step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  padding: 22px 0;
+}
+.a-step + .a-step { border-top: 1px dashed var(--line); }
+.a-step__n {
+  width: 52px; height: 52px;
+  border-radius: 0;
+  background: #1D63ED;
+  color: #fff;
+  border: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 21px;
+  font-weight: 700;
+  color: #fff;
+}
+.a-step h4 { font-size: 17px; margin-bottom: 4px; }
+.a-step p { color: var(--soft); font-size: 14.5px; }
+
+/* ---------- Преимущества ---------- */
+.a-why { display: grid; gap: 14px; }
+.a-why article {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 26px 22px;
+  position: relative;
+  transition: transform .25s ease, border-color .25s ease;
+}
+.a-why article:hover { transform: translateY(-4px); border-color: var(--accent); }
+.a-why article::after {
+  content: "";
+  position: absolute;
+  top: 12px; right: 12px;
+  width: 10px; height: 10px;
+  border-top: 2px solid var(--accent);
+  border-right: 2px solid var(--accent);
+}
+.a-why .icon { font-size: 26px; margin-bottom: 12px; }
+.a-why h4 { font-size: 16.5px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+.a-why p { color: var(--soft); font-size: 14.5px; }
+
+/* ---------- SOS ---------- */
+.a-sos {
+  margin-top: 62px;
+  background: #12151C;
+  border: 1px solid rgba(37,99,235,.45);
+  border-radius: 0;
+  padding: 26px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.a-sos .txt { flex: 1; min-width: 220px; }
+.a-sos h4 { font-size: 19px; text-transform: uppercase; }
+.a-sos p { color: var(--soft); font-size: 14.5px; }
+.a-sos .phone { font-size: clamp(20px, 4vw, 26px); font-weight: 800; color: var(--accent); }
+
+/* ---------- Контакты ---------- */
+.a-contacts { padding: 62px 0 76px; }
+.a-contacts__grid { display: grid; gap: 14px; }
+.a-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 28px 24px;
+}
+.a-panel h4 { text-transform: uppercase; font-size: 15px; letter-spacing: .1em; color: var(--accent); margin-bottom: 16px; }
+.a-panel .addr { font-size: 19px; font-weight: 700; margin-bottom: 6px; }
+.a-panel .hint { color: var(--soft); font-size: 14.5px; margin-bottom: 18px; }
+.a-hours { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.a-hours td { padding: 9px 0; border-bottom: 1px dashed var(--line); color: var(--soft); }
+.a-hours td:last-child { text-align: right; color: var(--ink); font-weight: 600; }
+.a-hours tr.is-today td { color: var(--accent-2); font-weight: 700; }
+.a-hours tr.is-today td::before { content: "● "; color: #2ecc71; font-size: 10px; vertical-align: middle; }
+.a-panel .btn { margin-top: 18px; }
+
+/* ---------- Подвал ---------- */
+.a-footer {
+  border-top: 1px solid var(--line);
+  padding: 26px 20px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--soft);
+}
+
+@media (min-width: 760px) {
+  .a-services { grid-template-columns: 1fr 1fr; }
+  .a-why { grid-template-columns: repeat(3, 1fr); }
+  .a-contacts__grid { grid-template-columns: 1.1fr .9fr; }
+  .a-steps { grid-template-columns: 1fr 1fr; gap: 0 30px; }
+}
+/* Панель переключения портфолио — общая для трёх страниц */
+.pf-switch {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  height: 46px;
+  background: #111114;
+  color: #f4f4f5;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+.pf-switch__inner {
+  height: 100%;
+  width: min(1120px, calc(100% - 20px));
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pf-switch__links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pf-switch__links::-webkit-scrollbar { display: none; }
+.pf-switch a {
+  color: #d4d4d8;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 7px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.pf-switch a:hover { color: #fff; background: rgba(255,255,255,.08); }
+.pf-switch a.is-current { color: #111114; background: #fafafa; }
+.pf-switch a.pf-switch__cta {
+  margin-left: auto;
+  flex-shrink: 0;
+  background: #fbbf24;
+  color: #1c1404;
+  font-weight: 800;
+}
+.pf-switch a.pf-switch__cta:hover { background: #fcd34d; color: #1c1404; }
+</style>
+</head>
+<body class="theme-auto">
+
+<nav class="pf-switch" aria-label="Навигация по портфолио">
+  <div class="pf-switch__inner">
+    <div class="pf-switch__links">
+      <a href="index.html">Все проекты</a>
+      <a href="auto.html" class="is-current" aria-current="page">Автосервис</a>
+      <a href="beauty.html">Салон красоты</a>
+      <a href="coffee.html">Кофейня</a>
+      <a href="gulchin-nails/index.html">Gulchin_nails</a>
+    </div>
+    <div class="mode-switch" role="group" aria-label="Режим отображения">
+      <button type="button" data-mode-toggle data-mode="2d" aria-pressed="false">2D</button>
+      <button type="button" data-mode-toggle data-mode="3d" aria-pressed="true">3D</button>
+    </div>
+    <a class="pf-switch__cta" href="index.html#order">Заказать сайт</a>
+  </div>
+</nav>
+
+<header class="a-header">
+  <div class="wrap a-header__inner">
+    <a class="a-logo" href="#top"><span class="mark">⚙</span><span>Авто<span>Практик</span></span></a>
+    <nav class="a-nav">
+      <a href="#services">Услуги</a>
+      <a href="#process">Процесс</a>
+      <a href="#why">Гарантии</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <a class="btn btn--wa" href="https://wa.me/73952000000" target="_blank" rel="noopener">Записаться</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="a-hero">
+    <p class="a-hero__giant" aria-hidden="true">Свободные<br>посты</p>
+    <div class="wrap a-hero__inner">
+      <h2><span class="outline">Честный</span> ремонт.<br><span class="fill">Точная</span> смета.</h2>
+      <p class="a-hero__lead">Автосервис «АвтоПрактик»: диагностика в день обращения, <strong>фотоотчет о каждом этапе</strong> и письменная гарантия 6 месяцев на все работы.</p>
+      <div class="a-hero__cta">
+        <a class="btn btn--wa" href="https://wa.me/73952000000" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.6-5.9c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 .9-1 2.3s1 2.7 1.2 2.8c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>
+          Записаться в WhatsApp
+        </a>
+        <a class="btn btn--tg" href="tel:+73952000000" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6c.2-1-.6-1.8-1.6-1.4L2.6 10.2c-1.1.4-1 2 .1 2.3l4.6 1.5 1.8 5.6c.3 1 1.5 1.2 2.2.4l2.6-2.6 4.8 3.5c.9.6 2.1.2 2.3-.8l2.9-15.5zM8.3 13.6l9.2-7.4c.2-.2.5.1.3.3l-8.5 8.1c-.3.3-.5.7-.5 1.1l-.2 2-1.5-3.6c-.1-.3.1-.6.4-.7z"/></svg>
+          Telegram
+        </a>
+        <a class="btn btn--max" href="tel:+73952000000" target="_blank" rel="noopener">MAX</a>
+      </div>
+      <div class="a-lift" id="aLift" aria-label="Листать фото бокса">
+        <img src="images/avtoservice1.jpg" alt="Бокс автосервиса" />
+        <img src="images/avtoserviceworker.jpg" alt="Мастер за работой" />
+        <img src="images/engine.jpg" alt="Диагностика двигателя" />
+      </div>
+      <div class="a-gallery">
+        <figure><img src="images/avtoservice1.jpg" alt="Бокс автосервиса" /><figcaption>Подъёмник</figcaption></figure>
+        <figure><img src="images/avtoserviceworker.jpg" alt="Мастер за работой" /><figcaption>Мастер</figcaption></figure>
+        <figure><img src="images/engine.jpg" alt="Двигатель" /><figcaption>Диагностика</figcaption></figure>
+      </div>
+      <div class="a-bays" id="aBays">
+        <p>Свободный пост</p>
+        <button type="button" data-bay="Пост 1">Пост 1</button>
+        <button type="button" data-bay="Пост 2">Пост 2</button>
+        <button type="button" disabled>Пост 3 занят</button>
+        <button type="button" data-bay="Пост 4">Пост 4</button>
+        <strong id="aBayPick">Пост не выбран</strong>
+      </div>
+      <div class="a-stats a-mono rise">
+        <div><b>12</b><span>лет на рынке</span></div>
+        <div><b>380+</b><span>авто в месяц</span></div>
+        <div><b>6 мес.</b><span>гарантия</span></div>
+      </div>
+    </div>
+    <div class="a-hazard"></div>
+  </section>
+
+  <section class="a-section">
+    <div class="wrap">
+      <div class="a-section__head">
+        <h3>Марки в работе</h3>
+        <p>Оригинал и качественные аналоги — на выбор</p>
+      </div>
+      <div class="a-brands">
+        <span>Toyota</span><span>Kia</span><span>Hyundai</span><span>VW</span><span>Skoda</span><span>Renault</span><span>Nissan</span><span>Mazda</span><span>Lada</span><span>Haval</span><span>Chery</span><span>Geely</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="a-section" id="services">
+    <div class="wrap">
+      <div class="a-section__head">
+        <h3>Услуги и цены</h3>
+        <p>Смета фиксируется до начала работ</p>
+      </div>
+      <div class="a-services">
+        <div class="a-service" data-tilt data-name="Диагностика" data-price="600">
+          <h4>Компьютерная диагностика <span class="tag">Хит</span></h4>
+          <p class="desc">Все блоки, расшифровка ошибок, отчет в мессенджер</p>
+          <div class="meta"><span>⏱ 40 мин</span><span>📋 отчет включен</span></div>
+          <button type="button" class="a-add">В смету</button>
+          <span class="price a-mono">600 ₽</span>
+        </div>
+        <div class="a-service" data-tilt data-name="Замена масла" data-price="900">
+          <h4>Замена масла ДВС</h4>
+          <p class="desc">Работа + промывка, масло ваше или со склада</p>
+          <div class="meta"><span>⏱ 1 час</span><span>🔧 фильтр в наличии</span></div>
+          <button type="button" class="a-add">В смету</button>
+          <span class="price a-mono">900 ₽</span>
+        </div>
+        <div class="a-service" data-tilt data-name="Шиномонтаж" data-price="1800">
+          <h4>Шиномонтаж R13–R17 <span class="tag">Сезон</span></h4>
+          <p class="desc">Комплект: снятие, балансировка, установка</p>
+          <div class="meta"><span>⏱ 45 мин</span><span>🛞 бесплатный осмотр</span></div>
+          <button type="button" class="a-add">В смету</button>
+          <span class="price a-mono">1 800 ₽</span>
+        </div>
+        <div class="a-service" data-tilt data-name="Подвеска" data-price="2500">
+          <h4>Ремонт подвески</h4>
+          <p class="desc">Стойки, рычаги, сайлентблоки — по дефектовке</p>
+          <div class="meta"><span>⏱ от 2 часов</span><span>📷 фото до/после</span></div>
+          <button type="button" class="a-add">В смету</button>
+          <span class="price a-mono">от 2 500 ₽</span>
+        </div>
+        <div class="a-service" data-tilt data-name="Колодки" data-price="1200">
+          <h4>Замена тормозных колодок</h4>
+          <p class="desc">Ось, притирка, контроль состояния дисков</p>
+          <div class="meta"><span>⏱ 50 мин</span><span>🛡️ гарантия 6 мес.</span></div>
+          <button type="button" class="a-add">В смету</button>
+          <span class="price a-mono">1 200 ₽</span>
+        </div>
+        <div class="a-service" data-tilt data-name="Кондиционер" data-price="2400">
+          <h4>Заправка кондиционера</h4>
+          <p class="desc">Вакуумирование, фреон, УФ-диагностика утечек</p>
+          <div class="meta"><span>⏱ 1 час</span><span>❄️ проверка давления</span></div>
+          <button type="button" class="a-add">В смету</button>
+          <span class="price a-mono">2 400 ₽</span>
+        </div>
+      </div>
+      <div class="a-quote" id="aQuote" hidden>
+        <span>Смета: <b id="aQuoteSum">0 ₽</b> · <span id="aQuoteList"></span></span>
+        <a id="aQuoteLink" href="https://wa.me/73952000000" target="_blank" rel="noopener">Отправить в WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="a-section" id="process">
+    <div class="wrap">
+      <div class="a-section__head">
+        <h3>Как проходит ремонт</h3>
+        <p>Прозрачно на каждом шаге</p>
+      </div>
+      <div class="a-steps">
+        <div class="a-step">
+          <span class="a-step__n a-mono">01</span>
+          <div><h4>Заявка</h4><p>Пишете в WhatsApp или Telegram — отвечаем за 15 минут, подбираем время.</p></div>
+        </div>
+        <div class="a-step">
+          <span class="a-step__n a-mono">02</span>
+          <div><h4>Диагностика и смета</h4><p>Осматриваем авто, фиксируем цену. Ничего не делаем без вашего «да».</p></div>
+        </div>
+        <div class="a-step">
+          <span class="a-step__n a-mono">03</span>
+          <div><h4>Ремонт с фотоотчетом</h4><p>Присылаем фото узлов до и после, старые запчасти отдаем вам.</p></div>
+        </div>
+        <div class="a-step">
+          <span class="a-step__n a-mono">04</span>
+          <div><h4>Выдача и гарантия</h4><p>Тест-драйв с мастером, заказ-наряд и письменная гарантия 6 месяцев.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="a-section" id="why">
+    <div class="wrap">
+      <div class="a-section__head">
+        <h3>Почему нам доверяют</h3>
+        <p>Три принципа «АвтоПрактика»</p>
+      </div>
+      <div class="a-why">
+        <article data-tilt class="rise">
+          <div class="icon">🧾</div>
+          <h4>Смета не растет</h4>
+          <p>Цена из заказ-наряда — финальная. Нашли что-то еще? Сначала звоним и согласовываем.</p>
+        </article>
+        <article data-tilt class="rise">
+          <div class="icon">⚙️</div>
+          <h4>Свой склад</h4>
+          <p>Расходники и ходовые запчасти в наличии — 8 из 10 ремонтов закрываем в день обращения.</p>
+        </article>
+        <article data-tilt class="rise">
+          <div class="icon">🛡️</div>
+          <h4>Гарантия на бумаге</h4>
+          <p>6 месяцев на работы, заказ-наряд с печатью. Случилась проблема — чиним за свой счет.</p>
+        </article>
+      </div>
+
+      <div class="a-sos">
+        <div class="txt">
+          <h4>Сломались в дороге?</h4>
+          <p>Эвакуатор по Иркутску 24/7 — от 1 500 ₽, подача от 20 минут.</p>
+        </div>
+        <a class="phone a-mono" href="tel:+73952000000">+7 (3952) 00-00-00</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="a-contacts" id="contacts">
+    <div class="wrap">
+      <div class="a-contacts__grid">
+        <div class="a-panel">
+          <h4>// Адрес и заезд</h4>
+          <p class="addr">г. Иркутск, ул. Примерная, 12</p>
+          <p class="hint">Заезд со двора через шлагбаум, 4 поста, зона ожидания с кофе и Wi-Fi.</p>
+          <p class="hint">📞 <strong style="color:var(--ink)">+7 (3952) 00-00-00</strong> · запись и консультации</p>
+          <a class="btn btn--wa" href="https://wa.me/73952000000" target="_blank" rel="noopener">Записаться на сервис</a>
+        </div>
+        <div class="a-panel">
+          <h4>// Режим работы</h4>
+          <table class="a-hours a-mono">
+            <tr><td>Понедельник — пятница</td><td>9:00–21:00</td></tr>
+            <tr><td>Суббота</td><td>9:00–21:00</td></tr>
+            <tr class="is-today"><td>Воскресенье</td><td>10:00–18:00</td></tr>
+            <tr><td>Эвакуатор</td><td>круглосуточно</td></tr>
+          </table>
+          <a class="btn btn--tg" href="tel:+73952000000" target="_blank" rel="noopener">Написать в Telegram</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="a-footer">
+  <p>© <span id="year">2026</span> Автосервис «АвтоПрактик» · Иркутск, ул. Примерная, 12 · Эвакуатор 24/7</p>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  (function () {
+    var lift = document.getElementById('aLift');
+    if (lift) {
+      var shots = Array.prototype.slice.call(lift.querySelectorAll('img'));
+      var top = 0;
+      function park() {
+        shots.forEach(function (img, n) {
+          var d = (n - top + shots.length) % shots.length;
+          img.style.zIndex = String(10 - d);
+          img.style.opacity = d === 2 ? '.45' : '1';
+          img.style.transform = 'translateY(' + (d * 54) + 'px) scale(' + (1 - d * 0.06) + ')';
+        });
+      }
+      park();
+      lift.addEventListener('click', function () {
+        top = (top + 1) % shots.length;
+        park();
+      });
+    }
+    document.querySelectorAll('#aBays button[data-bay]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('#aBays button').forEach(function (b) { b.classList.remove('is-on'); });
+        btn.classList.add('is-on');
+        document.getElementById('aBayPick').textContent = btn.getAttribute('data-bay');
+      });
+    });
+  })();
+  (function () {
+    var picked = [];
+    var box = document.getElementById('aQuote');
+    var sumEl = document.getElementById('aQuoteSum');
+    var listEl = document.getElementById('aQuoteList');
+    var link = document.getElementById('aQuoteLink');
+    document.querySelectorAll('.a-service').forEach(function (row) {
+      var btn = row.querySelector('.a-add');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var name = row.getAttribute('data-name');
+        var price = Number(row.getAttribute('data-price')) || 0;
+        var i = picked.findIndex(function (item) { return item.name === name; });
+        if (i >= 0) {
+          picked.splice(i, 1);
+          row.classList.remove('is-picked');
+          btn.textContent = 'В смету';
+        } else {
+          picked.push({ name: name, price: price });
+          row.classList.add('is-picked');
+          btn.textContent = 'Убрать';
+        }
+        var sum = picked.reduce(function (acc, item) { return acc + item.price; }, 0);
+        box.hidden = picked.length === 0;
+        sumEl.textContent = sum.toLocaleString('ru-RU') + ' ₽';
+        listEl.textContent = picked.map(function (item) { return item.name; }).join(', ');
+        var text = 'Здравствуйте! Хочу записаться в АвтоПрактик. Смета: ' + listEl.textContent + ' · ' + sumEl.textContent;
+        link.href = 'https://wa.me/73952000000?text=' + encodeURIComponent(text);
+      });
+    });
+  })();
+</script>
+<script src="site-mode.js"></script>
+</body>
+</html>

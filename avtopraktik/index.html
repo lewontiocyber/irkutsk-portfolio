@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>АвтоПрактик — честный автосервис в Иркутске</title>
+  <meta name="description" content="Автосервис «АвтоПрактик» в Иркутске: честный ремонт, точная смета, гарантия 6 месяцев на бумаге. Диагностика 600 ₽, замена масла 900 ₽. Ежедневно 10:00–20:00, ул. Лермонтова, 120.">
+  <meta name="theme-color" content="#0a0a0f">
+  <link rel="canonical" href="https://avtopraktik-irk.ru/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="АвтоПрактик">
+  <meta property="og:title" content="АвтоПрактик — честный ремонт. Точная смета.">
+  <meta property="og:description" content="Автосервис в Иркутске. 12 лет на рынке, 380+ авто в месяц, гарантия 6 месяцев на бумаге.">
+  <meta property="og:url" content="https://avtopraktik-irk.ru/">
+  <meta property="og:image" content="car-fallback.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AutoRepair",
+    "name": "АвтоПрактик",
+    "description": "Честный автосервис в Иркутске: диагностика, ремонт подвески, шиномонтаж, замена масла. Гарантия 6 месяцев на бумаге.",
+    "url": "https://avtopraktik-irk.ru/",
+    "telephone": "+79000000000",
+    "priceRange": "₽₽",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "ул. Лермонтова, 120",
+      "addressLocality": "Иркутск",
+      "addressCountry": "RU"
+    },
+    "geo": { "@type": "GeoCoordinates", "latitude": 52.2869, "longitude": 104.3050 },
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+      "opens": "10:00",
+      "closes": "20:00"
+    }
+  }
+  </script>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M4 17 L7 9.5 C7.6 8 8.8 7 10.4 7 H15.6 C17.2 7 18.4 8 19 9.5 L22 17' stroke='%23ff6b00' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M3 17 H23 V20 C23 20.6 22.6 21 22 21 H4 C3.4 21 3 20.6 3 20 Z' stroke='%23ff6b00' stroke-width='2' fill='none'/%3E%3Ccircle cx='8' cy='21' r='2.4' fill='%23ff6b00'/%3E%3Ccircle cx='18' cy='21' r='2.4' fill='%23ff6b00'/%3E%3C/svg%3E">
+  <link rel="preload" href="car.glb" as="fetch" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=23">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <header class="header" id="header">
+    <nav class="header__links" aria-label="Основная навигация">
+      <a href="#services">Услуги</a>
+      <a href="#process">Процесс</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <a class="header__logo" href="#top">АвтоПрактик<span>.</span></a>
+    <a class="btn btn--small" href="https://wa.me/79000000000?text=Здравствуйте!%20Хочу%20записаться%20в%20АвтоПрактик" target="_blank" rel="noopener">Записаться</a>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top">
+    <div class="hero__sticky">
+      <div class="hero__word" id="hero-word" aria-hidden="true">ТОЧ<em>НО</em></div>
+      <div class="hero__glow" aria-hidden="true"></div>
+
+      <div id="hero-3d" class="hero__canvas" aria-hidden="true">
+        <div class="hero__fallback" id="hero-fallback">
+          <img src="car-fallback.png" alt="" width="512" height="512" fetchpriority="high">
+        </div>
+        <div class="hero__splash" id="hero-splash">
+          <div class="hero__splash-ring"></div>
+        </div>
+      </div>
+
+      <div class="hero__content" id="hero-content">
+        <p class="hero__eyebrow reveal">Автосервис в Иркутске · с 2013 года</p>
+        <h1 class="hero__title reveal">Честный ремонт.<br><span>Точная смета.</span></h1>
+        <p class="hero__sub reveal">Цена фиксируется в заказ-наряде до начала работ — и не растёт. Гарантия 6 месяцев. На бумаге.</p>
+        <div class="hero__actions reveal">
+          <a class="btn" href="https://wa.me/79000000000?text=Здравствуйте!%20Хочу%20записаться%20в%20АвтоПрактик" target="_blank" rel="noopener">Записаться в WhatsApp</a>
+          <a class="hero__link" href="#services">Цены на услуги ↓</a>
+        </div>
+      </div>
+
+      <div class="hero__meta" id="hero-meta">
+        <span>ул. Лермонтова, 120</span>
+        <span>ежедневно 10:00–20:00</span>
+        <span>8 (900) 000-00-00</span>
+      </div>
+
+    
+    </div>
+  </section>
+
+  <!-- ============ ЦИФРЫ ============ -->
+  <section class="stats">
+    <div class="container stats__row">
+      <div class="stat reveal">
+        <div class="stat__num"><span data-count="12">0</span></div>
+        <div class="stat__label">лет на рынке</div>
+      </div>
+      <div class="stat reveal">
+        <div class="stat__num"><span data-count="380">0</span><i>+</i></div>
+        <div class="stat__label">авто в месяц</div>
+      </div>
+      <div class="stat reveal">
+        <div class="stat__num"><span data-count="6">0</span><i>мес.</i></div>
+        <div class="stat__label">гарантия на работы</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ УСЛУГИ ============ -->
+  <section class="services" id="services">
+    <div class="container">
+      <p class="kicker reveal">Прайс</p>
+      <h2 class="h-giant reveal">Услуги<br>и цены</h2>
+      <ul class="srv">
+        <li class="srv__row reveal">
+          <span class="srv__name">Компьютерная диагностика</span>
+          <span class="srv__note">все блоки, распечатка на руки</span>
+          <span class="srv__price">600 ₽</span>
+        </li>
+        <li class="srv__row reveal">
+          <span class="srv__name">Замена масла и фильтров</span>
+          <span class="srv__note">расходники со склада по опту</span>
+          <span class="srv__price">900 ₽</span>
+        </li>
+        <li class="srv__row reveal">
+          <span class="srv__name">Шиномонтаж и балансировка</span>
+          <span class="srv__note">комплект до R17 за 40 минут</span>
+          <span class="srv__price">1 800 ₽</span>
+        </li>
+        <li class="srv__row reveal">
+          <span class="srv__name">Ремонт подвески</span>
+          <span class="srv__note">стойки, рычаги, сайлентблоки, ШРУСы</span>
+          <span class="srv__price">от 2 500 ₽</span>
+        </li>
+        <li class="srv__row reveal">
+          <span class="srv__name">Тормозные колодки</span>
+          <span class="srv__note">в наличии на популярные модели</span>
+          <span class="srv__price">1 200 ₽</span>
+        </li>
+        <li class="srv__row reveal">
+          <span class="srv__name">Заправка кондиционера</span>
+          <span class="srv__note">вакуумирование и проверка утечек</span>
+          <span class="srv__price">2 400 ₽</span>
+        </li>
+      </ul>
+      <p class="services__foot reveal">Сложный ремонт — после бесплатной сметы. Диагностика ходовой — 0 ₽ при ремонте у нас.</p>
+    </div>
+  </section>
+
+  <!-- ============ ПРОЦЕСС ============ -->
+  <section class="process" id="process">
+    <div class="container process__grid">
+      <div class="process__sticky">
+        <p class="kicker reveal">Как мы работаем</p>
+        <h2 class="h-giant reveal">Ремонт<br>без сюрпризов</h2>
+        <p class="process__sub reveal">Вы всегда знаете, что происходит с машиной и за что платите.</p>
+      </div>
+      <ol class="process__list">
+        <li class="step reveal">
+          <span class="step__num">01</span>
+          <div>
+            <h3>Заявка</h3>
+            <p>Пишете в WhatsApp или звоните. Подбираем время, по симптомам консультируем бесплатно.</p>
+          </div>
+        </li>
+        <li class="step reveal">
+          <span class="step__num">02</span>
+          <div>
+            <h3>Диагностика и смета</h3>
+            <p>Проверяем машину и называем точную цену до начала работ. Смета — в заказ-наряде.</p>
+          </div>
+        </li>
+        <li class="step reveal">
+          <span class="step__num">03</span>
+          <div>
+            <h3>Ремонт с фотоотчётом</h3>
+            <p>Фото и видео ключевых этапов — в мессенджер. Старые запчасти отдаём вам.</p>
+          </div>
+        </li>
+        <li class="step reveal">
+          <span class="step__num">04</span>
+          <div>
+            <h3>Гарантия</h3>
+            <p>Гарантийный талон на 6 месяцев. Если что-то не так — исправим бесплатно.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ ДОВЕРИЕ ============ -->
+  <section class="trust">
+    <div class="container">
+      <p class="kicker reveal">Почему нам доверяют</p>
+      <div class="trust__lines">
+        <div class="trust__line reveal">
+          <h3>Смета не растёт<i>.</i></h3>
+          <p>Найдём что-то ещё — сначала позвоним и согласуем. Цена из заказ-наряда финальная.</p>
+        </div>
+        <div class="trust__line reveal">
+          <h3>Свой склад<i>.</i></h3>
+          <p>Расходники и ходовые запчасти в наличии — без ожидания доставки и наценок посредников.</p>
+        </div>
+        <div class="trust__line reveal">
+          <h3>Гарантия на бумаге<i>.</i></h3>
+          <p>Талон с печатью на каждую работу. 6 месяцев — и мы действительно отвечаем.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ОТЗЫВЫ ============ -->
+  <section class="reviews" id="reviews">
+    <div class="container">
+      <p class="kicker reveal">Отзывы</p>
+      <div class="carousel reveal" id="carousel">
+        <div class="carousel__track" id="carousel-track">
+          <blockquote class="review">
+            <p>«В другом сервисе насчитали 18 тысяч. Здесь показали на подъёмнике: нужна была только стойка стабилизатора. Отдал 2 800 вместе с работой»</p>
+            <footer><strong>Дмитрий</strong><span>Kia Rio · подвеска</span></footer>
+          </blockquote>
+          <blockquote class="review">
+            <p>«Присылали фото каждого этапа, старые колодки отдали в пакете. Смета совпала до рубля — такое впервые»</p>
+            <footer><strong>Анна</strong><span>Hyundai Solaris · тормоза</span></footer>
+          </blockquote>
+          <blockquote class="review">
+            <p>«Переобуваюсь тут третий сезон. Сорок минут — и готово, первый месяц хранения колёс бесплатно»</p>
+            <footer><strong>Сергей</strong><span>Toyota Camry · шиномонтаж</span></footer>
+          </blockquote>
+          <blockquote class="review">
+            <p>«Сломался на трассе ночью — эвакуатор приехал за 40 минут, утром уже были диагноз и смета»</p>
+            <footer><strong>Игорь</strong><span>Skoda Octavia · эвакуатор</span></footer>
+          </blockquote>
+        </div>
+        <div class="carousel__nav">
+          <button class="carousel__btn" id="prev" aria-label="Предыдущий отзыв">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="carousel__dots" id="dots"></div>
+          <button class="carousel__btn" id="next" aria-label="Следующий отзыв">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ КОНТАКТЫ ============ -->
+  <section class="contacts" id="contacts">
+    <div class="container">
+      <p class="kicker reveal">Контакты</p>
+      <a class="contacts__phone reveal" href="tel:+79000000000">8 900 000-00-00</a>
+      <p class="contacts__addr reveal">Иркутск, ул. Лермонтова, 120 · ежедневно 10:00–20:00</p>
+      <div class="contacts__actions reveal">
+        <a class="btn" href="https://wa.me/79000000000?text=Здравствуйте!%20Хочу%20записаться%20в%20АвтоПрактик" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn btn--ghost" href="https://t.me/avtopraktik_irk" target="_blank" rel="noopener">Telegram</a>
+      </div>
+    </div>
+    <a class="evac reveal" href="tel:+79000000000">
+      <span class="evac__label">Сломались в дороге?</span>
+      <span class="evac__text">Эвакуатор 24/7 · от 1 500 ₽</span>
+      <span class="evac__arrow" aria-hidden="true">→</span>
+    </a>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© 2026 АвтоПрактик · Иркутск</span>
+      <span>Честный ремонт. Точная смета.</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="main.js?v=23" defer></script>
+  <script type="module" src="scene3d.js?v=31"></script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Поиск клиентов без сайта — Иркутск и район</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif;
+  background:
+    radial-gradient(700px 400px at 85% 0%, rgba(255,107,26,.09), transparent 60%),
+    #0e1116;
+  color: #eef2f6;
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 32px 16px 60px;
+}
+a { color: inherit; }
+.wrap { width: min(860px, 100%); margin: 0 auto; }
+
+h1 { font-size: clamp(24px, 5vw, 38px); font-weight: 800; line-height: 1.15; margin-bottom: 6px; }
+h1 span { color: #ff6b1a; }
+.sub { color: #93a1b0; font-size: 15px; margin-bottom: 24px; }
+
+.panel {
+  background: #171c24;
+  border: 1px solid #262e3a;
+  border-radius: 16px;
+  padding: 22px 20px;
+  margin-bottom: 18px;
+}
+.panel h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: #ff6b1a;
+  margin-bottom: 14px;
+}
+.hint { color: #93a1b0; font-size: 13.5px; margin-top: 10px; }
+.hint b { color: #eef2f6; font-weight: 600; }
+
+.filters { display: grid; gap: 14px; }
+.filters label { font-size: 14px; color: #93a1b0; display: block; margin-bottom: 6px; }
+select {
+  width: 100%;
+  background: #0e1116;
+  border: 1px solid #262e3a;
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #eef2f6;
+  font: inherit;
+  font-size: 15px;
+}
+select:focus { outline: none; border-color: #ff6b1a; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  border: 1px solid #262e3a;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #93a1b0;
+  cursor: pointer;
+  user-select: none;
+  transition: all .2s ease;
+}
+.chip.on { background: #ff6b1a; border-color: #ff6b1a; color: #0e1116; }
+.chip input { display: none; }
+
+.find-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 17px 20px;
+  border: none;
+  border-radius: 12px;
+  background: #ff6b1a;
+  color: #0e1116;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: transform .2s ease, background .2s ease;
+}
+.find-btn:hover { transform: translateY(-2px); background: #ffa25e; }
+.find-btn:disabled { opacity: .55; cursor: wait; transform: none; }
+
+.status {
+  text-align: center;
+  color: #93a1b0;
+  font-size: 14.5px;
+  padding: 10px 0;
+  min-height: 26px;
+}
+.status.err { color: #ff8a8a; }
+
+.results { display: grid; gap: 12px; }
+.card {
+  background: #171c24;
+  border: 1px solid #262e3a;
+  border-radius: 14px;
+  padding: 18px;
+  display: grid;
+  gap: 8px;
+  transition: border-color .2s ease;
+}
+.card:hover { border-color: #ff6b1a; }
+.card .name { font-size: 17.5px; font-weight: 800; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.card .badge {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: #0e1116;
+  background: #7ee2a0;
+  border-radius: 5px;
+  padding: 3px 8px;
+}
+.card .rubric { color: #93a1b0; font-size: 13.5px; }
+.card .phone { font-size: 19px; font-weight: 800; color: #ffa25e; font-variant-numeric: tabular-nums; width: fit-content; }
+.card .addr { color: #93a1b0; font-size: 14px; }
+.card .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.card .links a {
+  font-size: 13.5px;
+  font-weight: 700;
+  border: 1px solid #262e3a;
+  border-radius: 999px;
+  padding: 8px 16px;
+  text-decoration: none;
+  color: #eef2f6;
+  transition: all .2s ease;
+}
+.card .links a:hover { border-color: #ff6b1a; color: #ff6b1a; }
+.card .links a.wa { background: #25d366; border-color: #25d366; color: #0e1116; }
+.card .links a.wa:hover { background: #1eb856; }
+
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 14px; }
+.toolbar button {
+  flex: 1;
+  min-width: 160px;
+  padding: 12px 14px;
+  border: 1px solid #262e3a;
+  border-radius: 10px;
+  background: #171c24;
+  color: #eef2f6;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+.toolbar button:hover { border-color: #ff6b1a; color: #ff6b1a; }
+
+@media (min-width: 640px) {
+  .filters { grid-template-columns: 1fr 1.2fr; align-items: end; }
+  .card { grid-template-columns: 1fr auto; align-items: center; }
+  .card .phone { text-align: right; }
+  .card .rubric, .card .addr, .card .links { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Лиды без сайта <span>· Иркутск и район</span></h1>
+  <p class="sub">Ищет салоны красоты, кофейни и автосервисы, у которых нет сайта — ваши потенциальные клиенты.</p>
+
+  <div class="panel">
+    <h2>Как это работает</h2>
+    <p class="hint" style="margin-top:0">
+      Данные — из открытой базы <b>OpenStreetMap</b> (бесплатно, без ключей и регистрации).
+      Программа отбирает бизнесы, у которых <b>указан телефон, но не указан сайт</b>.
+      Нажимаете кнопку — получаете 5 случайных лидов, «Найти ещё 5» — следующие, без повторов.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>Что ищем</h2>
+    <div class="filters">
+      <div>
+        <label for="city">Город</label>
+        <select id="city">
+          <option value="52.2864,104.2809,15000,irkutsk" selected>Иркутск</option>
+          <option value="52.5448,103.8860,9000,angarsk">Ангарск</option>
+          <option value="52.2130,104.0960,7000,shelehov">Шелехов</option>
+          <option value="52.7500,103.6440,7000,usolye-sibirskoye">Усолье-Сибирское</option>
+        </select>
+      </div>
+      <div>
+        <label>Ниши (можно несколько)</label>
+        <div class="chips">
+          <label class="chip on"><input type="checkbox" value="beauty" checked />💅 Салоны красоты</label>
+          <label class="chip on"><input type="checkbox" value="cafe" checked />☕ Кофейни</label>
+          <label class="chip on"><input type="checkbox" value="auto" checked />🔧 Автосервисы</label>
+        </div>
+      </div>
+    </div>
+    <button class="find-btn" id="findBtn">🔍 Найти 5 бизнесов без сайта</button>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="toolbar" id="toolbar" style="display:none">
+    <button id="copyAll">📋 Скопировать все контакты</button>
+    <button id="moreBtn">🔄 Найти ещё 5</button>
+  </div>
+
+  <div class="results" id="results"></div>
+
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const statusEl = $('status'), resultsEl = $('results');
+  const findBtn = $('findBtn'), toolbar = $('toolbar');
+
+  // Зеркала Overpass API — если одно не отвечает, пробуем следующее
+  const MIRRORS = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter',
+    'https://z.overpass-api.de/api/interpreter',
+    'https://overpass.nchc.org.tw/api/interpreter'
+  ];
+
+  // Какие теги OSM соответствуют нишам
+  const NICHES = {
+    beauty: {
+      label: 'Салон красоты',
+      tag: 'nwr["shop"~"^(beauty|hairdresser|massage|tattoo)$"]["name"]'
+    },
+    cafe: {
+      label: 'Кофейня',
+      tag: 'nwr["amenity"~"^(cafe)$"]["name"]'
+    },
+    auto: {
+      label: 'Автосервис',
+      tag: 'nwr["shop"~"^(car_repair|tyres)$"]["name"]'
+    }
+  };
+
+  let pool = [];       // подходящие лидов, ещё не показанные
+  let poolKey = '';    // город+ниши, для которых собран пул
+
+  document.querySelectorAll('.chip input').forEach((inp) => {
+    inp.addEventListener('change', () => inp.closest('.chip').classList.toggle('on', inp.checked));
+  });
+
+  function setStatus(txt, isErr) {
+    statusEl.textContent = txt || '';
+    statusEl.classList.toggle('err', !!isErr);
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function getPhone(tags) {
+    return tags['phone'] || tags['contact:phone'] || tags['contact:mobile'] || '';
+  }
+  function hasSite(tags) {
+    return !!(tags['website'] || tags['contact:website'] || tags['url'] || tags['contact:url']);
+  }
+  function waDigits(phone) {
+    // Берём первый номер, если их несколько; приводим к 7XXXXXXXXXX
+    let d = String(phone).split(/[;,]/)[0].replace(/\D/g, '');
+    if (d.length === 10) d = '7' + d;
+    if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+    return d;
+  }
+  function fmtPhone(phone) {
+    const d = waDigits(phone);
+    if (d.length === 11 && d[0] === '7') {
+      return '+7 (' + d.slice(1, 4) + ') ' + d.slice(4, 7) + '-' + d.slice(7, 9) + '-' + d.slice(9, 11);
+    }
+    return phone;
+  }
+  function getAddr(tags) {
+    const parts = [];
+    if (tags['addr:street']) {
+      let s = 'ул. ' + tags['addr:street'];
+      if (tags['addr:housenumber']) s += ', ' + tags['addr:housenumber'];
+      parts.push(s);
+    }
+    if (tags['addr:city']) parts.push(tags['addr:city']);
+    return parts.join(', ');
+  }
+
+  async function queryOverpass(query) {
+    let lastErr = null;
+    for (const url of MIRRORS) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'data=' + encodeURIComponent(query)
+        });
+        if (!res.ok) { lastErr = new Error('HTTP ' + res.status); continue; }
+        const data = await res.json();
+        if (data && Array.isArray(data.elements)) return data.elements;
+        lastErr = new Error('Пустой ответ');
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error('Все серверы недоступны');
+  }
+
+  async function buildPool() {
+    const [lat, lon, radius, citySlug] = $('city').value.split(',');
+    const niches = [...document.querySelectorAll('.chip input:checked')].map((i) => i.value);
+    if (!niches.length) { setStatus('Выберите хотя бы одну нишу.', true); return false; }
+
+    const key = $('city').value + '|' + niches.sort().join(',');
+    if (key === poolKey && pool.length) return true; // пул уже собран
+
+    findBtn.disabled = true;
+    setStatus('Запрашиваю базу OpenStreetMap… (может занять до 20 секунд)');
+
+    try {
+      const blocks = niches.map((n) => NICHES[n].tag + '(around:' + radius + ',' + lat + ',' + lon + ');').join('\n');
+      const query = '[out:json][timeout:40];\n(\n' + blocks + '\n);\nout tags center 300;';
+      const elements = await queryOverpass(query);
+
+      const seen = new Set();
+      pool = [];
+      elements.forEach((e) => {
+        const t = e.tags || {};
+        const phone = getPhone(t);
+        if (!phone || hasSite(t) || !t.name) return;
+        const uid = e.type + '/' + e.id;
+        if (seen.has(uid)) return;
+        seen.add(uid);
+
+        // Ниша по тегам
+        let nicheLabel = '';
+        if (/^(beauty|hairdresser|massage|tattoo)$/.test(t.shop || '')) nicheLabel = 'Салон красоты';
+        else if (/^(cafe)$/.test(t.amenity || '')) nicheLabel = 'Кофейня';
+        else if (/^(car_repair|tyres)$/.test(t.shop || '')) nicheLabel = 'Автосервис';
+        if (t.shop === 'hairdresser') nicheLabel = 'Парикмахерская';
+        if (t.shop === 'tyres') nicheLabel = 'Шиномонтаж';
+        if (t.shop === 'massage') nicheLabel = 'Массаж';
+        if (t.shop === 'tattoo') nicheLabel = 'Тату-салон';
+
+        const lat2 = e.lat || (e.center && e.center.lat);
+        const lon2 = e.lon || (e.center && e.center.lon);
+        pool.push({
+          uid,
+          name: t.name,
+          phone,
+          addr: getAddr(t),
+          niche: nicheLabel,
+          lat: lat2, lon: lon2,
+          citySlug,
+          osmUrl: 'https://www.openstreetmap.org/' + e.type + '/' + e.id
+        });
+      });
+
+      poolKey = key;
+      return true;
+    } catch (e) {
+      setStatus('Не удалось получить данные: ' + e.message + '. Попробуйте ещё раз через минуту.', true);
+      return false;
+    } finally {
+      findBtn.disabled = false;
+    }
+  }
+
+  function sample(arr, n) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, n);
+  }
+
+  function renderLead(lead) {
+    const nameAddr = lead.name + (lead.addr ? ' ' + lead.addr : ' Иркутск');
+    const ymLink = 'https://yandex.ru/maps/?text=' + encodeURIComponent(nameAddr);
+    const gisLink = 'https://2gis.ru/' + lead.citySlug + '/search/' + encodeURIComponent(lead.name);
+    const phoneDigits = waDigits(lead.phone);
+    const osmLink = lead.lat && lead.lon
+      ? 'https://www.openstreetmap.org/?mlat=' + lead.lat + '&mlon=' + lead.lon + '#map=18/' + lead.lat + '/' + lead.lon
+      : lead.osmUrl;
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      '<div class="name">' + esc(lead.name) + ' <span class="badge">нет сайта</span></div>' +
+      '<a class="phone" href="tel:+' + phoneDigits + '">' + esc(fmtPhone(lead.phone)) + '</a>' +
+      '<div class="rubric">' + esc(lead.niche) + '</div>' +
+      (lead.addr ? '<div class="addr">📍 ' + esc(lead.addr) + '</div>' : '') +
+      '<div class="links">' +
+        '<a href="' + gisLink + '" target="_blank" rel="noopener">2ГИС</a>' +
+        '<a href="' + ymLink + '" target="_blank" rel="noopener">Яндекс Карты</a>' +
+        '<a href="' + osmLink + '" target="_blank" rel="noopener">OSM</a>' +
+        (phoneDigits.length >= 10 ? '<a class="wa" href="https://wa.me/' + phoneDigits + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+      '</div>';
+    resultsEl.appendChild(card);
+  }
+
+  async function findLeads() {
+    const ok = await buildPool();
+    if (!ok) return;
+
+    if (!pool.length) {
+      setStatus('Бизнесы без сайта закончились для этого города/ниш — попробуйте другой город или другие ниши.');
+      return;
+    }
+
+    const picked = sample(pool, Math.min(5, pool.length));
+    pool = pool.filter((l) => !picked.includes(l));
+    picked.forEach(renderLead);
+    toolbar.style.display = 'flex';
+    setStatus('Показано ' + picked.length + ' лидов. Осталось в запасе: ' + pool.length + '. Все — без сайта, с телефоном.');
+  }
+
+  findBtn.addEventListener('click', findLeads);
+  $('moreBtn').addEventListener('click', findLeads);
+
+  $('copyAll').addEventListener('click', () => {
+    const lines = [...resultsEl.querySelectorAll('.card')].map((c) => {
+      const name = c.querySelector('.name').childNodes[0].textContent.trim();
+      const phone = c.querySelector('.phone').textContent.trim();
+      const niche = c.querySelector('.rubric').textContent.trim();
+      const addr = c.querySelector('.addr') ? c.querySelector('.addr').textContent.replace('📍 ', '').trim() : '';
+      const link = c.querySelector('.links a').href;
+      return name + ' (' + niche + ') — ' + phone + (addr ? ' — ' + addr : '') + '\n' + link;
+    });
+    if (!lines.length) return;
+    navigator.clipboard.writeText(lines.join('\n\n')).then(() => {
+      setStatus('✓ Скопировано ' + lines.length + ' контактов — вставьте в заметки или таблицу.');
+    });
+  });
+})();
+</script>
+</body>
+</html>
