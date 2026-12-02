@@ -120,10 +120,17 @@ html.mode-3d .scene{display:block;height:520vh;position:relative}
 .tbl.on .tip{opacity:1}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 6px 2px;color:var(--mute);font-size:13px}
 .order{position:sticky;top:150px;padding:24px;border-radius:20px;background:rgba(246,237,226,.7);backdrop-filter:blur(14px);border:1px solid var(--line)}
-.order h3{font-size:22px;letter-spacing:-.03em;margin-bottom:12px}
+.order h3{font-size:22px;letter-spacing:-.03em;margin-bottom:4px}
+.order .check-kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
 .order ul{list-style:none;margin:8px 0}
-.order li{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;padding:5px 0}
-.order li button{color:var(--mute);font-size:13px}
+.order li{padding:8px 0;border-bottom:1px dashed rgba(36,24,17,.18);font-size:14.5px}
+.order .check__top,.order .check__bot{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.order .check__name{font-weight:700}
+.order .check__line{font-variant-numeric:tabular-nums;font-weight:700}
+.order .check__bot{margin-top:2px;color:var(--mute);font-size:13px}
+.order .check__math{font-variant-numeric:tabular-nums}
+.order li button{color:var(--mute);font-size:13px;text-decoration:underline;text-underline-offset:2px}
+.order .check-empty{color:var(--mute);font-size:14px;padding:8px 0 4px}
 .order .sum{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:10px;padding-top:12px;font-weight:800;font-size:20px}
 .order .meta{color:var(--mute);font-size:14px}
 .order .btn{width:100%;margin-top:16px}
@@ -170,7 +177,7 @@ html.mode-3d .scene{display:block;height:520vh;position:relative}
   <div class="pf-switch__inner">
     <div class="pf-switch__links">
       <a href="index.html">Все проекты</a>
-      <a href="auto.html">Автосервис</a>
+      <a href="avtopraktik/">Автосервис</a>
       <a href="beauty.html">Салон красоты</a>
       <a href="coffee.html" class="is-current" aria-current="page">Кофейня</a>
       <a href="gulchin-nails/index.html">Gulchin_nails</a>
@@ -235,9 +242,11 @@ html.mode-3d .scene{display:block;height:520vh;position:relative}
           <div class="legend"><span>Нажмите на столик, чтобы выбрать его</span><span>Цифра — количество мест</span></div>
         </div>
         <aside class="order" aria-live="polite">
+          <p class="check-kicker">Чек</p>
           <h3>Ваша заявка</h3>
           <p class="meta" id="seatLine">Столик не выбран</p>
           <ul id="lines"></ul>
+          <p class="check-empty" id="check-empty">В чеке пока пусто</p>
           <div class="sum"><span>Итого</span><b id="sum">0 ₽</b></div>
           <a class="btn" id="send" href="https://wa.me/73952000000" aria-disabled="true" target="_blank" rel="noopener">Отправить в WhatsApp</a>
         </aside>
@@ -319,8 +328,13 @@ html.mode-3d .scene{display:block;height:520vh;position:relative}
     var ids=Object.keys(seats),n=0,sum=0,ls="";
     ids.forEach(function(id){n+=seats[id].s});
     $("seatLine").textContent=ids.length?ids.map(function(i){return seats[i].name}).join(", ")+" · мест: "+n:"Столик не выбран";
-    Object.keys(items).forEach(function(k){var it=items[k];sum+=it.p*it.q;ls+='<li><span>'+k+' × '+it.q+'</span><button type="button" data-k="'+k+'" aria-label="Убрать '+k+'">убрать</button></li>'});
-    $("lines").innerHTML=ls;$("sum").textContent=rub(sum);
+    Object.keys(items).forEach(function(k){
+      var it=items[k], line=it.p*it.q; sum+=line;
+      ls+='<li class="check"><div class="check__top"><span class="check__name">'+k+'</span><b class="check__line">'+rub(line)+'</b></div><div class="check__bot"><span class="check__unit">'+rub(it.p)+' за шт.</span><span class="check__math">'+it.q+' × '+rub(it.p)+'</span><button type="button" data-k="'+k+'" aria-label="Убрать '+k+'">убрать</button></div></li>';
+    });
+    $("lines").innerHTML=ls;
+    $("check-empty").hidden=sum>0;
+    $("sum").textContent=rub(sum);
     var txt="Здравствуйте! Хочу забронировать: "+(ids.length?ids.map(function(i){return seats[i].name}).join(", "):"столик на двоих")+". "+Object.keys(items).map(function(k){return k+" ×"+items[k].q}).join(", ")+(sum?". Сумма "+sum+" руб.":"");
     var a=$("send");a.href="https://wa.me/73952000000?text="+encodeURIComponent(txt);
     a.setAttribute("aria-disabled",ids.length||sum?"false":"true");
