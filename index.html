@@ -4,160 +4,31 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <script>try{document.documentElement.classList.add(localStorage.getItem("siteMode")==="2d"?"mode-2d":"mode-3d");}catch(e){document.documentElement.classList.add("mode-3d");}</script>
-<title>Портфолио — сайты для бизнеса в Иркутске</title>
-<meta name="description" content="Сайты для локального бизнеса в Иркутске: действующая зоогостиница «Теремок» и демо-сайты автосервиса, салона красоты и кофейни. Запуск за 2–3 дня." />
+<title>Lev — сайты для бизнеса в Иркутске</title>
+<meta name="description" content="Сайты для локального бизнеса в Иркутске: заявки, калькуляторы и 3D. Действующая зоогостиница «Теремок» и демо автосервиса, салона красоты и кофейни. Запуск за 2–3 дня." />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Портфолио — сайты для бизнеса в Иркутске" />
-<meta property="og:description" content="Сайты для локального бизнеса в Иркутске: действующая зоогостиница «Теремок» и демо-сайты автосервиса, салона красоты и кофейни. Запуск за 2–3 дня." />
+<meta property="og:title" content="Lev — сайты для бизнеса в Иркутске" />
+<meta property="og:description" content="Сайты для локального бизнеса в Иркутске: заявки, калькуляторы и 3D. Действующая зоогостиница «Теремок» и демо автосервиса, салона красоты и кофейни." />
 <meta property="og:image" content="https://lewontiocyber.github.io/irkutsk-portfolio/teremok/og-preview.jpg" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111114'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' font-weight='700' fill='%23d4b483'%3E%D0%9F%3C/text%3E%3C/svg%3E" />
-<meta name="theme-color" content="#070708" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230b0b0d'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%23d3122a'%3EL%3C/text%3E%3C/svg%3E" />
+<meta name="theme-color" content="#0b0b0d" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet" />
-<style>
-:root{--bg:#070708;--ink:#f4f1ea;--mute:#9a958a;--line:rgba(244,241,234,.14);--gold:#d4b483;--ease:cubic-bezier(.22,1,.36,1);--nav:52px}
-*{margin:0;padding:0;box-sizing:border-box}
-html{background:var(--bg);color:var(--ink);scroll-behavior:smooth}
-body{font-family:Onest,"Helvetica Neue",Arial,sans-serif;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-img{display:block;max-width:100%}
-:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.wrap{width:min(1180px,calc(100% - 40px));margin:0 auto}
-
-/* nav */
-.pf-switch{position:sticky;top:0;z-index:90;background:rgba(7,7,8,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
-.pf-switch__inner{height:var(--nav);width:min(1180px,calc(100% - 20px));margin:0 auto;display:flex;align-items:center;gap:8px}
-.pf-switch__links{display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}
-.pf-switch__links::-webkit-scrollbar{display:none}
-.pf-switch a{color:#d4d4d8;font-size:13px;font-weight:700;padding:8px 11px;border-radius:999px;white-space:nowrap;transition:background .2s,color .2s}
-.pf-switch a:hover{color:#fff;background:rgba(255,255,255,.08)}
-.pf-switch a.is-current{background:#fafafa;color:#111114}
-.mode-switch{display:inline-flex;flex-shrink:0;margin-left:8px;padding:3px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
-.mode-switch button{font-size:12px;font-weight:800;letter-spacing:.08em;line-height:1;padding:8px 11px;border-radius:999px;color:#d4d4d8}
-.mode-switch button[aria-pressed="true"]{background:#fafafa;color:#111114}
-.pf-switch .pf-switch__cta{margin-left:auto;flex-shrink:0;background:var(--gold);color:#1c1404;font-weight:800;font-size:13px;line-height:1;padding:8px 11px;border-radius:999px;white-space:nowrap;transition:background .2s,transform .25s var(--ease)}
-.pf-switch .pf-switch__cta:hover{background:#e6c99a}
-.pf-switch .pf-switch__cta:active{transform:scale(.96)}
-dialog{margin:auto;width:min(420px,calc(100% - 32px));padding:28px;border:1px solid var(--line);border-radius:14px;background:#111112;color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
-dialog h2{font-size:26px;letter-spacing:-.03em;margin-bottom:8px}
-dialog p{color:var(--mute)}
-.dlg__x{position:absolute;top:10px;right:14px;font-size:26px;line-height:1;width:40px;height:40px;color:var(--mute)}
-
-/* hero */
-.hero{min-height:calc(100svh - var(--nav));display:flex;align-items:center;padding:32px 0}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center}
-.hero h1{font-size:clamp(38px,6.2vw,84px);line-height:.95;letter-spacing:-.045em;font-weight:800;max-width:11ch}
-.hero h1 span{display:inline-block;opacity:0;transform:translateY(.9em);animation:word .9s var(--ease) forwards;animation-delay:calc(var(--i)*90ms + 120ms)}
-@keyframes word{to{opacity:1;transform:none}}
-.hero p{margin-top:22px;max-width:44ch;color:var(--mute);font-size:17px}
-.orb{position:relative;height:min(62vh,560px);min-height:300px}
-.orb canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
-html.mode-2d .orb{display:none}
-html.mode-2d .hero{min-height:0;padding:clamp(72px,14vh,140px) 0 40px}
-html.mode-2d .hero .wrap{display:block}
-html.mode-2d .hero h1{font-size:clamp(44px,8vw,112px);max-width:12ch}
-
-/* terms */
-.terms{padding:56px 0 72px;border-top:1px solid var(--line)}
-.terms h2{font-size:clamp(28px,4vw,46px);letter-spacing:-.035em;line-height:1.05;max-width:16ch;margin-bottom:36px}
-.terms__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px}
-.term{border-top:1px solid var(--line);padding:20px 0 8px}
-.term b{display:block;color:var(--gold);font-size:13px;font-weight:700;margin-bottom:14px}
-.term h3{font-size:22px;letter-spacing:-.02em;line-height:1.2;margin-bottom:10px}
-.term p{color:var(--mute);font-size:15.5px;max-width:34ch}
-.msgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.msgs a,.term .more{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:999px;font-weight:700;font-size:14px;transition:background .25s,border-color .25s,transform .25s var(--ease)}
-.term .more{margin-top:16px;color:var(--gold)}
-.msgs a:hover,.term .more:hover{background:rgba(255,255,255,.06);border-color:rgba(244,241,234,.4);transform:translateY(-2px)}
-.msgs a:active,.term .more:active{transform:scale(.97)}
-
-/* projects */
-html{scrollbar-gutter:stable}
-#order,#end{scroll-margin-top:var(--nav)}
-.card{display:block;position:relative;overflow:hidden;background:#15130f;color:var(--ink)}
-.card img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none;transition:transform .9s var(--ease)}
-.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(7,7,8,.9));pointer-events:none}
-.card__meta{position:absolute;left:0;right:0;bottom:0;padding:22px;z-index:1}
-.card__meta small{display:block;color:var(--gold);font-weight:700;font-size:13px;margin-bottom:6px}
-.card__meta h3{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.03em;line-height:1.1}
-.card__meta p{color:#cfcac0;font-size:14.5px;margin-top:8px;max-width:40ch}
-.card__meta em{display:inline-block;margin-top:14px;font-style:normal;font-weight:700;font-size:14px;border-bottom:1px solid var(--gold);padding-bottom:2px;transition:padding .35s var(--ease)}
-.card:hover em{padding-right:14px}
-.live{position:absolute;top:14px;left:14px;z-index:3;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(7,7,8,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(212,180,131,.5);font-size:12px;font-weight:700;color:var(--ink);pointer-events:none}
-.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
-.mill__info small{display:block;color:var(--gold);font-weight:700;font-size:13px;margin-bottom:6px}
-.works{border-top:1px solid var(--line)}
-.mill__head{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-.mill__head h2{font-size:clamp(28px,4vw,46px);letter-spacing:-.035em;line-height:1.05}
-.mill__head span{color:var(--mute);font-variant-numeric:tabular-nums}
-.mill__info,.exit{display:none}
-
-/* 2D: flat Swiss grid */
-html.mode-2d .works{padding:56px 0 96px}
-html.mode-2d .mill__head{margin-bottom:32px}
-html.mode-2d .mill__head span{display:none}
-html.mode-2d .ring{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
-html.mode-2d .card{height:min(70vh,560px)}
-html.mode-2d .card:hover img{transform:scale(1.05)}
-
-/* 3D: wheel of cards, page is locked while it is on screen */
-html.mode-3d .works{height:calc(100svh - var(--nav));min-height:580px}
-html.mode-3d .mill{perspective:1500px;perspective-origin:50% 30%;position:relative;height:100%;overflow:hidden;touch-action:none;cursor:grab;user-select:none;background:radial-gradient(70% 55% at 50% 38%,rgba(212,180,131,.12),transparent 70%)}
-html.mode-3d .mill.drag{cursor:grabbing}
-html.mode-3d .mill__head{position:absolute;left:max(20px,calc((100% - 1180px)/2));right:max(20px,calc((100% - 1180px)/2));top:24px;z-index:30;pointer-events:none}
-html.mode-3d .ring{transform-style:preserve-3d;--cw:clamp(180px,21vw,280px);position:absolute;left:50%;top:17%;width:0;height:0}
-html.mode-3d .card{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);margin-left:calc(var(--cw)/-2);border-radius:4px;box-shadow:0 24px 48px rgba(0,0,0,.55),0 0 0 1px rgba(244,241,234,.08);will-change:transform,opacity}
-html.mode-3d .card__meta{padding:14px}
-html.mode-3d .card img{transition:none;will-change:transform}
-html.mode-3d .card::before{content:"";position:absolute;inset:0;background:#070708;opacity:var(--dim,0);z-index:2;pointer-events:none}
-html.mode-3d .card{backface-visibility:hidden;box-shadow:0 40px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(244,241,234,.1)}
-html.mode-3d .card__meta small,html.mode-3d .card__meta p,html.mode-3d .card__meta em{display:none}
-html.mode-3d .card__meta h3{font-size:16px}
-html.mode-3d .mill__info{display:block;position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:min(440px,calc(100% - 40px));text-align:center;z-index:30}
-.mill__info h3{font-size:24px;letter-spacing:-.025em;line-height:1.15}
-.mill__info p{color:var(--mute);font-size:14.5px;margin-top:6px}
-.mill__info .go{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 22px;border-radius:999px;background:var(--gold);color:#1c1404;font-weight:800;font-size:14px;transition:transform .25s var(--ease),background .2s}
-.mill__info .go:hover{background:#e6c99a;transform:translateY(-2px)}
-.mill__info .go:active{transform:scale(.97)}
-.mill__info .sw{transition:opacity .3s,transform .4s var(--ease)}
-.mill__info.swap .sw{opacity:0;transform:translateY(8px)}
-html.mode-3d .exit{display:inline-flex;align-items:center;gap:10px;position:absolute;right:max(20px,calc((100% - 1180px)/2));z-index:40;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:rgba(7,7,8,.7);font-weight:700;font-size:13px;backdrop-filter:blur(8px);transition:background .2s,transform .25s var(--ease)}
-html.mode-3d .exit:hover{background:rgba(255,255,255,.1)}
-html.mode-3d .exit:active{transform:scale(.96)}
-html.mode-3d .exit b{font-size:18px;line-height:1}
-html.mode-3d .exit--up{bottom:34px}
-/* reveal */
-.rv{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
-.rv.in{opacity:1;transform:none}
-.foot{padding:28px 0 40px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
-
-@media(max-width:860px){
-  .hero .wrap{grid-template-columns:1fr}
-  .orb{height:320px;order:2}
-  .terms__grid{grid-template-columns:1fr}
-  html.mode-2d .ring{grid-template-columns:1fr}
-  html.mode-2d .card{height:440px}
-  html.mode-3d .ring{--cw:clamp(150px,50vw,230px);top:20%}
-    html.mode-3d .exit span{display:none}
-  html.mode-3d .exit{padding:0 14px}
-}
-@media(prefers-reduced-motion:reduce),(scripting:none){
-  .hero h1 span{animation:none;opacity:1;transform:none}
-  .rv{opacity:1;transform:none;transition:none}
-}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Onest:wght@400;500;600;700&family=Prata&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="home.css" />
 </head>
 <body>
+<div class="grain" aria-hidden="true"></div>
 
 <nav class="pf-switch" aria-label="Навигация по портфолио">
   <div class="pf-switch__inner">
+    <a class="logo" href="index.html" aria-label="Lev, на главную">
+      <span class="logo__name">Lev</span>
+      <svg class="logo__line" viewBox="0 0 80 10" aria-hidden="true"><path d="M2 6.5 C 18 2, 36 9, 78 3.5" fill="none" stroke="#d3122a" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </a>
     <div class="pf-switch__links">
       <a href="index.html" class="is-current" aria-current="page">Все проекты</a>
-      <a href="auto.html">Автосервис</a>
+      <a href="avtopraktik/">Автосервис</a>
       <a href="beauty.html">Салон красоты</a>
       <a href="coffee.html">Кофейня</a>
       <a href="gulchin-nails/index.html">Gulchin_nails</a>
@@ -171,12 +42,23 @@ html.mode-3d .exit--up{bottom:34px}
 </nav>
 
 <header class="hero">
-  <div class="wrap">
-    <div>
-      <h1 id="h1" aria-label="Работы, которые уже принимают гостей"></h1>
-      <p class="rv">Действующая зоогостиница, студия маникюра и три демо: автосервис, салон красоты и кофейня. Переключите 2D и 3D вверху, чтобы увидеть, как меняется подача.</p>
+  <div class="hero__grid">
+    <div class="hero__copy">
+      <p class="kicker">Сайты · Дизайн · 3D</p>
+      <h1>Делаю сайты для бизнеса.<span class="hero__more">С заявками, калькуляторами и 3D.</span></h1>
+      <p class="lede">Действующая зоогостиница «Теремок», студия маникюра и три демо: автосервис, салон красоты и кофейня. Запуск за 2–3 дня.</p>
+      <div class="hero__actions">
+        <a class="btn btn--red" href="#works">Смотреть работы</a>
+        <a class="btn btn--ghost" href="https://t.me/ter_emok" target="_blank" rel="noopener">Написать в Telegram</a>
+      </div>
+      <p class="hero__meta">Иркутск</p>
     </div>
-    <div class="orb" id="orb"><canvas id="orbCanvas" role="img" aria-label="Сфера из светящихся частиц: частицы расходятся от курсора"></canvas></div>
+    <div class="figure" id="figure">
+      <div class="figure__fallback" id="figureFallback">
+        <img src="home-fallback.png" alt="Абстрактная тёмно-красная объёмная фигура" width="800" height="800" />
+      </div>
+      <canvas id="figureCanvas" hidden></canvas>
+    </div>
   </div>
 </header>
 
@@ -206,7 +88,7 @@ html.mode-3d .exit--up{bottom:34px}
         <span class="live">Действующий сайт</span>
         <div class="card__meta"><small>Мой действующий сайт · 2ГИС 5.0</small><h3>Зоогостиница «Теремок»</h3><p>Калькулятор цены, отзывы, запись в мессенджеры. +7 (914) 885-86-05 · г. Иркутск, мкр-н Ершовский, 128</p><em>Открыть сайт</em></div>
       </a>
-      <a class="card" href="auto.html" draggable="false">
+      <a class="card" href="avtopraktik/" draggable="false">
         <img src="images/avtoservice1.jpg" alt="Бокс автосервиса «АвтоПрактик»" width="800" height="1000" decoding="async" draggable="false" />
         <div class="card__meta"><small>Демо · автосервис</small><h3>Автосервис «АвтоПрактик»</h3><p>Калькулятор работ, 3D-шоурум и запись.</p><em>Смотреть страницу</em></div>
       </a>
@@ -223,10 +105,25 @@ html.mode-3d .exit--up{bottom:34px}
         <div class="card__meta"><small>Демо · маникюр</small><h3>Gulchin_nails</h3><p>Студия на Байкальской: прайс, работы и запись в Telegram.</p><em>Смотреть страницу</em></div>
       </a>
     </div>
-    <div class="mill__info" id="info" aria-live="polite"><div class="sw"><small id="iS"></small><h3 id="iT"></h3><p id="iP"></p></div><a class="go" id="iGo" href="https://teremok38.ru" target="_blank" rel="noopener">Открыть</a></div>
-    <button type="button" class="exit exit--up" id="exUp" aria-label="Выйти из карусели вверх, к условиям"><b>↑</b></button>
+    <div class="mill__info" id="info" aria-live="polite">
+      <div class="sw">
+        <small id="iS">Мой действующий сайт · 2ГИС 5.0</small>
+        <h3 id="iT">Зоогостиница «Теремок»</h3>
+        <p id="iP">Калькулятор цены, отзывы, запись в мессенджеры. +7 (914) 885-86-05 · г. Иркутск, мкр-н Ершовский, 128</p>
+      </div>
+      <a class="go" id="iGo" href="https://teremok38.ru" target="_blank" rel="noopener">Открыть сайт</a>
+    </div>
+    <button type="button" class="exit exit--up" id="exUp" aria-label="Выйти из карусели вверх, к условиям"><b>↑</b> <span>К условиям</span></button>
   </div>
 </section>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <span class="logo__name">Lev</span>
+    <span>Иркутск</span>
+    <a href="https://t.me/ter_emok" target="_blank" rel="noopener">Telegram</a>
+  </div>
+</footer>
 
 <dialog id="dlg" aria-labelledby="dt">
   <h2 id="dt">Заказать сайт</h2>
@@ -262,83 +159,20 @@ html.mode-3d .exit--up{bottom:34px}
 <script>
 (function(){
   var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var coarse=matchMedia("(pointer: coarse)").matches;
   var is3d=function(){return document.documentElement.classList.contains("mode-3d")};
 
-  /* order dialog */
   var dlg=document.getElementById("dlg");
   document.getElementById("openOrder").onclick=function(){dlg.showModal()};
   document.getElementById("dlgX").onclick=function(){dlg.close()};
   dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});
 
-  /* headline: word by word */
-  var h1=document.getElementById("h1");
-  "Работы, которые уже принимают гостей".split(" ").forEach(function(w,i){
-    var s=document.createElement("span");s.textContent=w;s.style.setProperty("--i",i);s.setAttribute("aria-hidden","true");
-    h1.appendChild(s);h1.appendChild(document.createTextNode(" "));
-  });
-
-  /* scroll reveal: only the hero lead. The rest of the page is visible immediately. */
-  var rv=document.querySelectorAll(".rv");
-  function showRv(el){el.classList.add("in")}
-  if("IntersectionObserver" in window){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){showRv(e.target);io.unobserve(e.target)}})},{threshold:.15});
-    rv.forEach(function(el){io.observe(el)});
-  }else rv.forEach(showRv);
-  document.querySelectorAll(".hero .rv").forEach(function(el){
-    requestAnimationFrame(function(){showRv(el)});
-  });
-
-  /* particle sphere */
-  (function(){
-    var cv=document.getElementById("orbCanvas"),box=document.getElementById("orb"),ctx=cv.getContext("2d");
-    var N=coarse?240:420,pts=[],W=0,H=0,dpr=Math.min(devicePixelRatio||1,coarse?1.5:2);
-    var ga=Math.PI*(3-Math.sqrt(5));
-    for(var i=0;i<N;i++){
-      var y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),t=ga*i;
-      pts.push({x:Math.cos(t)*r,y:y,z:Math.sin(t)*r,ox:0,oy:0,oz:0,vx:0,vy:0,vz:0,k:.6+Math.random()*.4});
-    }
-    var mx=-1e4,my=-1e4,ang=0,run=false,vis=false,raf=0;
-    function size(){var r=box.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
-    function pos(e){var r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top}
-    cv.addEventListener("pointermove",pos);cv.addEventListener("pointerdown",pos);
-    cv.addEventListener("pointerleave",function(){mx=my=-1e4});
-    cv.addEventListener("pointerup",function(e){if(e.pointerType!=="mouse"){mx=my=-1e4}});
-    function frame(){
-      raf=0;if(!run||!vis||document.hidden||!is3d())return;
-      ctx.clearRect(0,0,W,H);
-      var R=Math.min(W,H)*.36,cx=W/2,cy=H/2,F=3.2,ca=Math.cos(ang),sa=Math.sin(ang),reach=R*.55;
-      ctx.globalCompositeOperation="lighter";
-      for(var i=0;i<N;i++){
-        var p=pts[i],bx=(p.x*ca+p.z*sa)*R,bz=(-p.x*sa+p.z*ca)*R,by=p.y*R;
-        var x=bx+p.ox,y=by+p.oy,z=bz+p.oz,s=F/(F+z/R),sx=cx+x*s,sy=cy+y*s;
-        var dx=sx-mx,dy=sy-my,d=Math.hypot(dx,dy);
-        if(d<reach){var f=Math.pow(1-d/reach,2)*3.4/(d||1);p.vx+=dx*f;p.vy+=dy*f;p.vz+=(Math.random()-.3)*f*12}
-        p.vx+=-p.ox*.045*p.k;p.vy+=-p.oy*.045*p.k;p.vz+=-p.oz*.045*p.k;
-        p.vx*=.9;p.vy*=.9;p.vz*=.9;p.ox+=p.vx;p.oy+=p.vy;p.oz+=p.vz;
-        var a=Math.max(.12,Math.min(1,(1-z/R)*.5+.1)),rad=(1+1.6*s)*(coarse?.9:1);
-        ctx.fillStyle="rgba("+(212+30*a|0)+","+(160+40*a|0)+","+(110+30*a|0)+","+a.toFixed(2)+")";
-        ctx.beginPath();ctx.arc(sx,sy,rad,0,6.283);ctx.fill();
-      }
-      ang+=.0042;raf=requestAnimationFrame(frame);
-    }
-    function kick(){if(!raf&&run&&vis&&is3d())raf=requestAnimationFrame(frame)}
-    if(!reduce){
-      run=true;size();
-      new ResizeObserver(function(){size();kick()}).observe(box);
-      new IntersectionObserver(function(e){vis=e[0].isIntersecting;kick()}).observe(box);
-      document.addEventListener("visibilitychange",kick);
-      document.addEventListener("sitemode",function(){size();kick()});
-    }else{size();vis=true;run=true;frame();}
-  })();
-
-  /* mill: a wheel of cards; in 3D the page is locked here, exit only via arrows */
+  /* mill: a wheel of cards; in 3D the page is locked here, exit only via the arrow */
   (function(){
     var works=document.getElementById("works"),mill=document.getElementById("mill"),ring=document.getElementById("ring"),
         cards=[].slice.call(ring.children),N=cards.length,root=document.documentElement,
         iS=document.getElementById("iS"),iT=document.getElementById("iT"),iP=document.getElementById("iP"),iGo=document.getElementById("iGo"),
         info=document.getElementById("info"),cnt=document.getElementById("cnt"),
-        STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,snapT=0,locked=false,released=false,
+        STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,locked=false,released=false,
         down=false,moved=false,sx=0,st=0,shown=-1,entering=false,lx=0,lt=0,tv=0;
     var navH=function(){return document.querySelector(".pf-switch").offsetHeight};
     function rel(i,p){var d=i-p;return((d+N/2)%N+N)%N-N/2}
@@ -382,7 +216,6 @@ html.mode-3d .exit--up{bottom:34px}
     }
     function go(t){target=t;if(!raf)raf=requestAnimationFrame(loop)}
 
-    /* page lock */
     function lock(){
       if(locked||entering||released||reduce||!is3d())return;
       var from=scrollY,to=works.getBoundingClientRect().top+scrollY-navH(),t0=performance.now(),dur=750;
@@ -423,7 +256,6 @@ html.mode-3d .exit--up{bottom:34px}
       if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();go(Math.round(target)+1)}
     });
 
-    /* drag / touch with a short glide, no snapping; click is suppressed only after a real drag */
     mill.addEventListener("pointerdown",function(e){
       if(!is3d()||e.button>0||e.target.closest(".exit,.go"))return;
       down=true;moved=false;sx=lx=e.clientX;st=target;lt=performance.now();tv=0;
@@ -455,5 +287,13 @@ html.mode-3d .exit--up{bottom:34px}
   })();
 })();
 </script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+<script type="module" src="home3d.js"></script>
 </body>
 </html>
