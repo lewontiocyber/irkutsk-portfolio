@@ -71,13 +71,6 @@ img { display: block; max-width: 100%; }
 }
 .btn--light:hover { background: var(--card); }
 
-.btn--vk {
-  background: #0077FF;
-  color: #fff;
-  box-shadow: 0 10px 24px -10px rgba(0, 119, 255, 0.55);
-}
-.btn--vk:hover { background: #0063D6; box-shadow: 0 14px 30px -10px rgba(0, 119, 255, 0.6); }
-
 .btn--sm { padding: 10px 20px; font-size: 14px; }
 .btn--lg { padding: 17px 30px; font-size: 16px; width: 100%; }
 

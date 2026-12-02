@@ -7,6 +7,11 @@
 <link rel="stylesheet" href="site-mode.css" />
 <title>Автосервис «АвтоПрактик» — Иркутск, ул. Примерная, 12</title>
 <meta name="description" content="Автосервис «АвтоПрактик» в Иркутске: диагностика, ремонт подвески, шиномонтаж, заправка кондиционеров. Честная смета, гарантия 6 месяцев, эвакуатор 24/7." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Автосервис «АвтоПрактик» — Иркутск, ул. Примерная, 12" />
+<meta property="og:description" content="Автосервис «АвтоПрактик» в Иркутске: диагностика, ремонт подвески, шиномонтаж, заправка кондиционеров. Честная смета, гарантия 6 месяцев, эвакуатор 24/7." />
+<meta property="og:image" content="https://lewontiocyber.github.io/irkutsk-portfolio/images/avtoservice1.jpg" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231D63ED'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' font-weight='700' fill='%23ffffff'%3E%D0%90%3C/text%3E%3C/svg%3E" />
 <style>
 /* ============================================================
    АВТОСЕРВИС «АвтоПрактик» — индустриальный дашборд
@@ -166,6 +171,7 @@ body.theme-auto .btn--wa:hover { background: #2563EB; color: #fff; border-color:
   display: flex; align-items: center; justify-content: center;
   font-size: 18px;
 }
+.a-logo .mark svg { width: 18px; height: 18px; display: block; }
 .a-logo span span { color: var(--accent); }
 .a-nav { display: none; gap: 22px; margin-left: auto; }
 .a-nav a {
@@ -289,7 +295,6 @@ body.mode-3d .a-lift { perspective: 1000px; }
 .a-section { padding: 62px 0 0; }
 .a-section__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 30px; flex-wrap: wrap; }
 .a-section__head h3 { font-size: clamp(24px, 4.6vw, 36px); font-weight: 800; text-transform: uppercase; }
-.a-section__head h3::before { content: "// "; color: var(--accent); }
 .a-section__head p { color: var(--soft); font-size: 14.5px; }
 
 .a-brands { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
@@ -345,6 +350,7 @@ body.mode-2d .a-why article:hover { transform: none; }
 }
 .a-service .desc { color: var(--soft); font-size: 14px; }
 .a-service .meta { grid-column: 1; display: flex; gap: 16px; color: var(--soft); font-size: 13px; }
+.a-service .meta svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 5px; }
 .a-service .price {
   grid-row: 1;
   grid-column: 2;
@@ -398,7 +404,8 @@ body.mode-2d .a-why article:hover { transform: none; }
   border-top: 2px solid var(--accent);
   border-right: 2px solid var(--accent);
 }
-.a-why .icon { font-size: 26px; margin-bottom: 12px; }
+.a-why .icon { font-size: 26px; margin-bottom: 12px; line-height: 0; }
+.a-why .icon svg { width: 26px; height: 26px; display: block; }
 .a-why h4 { font-size: 16.5px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
 .a-why p { color: var(--soft); font-size: 14.5px; }
 
@@ -431,6 +438,7 @@ body.mode-2d .a-why article:hover { transform: none; }
 .a-panel h4 { text-transform: uppercase; font-size: 15px; letter-spacing: .1em; color: var(--accent); margin-bottom: 16px; }
 .a-panel .addr { font-size: 19px; font-weight: 700; margin-bottom: 6px; }
 .a-panel .hint { color: var(--soft); font-size: 14.5px; margin-bottom: 18px; }
+.a-panel .hint svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 5px; }
 .a-hours { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .a-hours td { padding: 9px 0; border-bottom: 1px dashed var(--line); color: var(--soft); }
 .a-hours td:last-child { text-align: right; color: var(--ink); font-weight: 600; }
@@ -524,7 +532,7 @@ body.mode-2d .a-why article:hover { transform: none; }
 
 <header class="a-header">
   <div class="wrap a-header__inner">
-    <a class="a-logo" href="#top"><span class="mark">⚙</span><span>Авто<span>Практик</span></span></a>
+    <a class="a-logo" href="#top"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" fill-rule="evenodd" d="M10.1 1.6h3.8l.5 2.4c.6.2 1.2.5 1.7.9l2.2-1.1 1.9 3.3-1.7 1.7c.2.5.3 1.1.3 1.6l2.3.6v3.8l-2.3.6c0 .6-.1 1.1-.3 1.6l1.7 1.7-1.9 3.3-2.2-1.1c-.5.4-1.1.7-1.7.9l-.5 2.4h-3.8l-.5-2.4a6.6 6.6 0 0 1-1.7-.9l-2.2 1.1-1.9-3.3 1.7-1.7a6.4 6.4 0 0 1-.3-1.6l-2.3-.6V9.4l2.3-.6c0-.6.1-1.1.3-1.6L2.8 5.5l1.9-3.3 2.2 1.1c.5-.4 1.1-.7 1.7-.9l.5-2.4zM12 8.6a3.4 3.4 0 1 0 .01 6.8A3.4 3.4 0 0 0 12 8.6z"/></svg></span><span>Авто<span>Практик</span></span></a>
     <nav class="a-nav">
       <a href="#services">Услуги</a>
       <a href="#process">Процесс</a>
@@ -547,11 +555,6 @@ body.mode-2d .a-why article:hover { transform: none; }
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.6-5.9c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 .9-1 2.3s1 2.7 1.2 2.8c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>
           Записаться в WhatsApp
         </a>
-        <a class="btn btn--tg" href="tel:+73952000000" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6c.2-1-.6-1.8-1.6-1.4L2.6 10.2c-1.1.4-1 2 .1 2.3l4.6 1.5 1.8 5.6c.3 1 1.5 1.2 2.2.4l2.6-2.6 4.8 3.5c.9.6 2.1.2 2.3-.8l2.9-15.5zM8.3 13.6l9.2-7.4c.2-.2.5.1.3.3l-8.5 8.1c-.3.3-.5.7-.5 1.1l-.2 2-1.5-3.6c-.1-.3.1-.6.4-.7z"/></svg>
-          Telegram
-        </a>
-        <a class="btn btn--max" href="tel:+73952000000" target="_blank" rel="noopener">MAX</a>
       </div>
       <div class="a-lift" id="aLift" aria-label="Листать фото бокса">
         <img src="images/avtoservice1.jpg" alt="Бокс автосервиса" />
@@ -602,42 +605,42 @@ body.mode-2d .a-why article:hover { transform: none; }
         <div class="a-service" data-tilt data-name="Диагностика" data-price="600">
           <h4>Компьютерная диагностика <span class="tag">Хит</span></h4>
           <p class="desc">Все блоки, расшифровка ошибок, отчет в мессенджер</p>
-          <div class="meta"><span>⏱ 40 мин</span><span>📋 отчет включен</span></div>
+          <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>40 мин</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="1.5"/><path d="M9 4.5h6V3.5h-6zM9 9h6M9 13h6M9 17h4"/></svg>отчет включен</span></div>
           <button type="button" class="a-add">В смету</button>
           <span class="price a-mono">600 ₽</span>
         </div>
         <div class="a-service" data-tilt data-name="Замена масла" data-price="900">
           <h4>Замена масла ДВС</h4>
           <p class="desc">Работа + промывка, масло ваше или со склада</p>
-          <div class="meta"><span>⏱ 1 час</span><span>🔧 фильтр в наличии</span></div>
+          <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>1 час</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.2a3.8 3.8 0 0 0-5.3 5.1L4.2 16.3 7.7 19.8l5-5a3.8 3.8 0 0 0 5.1-5.3L15 12.2l-3.2-3.2z"/></svg>фильтр в наличии</span></div>
           <button type="button" class="a-add">В смету</button>
           <span class="price a-mono">900 ₽</span>
         </div>
         <div class="a-service" data-tilt data-name="Шиномонтаж" data-price="1800">
           <h4>Шиномонтаж R13–R17 <span class="tag">Сезон</span></h4>
           <p class="desc">Комплект: снятие, балансировка, установка</p>
-          <div class="meta"><span>⏱ 45 мин</span><span>🛞 бесплатный осмотр</span></div>
+          <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>45 мин</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.4"/><path d="M12 4v5.2M12 14.8V20M4 12h5.2M14.8 12H20"/></svg>бесплатный осмотр</span></div>
           <button type="button" class="a-add">В смету</button>
           <span class="price a-mono">1 800 ₽</span>
         </div>
         <div class="a-service" data-tilt data-name="Подвеска" data-price="2500">
           <h4>Ремонт подвески</h4>
           <p class="desc">Стойки, рычаги, сайлентблоки — по дефектовке</p>
-          <div class="meta"><span>⏱ от 2 часов</span><span>📷 фото до/после</span></div>
+          <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>от 2 часов</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3"/></svg>фото до/после</span></div>
           <button type="button" class="a-add">В смету</button>
           <span class="price a-mono">от 2 500 ₽</span>
         </div>
         <div class="a-service" data-tilt data-name="Колодки" data-price="1200">
           <h4>Замена тормозных колодок</h4>
           <p class="desc">Ось, притирка, контроль состояния дисков</p>
-          <div class="meta"><span>⏱ 50 мин</span><span>🛡️ гарантия 6 мес.</span></div>
+          <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>50 мин</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 4.2 2.9 7.2 7 9 4.1-1.8 7-4.8 7-9V6z"/></svg>гарантия 6 мес.</span></div>
           <button type="button" class="a-add">В смету</button>
           <span class="price a-mono">1 200 ₽</span>
         </div>
         <div class="a-service" data-tilt data-name="Кондиционер" data-price="2400">
           <h4>Заправка кондиционера</h4>
           <p class="desc">Вакуумирование, фреон, УФ-диагностика утечек</p>
-          <div class="meta"><span>⏱ 1 час</span><span>❄️ проверка давления</span></div>
+          <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>1 час</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M5 7.5l14 9M19 7.5l-14 9"/></svg>проверка давления</span></div>
           <button type="button" class="a-add">В смету</button>
           <span class="price a-mono">2 400 ₽</span>
         </div>
@@ -658,7 +661,7 @@ body.mode-2d .a-why article:hover { transform: none; }
       <div class="a-steps">
         <div class="a-step">
           <span class="a-step__n a-mono">01</span>
-          <div><h4>Заявка</h4><p>Пишете в WhatsApp или Telegram — отвечаем за 15 минут, подбираем время.</p></div>
+          <div><h4>Заявка</h4><p>Пишете в WhatsApp или звоните. Отвечаем за 15 минут и подбираем время.</p></div>
         </div>
         <div class="a-step">
           <span class="a-step__n a-mono">02</span>
@@ -684,17 +687,17 @@ body.mode-2d .a-why article:hover { transform: none; }
       </div>
       <div class="a-why">
         <article data-tilt class="rise">
-          <div class="icon">🧾</div>
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>
           <h4>Смета не растет</h4>
           <p>Цена из заказ-наряда — финальная. Нашли что-то еще? Сначала звоним и согласовываем.</p>
         </article>
         <article data-tilt class="rise">
-          <div class="icon">⚙️</div>
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.1 1.6h3.8l.5 2.4c.6.2 1.2.5 1.7.9l2.2-1.1 1.9 3.3-1.7 1.7c.2.5.3 1.1.3 1.6l2.3.6v3.8l-2.3.6c0 .6-.1 1.1-.3 1.6l1.7 1.7-1.9 3.3-2.2-1.1c-.5.4-1.1.7-1.7.9l-.5 2.4h-3.8l-.5-2.4a6.6 6.6 0 0 1-1.7-.9l-2.2 1.1-1.9-3.3 1.7-1.7a6.4 6.4 0 0 1-.3-1.6l-2.3-.6V9.4l2.3-.6c0-.6.1-1.1.3-1.6L2.8 5.5l1.9-3.3 2.2 1.1c.5-.4 1.1-.7 1.7-.9l.5-2.4zM12 8.6a3.4 3.4 0 1 0 .01 6.8A3.4 3.4 0 0 0 12 8.6z"/></svg></div>
           <h4>Свой склад</h4>
           <p>Расходники и ходовые запчасти в наличии — 8 из 10 ремонтов закрываем в день обращения.</p>
         </article>
         <article data-tilt class="rise">
-          <div class="icon">🛡️</div>
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.2 2.9 7.2 7 9 4.1-1.8 7-4.8 7-9V6z"/></svg></div>
           <h4>Гарантия на бумаге</h4>
           <p>6 месяцев на работы, заказ-наряд с печатью. Случилась проблема — чиним за свой счет.</p>
         </article>
@@ -714,21 +717,20 @@ body.mode-2d .a-why article:hover { transform: none; }
     <div class="wrap">
       <div class="a-contacts__grid">
         <div class="a-panel">
-          <h4>// Адрес и заезд</h4>
+          <h4>Адрес и заезд</h4>
           <p class="addr">г. Иркутск, ул. Примерная, 12</p>
           <p class="hint">Заезд со двора через шлагбаум, 4 поста, зона ожидания с кофе и Wi-Fi.</p>
-          <p class="hint">📞 <strong style="color:var(--ink)">+7 (3952) 00-00-00</strong> · запись и консультации</p>
+          <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4h3l1.4 3.6-2 1.2a12 12 0 0 0 5.8 5.8l1.2-2L21 14v3a2 2 0 0 1-2.2 2A16 16 0 0 1 5 6.2 2 2 0 0 1 7 4z"/></svg><strong style="color:var(--ink)">+7 (3952) 00-00-00</strong> · запись и консультации</p>
           <a class="btn btn--wa" href="https://wa.me/73952000000" target="_blank" rel="noopener">Записаться на сервис</a>
         </div>
         <div class="a-panel">
-          <h4>// Режим работы</h4>
+          <h4>Режим работы</h4>
           <table class="a-hours a-mono">
             <tr><td>Понедельник — пятница</td><td>9:00–21:00</td></tr>
             <tr><td>Суббота</td><td>9:00–21:00</td></tr>
             <tr class="is-today"><td>Воскресенье</td><td>10:00–18:00</td></tr>
             <tr><td>Эвакуатор</td><td>круглосуточно</td></tr>
           </table>
-          <a class="btn btn--tg" href="tel:+73952000000" target="_blank" rel="noopener">Написать в Telegram</a>
         </div>
       </div>
     </div>
