@@ -18,6 +18,12 @@
 <link rel="stylesheet" href="home.css" />
 </head>
 <body>
+<div class="figure" id="figure">
+  <div class="figure__fallback" id="figureFallback">
+    <img src="home-fallback.png" alt="Абстрактная тёмно-красная объёмная фигура" width="800" height="800" />
+  </div>
+  <canvas id="figureCanvas" hidden></canvas>
+</div>
 <div class="grain" aria-hidden="true"></div>
 
 <nav class="pf-switch" aria-label="Навигация по портфолио">
@@ -53,12 +59,7 @@
       </div>
       <p class="hero__meta">Иркутск</p>
     </div>
-    <div class="figure" id="figure">
-      <div class="figure__fallback" id="figureFallback">
-        <img src="home-fallback.png" alt="Абстрактная тёмно-красная объёмная фигура" width="800" height="800" />
-      </div>
-      <canvas id="figureCanvas" hidden></canvas>
-    </div>
+    <div class="hero__stage" aria-hidden="true"></div>
   </div>
 </header>
 
