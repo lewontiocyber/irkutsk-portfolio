@@ -55,7 +55,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=23">
+  <link rel="stylesheet" href="styles.css?v=24">
 
   <script type="importmap">
   {
@@ -71,8 +71,9 @@
   <header class="header" id="header">
     <nav class="header__links" aria-label="Основная навигация">
       <a href="#services">Услуги</a>
-      <a href="#process">Процесс</a>
+      <a href="#works">Работы</a>
       <a href="#reviews">Отзывы</a>
+      <a href="#booking">Запись</a>
       <a href="#contacts">Контакты</a>
     </nav>
     <a class="header__logo" href="#top">АвтоПрактик<span>.</span></a>
@@ -109,8 +110,7 @@
         <span>пн–сб 9:00–21:00, вс 10:00–18:00</span>
         <span>8 (900) 000-00-00</span>
       </div>
-
-    
+      <p class="hero__drag" id="hero-drag">Левая или правая кнопка — повернуть машину</p>
     </div>
   </section>
 
@@ -137,39 +137,64 @@
     <div class="container">
       <p class="kicker">Прайс</p>
       <h2 class="h-giant">Услуги<br>и цены</h2>
-      <ul class="srv">
-        <li class="srv__row">
-          <span class="srv__name">Компьютерная диагностика</span>
-          <span class="srv__note">все блоки, распечатка на руки</span>
-          <span class="srv__price">600 ₽</span>
+      <ul class="srv" id="price-list">
+        <li>
+          <label class="srv__row">
+            <input type="checkbox" name="svc" value="diag" data-price="600" data-name="Компьютерная диагностика">
+            <span class="srv__name">Компьютерная диагностика</span>
+            <span class="srv__note">все блоки, распечатка на руки</span>
+            <span class="srv__price">600 ₽</span>
+          </label>
         </li>
-        <li class="srv__row">
-          <span class="srv__name">Замена масла и фильтров</span>
-          <span class="srv__note">расходники со склада по опту</span>
-          <span class="srv__price">900 ₽</span>
+        <li>
+          <label class="srv__row">
+            <input type="checkbox" name="svc" value="oil" data-price="900" data-name="Замена масла и фильтров">
+            <span class="srv__name">Замена масла и фильтров</span>
+            <span class="srv__note">расходники со склада по опту</span>
+            <span class="srv__price">900 ₽</span>
+          </label>
         </li>
-        <li class="srv__row">
-          <span class="srv__name">Шиномонтаж и балансировка</span>
-          <span class="srv__note">комплект до R17 за 40 минут</span>
-          <span class="srv__price">1 800 ₽</span>
+        <li>
+          <label class="srv__row">
+            <input type="checkbox" name="svc" value="tyres" data-price="1800" data-name="Шиномонтаж и балансировка">
+            <span class="srv__name">Шиномонтаж и балансировка</span>
+            <span class="srv__note">комплект до R17 за 40 минут</span>
+            <span class="srv__price">1 800 ₽</span>
+          </label>
         </li>
-        <li class="srv__row">
-          <span class="srv__name">Ремонт подвески</span>
-          <span class="srv__note">стойки, рычаги, сайлентблоки, ШРУСы</span>
-          <span class="srv__price">от 2 500 ₽</span>
+        <li>
+          <label class="srv__row">
+            <input type="checkbox" name="svc" value="susp" data-price="2500" data-from="1" data-name="Ремонт подвески">
+            <span class="srv__name">Ремонт подвески</span>
+            <span class="srv__note">стойки, рычаги, сайлентблоки, ШРУСы</span>
+            <span class="srv__price">от 2 500 ₽</span>
+          </label>
         </li>
-        <li class="srv__row">
-          <span class="srv__name">Тормозные колодки</span>
-          <span class="srv__note">в наличии на популярные модели</span>
-          <span class="srv__price">1 200 ₽</span>
+        <li>
+          <label class="srv__row">
+            <input type="checkbox" name="svc" value="pads" data-price="1200" data-name="Тормозные колодки">
+            <span class="srv__name">Тормозные колодки</span>
+            <span class="srv__note">в наличии на популярные модели</span>
+            <span class="srv__price">1 200 ₽</span>
+          </label>
         </li>
-        <li class="srv__row">
-          <span class="srv__name">Заправка кондиционера</span>
-          <span class="srv__note">вакуумирование и проверка утечек</span>
-          <span class="srv__price">2 400 ₽</span>
+        <li>
+          <label class="srv__row">
+            <input type="checkbox" name="svc" value="ac" data-price="2400" data-name="Заправка кондиционера">
+            <span class="srv__name">Заправка кондиционера</span>
+            <span class="srv__note">вакуумирование и проверка утечек</span>
+            <span class="srv__price">2 400 ₽</span>
+          </label>
         </li>
       </ul>
-      <p class="services__foot">Сложный ремонт — после бесплатной сметы. Диагностика ходовой — 0 ₽ при ремонте у нас.</p>
+      <div class="estimate" id="estimate" aria-live="polite">
+        <p class="estimate__label">Смета</p>
+        <ul class="estimate__lines" id="estimate-lines"></ul>
+        <p class="estimate__empty" id="estimate-empty">Отметьте услуги — сумма появится здесь.</p>
+        <div class="estimate__sum"><span>Итого</span><b id="estimate-sum">0 ₽</b></div>
+        <a class="hero__link" href="#booking">Записаться с этой сметой ↓</a>
+      </div>
+      <p class="services__foot">Сложный ремонт — после бесплатной сметы. Диагностика ходовой — 0 ₽ при ремонте у нас. Цена «от» — стартовая, точную назовём до работ.</p>
     </div>
   </section>
 
@@ -235,6 +260,42 @@
     </div>
   </section>
 
+  <!-- ============ РАБОТЫ ============ -->
+  <section class="works" id="works">
+    <div class="container">
+      <p class="kicker">Бокс</p>
+      <h2 class="h-giant">Как проходит<br>ремонт</h2>
+      <div class="gallery">
+        <figure>
+          <img src="../images/avtoservice1.jpg" alt="Бокс автосервиса: белый седан и красный кроссовер на подъёмнике" width="1200" height="800" loading="lazy" decoding="async">
+          <figcaption>Бокс и подъёмники</figcaption>
+        </figure>
+        <figure>
+          <img src="../images/avtoserviceworker.jpg" alt="Мастер осматривает подвеску машины на подъёмнике" width="1200" height="800" loading="lazy" decoding="async">
+          <figcaption>Осмотр ходовой</figcaption>
+        </figure>
+        <figure>
+          <img src="../images/engine.jpg" alt="Работа в моторном отсеке: руки в перчатках и инструмент" width="1200" height="800" loading="lazy" decoding="async">
+          <figcaption>Моторный отсек</figcaption>
+        </figure>
+      </div>
+
+      <div class="ba">
+        <div class="ba__head">
+          <h3>До и после</h3>
+          <p>Тормозной диск на Kia: слева износ, справа новый диск и колодки. Потяните ползунок.</p>
+        </div>
+        <div class="compare" id="compare">
+          <img src="works/brakes-after.jpg" alt="Новый тормозной диск и колодки после замены" width="1280" height="720">
+          <img class="compare__before" src="works/brakes-before.jpg" alt="Изношенный тормозной диск до замены" width="1280" height="720">
+          <span class="compare__tag compare__tag--before">До</span>
+          <span class="compare__tag compare__tag--after">После</span>
+          <input type="range" min="0" max="100" value="56" aria-label="Сравнение тормозов до и после замены" id="compare-range">
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ ОТЗЫВЫ ============ -->
   <section class="reviews" id="reviews">
     <div class="container">
@@ -271,6 +332,40 @@
     </div>
   </section>
 
+  <!-- ============ ЗАПИСЬ ============ -->
+  <section class="booking" id="booking">
+    <div class="container booking__grid">
+      <div>
+        <p class="kicker">Запись</p>
+        <h2 class="h-giant">Напишите,<br>когда удобно</h2>
+        <p class="process__sub">Форма откроет WhatsApp или Telegram с готовым текстом: имя, машина и смета уже внутри.</p>
+      </div>
+      <form class="book" id="book">
+        <label>Имя
+          <input name="name" autocomplete="name" placeholder="Как к вам обращаться" required>
+        </label>
+        <label>Телефон
+          <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="8 900 000-00-00" required>
+        </label>
+        <label>Автомобиль
+          <input name="car" placeholder="Kia Rio, 2018" autocomplete="off">
+        </label>
+        <label>Когда удобно
+          <input name="when" placeholder="Завтра после 18:00">
+        </label>
+        <label>Комментарий
+          <textarea name="note" rows="3" placeholder="Стук справа, хочу диагностику"></textarea>
+        </label>
+        <p class="book__estimate" id="book-estimate">Смета пока не выбрана — можно отметить услуги выше.</p>
+        <p class="book__need" id="book-need" hidden>Укажите имя и телефон, чтобы открыть сообщение.</p>
+        <div class="book__actions">
+          <a class="btn" id="book-wa" href="https://wa.me/79000000000?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%B2%20%D0%90%D0%B2%D1%82%D0%BE%D0%9F%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%BA" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn btn--ghost" id="book-tg" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Favtopraktik_irk&amp;text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%B2%20%D0%90%D0%B2%D1%82%D0%BE%D0%9F%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%BA" target="_blank" rel="noopener">Telegram</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
   <!-- ============ КОНТАКТЫ ============ -->
   <section class="contacts" id="contacts">
     <div class="container">
@@ -295,13 +390,13 @@
         <span>© 2026 АвтоПрактик · Иркутск</span>
         <span>Честный ремонт. Точная смета.</span>
       </div>
-      <p class="footer__note">Демо-сайт для портфолио. Контакты вымышленные.</p>
+      <p class="footer__note">Демо-сайт для портфолио. Контакты вымышленные. <a href="v2/">Прежняя 3D-сцена</a></p>
     </div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="main.js?v=23" defer></script>
-  <script type="module" src="scene3d.js?v=31"></script>
+  <script src="main.js?v=24" defer></script>
+  <script type="module" src="scene3d.js?v=32"></script>
 </body>
 </html>

@@ -39,38 +39,6 @@
         );
       });
 
-    // Hero: контент растворяется, гигантское слово уезжает с параллаксом
-    gsap.to("#hero-content", {
-      opacity: 0,
-      y: -110,
-      ease: "none",
-      scrollTrigger: { trigger: ".hero", start: "top top", end: "40% top", scrub: true },
-    });
-    gsap.to("#hero-meta", {
-      opacity: 0,
-      ease: "none",
-      scrollTrigger: { trigger: ".hero", start: "top top", end: "18% top", scrub: true },
-    });
-    gsap.fromTo(
-      "#hero-word",
-      { yPercent: -50, xPercent: -50, opacity: 1 },
-      {
-        yPercent: -78,
-        xPercent: -50,
-        opacity: 0.25,
-        ease: "none",
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "70% bottom", scrub: true },
-      }
-    );
-
-    // Прогресс скролла hero для 3D-камеры
-    ScrollTrigger.create({
-      trigger: ".hero",
-      start: "top top",
-      end: "bottom bottom",
-      scrub: true,
-      onUpdate: (self) => window.dispatchEvent(new CustomEvent("hero-scroll", { detail: self.progress })),
-    });
   }
 
   /* ---------- Счётчики ---------- */
@@ -132,4 +100,124 @@
     go(0);
     restart();
   }
+
+  /* ---------- Смета ---------- */
+  const priceList = document.getElementById("price-list");
+  const estimateLines = document.getElementById("estimate-lines");
+  const estimateEmpty = document.getElementById("estimate-empty");
+  const estimateSum = document.getElementById("estimate-sum");
+  const bookEstimate = document.getElementById("book-estimate");
+
+  const rub = (n) => n.toLocaleString("ru-RU") + " ₽";
+
+  const selectedServices = () => {
+    if (!priceList) return [];
+    return [...priceList.querySelectorAll("input:checked")].map((input) => ({
+      name: input.dataset.name,
+      price: Number(input.dataset.price) || 0,
+      from: input.dataset.from === "1",
+    }));
+  };
+
+  const estimateText = () => {
+    const items = selectedServices();
+    const sum = items.reduce((acc, item) => acc + item.price, 0);
+    const from = items.some((item) => item.from);
+    return { items, sum, label: items.length ? (from ? "от " : "") + rub(sum) : "0 ₽" };
+  };
+
+  const renderEstimate = () => {
+    if (!estimateLines) return;
+    const { items, label } = estimateText();
+    estimateLines.innerHTML = items
+      .map((item) => `<li><span>${item.name}</span><b>${item.from ? "от " : ""}${rub(item.price)}</b></li>`)
+      .join("");
+    if (estimateEmpty) estimateEmpty.hidden = items.length > 0;
+    if (estimateSum) estimateSum.textContent = label;
+    if (bookEstimate) {
+      bookEstimate.textContent = items.length
+        ? "В сообщение попадёт смета: " + items.map((item) => item.name).join(", ") + " — " + label + "."
+        : "Смета пока не выбрана — можно отметить услуги выше.";
+    }
+    syncBookingLinks();
+  };
+
+  if (priceList) priceList.addEventListener("change", renderEstimate);
+
+  /* ---------- До / после ---------- */
+  const compare = document.getElementById("compare");
+  const compareRange = document.getElementById("compare-range");
+  if (compare && compareRange) {
+    const before = compare.querySelector(".compare__before");
+    const sync = () => {
+      const right = 100 - Number(compareRange.value);
+      before.style.clipPath = `inset(0 ${right}% 0 0)`;
+    };
+    compareRange.addEventListener("input", sync);
+    sync();
+  }
+
+  /* ---------- Запись в мессенджер ---------- */
+  const book = document.getElementById("book");
+  const bookWa = document.getElementById("book-wa");
+  const bookTg = document.getElementById("book-tg");
+  const bookNeed = document.getElementById("book-need");
+
+  const bookingMessage = () => {
+    if (!book) return "Здравствуйте! Хочу записаться в АвтоПрактик.";
+    const data = new FormData(book);
+    const pick = (key) => String(data.get(key) || "").trim();
+    const { items, label } = estimateText();
+    const lines = [
+      "Здравствуйте! Хочу записаться в АвтоПрактик.",
+      "Имя: " + (pick("name") || "—"),
+      "Телефон: " + (pick("phone") || "—"),
+      "Авто: " + (pick("car") || "—"),
+      "Когда: " + (pick("when") || "—"),
+      items.length
+        ? "Услуги: " + items.map((item) => item.name + (item.from ? " (от)" : "")).join(", ")
+        : "Услуги: подберём на месте",
+      "Смета: " + label,
+    ];
+    if (pick("note")) lines.push("Комментарий: " + pick("note"));
+    return lines.join("\n");
+  };
+
+  function syncBookingLinks() {
+    if (!bookWa || !bookTg) return;
+    const text = encodeURIComponent(bookingMessage());
+    bookWa.href = "https://wa.me/79000000000?text=" + text;
+    bookTg.href =
+      "https://t.me/share/url?url=" +
+      encodeURIComponent("https://t.me/avtopraktik_irk") +
+      "&text=" +
+      text;
+  }
+
+  const bookingReady = () => {
+    if (!book) return false;
+    return book.name.value.trim().length > 0 && book.phone.value.trim().length > 0;
+  };
+
+  if (book && bookWa && bookTg) {
+    book.addEventListener("input", syncBookingLinks);
+    const guard = (event) => {
+      if (bookingReady()) {
+        if (bookNeed) bookNeed.hidden = true;
+        book.classList.remove("book--need");
+        return;
+      }
+      event.preventDefault();
+      book.classList.add("book--need");
+      if (bookNeed) bookNeed.hidden = false;
+      (book.name.value.trim() ? book.phone : book.name).focus();
+    };
+    bookWa.addEventListener("click", guard);
+    bookTg.addEventListener("click", guard);
+    book.addEventListener("submit", (event) => {
+      event.preventDefault();
+      bookWa.click();
+    });
+  }
+  renderEstimate();
 })();
