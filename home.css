@@ -140,8 +140,11 @@ img { display: block; max-width: 100%; }
 .pf-switch__cta:active { transform: scale(0.98); }
 
 /* hero */
+.hero,
+.terms,
+.works,
+.foot { position: relative; z-index: 2; }
 .hero {
-  position: relative;
   min-height: calc(100svh - var(--nav));
   display: flex;
   align-items: center;
@@ -222,13 +225,25 @@ img { display: block; max-width: 100%; }
 .btn--ghost { border: 1px solid rgba(246, 241, 234, 0.32); color: var(--ink); }
 .btn--ghost:hover { border-color: var(--red); }
 
-.figure { position: relative; width: 100%; aspect-ratio: 1; }
+.hero__stage { width: 100%; aspect-ratio: 1; pointer-events: none; }
+.figure {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: min(42vw, 520px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  transform-origin: 0 0;
+  -webkit-mask-image: radial-gradient(closest-side, #000 64%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 64%, transparent 100%);
+}
 .figure canvas,
 .figure__fallback,
 .figure__fallback img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .figure canvas { display: block; }
 .figure__fallback { display: grid; place-items: center; }
-.figure__fallback img { object-fit: contain; }
+.figure__fallback img { object-fit: contain; transform-origin: 50% 50%; }
 .figure.is-webgl .figure__fallback { display: none; }
 .figure::after {
   content: "";
@@ -239,7 +254,12 @@ img { display: block; max-width: 100%; }
   filter: blur(6px);
   pointer-events: none;
 }
-html.mode-2d .figure { display: none; }
+html.can-grab,
+html.can-grab body { cursor: grab; }
+html.is-grabbing,
+html.is-grabbing body { cursor: grabbing; }
+html.mode-2d .figure,
+html.mode-2d .hero__stage { display: none; }
 html.mode-2d .hero { min-height: 0; padding: clamp(72px, 14vh, 140px) 0 48px; }
 html.mode-2d .hero__grid { display: block; }
 html.mode-2d .hero h1 { font-size: clamp(44px, 7vw, 96px); max-width: 12em; }
@@ -525,7 +545,7 @@ dialog p { color: var(--mute); }
   .lede { margin-top: 14px; }
   .hero__actions { margin-top: 18px; }
   .hero__meta { margin-top: 12px; }
-  .figure { aspect-ratio: auto; height: 248px; order: 2; }
+  .hero__stage { aspect-ratio: auto; height: 200px; }
   .hero h1 { font-size: clamp(32px, 8.8vw, 46px); }
   .terms { padding: 48px 0 56px; }
   .terms__grid { grid-template-columns: 1fr; gap: 22px; }
@@ -539,7 +559,7 @@ dialog p { color: var(--mute); }
 }
 @media (max-width: 860px) and (max-height: 760px) {
   .hero { padding-top: 8px; }
-  .figure { height: 176px; }
+  .hero__stage { height: 168px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
