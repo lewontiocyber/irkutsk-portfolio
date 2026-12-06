@@ -64,11 +64,9 @@ html.mode-2d .winter-scene{display:block}
 .glass b{display:block;font-size:16px}
 .back{position:fixed;top:14px;left:14px;z-index:20;padding:8px 12px;border-radius:999px;background:rgba(20,12,8,.45);color:#fff4e6;border:1px solid rgba(255,255,255,.35);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(10px)}
 .hero--photo{position:relative;isolation:isolate;display:grid;place-items:end center;min-height:100svh;padding:0 0 72px;background:#1a120e;color:#fff4e6;overflow:hidden}
-.hero--photo .hero__photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
-#snow{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
-#steam{position:absolute;left:42%;top:36%;width:240px;height:250px;z-index:2;pointer-events:none}
-.hero--photo .hero__photo{z-index:0}
-.hero--photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,10,7,.22) 0%,rgba(18,10,7,.28) 42%,rgba(18,10,7,.72) 100%)}
+.hero--photo .hero__photo{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.hero--photo .hero__still{display:none}
+.hero--photo::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(18,10,7,.22) 0%,rgba(18,10,7,.28) 42%,rgba(18,10,7,.72) 100%)}
 .hero--photo .hero__copy{text-shadow:0 1px 2px rgba(12,6,3,.55),0 10px 28px rgba(12,6,3,.45)}
 .hero--photo .btn:active{transform:scale(.97)}
 .hero--photo .hero__copy{position:relative;z-index:3;width:min(820px,calc(100% - 36px));text-align:center}
@@ -263,6 +261,8 @@ html.mode-2d .brew-link{display:none}
   .hero h1 span,.hero__ph img{animation:none;opacity:1;transform:none}
   .rv{opacity:1;transform:none;transition:none}
   .mask{clip-path:none;transition:none}
+  .hero--photo video{display:none}
+  .hero--photo .hero__still{display:block}
 }
 </style>
 </head>
@@ -272,9 +272,11 @@ html.mode-2d .brew-link{display:none}
 
 <main id="top">
   <section class="hero hero--photo">
-    <img class="hero__photo" src="images/winter-coffee.webp" alt="Капучино на деревянном подоконнике, за окном снежный двор и тёплый свет" width="1600" height="1066" />
-    <canvas id="snow" aria-hidden="true"></canvas>
-    <canvas id="steam" aria-hidden="true"></canvas>
+    <img class="hero__photo hero__still" src="images/winter-coffee.webp" alt="Капучино на деревянном подоконнике, за окном снежный двор и тёплый свет" width="1600" height="1066" />
+    <video class="hero__photo" autoplay muted loop playsinline preload="auto" poster="images/winter-coffee.webp" width="1080" height="720">
+      <source src="images/coffee-hero.mp4" type="video/mp4" />
+      <img src="images/winter-coffee.webp" alt="Капучино на деревянном подоконнике, за окном снежный двор и тёплый свет" />
+    </video>
     <div class="hero__copy">
       <p class="mark">Тёплый край</p>
       <p class="hero__season">Зима в «Тёплом крае»</p>
@@ -476,173 +478,6 @@ html.mode-2d .brew-link{display:none}
     this.textContent=cnt>=8?"Начать заново":"Поставить отметку";
   };
 
-})();
-</script>
-<script>
-(function () {
-  var canvas = document.getElementById("snow");
-  var hero = canvas && canvas.parentElement;
-  if (!canvas || !hero) return;
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var ctx = canvas.getContext("2d");
-  var flakes = [];
-  var width = 0, height = 0, drift = 0, snowPoly = [];
-  var photo = hero.querySelector(".hero__photo");
-  /* Window glass in the source photo, excluding the sill, the plant and the cup. */
-  var windowShape = [[0.30,0],[1,0],[1,0.64],[0.74,0.55],[0.66,0.42],[0.32,0.42],[0.30,0.02]];
-  function mapPoint(ix, iy, cw, ch, nw, nh) {
-    var scale = Math.max(cw / nw, ch / nh);
-    return [
-      cw * 0.5 + (ix - nw * 0.5) * scale,
-      ch * 0.62 + (iy - nh * 0.62) * scale
-    ];
-  }
-  function clipSnow() {
-    var nw = (photo && photo.naturalWidth) || 960;
-    var nh = (photo && photo.naturalHeight) || 640;
-    snowPoly = windowShape.map(function (p) {
-      return mapPoint(p[0] * nw, p[1] * nh, width, height, nw, nh);
-    });
-    canvas.style.clipPath = "polygon(" + snowPoly.map(function (pt) {
-      return (pt[0] / width * 100).toFixed(2) + "% " + (pt[1] / height * 100).toFixed(2) + "%";
-    }).join(",") + ")";
-  }
-  function inWindow(x, y) {
-    var inside = false;
-    for (var i = 0, j = snowPoly.length - 1; i < snowPoly.length; j = i++) {
-      var xi = snowPoly[i][0], yi = snowPoly[i][1];
-      var xj = snowPoly[j][0], yj = snowPoly[j][1];
-      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1) + xi)) inside = !inside;
-    }
-    return inside;
-  }
-  function placeFlake(f, atTop) {
-    var tries = 0;
-    do {
-      f.x = Math.random() * width;
-      f.y = atTop ? -Math.random() * 24 : Math.random() * height;
-      tries++;
-    } while (!inWindow(f.x, Math.max(0, f.y)) && tries < 30);
-  }
-  function build() {
-    var mobile = width < 700;
-    var count = mobile ? 130 : 170;
-    flakes = [];
-    for (var i = 0; i < count; i++) {
-      var layer = i % 3;
-      var flake = {
-        x: 0, y: 0,
-        r: layer === 0 ? 1.1 : layer === 1 ? 1.65 : 2.5,
-        s: (0.45 + layer * 0.7) * (mobile ? 0.85 : 1),
-        amp: 0.55 + layer * 0.45,
-        phase: Math.random() * Math.PI * 2,
-        layer: layer,
-        a: layer === 0 ? 0.74 : layer === 1 ? 0.88 : 1
-      };
-      placeFlake(flake, false);
-      flakes.push(flake);
-    }
-  }
-  function size() {
-    var rect = hero.getBoundingClientRect();
-    width = Math.max(1, rect.width);
-    height = Math.max(1, rect.height);
-    var dpr = Math.min(devicePixelRatio || 1, mobileCap());
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    clipSnow();
-    build();
-  }
-  function mobileCap() { return width < 700 ? 1 : 2; }
-  function frame() {
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = "#fff";
-    for (var layer = 0; layer < 3; layer++) {
-      ctx.filter = layer === 0 ? "blur(1.6px)" : "none";
-      for (var i = 0; i < flakes.length; i++) {
-        var f = flakes[i];
-        if (f.layer !== layer) continue;
-        f.y += f.s;
-        f.x += Math.sin(f.y * 0.018 + f.phase) * f.amp + drift * (0.35 + f.layer * 0.25);
-        if (f.y > height + 8 || f.x < -16 || f.x > width + 16) placeFlake(f, true);
-        ctx.globalAlpha = f.a;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.filter = "none";
-    ctx.globalAlpha = 1;
-    if (!reduce) requestAnimationFrame(frame);
-  }
-  hero.addEventListener("pointermove", function (event) {
-    var rect = hero.getBoundingClientRect();
-    drift = ((event.clientX - rect.left) / rect.width - 0.5) * 2.2;
-  });
-  addEventListener("resize", size);
-  size();
-  if (reduce) frame();
-  else requestAnimationFrame(frame);
-
-  var steam = document.getElementById("steam");
-  if (!steam || reduce) return;
-  var sctx = steam.getContext("2d");
-  var sw = 0, sh = 0;
-  function placeSteam() {
-    var nw = (photo && photo.naturalWidth) || 960;
-    var nh = (photo && photo.naturalHeight) || 640;
-    var rect = hero.getBoundingClientRect();
-    var cw = rect.width, ch = rect.height;
-    if (!cw || !ch) return;
-    var mobile = cw < 700;
-    sw = mobile ? 190 : 240;
-    sh = mobile ? 210 : 250;
-    steam.style.width = sw + "px";
-    steam.style.height = sh + "px";
-    var rim = mapPoint(0.51 * nw, 0.41 * nh, cw, ch, nw, nh);
-    steam.style.left = (rim[0] - sw * 0.5) + "px";
-    steam.style.top = (rim[1] - sh + 6) + "px";
-    var dpr = Math.min(devicePixelRatio || 1, 2);
-    steam.width = Math.round(sw * dpr);
-    steam.height = Math.round(sh * dpr);
-    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  function puff(x, y, radius, alpha) {
-    if (alpha < 0.02 || y < -radius || y > sh + radius) return;
-    var g = sctx.createRadialGradient(x, y, 0, x, y, radius);
-    g.addColorStop(0, "rgba(255,255,255," + alpha.toFixed(3) + ")");
-    g.addColorStop(0.5, "rgba(255,252,248," + (alpha * 0.55).toFixed(3) + ")");
-    g.addColorStop(1, "rgba(255,255,255,0)");
-    sctx.fillStyle = g;
-    sctx.beginPath();
-    sctx.arc(x, y, radius, 0, Math.PI * 2);
-    sctx.fill();
-  }
-  function steamFrame(now) {
-    sctx.clearRect(0, 0, sw, sh);
-    sctx.filter = "blur(2.5px)";
-    var t = now * 0.001;
-    for (var i = 0; i < 4; i++) {
-      var life = (t * 0.18 + i * 0.25) % 1;
-      var rise = 170 + (i % 2) * 60;
-      var head = 18 + life * rise;
-      var baseX = sw * (0.38 + i * 0.08);
-      for (var s = 0; s < 7; s++) {
-        var along = head - s * 26;
-        if (along < 4) continue;
-        var sway = Math.sin(t * 1.15 + i * 1.4 + along * 0.03) * (6 + along * 0.11);
-        var fade = Math.sin(Math.min(1, along / rise) * Math.PI) * (1 - s / 8);
-        puff(baseX + sway, (sh - 4) - along, 9 + s * 3.2 + along * 0.035, fade * (0.3 + (i % 2) * 0.12));
-      }
-    }
-    sctx.filter = "none";
-    requestAnimationFrame(steamFrame);
-  }
-  placeSteam();
-  if (photo && !photo.complete) photo.addEventListener("load", function () { size(); placeSteam(); });
-  addEventListener("resize", placeSteam);
-  requestAnimationFrame(steamFrame);
 })();
 </script>
 </body>
