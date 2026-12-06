@@ -7,9 +7,9 @@
   --red-hot: #ff3148;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --nav: 68px;
-  --serif: Unbounded, Manrope, sans-serif;
-  --sans: Manrope, "Helvetica Neue", Arial, sans-serif;
-  --script: Unbounded, Manrope, sans-serif;
+  --serif: "Sofia Sans Extra Condensed", "Sofia Sans", Arial, sans-serif;
+  --sans: "Sofia Sans", "Helvetica Neue", Arial, sans-serif;
+  --script: "Sofia Sans Extra Condensed", "Sofia Sans", Arial, sans-serif;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -66,13 +66,14 @@ img { display: block; max-width: 100%; }
 .logo { grid-area: logo; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
 .logo__name {
   font-family: var(--script);
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 1;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 0.85;
   color: var(--ink);
-  letter-spacing: -0.04em;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
-.logo__line { width: 36px; height: 8px; margin-top: 4px; display: block; }
+.logo__rule { display: block; width: 28px; height: 2px; margin-top: 7px; background: var(--red); }
 .pf-switch__links {
   grid-area: links;
   display: flex;
@@ -97,7 +98,7 @@ img { display: block; max-width: 100%; }
   display: inline-flex;
   flex-shrink: 0;
   padding: 3px;
-  border-radius: 999px;
+  border-radius:0;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -107,7 +108,7 @@ img { display: block; max-width: 100%; }
   letter-spacing: 0.08em;
   line-height: 1;
   padding: 8px 11px;
-  border-radius: 999px;
+  border-radius:0;
   color: #c8c0ba;
 }
 .mode-switch button[aria-pressed="true"] { background: var(--red); color: #fff; }
@@ -120,7 +121,7 @@ img { display: block; max-width: 100%; }
   font-size: 13.5px;
   line-height: 1;
   padding: 11px 16px;
-  border-radius: 10px;
+  border-radius:0;
   white-space: nowrap;
 }
 .pf-switch__cta:hover { background: var(--red-hot); }
@@ -142,7 +143,9 @@ img { display: block; max-width: 100%; }
   width: min(1180px, calc(100% - 40px));
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(260px, 0.9fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
 }
 .hero::before {
   content: "";
@@ -169,13 +172,16 @@ img { display: block; max-width: 100%; }
   text-transform: uppercase;
 }
 .kicker::before { content: ""; width: 28px; height: 1px; background: var(--red); flex: none; }
+.hero__stage { position: relative; height: min(62vh, 560px); min-height: 320px; }
+.hero__stage canvas { width: 100%; height: 100%; display: block; }
+html.mode-2d .hero__stage { display: none; }
 .hero h1 {
   font-family: var(--serif);
-  font-weight: 500;
-  font-size: clamp(40px, 5.5vw, 76px);
-  line-height: 1.08;
-  letter-spacing: -0.04em;
-  max-width: 11em;
+  font-weight: 600;
+  font-size: clamp(52px, 6.6vw, 104px);
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+  max-width: 9em;
   text-wrap: balance;
 }
 .hero h1 em {
@@ -197,7 +203,7 @@ img { display: block; max-width: 100%; }
   justify-content: center;
   min-height: 48px;
   padding: 0 20px;
-  border-radius: 10px;
+  border-radius:0;
   font-size: 15px;
   font-weight: 600;
   transition: background 0.2s, border-color 0.2s, color 0.2s;
@@ -223,15 +229,16 @@ img { display: block; max-width: 100%; }
   overflow: hidden;
 }
 .signature[data-motion] .hero { width:100%; min-height:100%; }
-.signature__pin canvas {
+.signature__pin canvas#figureCanvas {
   position:absolute; inset:0; z-index:1; width:100%; height:100%; opacity:0;
   pointer-events:none; visibility:hidden;
 }
-.signature[data-motion] canvas { visibility:visible; }
+.hero__stage canvas { position:relative; inset:auto; opacity:1; visibility:visible; z-index:2; pointer-events:none; }
+.signature[data-motion] canvas#figureCanvas { visibility:visible; }
 .hero__copy { text-shadow:0 2px 18px #100a10; }
 html.mode-2d .hero { min-height: 0; padding: clamp(72px, 14vh, 140px) 0 48px; }
 html.mode-2d .hero__grid { display: block; }
-html.mode-2d .hero h1 { font-size: clamp(40px, 6vw, 72px); max-width: 12em; }
+html.mode-2d .hero h1 { font-size: clamp(48px, 8vw, 96px); max-width: 10em; }
 
 /* terms */
 .terms { padding: 72px 0 88px; border-top: 1px solid var(--line); }
@@ -276,7 +283,7 @@ dialog h2 {
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius:0;
   font-weight: 600;
   font-size: 14px;
 }
@@ -330,7 +337,7 @@ dialog h2 {
   align-items: center;
   gap: 8px;
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius:0;
   background: rgba(11, 11, 13, 0.72);
   border: 1px solid rgba(211, 18, 42, 0.65);
   font-size: 12px;
@@ -401,7 +408,7 @@ html.mode-3d .card {
   width: var(--cw);
   height: calc(var(--cw) * 1.4);
   margin-left: calc(var(--cw) / -2);
-  border-radius: 16px;
+  border-radius:0;
   box-shadow: 0 30px 50px -24px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
   will-change: transform, opacity;
   backface-visibility: hidden;
@@ -439,7 +446,7 @@ html.mode-3d .mill__info {
   min-height: 44px;
   margin-top: 14px;
   padding: 0 22px;
-  border-radius: 10px;
+  border-radius:0;
   background: var(--red);
   color: #fff;
   font-weight: 700;
@@ -456,7 +463,7 @@ html.mode-3d .exit {
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius:0;
   background: rgba(11, 11, 13, 0.72);
   font-weight: 700;
   font-size: 13px;
@@ -471,7 +478,7 @@ dialog {
   width: min(440px, calc(100% - 32px));
   padding: 28px;
   border: 1px solid rgba(211, 18, 42, 0.4);
-  border-radius: 16px;
+  border-radius:0;
   background: #141012;
   color: var(--ink);
 }
@@ -479,7 +486,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 dialog h2 { font-size: 28px; line-height: 1.1; margin-bottom: 8px; }
 dialog p { color: var(--mute); }
 .dlg__label { display:block; margin-top:20px; font-size:14px; font-weight:700; }
-.dlg__brief { display:block; width:100%; margin-top:8px; padding:12px; resize:vertical; border:1px solid var(--line); border-radius:3px; background:#0c090a; color:var(--ink); font:inherit; }
+.dlg__brief { display:block; width:100%; margin-top:8px; padding:12px; resize:vertical; border:1px solid var(--line); border-radius:0; background:#0c090a; color:var(--ink); font:inherit; }
 .dlg__actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; margin-top:16px; }
 .dlg__status:not(:empty) { margin-top:12px; font-size:14px; }
 .dlg__x {
@@ -495,7 +502,7 @@ dialog p { color: var(--mute); }
 
 .foot { padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--mute); font-size: 14px; }
 .foot__inner { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
-.foot .logo__name { font-size: 20px; color: var(--ink); }
+.foot .logo__name { font-size: 26px; color: var(--ink); }
 .foot a { border-bottom: 1px solid rgba(211, 18, 42, 0.8); padding-bottom: 1px; }
 .foot a:hover { color: #fff; }
 .foot a.foot__back { margin-inline-start:auto; min-height:44px; display:inline-flex; align-items:center; gap:8px; border-bottom:0; }
@@ -518,11 +525,12 @@ dialog p { color: var(--mute); }
   :root { --nav: 136px; }
   .hero { padding: 38px 0 96px; }
   .hero__grid { grid-template-columns: 1fr; }
+  .hero__stage { height: 280px; min-height: 0; }
   .lede { margin-top: 14px; }
   .hero__actions { margin-top: 18px; }
   .signature[data-motion] { height: calc(var(--pin-height) + 190svh); }
   .signature[data-motion] .hero { align-items:flex-start; padding-block:clamp(28px,6svh,64px) 118px; }
-  .hero h1 { font-size: clamp(34px, 9.2vw, 48px); line-height: 1.12; }
+  .hero h1 { font-size: clamp(46px, 14vw, 68px); line-height: 0.9; }
   .terms { padding: 48px 0 56px; }
   .pf-switch__links { flex-wrap: wrap; overflow: visible; row-gap: 0; }
   .pf-switch__links a { font-size: 12.5px; padding: 8px 8px; }
@@ -532,7 +540,7 @@ dialog p { color: var(--mute); }
   html.mode-3d .ring { --cw: clamp(150px, 50vw, 230px); top: 20%; }
   html.mode-3d .exit span { display: none; }
   html.mode-3d .exit { padding: 0 14px; }
-  .logo__name { font-size: 20px; }
+  .logo__name { font-size: 26px; }
   .pf-switch a { font-size: 12.5px; padding: 8px 8px; }
 }
 @media (prefers-reduced-motion: reduce) {

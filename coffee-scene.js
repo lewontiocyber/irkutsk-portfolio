@@ -159,7 +159,7 @@
 
   function build(T, RoomEnvironment, panorama) {
     const renderer = new T.WebGLRenderer({ canvas, antialias:false, alpha:true, powerPreference:"high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0, 0);
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
@@ -265,33 +265,46 @@
       return mesh(new T.TorusGeometry(radius, width, 10, 52), appearance, x, y, z, parent);
     }
 
-    const wall = texture(512, 512, ctx => {
-      const wash = ctx.createLinearGradient(0, 0, 0, 512);
-      wash.addColorStop(0, "#efe0d2");
-      wash.addColorStop(0.55, "#e4cbb8");
-      wash.addColorStop(1, "#c9a892");
-      ctx.fillStyle = wash;
-      ctx.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 1400; i++) {
-        ctx.fillStyle = i % 3 ? "rgba(90,52,36,.05)" : "rgba(255,244,232,.08)";
-        ctx.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 4, 1);
+    const wall = texture(1024, 1024, ctx => {
+      ctx.fillStyle = "#ead8c8";
+      ctx.fillRect(0, 0, 1024, 1024);
+      for (let i = 0; i < 46; i++) {
+        const x = Math.random() * 1024, y = Math.random() * 1024, r = 80 + Math.random() * 220;
+        const patch = ctx.createRadialGradient(x, y, 0, x, y, r);
+        patch.addColorStop(0, i % 2 ? "rgba(255,244,232,.45)" : "rgba(150,96,68,.28)");
+        patch.addColorStop(1, "rgba(234,216,200,0)");
+        ctx.fillStyle = patch;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
       }
+      ctx.globalAlpha = 0.18;
+      for (let x = 0; x < 1024; x += 7) {
+        ctx.strokeStyle = x % 2 ? "#fff6ee" : "#8d5b40";
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.bezierCurveTo(x + 8, 300, x - 10, 700, x + 4, 1024);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
     });
     wall.wrapS = wall.wrapT = T.RepeatWrapping;
-    wall.repeat.set(1.4, 1.1);
-    const tile = flat({ color:0xf3e6d8, map:wall });
+    wall.anisotropy = 4;
+    const tile = material({ color:0xfff6ee, map:wall, roughness:0.86, metalness:0.02 });
     const backdrop = mesh(new T.PlaneGeometry(24, 8), tile, 0, 2.6, -2.35);
     backdrop.receiveShadow = true;
     const leftWall = mesh(new T.PlaneGeometry(11, 8), tile, -6.0, 2.6, 3.15);
     leftWall.rotation.y = Math.PI / 2;
     leftWall.receiveShadow = true;
-    const floorMaterial = flat({ color:0xa87558, map:woodTexture() });
+    const floorMaterial = material({ color:0x8a5a3c, roughness:0.48, metalness:0.06, map:woodTexture() });
     const floor = mesh(new T.PlaneGeometry(25, 16), floorMaterial, 0, -1.42, 4);
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     const windowFrame = material({color:0x493027,map:woodTexture(),roughness:.48});
+    const wainscot = material({ color:0x4e3024, map:woodTexture(), roughness:0.5, metalness:0.12 });
+    mesh(new T.BoxGeometry(18, 1.45, 0.08), wainscot, 0, 0.05, -2.22);
+    mesh(new T.BoxGeometry(0.08, 1.45, 10), wainscot, -5.7, 0.05, 1.2);
+    mesh(new T.BoxGeometry(18, 0.045, 0.12), brass, 0, 0.8, -2.16);
     const outside = new T.Group();
-    outside.position.set(-2.01,3.24,-2.323);
+    outside.position.set(-1.55, 2.85, -1.72);
     scene.add(outside);
     const viewWidth=6.62, viewHeight=3.52;
     const winterMap = panorama ? new T.Texture(panorama) : texture(384,196,ctx=>{
@@ -306,14 +319,19 @@
         ctx.fillStyle="#c6a579";ctx.fillRect(x+11,y+20,7,9);
       }
     });
-    if(panorama){
-      winterMap.colorSpace=T.SRGBColorSpace;
-      winterMap.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-      winterMap.repeat.y=Math.min(1,viewHeight*panorama.naturalWidth/(viewWidth*panorama.naturalHeight));
-      winterMap.offset.y=(1-winterMap.repeat.y)*.25;
-      winterMap.needsUpdate=true;
+    if (panorama) {
+      const bright = document.createElement("canvas");
+      bright.width = panorama.naturalWidth;
+      bright.height = panorama.naturalHeight;
+      const paint = bright.getContext("2d");
+      paint.filter = "brightness(1.45) contrast(1.12) saturate(1.15)";
+      paint.drawImage(panorama, 0, 0);
+      winterMap.image = bright;
+      winterMap.colorSpace = T.SRGBColorSpace;
+      winterMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     }
-    const windowPaint = new T.MeshBasicMaterial({ map:winterMap,color:0xe6edf7,toneMapped:false });
+    winterMap.needsUpdate = true;
+    const windowPaint = new T.MeshBasicMaterial({ map:winterMap, color:0xffffff, toneMapped:false });
     mesh(new T.PlaneGeometry(viewWidth,viewHeight),windowPaint,0,0,0,outside);
     for (const sign of [-1,1]) {
       mesh(rounded(viewWidth+.23,.113,.11,.015),windowFrame,0,sign*viewHeight*.5,.087,outside);
@@ -324,7 +342,7 @@
     }
     mesh(rounded(viewWidth+.30,.071,.32,.022),walnut,0,-viewHeight*.5-.045,.149,outside);
     const glass = new T.MeshStandardMaterial({
-      color:0xd5e4f2,metalness:.15,roughness:.18,transparent:true,opacity:.08,depthWrite:false
+      color:0xd5e4f2,metalness:0,roughness:0,transparent:true,opacity:0.04,depthWrite:false
     });
     mesh(new T.PlaneGeometry(viewWidth-.12,viewHeight-.13),glass,0,0,.068,outside);
     const windowLight = new T.DirectionalLight(0xe4eeff, 0.35);
@@ -680,13 +698,7 @@
       target.set(.05 + .41 * serve, 1.45 - .39 * close - .35 * serve, .10 + .75 * serve);
       camera.position.copy(position);
       camera.lookAt(target);
-      const frameStart = performance.now();
       renderer.render(scene, camera);
-      const frameCost = performance.now() - frameStart;
-      if (frameCost > 18 && renderer.getPixelRatio() > 0.75) {
-        renderer.setPixelRatio(Math.max(0.75, renderer.getPixelRatio() - 0.15));
-        renderer.setSize(width, height, false);
-      }
     }
 
     return { resize, render };

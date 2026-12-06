@@ -6,7 +6,7 @@
 <script>try{document.documentElement.classList.add(localStorage.getItem("siteMode")==="2d"?"mode-2d":"mode-3d");}catch(e){document.documentElement.classList.add("mode-3d");}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,650;1,7..72,560&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@500;600;700&family=Sofia+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="site-mode.css" />
 <title>Студия красоты «Люмьер» — Иркутск, ул. Примерная, 12</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FAF7F4'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' fill='%23b08958'%3EL%3C/text%3E%3C/svg%3E" />
@@ -18,7 +18,7 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
-  font-family: Manrope, "Segoe UI", sans-serif;
+  font-family: "Sofia Sans", "Segoe UI", sans-serif;
   line-height: 1.6;
 }
 a { text-decoration: none; color: inherit; }
@@ -32,7 +32,7 @@ section { scroll-margin-top: 132px; }
   justify-content: center;
   gap: 9px;
   padding: 15px 26px;
-  border-radius: 999px;
+  border-radius:0;
   font-size: 16px;
   font-weight: 700;
   transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
@@ -56,7 +56,7 @@ body.theme-beauty {
   background: var(--bg);
   color: var(--ink);
 }
-h2, h3, .b-serif { font-family: Literata, Georgia, serif; letter-spacing: -0.02em; }
+h2, h3, .b-serif { font-family: "Sofia Sans Extra Condensed", "Sofia Sans", sans-serif; letter-spacing: -0.02em; }
 
 /* ---------- Шапка ---------- */
 .b-header {
@@ -69,7 +69,7 @@ h2, h3, .b-serif { font-family: Literata, Georgia, serif; letter-spacing: -0.02e
 }
 .b-header__inner { display: flex; align-items: center; gap: 24px; padding: 13px 0; }
 .b-logo {
-  font-family: Literata, Georgia, serif;
+  font-family: "Sofia Sans Extra Condensed", "Sofia Sans", sans-serif;
   font-style: italic;
   font-size: 28px;
   font-weight: 560;
@@ -80,7 +80,7 @@ h2, h3, .b-serif { font-family: Literata, Georgia, serif; letter-spacing: -0.02e
 .b-logo span { color: var(--accent); }
 .b-logo small {
   display: block;
-  font-family: Manrope, sans-serif;
+  font-family: "Sofia Sans", sans-serif;
   font-style: normal;
   font-size: 10.5px;
   letter-spacing: .28em;
@@ -136,7 +136,7 @@ h2, h3, .b-serif { font-family: Literata, Georgia, serif; letter-spacing: -0.02e
   margin-bottom: 18px;
 }
 .b-hero h1 {
-  font-family: Literata, Georgia, serif;
+  font-family: "Sofia Sans Extra Condensed", "Sofia Sans", sans-serif;
   font-size: clamp(42px, 6.4vw, 84px);
   font-weight: 560;
   line-height: 1.02;
@@ -156,7 +156,7 @@ h2, h3, .b-serif { font-family: Literata, Georgia, serif; letter-spacing: -0.02e
 .b-book {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius:0;
   padding: 30px 26px;
   box-shadow: 0 30px 60px -35px rgba(150,71,95,.45);
   position: relative;
@@ -175,7 +175,7 @@ h2, h3, .b-serif { font-family: Literata, Georgia, serif; letter-spacing: -0.02e
   font-size: 13.5px;
   font-weight: 600;
   padding: 7px 14px;
-  border-radius: 999px;
+  border-radius:0;
   border: 1px solid var(--line);
   color: var(--accent-ink);
   background: var(--bg);
@@ -185,7 +185,7 @@ h2, h3, .b-serif { font-family: Literata, Georgia, serif; letter-spacing: -0.02e
   border: 1px solid var(--line);
   background: #fff;
   color: var(--ink);
-  border-radius: 999px;
+  border-radius:0;
   padding: 8px 12px;
   font: inherit;
   font-size: 14px;
@@ -203,7 +203,7 @@ h2, h3, .b-serif { font-family: Literata, Georgia, serif; letter-spacing: -0.02e
   gap: 12px;
   margin-top: 28px;
 }
-.b-gallery figure { margin: 0; border-radius: 18px; overflow: hidden; background: #fff; }
+.b-gallery figure { margin: 0; border-radius:0; overflow: hidden; background: #fff; }
 .b-gallery img { width: 100%; height: 240px; object-fit: cover; display: block; }
 .b-gallery figcaption { padding: 10px 12px; font-size: 13px; color: var(--soft); }
 @media (max-width: 760px) {
@@ -223,7 +223,7 @@ body.mode-3d .deck__card {
   cursor: pointer;
   transition: transform .8s cubic-bezier(.2,.75,.2,1), width .8s cubic-bezier(.2,.75,.2,1), height .8s cubic-bezier(.2,.75,.2,1), left .8s cubic-bezier(.2,.75,.2,1), top .8s cubic-bezier(.2,.75,.2,1);
 }
-body.mode-3d .deck__card img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius:4px;box-shadow: 0 18px 30px rgba(40,24,20,.18), 0 40px 60px rgba(40,24,20,.16); }
+body.mode-3d .deck__card img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius:0;box-shadow: 0 18px 30px rgba(40,24,20,.18), 0 40px 60px rgba(40,24,20,.16); }
 body.mode-3d .deck__card.is-front img { outline:4px solid var(--shade,#fdf5ec); }
 body.mode-3d .deck__card.is-back { z-index: 1; transform: rotate(-12deg); }
 body.mode-3d .deck__card.is-front {
@@ -252,7 +252,7 @@ body.mode-3d .deck__card.is-front {
   gap: 42px;
   width: max-content;
   animation: b-scroll 26s linear infinite;
-  font-family: Literata, Georgia, serif;
+  font-family: "Sofia Sans Extra Condensed", "Sofia Sans", sans-serif;
   font-style: italic;
   font-size: 19px;
   color: var(--accent-ink);
@@ -282,7 +282,7 @@ body.mode-3d .deck__card.is-front {
 .b-acc details {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius:0;
   overflow: hidden;
   transition: box-shadow .3s ease;
 }
@@ -297,13 +297,13 @@ body.mode-3d .deck__card.is-front {
 }
 .b-acc summary::-webkit-details-marker { display: none; }
 .b-acc summary .num {
-  font-family: Literata, Georgia, serif;
+  font-family: "Sofia Sans Extra Condensed", "Sofia Sans", sans-serif;
   font-style: italic;
   font-size: 24px;
   color: var(--gold);
   min-width: 34px;
 }
-.b-acc summary h4 { font-family: Literata, Georgia, serif; font-weight: 400; font-size: 21px; }
+.b-acc summary h4 { font-family: "Sofia Sans Extra Condensed", "Sofia Sans", sans-serif; font-weight: 400; font-size: 21px; }
 .b-acc summary p { color: var(--soft); font-size: 13.5px; }
 .b-acc summary .plus {
   margin-left: auto;
@@ -338,7 +338,7 @@ body.mode-3d .deck__card.is-front {
   gap: 6px 20px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius:0;
   padding: 26px 26px 26px 20px;
   border-left: 3px solid var(--gold);
   transition: transform .3s ease, box-shadow .3s ease;
@@ -346,19 +346,19 @@ body.mode-3d .deck__card.is-front {
 .b-why article:hover { transform: translateX(6px); box-shadow: 0 20px 40px -28px rgba(150,71,95,.45); }
 .b-why .big {
   grid-row: span 2;
-  font-family: Literata, Georgia, serif;
+  font-family: "Sofia Sans Extra Condensed", "Sofia Sans", sans-serif;
   font-style: italic;
   font-size: 52px;
   line-height: 1;
   color: var(--accent);
 }
-.b-why h4 { font-family: Literata, Georgia, serif; font-weight: 400; font-size: 21px; }
+.b-why h4 { font-family: "Sofia Sans Extra Condensed", "Sofia Sans", sans-serif; font-weight: 400; font-size: 21px; }
 .b-why p { color: var(--soft); font-size: 14.5px; }
 
 /* ---------- Отзыв ---------- */
 .b-quote { max-width: 720px; margin: 10px auto 0; text-align: center; padding: 0 10px; }
 .b-quote blockquote {
-  font-family: Literata, Georgia, serif;
+  font-family: "Sofia Sans Extra Condensed", "Sofia Sans", sans-serif;
   font-style: italic;
   font-size: clamp(20px, 3.6vw, 28px);
   line-height: 1.45;
@@ -373,7 +373,7 @@ body.mode-3d .deck__card.is-front {
   gap: 28px;
   background: linear-gradient(130deg, var(--paper), #fbeff0);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius:0;
   padding: 40px 30px;
 }
 .b-contacts__card h3 { font-size: clamp(24px, 4vw, 32px); font-weight: 400; }
@@ -406,7 +406,7 @@ body.mode-3d .deck__card.is-front {
   background: #111114;
   color: #f4f4f5;
   border-bottom: 1px solid rgba(255,255,255,.08);
-  font-family: Manrope, "Segoe UI", sans-serif;
+  font-family: "Sofia Sans", "Segoe UI", sans-serif;
 }
 .pf-switch__inner {
   height: 100%;
@@ -431,7 +431,7 @@ body.mode-3d .deck__card.is-front {
   font-weight: 600;
   line-height: 1;
   padding: 7px 11px;
-  border-radius: 999px;
+  border-radius:0;
   white-space: nowrap;
 }
 .pf-switch a:hover { color: #fff; background: rgba(255,255,255,.08); }

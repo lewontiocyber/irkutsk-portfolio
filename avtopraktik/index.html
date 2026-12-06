@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@500;600;700&family=Sofia+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <title>АвтоПрактик — премиальный автосервис в Иркутске</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23111214'/%3E%3Cpath fill='%23ff602d' d='m3 24 11-16h6L9 24zm11 0L25 8h5L19 24z'/%3E%3C/svg%3E">
   <style>
@@ -21,9 +21,9 @@
   --rule: #333438;
   --accent: #ff652f;
   --gutter: clamp(1.25rem, 5.2vw, 6rem);
-  --display: Manrope, Arial, sans-serif;
+  --display: "Sofia Sans Extra Condensed", "Arial Narrow", Arial, sans-serif;
   --mono: Consolas, "Courier New", monospace;
-  font-family: Manrope, Arial, sans-serif;
+  font-family: "Sofia Sans", Arial, sans-serif;
   color: var(--text);
   background: var(--bg);
   scroll-behavior: smooth;
@@ -42,12 +42,12 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 .skip:focus { transform: none; }
 .masthead { position: relative; z-index: 5; border-bottom: 1px solid var(--rule); background: #101113; }
 .masthead-inner { min-height: 5rem; display: flex; align-items: center; gap: clamp(1.4rem, 4vw, 4.5rem); }
-.wordmark { display: inline-flex; gap: .55rem; align-items: center; font: 700 clamp(1.05rem, 1.5vw, 1.35rem)/1 Manrope, sans-serif; letter-spacing: .08em; white-space: nowrap; }
+.wordmark { display: inline-flex; gap: .55rem; align-items: center; font: 600 clamp(1.35rem, 2vw, 1.8rem)/0.9 "Sofia Sans Extra Condensed", sans-serif; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 .wordmark svg { width: 2.45rem; height: 1.85rem; color: var(--accent); }
 .navigation { display: flex; gap: clamp(1.5rem, 3vw, 3.5rem); margin-left: auto; }
 .navigation a { padding-block: .6rem; font-size: .94rem; color: #d3d4d6; }
 .navigation a:hover, .text-link:hover, .phone:hover { color: var(--accent); }
-.book-small, .primary { display: inline-flex; justify-content: center; align-items: center; gap: .7rem; border-radius: 2px; font-size: .9375rem; font-weight: 700; }
+.book-small, .primary { display: inline-flex; justify-content: center; align-items: center; gap: .7rem; border-radius:0; font-size: .9375rem; font-weight: 700; }
 .book-small { border: 1px solid #6f7072; padding: .56rem 1.3rem; }
 .book-small:hover { border-color: var(--accent); color: var(--accent); }
 .menu-toggle { display: none; border: 0; background: transparent; padding: 9px; color: var(--text); }
@@ -160,12 +160,12 @@ body:has(dialog[open]) { overflow: hidden; }
 .pf-switch__inner{height:var(--nav);width:min(1180px,calc(100% - 20px));margin:0 auto;display:flex;align-items:center;gap:8px}
 .pf-switch__links{display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}
 .pf-switch__links::-webkit-scrollbar{display:none}
-.pf-switch a{color:#d4d4d8;font-size:13px;font-weight:700;padding:8px 11px;border-radius:999px;white-space:nowrap;transition:background .2s}
+.pf-switch a{color:#d4d4d8;font-size:13px;font-weight:700;padding:8px 11px;border-radius:0;white-space:nowrap;transition:background .2s}
 .pf-switch a:hover{background:rgba(255,255,255,.08)}
 .pf-switch a.is-current{background:#fafafa;color:#111114}
 .pf-switch a.pf-switch__cta{margin-left:auto;flex-shrink:0;background:#d4b483;color:#1c1404;font-weight:800}
-.mode-switch{display:inline-flex;flex-shrink:0;margin-left:8px;padding:3px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
-.mode-switch button{font-size:12px;font-weight:800;letter-spacing:.08em;line-height:1;padding:8px 11px;border-radius:999px;color:#d4d4d8}
+.mode-switch{display:inline-flex;flex-shrink:0;margin-left:8px;padding:3px;border-radius:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.mode-switch button{font-size:12px;font-weight:800;letter-spacing:.08em;line-height:1;padding:8px 11px;border-radius:0;color:#d4d4d8}
 .mode-switch button[aria-pressed="true"]{background:#fafafa;color:#111114}
 
 
@@ -176,7 +176,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .mode-switch button { min-width:42px; min-height:32px; }
 .mode-switch button[aria-pressed="false"]:hover { background:#ffffff14; }
 .showroom-photo { display:none; margin:0; }
-.mode-2d .showroom-photo { display:block; width:100%; overflow:hidden; border-radius:clamp(.65rem,1.8vw,1.4rem); border:1px solid #ffffff25; background:#141922; box-shadow:0 1.5rem 5rem #0005; }
+.mode-2d .showroom-photo { display:block; width:100%; overflow:hidden; border-radius:0; border:1px solid #ffffff25; background:#141922; box-shadow:0 1.5rem 5rem #0005; }
 .showroom-photo img { width:100%; height:auto; display:block; }
 .mode-2d .showroom-stage { display:grid; align-items:center; }
 .mode-2d #canvas-container, .mode-2d .showroom-orbit { display:none; }
@@ -202,7 +202,7 @@ html.mode-3d .showroom.pinned .showroom-panel { top:var(--portfolio-nav-height,5
 .masthead .navigation a { color:#92939e; font-weight:600; }
 .masthead .wordmark { position:absolute; left:50%; transform:translateX(-50%); font-size:1.04rem; letter-spacing:0; font-style:normal; }
 .masthead .wordmark span { color:#ff7200; }
-.masthead .book-small { margin-left:auto; background:#ff7200; border-color:#ff7200; color:white; border-radius:999px; padding:.78rem 1.65rem; }
+.masthead .book-small { margin-left:auto; background:#ff7200; border-color:#ff7200; color:white; border-radius:0; padding:.78rem 1.65rem; }
 .masthead .book-small:hover { background:#ff8730; color:white; }
 @media(max-width:1100px){
   .masthead .wordmark { position:static; transform:none; order:-1; }
@@ -236,7 +236,7 @@ html.mode-3d .showroom.pinned .showroom-panel { top:var(--portfolio-nav-height,5
 .showroom-intro { max-width:32rem; font-size:clamp(1rem,1.18vw,1.25rem); line-height:1.55; color:#c9c9d1; }
 .showroom-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.4rem; margin-top:1.55rem; }
 .showroom-actions a { display:inline-flex; align-items:center; min-height:46px; }
-.showroom-actions .primary,.masthead .book-small { background:#ff7d28; color:#16120f; border-radius:999px; }
+.showroom-actions .primary,.masthead .book-small { background:#ff7d28; color:#16120f; border-radius:0; }
 .showroom-actions .primary { padding:.85rem 1.4rem; }
 .showroom-stage { min-width:0; position:relative; width:100%; aspect-ratio:1.24; max-height:72svh; isolation:isolate; }
 .showroom-o { position:absolute; right:3%; top:5%; font:900 clamp(12rem,24vw,30rem)/1 Arial,sans-serif; color:#fa7417; z-index:-1; }
@@ -254,11 +254,11 @@ html.mode-3d .showroom.pinned .showroom-panel { top:var(--portfolio-nav-height,5
   position:absolute; z-index:2; left:50%; bottom:clamp(.6rem,2.4vw,2rem);
   translate:-50% 0; display:flex; align-items:center; gap:.68rem;
   padding:.55rem .85rem; width:max-content; max-width:100%;
-  background:#141820e8; border:1px solid #ffffff27; border-radius:999px;
+  background:#141820e8; border:1px solid #ffffff27; border-radius:0;
   color:#e4e6eb; font-size:.78rem; box-shadow:0 .4rem 1.5rem #0005;
 }
 .showroom-loading[hidden],.mode-2d .showroom-loading { display:none; }
-.showroom-loading i { width:1.55rem; height:2px; overflow:hidden; background:#ffffff31; border-radius:2px; }
+.showroom-loading i { width:1.55rem; height:2px; overflow:hidden; background:#ffffff31; border-radius:0; }
 .showroom-loading i::before { content:""; display:block; width:50%; height:100%; background:#ff8c56; }
 @media(prefers-reduced-motion:no-preference) {
   .showroom-loading i::before { animation:load-sweep 1s ease-in-out infinite alternate; }
@@ -302,14 +302,14 @@ html.mode-3d .showroom.pinned .showroom-panel { top:var(--portfolio-nav-height,5
 .showroom.pinned .showroom-panel { min-height:calc(100svh - 4.65rem); }
 .showroom-layout { width:min(calc(100% - 2 * var(--gutter)),100rem); grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr); gap:clamp(1rem,3vw,4rem); padding-block:clamp(2rem,4vh,4.2rem); }
 .showroom-copy { padding:0; }
-.showroom-copy .eyebrow { color:#efb486; font:600 .73rem/1.5 Manrope,sans-serif; letter-spacing:.16em; }
+.showroom-copy .eyebrow { color:#efb486; font:600 .73rem/1.5 "Sofia Sans Extra Condensed",sans-serif; letter-spacing:.16em; }
 .showroom-copy .eyebrow .line { width:21px; background:#efb486; }
-.showroom h1 { font-family:Manrope,sans-serif; font-size:clamp(2.6rem,11cqi,5.6rem); font-weight:650; letter-spacing:-.045em; line-height:1.02; margin:1.45rem 0 1.55rem; }
+.showroom h1 { font-family:"Sofia Sans Extra Condensed",sans-serif; font-size:clamp(2.6rem,11cqi,5.6rem); font-weight:650; letter-spacing:-.045em; line-height:1.02; margin:1.45rem 0 1.55rem; }
 .showroom h1 span,.showroom h1 em { display:block; }
 .showroom h1 em { color:#fac19a; }
 .showroom-intro { max-width:33ch; color:#d5d4d7; line-height:1.65; }
 .showroom-actions { margin-top:1.65rem; }
-.showroom-actions .primary { border-radius:4px; background:#efb78d; color:#231a15; box-shadow:none; }
+.showroom-actions .primary { border-radius:0; background:#efb78d; color:#231a15; box-shadow:none; }
 .showroom-actions .primary:hover { background:#ffd0aa; }
 .showroom-actions .text-link { border-color:#a9a09c; }
 .showroom-proof { margin:2rem 0 0; padding-top:.85rem; border-top:1px solid #fff3; max-width:28rem; color:#bebcc4; font-size:.82rem; display:flex; flex-wrap:wrap; gap:.3rem 1rem; }
@@ -325,15 +325,15 @@ html.mode-3d .showroom.pinned .showroom-panel { top:var(--portfolio-nav-height,5
 .showroom.pinned .showroom-progress { opacity:1; }
 .showroom-progress span { display:block; height:100%; background:#ff8b47; transform:scaleX(0); transform-origin:left; }
 #canvas-container { inset:0 -36%; }
-.section-head h2,.about h2,footer h2 { font-family:Manrope,sans-serif; text-transform:none; letter-spacing:-.04em; font-weight:750; }
+.section-head h2,.about h2,footer h2 { font-family:"Sofia Sans Extra Condensed",sans-serif; text-transform:none; letter-spacing:-.04em; font-weight:750; }
 .section-head { border-bottom:1px solid var(--rule); padding-bottom:1.5rem; }
 .section-head p { max-width:17rem; }
-.service { min-height:13rem; border-radius:.8rem; padding:clamp(1rem,2vw,2rem); background:linear-gradient(152deg,#1b1f26,#14171c 70%); }
+.service { min-height:13rem; border-radius:0; padding:clamp(1rem,2vw,2rem); background:linear-gradient(152deg,#1b1f26,#14171c 70%); }
 .service .part { margin-bottom:1.25rem; }
-.service h3 { font-family:Manrope,sans-serif; font-size:clamp(1.11rem,1.7vw,1.45rem); letter-spacing:-.03em; font-weight:700; }
+.service h3 { font-family:"Sofia Sans Extra Condensed",sans-serif; font-size:clamp(1.11rem,1.7vw,1.45rem); letter-spacing:-.03em; font-weight:700; }
 .service p { color:#b7bac2; font-size:.94rem; }
 .about { background:#12151a; }
-.workshop img { border-radius:.8rem; }
+.workshop img { border-radius:0; }
 @media(max-width:800px){
   .showroom-layout { display:flex; width:min(calc(100% - 2.5rem),38rem); gap:.6rem; padding-block:1.8rem .75rem; }
   .showroom h1 { font-size:clamp(2.8rem,13.5cqi,5.25rem); margin:.7rem 0 1rem; }
@@ -348,6 +348,41 @@ html.mode-3d .showroom.pinned .showroom-panel { top:var(--portfolio-nav-height,5
 @media(max-width:370px){ .showroom-footer > span { font-size:.72rem; } }
 .asset-credit { color:#b6b7ba; font-size:.75rem; margin-top:2rem; }
 .asset-credit a { text-decoration:underline; text-underline-offset:.16em; }
+
+/* Dossier: sharp showroom, no round podium graphic. */
+.showroom, .showroom-panel { background:#07080b; }
+.showroom-panel {
+  background:
+    linear-gradient(90deg, #07080b 0 42%, transparent 68%),
+    radial-gradient(ellipse at 72% 58%, #2a241c 0%, #101218 42%, #07080b 74%);
+}
+.showroom-orbit { display:none; }
+.showroom-stage {
+  border:1px solid rgba(255,255,255,.2);
+  background:radial-gradient(ellipse at 50% 64%, #2c313c, #07080b 72%);
+}
+.showroom h1 {
+  font-family:"Sofia Sans Extra Condensed", sans-serif;
+  font-weight:600;
+  font-size:clamp(4.4rem, 13cqi, 9rem);
+  line-height:.84;
+  letter-spacing:-.01em;
+  text-transform:uppercase;
+}
+.showroom h1 em { color:#ffb48a; }
+.service {
+  background:#0c0e12;
+  border:1px solid #2c3138;
+  border-radius:0;
+}
+.section-head h2, .about h2, footer h2 {
+  font-family:"Sofia Sans Extra Condensed", sans-serif;
+  font-weight:600;
+  letter-spacing:0;
+  text-transform:uppercase;
+  line-height:.9;
+}
+.primary, .book-small, .pf-switch a, .pf-switch__cta, .mode-switch, .mode-switch button { border-radius:0; }
 
 </style>
 
@@ -697,10 +732,10 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
   let ignitionSince = null, lastScroll = -Infinity;
   let travel = 0, previousFrame = 0, audioAttempted = false, shadowTravel = -Infinity;
   let studioEnv = null;
-  let pixelCap = matchMedia("(pointer:coarse)").matches ? 1 : 1.15;
   let exhaust, lamps, engineAudio, localEngine, daytimeLights, amberLens, fogLens;
   const paint = {
-    color:0x171b22, roughness:0.28, metalness:0.62, envMapIntensity:0.95
+    color:0x101218, roughness:0.18, metalness:0.55,
+    clearcoat:1, clearcoatRoughness:0.06, envMapIntensity:1.25
   };
   function metallicFinish(material, properties) {
     material.setValues({ ...paint, ...properties });
@@ -798,15 +833,11 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
       shadowTravel=distance;
     }
     const cameraTravel = distance * 0.32;
-    camera.position.copy(cameraHome).addScaledVector(direction, cameraTravel);
+    const orbit = (move < 0.002 && !waiting) ? Math.sin(time * 0.00035) * 0.22 : 0;
+    camera.position.copy(cameraHome).applyAxisAngle(THREE.Object3D.DEFAULT_UP, orbit).addScaledVector(direction, cameraTravel);
     cameraTarget.set(0, -0.14, 0).addScaledVector(direction, cameraTravel);
     camera.lookAt(cameraTarget);
-    const frameStart = performance.now();
     renderer.render(scene, camera);
-    if (performance.now() - frameStart > 18 && pixelCap > 0.75) {
-      pixelCap = Math.max(0.75, pixelCap - 0.15);
-      fitCamera();
-    }
 
     const fade = pinned ? THREE.MathUtils.smoothstep(move, 0.01, 0.92) : 0;
     copy.style.opacity = String(1 - fade);
@@ -814,7 +845,7 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
     stage.style.opacity = String(1 - THREE.MathUtils.smoothstep(move, 0.76, 1) * (pinned ? 1 : 0.78));
     progressBar.style.transform = "scaleX(" + progress + ")";
     copy.inert = fade > 0.96 && !copy.contains(document.activeElement);
-    if (waiting || travel !== goal || exhaustPower > 0.001) invalidate();
+    if (inViewport) invalidate();
   }
 
   function invalidate() {
@@ -964,7 +995,7 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
   ];
 
   function detailCamry(car) {
-    const pearl = metallicFinish(new THREE.MeshStandardMaterial({ envMap: studioEnv, envMapIntensity: 0.95 }), {});
+    const pearl = metallicFinish(new THREE.MeshPhysicalMaterial({ envMap: studioEnv, envMapIntensity: 1.15, clearcoat: 1, clearcoatRoughness: 0.08 }), {});
     const graphite = new THREE.MeshStandardMaterial({ color:0x15191e, metalness:0.08, roughness:0.65 });
     const grilleBacking = new THREE.MeshStandardMaterial({ color:0x11161c, roughness:0.76, side:THREE.DoubleSide, name:"Bumper insets" });
     const silver = new THREE.MeshStandardMaterial({ color:0x949eab, metalness:0.82, roughness:0.25 });
@@ -1456,17 +1487,16 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
     if (!bounds) return;
     const width = container.clientWidth, height = container.clientHeight;
     if (!width || !height) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio||1, pixelCap,
-      Math.sqrt(720000/(width*height))));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     // Цилиндр охватывает кузов во всех ракурсах, включая вид строго сбоку.
     const radius = platformRadius + 0.023;
-    const elevation = THREE.MathUtils.degToRad(13);
+    const elevation = THREE.MathUtils.degToRad(14);
     const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
     const horizontal = Math.atan(Math.tan(halfFov) * stage.clientWidth / height);
     const distance = Math.max(radius / Math.sin(horizontal) * 1.02,
-      radius + (bounds.y / 2 + 0.14 + radius * Math.sin(elevation)) / Math.tan(halfFov)) * 0.99;
+      radius + (bounds.y / 2 + 0.14 + radius * Math.sin(elevation)) / Math.tan(halfFov)) * 0.98;
     cameraHome.set(0, distance * Math.sin(elevation), distance * Math.cos(elevation));
     camera.updateProjectionMatrix();
     invalidate();
@@ -1515,22 +1545,24 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
     showLoading(true);
 
     try {
-      renderer = new THREE.WebGLRenderer({ antialias:false, alpha:true, powerPreference:"high-performance" });
+      renderer = new THREE.WebGLRenderer({ antialias:(devicePixelRatio || 1) < 1.5, alpha:true, powerPreference:"high-performance" });
       renderer.domElement.style.removeProperty("display");
       renderer.setClearColor(0x000000, 0);
-      renderer.setPixelRatio(1);
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.02;
+      renderer.toneMappingExposure = 1.15;
       studioEnv = makeStudioEnvironment();
       scene.environment = null;
       scene.add(new THREE.AmbientLight(0xd5def5, 0.28));
-      const key = new THREE.DirectionalLight(0xfff4e3, 1.85);
+      const key = new THREE.DirectionalLight(0xfff7ee, 2.8);
       renderer.shadowMap.enabled = false;
-      key.position.set(-4, 6, 3);
+      key.position.set(-2.2, 5.2, 6.2);
       scene.add(key);
-      const fill = new THREE.DirectionalLight(0xffd2ae, 0.7);
-      fill.position.set(3, 2, 4);
-      scene.add(fill);
+      const rim = new THREE.DirectionalLight(0xffb483, 2.1);
+      rim.position.set(5.5, 2.2, -3.4);
+      const fill = new THREE.DirectionalLight(0xc5d4ee, 0.55);
+      fill.position.set(-5, 1.5, -2);
+      scene.add(rim, fill);
 
       const { scene: car } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(modelBytes, "");
       if (document.documentElement.hasAttribute("data-scene-fallback")) {
@@ -1557,10 +1589,11 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
             panelBox.min.y<-.31 && Math.max(Math.abs(panelBox.min.z),Math.abs(panelBox.max.z))>.72;
           const name=hood?"hood":roof?"roof":door?"door":"body";
           if (!bodyPaint.has(name)) {
-            const tuning=hood?{roughness:.24,clearcoatRoughness:.16}:
-              roof?{roughness:.275,envMapIntensity:.77}:
-              door?{roughness:.26,envMapIntensity:.87,clearcoatRoughness:.175}:{};
-            bodyPaint.set(name,metallicFinish(material.clone(),tuning));
+            const tuning=hood?{roughness:.2,clearcoatRoughness:.08}:
+              roof?{roughness:.24,envMapIntensity:1.05}:
+              door?{roughness:.2,envMapIntensity:1.2,clearcoatRoughness:.07}:{};
+            const body = new THREE.MeshPhysicalMaterial({ envMap: studioEnv });
+            bodyPaint.set(name, metallicFinish(body, tuning));
           }
           part.material=bodyPaint.get(name);
           part.material.envMap = studioEnv;
@@ -1577,7 +1610,7 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
           }
           part.material=glassFinish.get(windscreen);
         } else if (material.name === "Headlight") {
-          part.material = new THREE.MeshStandardMaterial({color:0x435361,roughness:.2,metalness:.55,envMapIntensity:.9});
+          part.material = new THREE.MeshStandardMaterial({color:0x435361,roughness:.16,metalness:.7,envMap:studioEnv,envMapIntensity:1.1});
         } else if (material.name === "Tire rubber") {
           material.color.set(0x202126);
           material.roughness = 0.88;
@@ -1590,40 +1623,35 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
       if (panel.getBoundingClientRect().bottom < innerHeight * .42) enteringSection = true;
       const top = -bounds.y / 2;
       platformRadius = Math.hypot(bounds.x, bounds.z) * 0.54;
+      const span = platformRadius * 1.85;
       const platform = new THREE.Mesh(
-        new THREE.CylinderGeometry(platformRadius, platformRadius * 1.012, floorThickness, 128),
-        new THREE.MeshStandardMaterial({ color:0x2d3037, metalness:0.42, roughness:0.42 })
+        new THREE.BoxGeometry(span, floorThickness, span),
+        new THREE.MeshStandardMaterial({ color:0x12141a, metalness:0.62, roughness:0.28, envMap:studioEnv, envMapIntensity:0.8 })
       );
       platform.position.y = top - floorThickness / 2;
       scene.add(platform);
       const shadeCanvas = document.createElement("canvas");
       shadeCanvas.width = shadeCanvas.height = 256;
       const shadeCtx = shadeCanvas.getContext("2d");
-      const shadeGrad = shadeCtx.createRadialGradient(128, 128, 24, 128, 128, 128);
-      shadeGrad.addColorStop(0, "rgba(0,0,0,.55)");
-      shadeGrad.addColorStop(0.62, "rgba(0,0,0,.18)");
+      const shadeGrad = shadeCtx.createRadialGradient(128, 128, 20, 128, 128, 120);
+      shadeGrad.addColorStop(0, "rgba(0,0,0,.5)");
       shadeGrad.addColorStop(1, "rgba(0,0,0,0)");
       shadeCtx.fillStyle = shadeGrad;
       shadeCtx.fillRect(0, 0, 256, 256);
       const shade = new THREE.Mesh(
-        new THREE.CircleGeometry(platformRadius * 0.86, 48),
+        new THREE.PlaneGeometry(span * 0.86, span * 0.86),
         new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadeCanvas), transparent:true, depthWrite:false })
       );
       shade.rotation.x = -Math.PI / 2;
-      shade.position.y = top + 0.006;
+      shade.position.y = top + 0.008;
       scene.add(shade);
-      const rim = new THREE.Mesh(
-        new THREE.TorusGeometry(platformRadius, 0.016, 8, 128),
-        new THREE.MeshStandardMaterial({ color:0xcc713d, emissive:0xff8a49, emissiveIntensity:1.75 })
-      );
-      rim.rotation.x = Math.PI / 2;
-      rim.position.y = top - 0.045;
-      scene.add(rim);
-      const ring = new THREE.Mesh(new THREE.RingGeometry(platformRadius * 0.72, platformRadius * 0.729, 96),
-        new THREE.MeshBasicMaterial({ color:0xf17e43, transparent:true, opacity:0.25, depthWrite:false }));
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = top + 0.002;
-      scene.add(ring);
+      const lipMat = new THREE.MeshStandardMaterial({ color:0xff8a49, emissive:0xff8a49, emissiveIntensity:0.65, roughness:0.4 });
+      const lip = 0.028;
+      for (const [x, z, w, d] of [[0, span / 2, span + lip, lip], [0, -span / 2, span + lip, lip], [span / 2, 0, lip, span], [-span / 2, 0, lip, span]]) {
+        const edge = new THREE.Mesh(new THREE.BoxGeometry(w, 0.018, d), lipMat);
+        edge.position.set(x, top + 0.012, z);
+        scene.add(edge);
+      }
 
       const lane = new THREE.Group();
       lane.rotation.y = heading;

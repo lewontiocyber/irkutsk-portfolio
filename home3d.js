@@ -341,7 +341,7 @@
     distance = Math.max(1, scene.offsetHeight - pin.offsetHeight);
     if (!width || !height) return;
     geometryReady = false;
-    dpr = Math.min(devicePixelRatio || 1,1.15,Math.sqrt(900000/(width*height)));
+    dpr = Math.min(devicePixelRatio || 1, 2);
     const pixelWidth = Math.round(width * dpr), pixelHeight = Math.round(height * dpr);
     if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
       canvas.width = pixelWidth;
