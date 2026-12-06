@@ -158,43 +158,44 @@
   }
 
   function build(T, RoomEnvironment, panorama) {
-    const renderer = new T.WebGLRenderer({ canvas, antialias:false, alpha:true, powerPreference:"high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const renderer = new T.WebGLRenderer({ canvas, antialias:true, alpha:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, matchMedia("(pointer:coarse)").matches ? 1.4 : 1.75));
     renderer.setClearColor(0, 0);
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
-    renderer.shadowMap.enabled = false;
+    renderer.toneMappingExposure = 1.14;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
     const scene = new T.Scene();
     const camera = new T.PerspectiveCamera(36, 1, 0.1, 48);
     const studio = new RoomEnvironment();
     const pmrem = new T.PMREMGenerator(renderer);
     const environment = pmrem.fromScene(studio, 0.036);
-    scene.environment = null;
+    scene.environment = environment.texture;
     studio.dispose();
     pmrem.dispose();
 
-    scene.add(new T.HemisphereLight(0xfff6ee, 0x8a624c, 1.55));
-    const key = new T.DirectionalLight(0xfff3e6, 2.15);
-    key.position.set(-4.6, 7.2, 4.2);
+    scene.add(new T.HemisphereLight(0xffe6d3, 0x64392d, 1.15));
+    const key = new T.DirectionalLight(0xffdab5, 2.45);
+    key.position.set(-4, 6, 4);
+    Object.assign(key.shadow.camera, { left:-4, right:4, top:4, bottom:-4, near:0.1, far:17 });
+    key.shadow.normalBias = 0.025;
+    key.shadow.bias = -0.0002;
+    key.shadow.mapSize.set(1024, 1024);
+    key.castShadow = true;
     scene.add(key);
+    const rim = new T.PointLight(0xffa66e, 36, 16, 2);
+    rim.position.set(3.2, 2.9, -1.7);
+    const fill = new T.DirectionalLight(0xb9c9e8, 0.9);
+    fill.position.set(5, 2, 2.5);
+    scene.add(rim, fill);
 
-    const material = options => {
-      const plain = { ...options };
-      delete plain.clearcoat;
-      delete plain.clearcoatRoughness;
-      delete plain.anisotropy;
-      delete plain.transmission;
-      delete plain.thickness;
-      delete plain.ior;
-      return new T.MeshStandardMaterial(plain);
-    };
-    const flat = options => new T.MeshLambertMaterial({ color: options.color, map: options.map });
+    const material = options => new T.MeshPhysicalMaterial(options);
     const enamel = material({ color:0x5e2325, roughness:0.28, metalness:0.28, clearcoat:0.83, clearcoatRoughness:0.25 });
     const graphite = material({ color:0x252327, roughness:0.45, metalness:0.32 });
     const steel = material({ color:0xacadb0, roughness:0.28, metalness:0.93, anisotropy:0.7 });
     const brass = material({ color:0xb78a58, roughness:0.29, metalness:0.83 });
     const ceramic = material({ color:0xede2cf, roughness:0.21, clearcoat:0.95, clearcoatRoughness:0.14 });
-    enamel.envMap = steel.envMap = brass.envMap = ceramic.envMap = environment.texture;
     const ceramicTrim = material({ color:0x5d2627, roughness:0.28, clearcoat:0.69 });
     const coffee = material({ color:0x6a2a0c, roughness:0.25, clearcoat:0.68 });
     const indicator = material({ color:0xffbb78, emissive:0xff6722, emissiveIntensity:0.24 });
@@ -240,8 +241,8 @@
       outline.lineTo(x, y - r); outline.quadraticCurveTo(x, y, x - r, y);
       outline.lineTo(-x + r, y); outline.quadraticCurveTo(-x, y, -x, y - r);
       outline.lineTo(-x, -y + r); outline.quadraticCurveTo(-x, -y, -x + r, -y);
-      const geometry = new T.ExtrudeGeometry(outline, { depth, bevelEnabled:true, bevelSegments:1,
-        bevelSize:0.018, bevelThickness:0.018, curveSegments:3 });
+      const geometry = new T.ExtrudeGeometry(outline, { depth, bevelEnabled:true, bevelSegments:3,
+        bevelSize:0.025, bevelThickness:0.025, curveSegments:8 });
       return geometry.translate(0, 0, -depth / 2);
     }
 
@@ -253,7 +254,7 @@
     }
 
     function lathe(profile, appearance, x, y, z, parent) {
-      return mesh(new T.LatheGeometry(profile.map(([r, h]) => new T.Vector2(r, h)), 24), appearance, x, y, z, parent);
+      return mesh(new T.LatheGeometry(profile.map(([r, h]) => new T.Vector2(r, h)), 56), appearance, x, y, z, parent);
     }
 
     function tube(points, radius, appearance, parent) {
@@ -265,46 +266,38 @@
       return mesh(new T.TorusGeometry(radius, width, 10, 52), appearance, x, y, z, parent);
     }
 
-    const wall = texture(1024, 1024, ctx => {
-      ctx.fillStyle = "#ead8c8";
-      ctx.fillRect(0, 0, 1024, 1024);
-      for (let i = 0; i < 46; i++) {
-        const x = Math.random() * 1024, y = Math.random() * 1024, r = 80 + Math.random() * 220;
-        const patch = ctx.createRadialGradient(x, y, 0, x, y, r);
-        patch.addColorStop(0, i % 2 ? "rgba(255,244,232,.45)" : "rgba(150,96,68,.28)");
-        patch.addColorStop(1, "rgba(234,216,200,0)");
-        ctx.fillStyle = patch;
-        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    const wall = texture(768, 384, ctx => {
+      ctx.fillStyle = "#392b28";
+      ctx.fillRect(0,0,768,384);
+      for (let row = 0; row < 6; row++) {
+        for (let column = -1; column < 10; column++) {
+          const x = column * 96 + row % 2 * 48, y = row * 64;
+          const glaze = ctx.createLinearGradient(x,y,x+72,y+64);
+          glaze.addColorStop(0, "#75605a");
+          glaze.addColorStop(.38, column % 3 ? "#54433e" : "#6e5146");
+          glaze.addColorStop(1, "#493732");
+          ctx.fillStyle = glaze;
+          ctx.beginPath(); ctx.roundRect(x+2,y+2,92,60,4); ctx.fill();
+        }
       }
-      ctx.globalAlpha = 0.18;
-      for (let x = 0; x < 1024; x += 7) {
-        ctx.strokeStyle = x % 2 ? "#fff6ee" : "#8d5b40";
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.bezierCurveTo(x + 8, 300, x - 10, 700, x + 4, 1024);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
     });
     wall.wrapS = wall.wrapT = T.RepeatWrapping;
-    wall.anisotropy = 4;
-    const tile = material({ color:0xfff6ee, map:wall, roughness:0.86, metalness:0.02 });
+    wall.repeat.set(2, 1.4);
+    const tile = material({
+      color:0x886b62, map:wall, roughness:.74, envMapIntensity:.22
+    });
     const backdrop = mesh(new T.PlaneGeometry(24, 8), tile, 0, 2.6, -2.35);
     backdrop.receiveShadow = true;
     const leftWall = mesh(new T.PlaneGeometry(11, 8), tile, -6.0, 2.6, 3.15);
     leftWall.rotation.y = Math.PI / 2;
     leftWall.receiveShadow = true;
-    const floorMaterial = material({ color:0x8a5a3c, roughness:0.48, metalness:0.06, map:woodTexture() });
+    const floorMaterial = material({ color:0x726053, roughness:.74, map:woodTexture(), envMapIntensity:.24 });
     const floor = mesh(new T.PlaneGeometry(25, 16), floorMaterial, 0, -1.42, 4);
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     const windowFrame = material({color:0x493027,map:woodTexture(),roughness:.48});
-    const wainscot = material({ color:0x4e3024, map:woodTexture(), roughness:0.5, metalness:0.12 });
-    mesh(new T.BoxGeometry(18, 1.45, 0.08), wainscot, 0, 0.05, -2.22);
-    mesh(new T.BoxGeometry(0.08, 1.45, 10), wainscot, -5.7, 0.05, 1.2);
-    mesh(new T.BoxGeometry(18, 0.045, 0.12), brass, 0, 0.8, -2.16);
     const outside = new T.Group();
-    outside.position.set(-1.55, 2.85, -1.72);
+    outside.position.set(-2.01,3.24,-2.18);
     scene.add(outside);
     const viewWidth=6.62, viewHeight=3.52;
     const winterMap = panorama ? new T.Texture(panorama) : texture(384,196,ctx=>{
@@ -321,16 +314,16 @@
     });
     if (panorama) {
       const bright = document.createElement("canvas");
-      bright.width = panorama.naturalWidth;
-      bright.height = panorama.naturalHeight;
+      bright.width = panorama.naturalWidth || 1280;
+      bright.height = panorama.naturalHeight || 720;
       const paint = bright.getContext("2d");
-      paint.filter = "brightness(1.45) contrast(1.12) saturate(1.15)";
-      paint.drawImage(panorama, 0, 0);
+      paint.filter = "brightness(1.4) contrast(1.1) saturate(1.12)";
+      paint.drawImage(panorama, 0, 0, bright.width, bright.height);
       winterMap.image = bright;
       winterMap.colorSpace = T.SRGBColorSpace;
       winterMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      winterMap.needsUpdate = true;
     }
-    winterMap.needsUpdate = true;
     const windowPaint = new T.MeshBasicMaterial({ map:winterMap, color:0xffffff, toneMapped:false });
     mesh(new T.PlaneGeometry(viewWidth,viewHeight),windowPaint,0,0,0,outside);
     for (const sign of [-1,1]) {
@@ -341,11 +334,11 @@
       mesh(rounded(.053,viewHeight,.08,.008),windowFrame,x,0,.104,outside);
     }
     mesh(rounded(viewWidth+.30,.071,.32,.022),walnut,0,-viewHeight*.5-.045,.149,outside);
-    const glass = new T.MeshStandardMaterial({
-      color:0xd5e4f2,metalness:0,roughness:0,transparent:true,opacity:0.04,depthWrite:false
+    const glass = new T.MeshPhysicalMaterial({
+      color:0xbecfe1,metalness:.3,roughness:.20,clearcoat:.65,transparent:true,opacity:.035,depthWrite:false
     });
     mesh(new T.PlaneGeometry(viewWidth-.12,viewHeight-.13),glass,0,0,.068,outside);
-    const windowLight = new T.DirectionalLight(0xe4eeff, 0.35);
+    const windowLight = new T.PointLight(0xacc7ff,17,7,2);
     windowLight.position.set(-2.5,3.1,-.97);
     scene.add(windowLight);
 
@@ -365,6 +358,9 @@
     const shelf = mesh(rounded(3.12,.08,.68,.035),walnut,3.20,3.00,-1.98);
     shelf.receiveShadow = true;
     mesh(new T.BoxGeometry(2.94,.019,.025),new T.MeshBasicMaterial({ color:0xc4864d }),3.20,2.95,-1.67);
+    const shelfLight = new T.PointLight(0xffb875, 8, 5);
+    shelfLight.position.set(2.74,2.79,-1.44);
+    scene.add(shelfLight);
 
     const stoneware = material({ color:0x8c9990, roughness:.34, clearcoat:.37 });
     function shelfMug(x,z,angle,size,glaze,y=3.063) {
@@ -489,16 +485,7 @@
     });
     tube([[1.37,2.38,.52],[1.60,2.05,.72],[1.49,1.55,.97],[1.32,1.28,1.0]], .042, steel, machine);
     tube([[1.32,1.29,1.0],[1.31,1.23,1.0],[1.30,1.20,1.0]], .052, brass, machine);
-    const contact = texture(128, 128, ctx => {
-      const shade = ctx.createRadialGradient(64, 64, 8, 64, 64, 62);
-      shade.addColorStop(0, "rgba(40,18,12,.42)");
-      shade.addColorStop(1, "rgba(40,18,12,0)");
-      ctx.fillStyle = shade;
-      ctx.fillRect(0, 0, 128, 128);
-    }, false);
-    const blob = mesh(new T.PlaneGeometry(3.6, 1.7), new T.MeshBasicMaterial({ map:contact, transparent:true, depthWrite:false }), 0.15, -0.015, 0.35);
-    blob.rotation.x = -Math.PI / 2;
-    machine.traverse(object => { if (object.isMesh) object.castShadow = false; });
+    machine.traverse(object => { if (object.isMesh) object.castShadow = true; });
 
     const counter = mesh(rounded(11, 0.20, 5.2, 0.15), walnut, 0, -0.12, 0.28);
     counter.receiveShadow = true;
@@ -602,7 +589,7 @@
       return plume;
     });
 
-    let width = 1, height = 1;
+    let width = 1, height = 1, lastShadow = -1;
     const target = new T.Vector3(), position = new T.Vector3();
     const nozzleTips = nozzles.map(() => new T.Vector3());
     const smooth = (p, from, to) => T.MathUtils.smoothstep(p, from, to);
@@ -613,6 +600,7 @@
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.setViewOffset(width, height, narrow.matches ? 0 : -width * 0.155, narrow.matches ? height * 0.045 : 0, width, height);
+      lastShadow = -1;
     }
 
     function render(p, time, mouseX, mouseY) {
@@ -698,6 +686,10 @@
       target.set(.05 + .41 * serve, 1.45 - .39 * close - .35 * serve, .10 + .75 * serve);
       camera.position.copy(position);
       camera.lookAt(target);
+      if (lastShadow < 0 || Math.abs(lastShadow - p) >= .009) {
+        renderer.shadowMap.needsUpdate = true;
+        lastShadow = p;
+      }
       renderer.render(scene, camera);
     }
 

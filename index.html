@@ -9,24 +9,32 @@
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Lev — сайты для бизнеса в Иркутске" />
 <meta property="og:description" content="Сайты для локального бизнеса в Иркутске: заявки, калькуляторы и 3D. Действующая зоогостиница «Теремок» и демо автосервиса, салона красоты и кофейни." />
+<meta property="og:image" content="https://lewontiocyber.github.io/irkutsk-portfolio/teremok/og-preview.jpg" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230b0b0d'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%23d3122a'%3EL%3C/text%3E%3C/svg%3E" />
 <meta name="theme-color" content="#0b0b0d" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@500;600;700&family=Sofia+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Onest:wght@400;500;600;700&family=Prata&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="home.css" />
 </head>
 <body>
+<div class="figure" id="figure">
+  <div class="figure__fallback" id="figureFallback">
+    <img src="home-fallback.png" alt="Абстрактная тёмно-красная объёмная фигура" width="800" height="800" />
+  </div>
+  <canvas id="figureCanvas" hidden></canvas>
+</div>
+<div class="grain" aria-hidden="true"></div>
 
 <nav class="pf-switch" aria-label="Навигация по портфолио">
   <div class="pf-switch__inner">
     <a class="logo" href="index.html" aria-label="Lev, на главную">
       <span class="logo__name">Lev</span>
-      <span class="logo__rule" aria-hidden="true"></span>
+      <svg class="logo__line" viewBox="0 0 80 10" aria-hidden="true"><path d="M2 6.5 C 18 2, 36 9, 78 3.5" fill="none" stroke="#d3122a" stroke-width="1.4" stroke-linecap="round"/></svg>
     </a>
     <div class="pf-switch__links">
       <a href="index.html" class="is-current" aria-current="page">Все проекты</a>
-      <a href="avtopraktik/index.html">Автосервис</a>
+      <a href="avtopraktik/">Автосервис</a>
       <a href="beauty.html">Салон красоты</a>
       <a href="coffee.html">Кофейня</a>
       <a href="gulchin-nails/index.html">Gulchin_nails</a>
@@ -39,33 +47,33 @@
   </div>
 </nav>
 
-<section class="signature" id="signature" aria-label="Главный экран">
-  <div class="signature__pin">
-    <canvas id="figureCanvas" aria-hidden="true"></canvas>
-    <header class="hero">
+<header class="hero">
   <div class="hero__grid">
     <div class="hero__copy">
-      <p class="kicker">Дизайн и разработка · Иркутск</p>
-      <h1>Сайты для<br><em>живого бизнеса.</em></h1>
-      <p class="lede">Проектирую сайты, на которых удобно записаться, узнать цену и выбрать услугу. От первого экрана до готовой заявки.</p>
+      <p class="kicker">Сайты · Дизайн · 3D</p>
+      <h1>Делаю сайты для бизнеса.<span class="hero__more">С заявками, калькуляторами и 3D.</span></h1>
+      <p class="lede">Действующая зоогостиница «Теремок», студия маникюра и три демо: автосервис, салон красоты и кофейня. Запуск за 2–3 дня.</p>
       <div class="hero__actions">
         <a class="btn btn--red" href="#works">Смотреть работы</a>
-        <button class="btn btn--ghost" type="button" data-order-open>Обсудить сайт</button>
+        <a class="btn btn--ghost" href="https://t.me/ter_emok" target="_blank" rel="noopener">Написать в Telegram</a>
       </div>
+      <p class="hero__meta">Иркутск</p>
     </div>
-    <div class="hero__stage" aria-hidden="true"><canvas id="heroStage"></canvas></div>
+    <div class="hero__stage" aria-hidden="true"></div>
   </div>
-    </header>
-  </div>
-</section>
+</header>
 
 <section class="terms" id="order">
   <div class="wrap">
     <h2>Условия для бизнеса в Иркутске</h2>
     <div class="terms__grid">
       <article class="term"><b>01</b><h3>Запуск за 2–3 дня</h3><p>Одна страница, которая открывается с телефона: услуги, цены, адрес и кнопка записи.</p></article>
-      <article class="term"><b>02</b><h3>Заявки и запись</h3><p>Онлайн-запись, калькуляторы и кнопки мессенджеров под задачи бизнеса.</p>
-        <button class="more" type="button" data-order-open>Подготовить бриф</button></article>
+      <article class="term"><b>02</b><h3>MAX · Telegram · WhatsApp</h3><p>Кнопки мессенджеров на сайте и связь со мной там, где вам удобнее.</p>
+        <div class="msgs">
+          <a href="https://max.ru/u/f9LHodD0cOJIs0Dwpn4rBK7mQYv37tppBgAx5n08OoXUXhkRObZygCHh5ps" target="_blank" rel="noopener">MAX</a>
+          <a href="https://t.me/ter_emok" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://wa.me/79148858605?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%20%D1%81%D0%B0%D0%B9%D1%82%20%D0%B4%D0%BB%D1%8F%20%D0%B1%D0%B8%D0%B7%D0%BD%D0%B5%D1%81%D0%B0%20%D0%B2%20%D0%98%D1%80%D0%BA%D1%83%D1%82%D1%81%D0%BA%D0%B5." target="_blank" rel="noopener">WhatsApp</a>
+        </div></article>
       <article class="term"><b>03</b><h3>Живой кейс в 2ГИС</h3><p>Зоогостиница «Теремок» уже принимает гостей: рейтинг 5.0 и отзывы хозяев на карте города.</p>
         <a class="more" href="https://2gis.ru/irkutsk/firm/70000001057734790" target="_blank" rel="noopener">Открыть в 2ГИС</a></article>
     </div>
@@ -81,9 +89,9 @@
         <span class="live">Действующий сайт</span>
         <div class="card__meta"><small>Мой действующий сайт · 2ГИС 5.0</small><h3>Зоогостиница «Теремок»</h3><p>Калькулятор цены, отзывы, запись в мессенджеры. +7 (914) 885-86-05 · г. Иркутск, мкр-н Ершовский, 128</p><em>Открыть сайт</em></div>
       </a>
-      <a class="card" href="avtopraktik/index.html" draggable="false">
+      <a class="card" href="avtopraktik/" draggable="false">
         <img src="images/avtoservice1.jpg" alt="Бокс автосервиса «АвтоПрактик»" width="800" height="1000" decoding="async" draggable="false" />
-        <div class="card__meta"><small>Демо · автосервис</small><h3>Автосервис «АвтоПрактик»</h3><p>Обслуживание, тюнинг, детейлинг и запись в сервис.</p><em>Смотреть страницу</em></div>
+        <div class="card__meta"><small>Демо · автосервис</small><h3>Автосервис «АвтоПрактик»</h3><p>Калькулятор работ, 3D-шоурум и запись.</p><em>Смотреть страницу</em></div>
       </a>
       <a class="card" href="beauty.html" draggable="false">
         <img src="images/hair2.jpg" alt="Окрашивание в салоне красоты «Люмьер»" width="800" height="1000" decoding="async" draggable="false" />
@@ -107,29 +115,25 @@
       <a class="go" id="iGo" href="https://teremok38.ru" target="_blank" rel="noopener">Открыть сайт</a>
     </div>
     <button type="button" class="exit exit--up" id="exUp" aria-label="Выйти из карусели вверх, к условиям"><b>↑</b> <span>К условиям</span></button>
-    <button type="button" class="exit exit--down" id="exDown" aria-label="Выйти из карусели вниз, к контактам"><b>↓</b> <span>К контактам</span></button>
   </div>
 </section>
 
-<footer class="foot" id="contacts">
+<footer class="foot">
   <div class="wrap foot__inner">
     <span class="logo__name">Lev</span>
     <span>Иркутск</span>
-    <a href="https://github.com/lewontiocyber" target="_blank" rel="noopener">GitHub</a>
-    <a class="foot__back" href="#works" id="backToWorks"><span aria-hidden="true">↑</span> К проектам</a>
+    <a href="https://t.me/ter_emok" target="_blank" rel="noopener">Telegram</a>
   </div>
 </footer>
 
 <dialog id="dlg" aria-labelledby="dt">
   <h2 id="dt">Заказать сайт</h2>
-  <p>Опишите задачу и сохраните бриф для обсуждения.</p>
-  <label class="dlg__label" for="brief">Что нужно сделать?</label>
-  <textarea class="dlg__brief" id="brief" rows="4" placeholder="Например, лендинг кофейни с меню и бронью столика"></textarea>
-  <div class="dlg__actions">
-    <button type="button" class="btn btn--red" id="copyBrief">Скопировать бриф</button>
-    <a class="more" href="https://github.com/lewontiocyber" target="_blank" rel="noopener">Профиль на GitHub</a>
+  <p>Напишите в удобный мессенджер. Запуск за 2–3 дня.</p>
+  <div class="msgs">
+    <a href="https://max.ru/u/f9LHodD0cOJIs0Dwpn4rBK7mQYv37tppBgAx5n08OoXUXhkRObZygCHh5ps" target="_blank" rel="noopener">MAX</a>
+    <a href="https://t.me/ter_emok" target="_blank" rel="noopener">Telegram</a>
+    <a href="https://wa.me/79148858605" target="_blank" rel="noopener">WhatsApp</a>
   </div>
-  <p class="dlg__status" id="briefStatus" role="status"></p>
   <button type="button" class="dlg__x" id="dlgX" aria-label="Закрыть">×</button>
 </dialog>
 
@@ -159,18 +163,9 @@
   var is3d=function(){return document.documentElement.classList.contains("mode-3d")};
 
   var dlg=document.getElementById("dlg");
-  function openOrder(){if(!dlg.open){document.getElementById("briefStatus").textContent="";dlg.showModal()}}
-  document.querySelectorAll("#openOrder,[data-order-open]").forEach(function(b){b.addEventListener("click",openOrder)});
+  document.getElementById("openOrder").onclick=function(){dlg.showModal()};
   document.getElementById("dlgX").onclick=function(){dlg.close()};
   dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});
-  if(location.hash==="#order")openOrder();
-  addEventListener("hashchange",function(){if(location.hash==="#order")openOrder()});
-  document.getElementById("copyBrief").addEventListener("click",async function(){
-    var brief=document.getElementById("brief"),status=document.getElementById("briefStatus"),value=brief.value.trim();
-    if(!value){status.textContent="Добавьте описание задачи.";brief.focus();return}
-    try{await navigator.clipboard.writeText(value);status.textContent="Бриф скопирован."}
-    catch(e){brief.focus();brief.select();status.textContent="Текст выделен. Скопируйте его с клавиатуры."}
-  });
 
   /* mill: a wheel of cards; in 3D the page is locked here, exit only via the arrow */
   (function(){
@@ -178,8 +173,8 @@
         cards=[].slice.call(ring.children),N=cards.length,root=document.documentElement,
         iS=document.getElementById("iS"),iT=document.getElementById("iT"),iP=document.getElementById("iP"),iGo=document.getElementById("iGo"),
         info=document.getElementById("info"),cnt=document.getElementById("cnt"),
-        STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,locked=false,released="",lastY=scrollY,
-        down=false,moved=false,sx=0,st=0,shown=-1,entering=false,lx=0,lt=0,tv=0,infoAnimation;
+        STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,locked=false,released=false,
+        down=false,moved=false,sx=0,st=0,shown=-1,entering=false,lx=0,lt=0,tv=0;
     var navH=function(){return document.querySelector(".pf-switch").offsetHeight};
     function rel(i,p){var d=i-p;return((d+N/2)%N+N)%N-N/2}
     function layout(){
@@ -188,7 +183,7 @@
     function paint(){
       if(!is3d()){
         ring.style.transform="";mill.style.backgroundPosition="";
-        cards.forEach(function(c){c.style.transform="";c.style.opacity="";c.style.zIndex="";c.style.pointerEvents="";c.style.removeProperty("--dim");c.inert=false;var im=c.querySelector("img");if(im)im.style.transform=""});
+        cards.forEach(function(c){c.style.transform="";c.style.opacity="";c.style.zIndex="";c.style.pointerEvents="";c.style.removeProperty("--dim");var im=c.querySelector("img");if(im)im.style.transform=""});
         return;
       }
       var lead=Math.max(-1.5,Math.min(1.5,target-pos));
@@ -201,27 +196,19 @@
         c.style.setProperty("--dim",Math.min(.7,a*.36).toFixed(2));
         c.style.zIndex=10-Math.round(a*2);
         c.style.pointerEvents=a<1.95?"auto":"none";
-        c.inert=a>=1.95;
         if(im)im.style.transform="translateX("+(-d*18).toFixed(1)+"px) scale(1.2)";
       });
       var k=((Math.round(pos)%N)+N)%N;
       if(k!==shown){shown=k;setInfo(k)}
     }
     function setInfo(k){
-      var c=cards[k];
-      iS.textContent=c.querySelector("small").textContent;
-      iT.textContent=c.querySelector("h3").textContent;
-      iP.textContent=c.querySelector("p").textContent;
-      iGo.href=c.getAttribute("href");iGo.textContent=c.querySelector("em").textContent;
-      if(c.target){iGo.target="_blank";iGo.rel="noopener"}else{iGo.removeAttribute("target");iGo.removeAttribute("rel")}
-      cnt.textContent="0"+(k+1)+" / 0"+N;
-      if(!reduce&&info.animate){
-        if(infoAnimation)infoAnimation.cancel();
-        infoAnimation=info.querySelector(".sw").animate(
-          [{opacity:.45,transform:"translateY(6px)"},{opacity:1,transform:"translateY(0)"}],
-          {duration:220,easing:"ease-out"}
-        );
-      }
+      var c=cards[k];info.classList.add("swap");
+      setTimeout(function(){
+        iS.textContent=c.querySelector("small").textContent;iT.textContent=c.querySelector("h3").textContent;iP.textContent=c.querySelector("p").textContent;
+        iGo.href=c.getAttribute("href");iGo.textContent=c.querySelector("em").textContent;
+        if(c.target){iGo.target="_blank";iGo.rel="noopener"}else{iGo.removeAttribute("target");iGo.removeAttribute("rel")}
+        cnt.textContent="0"+(k+1)+" / 0"+N;info.classList.remove("swap");
+      },reduce?0:150);
     }
     function loop(){
       raf=0;pos+=(target-pos)*(reduce?1:.075);
@@ -243,49 +230,28 @@
       })(t0);
     }
     function unlock(){entering=false;root.style.overflow="";locked=false}
-    function leave(to){
-      unlock();released=to;
-      document.getElementById(to).scrollIntoView({behavior:reduce?"auto":"smooth"});
+    function leave(){
+      unlock();released=true;
+      document.getElementById("order").scrollIntoView({behavior:reduce?"auto":"smooth"});
     }
-    document.getElementById("exUp").onclick=function(){leave("order")};
-    document.getElementById("exDown").onclick=function(){leave("contacts")};
-    document.getElementById("backToWorks").addEventListener("click",function(e){
-      if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-      e.preventDefault();
-      unlock();released="";
-      if(location.hash!=="#works")history.pushState(null,"","#works");
-      scrollTo({top:works.getBoundingClientRect().top+scrollY-navH(),behavior:"instant"});
-      mill.focus({preventScroll:true});
-      if(is3d()&&!reduce){root.style.overflow="hidden";locked=true}
-    });
+    document.getElementById("exUp").onclick=leave;
     var io=new IntersectionObserver(function(es){
       var r=es[0].intersectionRatio;
       if(r>=.6)lock();
-      if(r<.25)released="";
+      if(r<.25)released=false;
     },{threshold:[0,.25,.4,.5,.6,.75,1]});
     io.observe(works);
-    addEventListener("scroll",function(){
-      var current=scrollY,top=works.getBoundingClientRect().top;
-      if(released==="contacts"&&current<lastY&&top>=navH()-3&&top<innerHeight*.78){
-        released="";lock();
-      }
-      lastY=current;
-    },{passive:true});
 
     window.addEventListener("wheel",function(e){
-      if(!dlg.open&&!reduce&&is3d()&&!locked&&!entering&&released==="contacts"&&e.deltaY<0&&
-        document.getElementById("contacts").getBoundingClientRect().top<innerHeight){
-        released="";lock();
-      }
-      if(dlg.open||(!locked&&!entering))return;
+      if(!locked&&!entering)return;
       e.preventDefault();
       if(entering)return;
       var u=e.deltaMode===1?16:1,dy=Math.max(-120,Math.min(120,(e.deltaY+e.deltaX)*u));
       go(target+dy*.0013);
     },{passive:false});
     window.addEventListener("keydown",function(e){
-      if(dlg.open||!is3d())return;
-      if(e.key==="Escape"&&locked){leave("order");return}
+      if(!is3d())return;
+      if(e.key==="Escape"&&locked){leave();return}
       if(!locked&&!mill.contains(document.activeElement))return;
       if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();go(Math.round(target)-1)}
       if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();go(Math.round(target)+1)}
@@ -315,14 +281,20 @@
 
     addEventListener("resize",layout,{passive:true});
     document.addEventListener("sitemode",function(){
-      if(!is3d())unlock();else{released="";io.unobserve(works);io.observe(works)}
+      if(!is3d())unlock();else{released=false;io.unobserve(works);io.observe(works)}
       shown=-1;layout();
     });
     layout();
   })();
 })();
 </script>
-<script src="home3d.js"></script>
-<script src="hero3d.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+<script type="module" src="home3d.js"></script>
 </body>
 </html>

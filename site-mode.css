@@ -5,7 +5,7 @@
   flex-shrink: 0;
   margin-left: 8px;
   padding: 3px;
-  border-radius:0;
+  border-radius: 999px;
   background: rgba(255,255,255,.08);
   border: 1px solid rgba(255,255,255,.12);
 }
@@ -20,7 +20,7 @@
   letter-spacing: .08em;
   line-height: 1;
   padding: 7px 10px;
-  border-radius:0;
+  border-radius: 999px;
   cursor: pointer;
 }
 .mode-switch button[aria-pressed="true"] {
@@ -190,7 +190,7 @@ body.mode-2d .card:nth-child(4) { animation-delay: .24s; }
 @keyframes flatIn { to { opacity: 1; } }
 html.mode-2d .card__face,
 body.mode-2d .card__face {
-  border-radius:0;
+  border-radius: 0;
   transition: transform .55s cubic-bezier(.22,1,.36,1), border-color .4s ease, box-shadow .55s ease;
 }
 html.mode-2d .card:hover .card__face,

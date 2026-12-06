@@ -4,7 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Зоогостиница «Теремок» в Иркутске — передержка кошек, мелких собак, птиц и грызунов</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F4E3D'/%3E%3Ccircle cx='16' cy='17' r='6' fill='%23F4E3D6'/%3E%3C/svg%3E" />
 <meta name="description" content="Бережная передержка домашних животных в Иркутске: просторные боксы с окном, ежедневные фотоотчёты, медуход, скидка 10% с 11-го дня. Рассчитайте стоимость онлайн." />
 <meta name="keywords" content="зоогостиница Иркутск, передержка кошек Иркутск, передержка собак Иркутск, гостиница для животных Иркутск, Теремок Иркутск" />
 <!-- OpenGraph: превью при отправке ссылки в WhatsApp, Telegram, ВК -->
@@ -20,9 +19,6 @@
 <meta property="og:site_name" content="Зоогостиница «Теремок»" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://teremok38.ru/og-preview.jpg" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@500;600;700&family=Sofia+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
 :root {
   --cream: #FAF7F2;
@@ -38,7 +34,7 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
-  font-family: "Sofia Sans", "Segoe UI", sans-serif;
+  font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif;
   background: var(--cream);
   color: var(--ink);
   line-height: 1.6;
@@ -50,7 +46,7 @@ img { display: block; max-width: 100%; }
 .wrap { width: min(960px, calc(100% - 32px)); margin: 0 auto; }
 section { scroll-margin-top: 76px; }
 
-h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extra Condensed", "Sofia Sans", sans-serif; font-weight: 600; letter-spacing: -0.01em; }
+h1, h2 { color: var(--emerald); line-height: 1.15; }
 
 /* ---------- Шапка ---------- */
 .topbar {
@@ -72,7 +68,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
 .logo-img {
   height: 46px;
   width: auto;
-  border-radius:0;
+  border-radius: 12px;
   background: var(--cream);
 }
 .topbar__phone {
@@ -104,7 +100,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
   gap: 6px 10px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius:0;
+  border-radius: 999px;
   padding: 9px 16px;
   font-size: 13px;
   font-weight: 600;
@@ -115,13 +111,13 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
 }
 .badge .star { color: var(--terra); font-size: 15px; }
 .badge .sep { color: var(--line); }
-.hero h1 { font-size: clamp(30px, 4.4vw, 52px); font-weight: 750; line-height:1.08; letter-spacing: -.035em; margin-bottom: 18px; text-wrap:balance; }
+.hero h1 { font-size: clamp(28px, 5vw, 54px); font-weight: 800; line-height:1.04; letter-spacing: -.045em; margin-bottom: 18px; text-wrap:balance; }
 .hero h1 em { font-style: normal; color:#974719; }
-.hero__lead { color: var(--muted); font-size: 17px; line-height: 1.6; max-width: 42ch; margin: 0 auto 28px; }
+.hero__lead { color: var(--muted); font-size: 16px; max-width: 46ch; margin: 0 auto 26px; }
 .hero__img {
   margin: 26px auto 0;
   max-width: 560px;
-  border-radius:0;
+  border-radius: 26px;
   overflow: hidden;
   border: 1px solid var(--line);
   box-shadow: 0 24px 50px -28px rgba(31,78,61,.45);
@@ -145,7 +141,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
   justify-content: center;
   gap: 10px;
   padding: 15px 26px;
-  border-radius:0;
+  border-radius: 999px;
   font-size: 16px;
   font-weight: 700;
   border: none;
@@ -188,7 +184,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
 .format {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius:0;
+  border-radius: 24px;
   overflow: hidden;
   box-shadow: 0 18px 40px -30px rgba(31,78,61,.35);
   transition: transform .3s ease, box-shadow .3s ease;
@@ -207,7 +203,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
   font-weight: 700;
   color: var(--terra);
   background: var(--terra-soft);
-  border-radius:0;
+  border-radius: 999px;
   padding: 7px 14px;
 }
 .format:nth-child(2) .who { color: var(--emerald); background: #E3EEE8; }
@@ -217,7 +213,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
 /* ---------- Галерея ---------- */
 .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .gallery figure {
-  border-radius:0;
+  border-radius: 18px;
   overflow: hidden;
   border: 1px solid var(--line);
   aspect-ratio: 1;
@@ -238,7 +234,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
   padding: 20px;
 }
 .lightbox.open { display: flex; }
-.lightbox img { max-width: 100%; max-height: 86vh; border-radius:0; }
+.lightbox img { max-width: 100%; max-height: 86vh; border-radius: 16px; }
 .lightbox__close {
   position: absolute;
   top: 16px; right: 16px;
@@ -260,14 +256,14 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
   align-items: start;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius:0;
+  border-radius: 20px;
   padding: 20px;
   transition: transform .25s ease, box-shadow .25s ease;
 }
 .why__item:hover { transform: translateY(-3px); box-shadow: 0 16px 34px -26px rgba(31,78,61,.4); }
 .why__icon {
   width: 46px; height: 46px;
-  border-radius:0;
+  border-radius: 14px;
   background: var(--emerald);
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
@@ -281,7 +277,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
 .price-group {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius:0;
+  border-radius: 20px;
   padding: 20px;
 }
 .price-group__head {
@@ -292,7 +288,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
 }
 .price-group__head .icon {
   width: 44px; height: 44px;
-  border-radius:0;
+  border-radius: 13px;
   background: var(--terra-soft);
   display: flex; align-items: center; justify-content: center;
   font-size: 22px;
@@ -326,7 +322,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
   color: var(--emerald);
   font-size: 13.5px;
   font-weight: 700;
-  border-radius:0;
+  border-radius: 999px;
   padding: 9px 16px;
 }
 .free-badges span::before { content: "✓"; color: var(--terra); font-weight: 900; }
@@ -334,7 +330,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
 /* ---------- Калькулятор ---------- */
 .calc {
   background: var(--emerald);
-  border-radius:0;
+  border-radius: 28px;
   padding: 26px 18px;
   color: #fff;
   box-shadow: 0 30px 60px -30px rgba(31,78,61,.6);
@@ -355,7 +351,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
   width: 100%;
   background: rgba(255,255,255,.08);
   border: 1.5px solid rgba(255,255,255,.25);
-  border-radius:0;
+  border-radius: 16px;
   padding: 15px 14px;
   color: #fff;
   font: inherit;
@@ -389,7 +385,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
   gap: 12px;
   background: rgba(255,255,255,.07);
   border: 1.5px solid rgba(255,255,255,.2);
-  border-radius:0;
+  border-radius: 16px;
   padding: 13px 14px;
   cursor: pointer;
   transition: all .2s ease;
@@ -406,7 +402,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
   color: #fff;
   font-weight: 800;
   font-size: 14px;
-  border-radius:0;
+  border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 14px;
   animation: pop .3s ease;
@@ -416,7 +412,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
 .calc__total {
   background: rgba(255,255,255,.09);
   border: 1.5px dashed rgba(255,255,255,.3);
-  border-radius:0;
+  border-radius: 18px;
   padding: 18px 14px;
   text-align: center;
   margin: 4px 0 16px;
@@ -433,14 +429,14 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
 .calc .btn--wa { width: 100%; }
 
 /* ---------- Отзывы (карусель) ---------- */
-.carousel { position: relative; overflow: hidden; border-radius:0; }
+.carousel { position: relative; overflow: hidden; border-radius: 22px; }
 .carousel__track { display: flex; transition: transform .55s cubic-bezier(.4, 0, .2, 1); }
 .review {
   flex: 0 0 100%;
   min-width: 0;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius:0;
+  border-radius: 22px;
   padding: 24px 20px;
   position: relative;
 }
@@ -479,7 +475,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
 .contacts__card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius:0;
+  border-radius: 26px;
   padding: 26px 20px;
   display: grid;
   gap: 22px;
@@ -505,7 +501,7 @@ h1, h2 { color: var(--emerald); line-height: 1.05; font-family: "Sofia Sans Extr
 .footer__socials { display: flex; justify-content: center; gap: 10px; margin: 16px 0 8px; }
 .footer__socials a {
   width: 42px; height: 42px;
-  border-radius:0;
+  border-radius: 13px;
   display: flex; align-items: center; justify-content: center;
   color: #fff;
   transition: transform .25s ease;
