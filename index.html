@@ -149,7 +149,8 @@
         info=document.getElementById("info"),cnt=document.getElementById("cnt"),
         STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,snapRaf=0,
         down=false,moved=false,sx=0,st=0,shown=-1,lx=0,lt=0,tv=0,infoAnimation,
-        mode="idle",over=0,coolUntil=0,seenOut=true;
+        mode="idle",coolUntil=0,seenOut=true,pinY=0,
+        lastWheel=0,gestureAccum=0,gestureStepped=false,restCard=0,entryTail=false;
     var navH=function(){return document.querySelector(".pf-switch").offsetHeight};
     function rel(i,p){var d=i-p;return((d+N/2)%N+N)%N-N/2}
     function layout(){
@@ -203,10 +204,14 @@
     function haltMotion(){
       cancelAnimationFrame(snapRaf);snapRaf=0;
       cancelAnimationFrame(raf);raf=0;
-      over=0;down=false;moved=false;mill.classList.remove("drag");
+      gestureAccum=0;gestureStepped=false;down=false;moved=false;mill.classList.remove("drag");
     }
-    function setLocked(on){root.style.overflow=on?"hidden":""}
-    function settleIdle(){haltMotion();mode="idle";setLocked(false)}
+    function setLocked(on){
+      root.style.overflow=on?"hidden":"";
+      root.style.scrollBehavior=on?"auto":"";
+    }
+    function settleIdle(){haltMotion();mode="idle";setLocked(false);delete root.dataset.mill}
+    function hold(){if(mode==="locked"&&Math.abs(scrollY-pinY)>1)scrollTo({top:pinY,behavior:"instant"})}
     function leave(to){
       if(mode==="idle")return;
       settleIdle();
@@ -214,18 +219,23 @@
       coolUntil=performance.now()+900;
       var top=works.getBoundingClientRect().top+scrollY;
       var dest=to==="order"?Math.max(0,top-innerHeight-48):top+works.offsetHeight-navH()+48;
-      scrollTo({top:dest,behavior:reduce?"auto":"smooth"});
+      scrollTo({top:dest,behavior:"instant"});
     }
     function lock(){
       if(mode!=="idle"||!seenOut||reduce||!is3d()||performance.now()<coolUntil)return;
-      mode="arming";over=0;target=0;pos=0;shown=-1;
+      root.dataset.mill="locked";
+      mode="arming";target=0;pos=0;shown=-1;
       var from=scrollY,to=works.getBoundingClientRect().top+scrollY-navH(),t0=performance.now();
       (function step(now){
         if(mode!=="arming")return;
         var k=Math.min(1,(now-t0)/750),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
         scrollTo({top:from+(to-from)*e,behavior:"instant"});
         if(k<1)snapRaf=requestAnimationFrame(step);
-        else{mode="locked";setLocked(true);mill.focus({preventScroll:true});paint()}
+        else{
+          mode="locked";pinY=to;setLocked(true);
+          entryTail=true;lastWheel=performance.now();gestureAccum=0;gestureStepped=false;restCard=0;
+          mill.focus({preventScroll:true});paint()
+        }
       })(t0);
     }
     document.getElementById("exUp").onclick=function(){leave("order")};
@@ -244,19 +254,33 @@
       if(r>=.6)lock();
     },{threshold:[0,.25,.4,.5,.6,.75,1]});
     io.observe(works);
+    addEventListener("scroll",hold,{passive:true});
 
     window.addEventListener("wheel",function(e){
       if(dlg.open||mode==="idle")return;
       e.preventDefault();
+      hold();
       if(mode!=="locked")return;
-      var u=e.deltaMode===1?16:1,dy=Math.max(-120,Math.min(120,(e.deltaY+e.deltaX)*u));
-      var front=((Math.round(target)%N)+N)%N;
-      if(dy>0&&front===N-1&&target>=N-1){
-        over+=dy;if(over>160){leave("contacts");return}
-      }else if(dy<0&&target<=0.04){
-        over+=dy;if(over<-140){leave("order");return}
-      }else over=0;
-      go(target+dy*.0013);
+      var now=performance.now(),gap=now-lastWheel;
+      if(entryTail){
+        if(gap>150)entryTail=false;
+        else{lastWheel=now;return}
+      }
+      if(gap>150){
+        restCard=((Math.round(target)%N)+N)%N;
+        gestureAccum=0;gestureStepped=false;
+      }
+      lastWheel=now;
+      if(gestureStepped)return;
+      var u=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;
+      var dy=Math.max(-120,Math.min(120,(e.deltaY+e.deltaX)*u));
+      gestureAccum+=dy;
+      if(Math.abs(gestureAccum)<80)return;
+      var dir=gestureAccum>0?1:-1;
+      gestureStepped=true;
+      if(Math.abs(dy)<=120&&dir>0&&restCard===N-1){leave("contacts");return}
+      if(Math.abs(dy)<=120&&dir<0&&restCard===0){leave("order");return}
+      go(Math.round(target)+dir);
     },{passive:false});
     window.addEventListener("keydown",function(e){
       if(dlg.open||!is3d())return;

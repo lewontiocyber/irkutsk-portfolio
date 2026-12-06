@@ -292,10 +292,19 @@
     return root.classList.contains("mode-3d") && !reduced.matches;
   }
 
+  function millHeld() {
+    return document.documentElement.dataset.mill === "locked";
+  }
+
   function tick(now) {
     frame = 0;
     if (!enabled() || !visible || document.hidden || !width || !height || !(gl || ctx)) {
       lastTime = 0;
+      return;
+    }
+    if (millHeld()) {
+      canvas.style.opacity = "0";
+      frame = requestAnimationFrame(tick);
       return;
     }
     pageScroll = window.scrollY || 0;
@@ -321,6 +330,7 @@
   }
 
   function updateScroll() {
+    if (millHeld()) return;
     lastScroll = performance.now();
     const travel = clamp((scrollY - start) / distance);
     aim = 0.22 + 0.78 * travel;
@@ -388,11 +398,12 @@
   reduced.addEventListener("change", resize);
   if (window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ autoRefreshEvents: "visibilitychange,DOMContentLoaded,load" });
     ScrollTrigger.create({
       start: 0,
       end: "max",
       scrub: 0.4,
-      onUpdate: (self) => { morph = self.progress; }
+      onUpdate: (self) => { if (!millHeld()) morph = self.progress; }
     });
   }
   resize();
