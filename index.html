@@ -147,8 +147,9 @@
         cards=[].slice.call(ring.children),N=cards.length,root=document.documentElement,
         iS=document.getElementById("iS"),iT=document.getElementById("iT"),iP=document.getElementById("iP"),iGo=document.getElementById("iGo"),
         info=document.getElementById("info"),cnt=document.getElementById("cnt"),
-        STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,locked=false,released="",lastY=scrollY,
-        down=false,moved=false,sx=0,st=0,shown=-1,entering=false,lx=0,lt=0,tv=0,infoAnimation,over=0;
+        STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,snapRaf=0,
+        down=false,moved=false,sx=0,st=0,shown=-1,lx=0,lt=0,tv=0,infoAnimation,
+        mode="idle",over=0,coolUntil=0,seenOut=true;
     var navH=function(){return document.querySelector(".pf-switch").offsetHeight};
     function rel(i,p){var d=i-p;return((d+N/2)%N+N)%N-N/2}
     function layout(){
@@ -199,70 +200,68 @@
     }
     function go(t){target=t;if(!raf)raf=requestAnimationFrame(loop)}
 
-    function lock(){
-      if(locked||entering||released||reduce||!is3d())return;
-      var from=scrollY,to=works.getBoundingClientRect().top+scrollY-navH(),t0=performance.now(),dur=750;
-      entering=true;
-      (function step(now){
-        if(!entering)return;
-        var k=Math.min(1,(now-t0)/dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-        scrollTo({top:from+(to-from)*e,behavior:"instant"});
-        if(k<1)requestAnimationFrame(step);
-        else{entering=false;root.style.overflow="hidden";locked=true;mill.focus({preventScroll:true})}
-      })(t0);
+    function haltMotion(){
+      cancelAnimationFrame(snapRaf);snapRaf=0;
+      cancelAnimationFrame(raf);raf=0;
+      over=0;down=false;moved=false;mill.classList.remove("drag");
     }
-    function unlock(){entering=false;root.style.overflow="";locked=false}
+    function setLocked(on){root.style.overflow=on?"hidden":""}
+    function settleIdle(){haltMotion();mode="idle";setLocked(false)}
     function leave(to){
-      unlock();released=to;
-      document.getElementById(to).scrollIntoView({behavior:reduce?"auto":"smooth"});
+      if(mode==="idle")return;
+      settleIdle();
+      seenOut=false;
+      coolUntil=performance.now()+900;
+      var top=works.getBoundingClientRect().top+scrollY;
+      var dest=to==="order"?Math.max(0,top-innerHeight-48):top+works.offsetHeight-navH()+48;
+      scrollTo({top:dest,behavior:reduce?"auto":"smooth"});
+    }
+    function lock(){
+      if(mode!=="idle"||!seenOut||reduce||!is3d()||performance.now()<coolUntil)return;
+      mode="arming";over=0;target=0;pos=0;shown=-1;
+      var from=scrollY,to=works.getBoundingClientRect().top+scrollY-navH(),t0=performance.now();
+      (function step(now){
+        if(mode!=="arming")return;
+        var k=Math.min(1,(now-t0)/750),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+        scrollTo({top:from+(to-from)*e,behavior:"instant"});
+        if(k<1)snapRaf=requestAnimationFrame(step);
+        else{mode="locked";setLocked(true);mill.focus({preventScroll:true});paint()}
+      })(t0);
     }
     document.getElementById("exUp").onclick=function(){leave("order")};
     document.getElementById("exDown").onclick=function(){leave("contacts")};
     document.getElementById("backToWorks").addEventListener("click",function(e){
       if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
       e.preventDefault();
-      unlock();released="";
+      settleIdle();seenOut=true;coolUntil=0;
       if(location.hash!=="#works")history.pushState(null,"","#works");
       scrollTo({top:works.getBoundingClientRect().top+scrollY-navH(),behavior:"instant"});
-      mill.focus({preventScroll:true});
+      lock();
     });
     var io=new IntersectionObserver(function(es){
       var r=es[0].intersectionRatio;
+      if(r<.25)seenOut=true;
       if(r>=.6)lock();
-      if(r<.25)released="";
     },{threshold:[0,.25,.4,.5,.6,.75,1]});
     io.observe(works);
-    addEventListener("scroll",function(){
-      var current=scrollY,top=works.getBoundingClientRect().top;
-      if(released==="contacts"&&current<lastY&&top>=navH()-3&&top<innerHeight*.78){
-        released="";lock();
-      }
-      lastY=current;
-    },{passive:true});
 
     window.addEventListener("wheel",function(e){
-      if(!dlg.open&&!reduce&&is3d()&&!locked&&!entering&&released==="contacts"&&e.deltaY<0&&
-        document.getElementById("contacts").getBoundingClientRect().top<innerHeight){
-        released="";lock();
-      }
-      if(dlg.open||(!locked&&!entering))return;
+      if(dlg.open||mode==="idle")return;
       e.preventDefault();
-      if(entering)return;
+      if(mode!=="locked")return;
       var u=e.deltaMode===1?16:1,dy=Math.max(-120,Math.min(120,(e.deltaY+e.deltaX)*u));
       var front=((Math.round(target)%N)+N)%N;
       if(dy>0&&front===N-1&&target>=N-1){
-        over+=dy;
-        if(over>160){over=0;leave("contacts");return}
+        over+=dy;if(over>160){leave("contacts");return}
       }else if(dy<0&&target<=0.04){
-        over+=dy;
-        if(over<-140){over=0;leave("order");return}
+        over+=dy;if(over<-140){leave("order");return}
       }else over=0;
       go(target+dy*.0013);
     },{passive:false});
     window.addEventListener("keydown",function(e){
       if(dlg.open||!is3d())return;
-      if(e.key==="Escape"&&locked){leave("order");return}
-      if(!locked&&!mill.contains(document.activeElement))return;
+      if(e.key==="Escape"&&mode==="locked"){leave("order");return}
+      if(mode!=="locked"&&!mill.contains(document.activeElement))return;
       if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();go(Math.round(target)-1)}
       if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();go(Math.round(target)+1)}
     });
@@ -291,7 +290,8 @@
 
     addEventListener("resize",layout,{passive:true});
     document.addEventListener("sitemode",function(){
-      if(!is3d())unlock();else{released="";io.unobserve(works);io.observe(works)}
+      if(!is3d())settleIdle();
+      else{seenOut=true;coolUntil=0;io.unobserve(works);io.observe(works)}
       shown=-1;layout();
     });
     layout();
