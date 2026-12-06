@@ -103,8 +103,7 @@
       </div>
       <a class="go" id="iGo" href="https://teremok38.ru" target="_blank" rel="noopener">Открыть сайт</a>
     </div>
-    <button type="button" class="exit exit--up" id="exUp" aria-label="Выйти из карусели вверх, к условиям"><b>↑</b> <span>К условиям</span></button>
-    <button type="button" class="exit exit--down" id="exDown" aria-label="Выйти из карусели вниз, к контактам"><b>↓</b> <span>К контактам</span></button>
+    <button type="button" class="exit exit--up" id="exUp" aria-label="Выйти из карусели вверх, к условиям"><b>↑</b></button>
   </div>
 </section>
 
@@ -148,7 +147,7 @@
         iS=document.getElementById("iS"),iT=document.getElementById("iT"),iP=document.getElementById("iP"),iGo=document.getElementById("iGo"),
         info=document.getElementById("info"),cnt=document.getElementById("cnt"),
         STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,
-        drag=null,moved=false,shown=-1,infoAnimation,
+        drag=null,moved=false,shown=-1,
         snapTimer=0,snapLock=false,lockTimer=0,snapGen=0;
     function navH(){return document.querySelector(".pf-switch").offsetHeight}
     function rel(i,p){var d=i-p;return((d+N/2)%N+N)%N-N/2}
@@ -186,7 +185,7 @@
       cards.forEach(function(c,i){
         var d=rel(i,pos),a=Math.abs(d),t=d*STEP,im=c.querySelector("img");
         c.style.transform="translate3d("+(R*Math.sin(t)).toFixed(1)+"px,"+(R*(1-Math.cos(t))).toFixed(1)+"px,"+(-a*140).toFixed(1)+"px) rotateZ("+t.toFixed(4)+"rad) rotateY("+(d*9).toFixed(2)+"deg) scale("+(1-Math.min(a,2)*.04).toFixed(3)+")";
-        c.style.opacity=Math.max(0,1-a*.5).toFixed(2);
+        c.style.opacity=a>1.65?"0":"1";
         c.style.setProperty("--dim",Math.min(.7,a*.36).toFixed(2));
         c.style.zIndex=10-Math.round(a*2);
         c.style.pointerEvents=a<1.95?"auto":"none";
@@ -198,19 +197,16 @@
     }
     function setInfo(k){
       var c=cards[k];
-      iS.textContent=c.querySelector("small").textContent;
-      iT.textContent=c.querySelector("h3").textContent;
-      iP.textContent=c.querySelector("p").textContent;
-      iGo.href=c.getAttribute("href");iGo.textContent=c.querySelector("em").textContent;
-      if(c.target){iGo.target="_blank";iGo.rel="noopener"}else{iGo.removeAttribute("target");iGo.removeAttribute("rel")}
-      cnt.textContent="0"+(k+1)+" / 0"+N;
-      if(!reduce&&info.animate){
-        if(infoAnimation)infoAnimation.cancel();
-        infoAnimation=info.querySelector(".sw").animate(
-          [{opacity:.45,transform:"translateY(6px)"},{opacity:1,transform:"translateY(0)"}],
-          {duration:220,easing:"ease-out"}
-        );
-      }
+      info.classList.add("swap");
+      setTimeout(function(){
+        iS.textContent=c.querySelector("small").textContent;
+        iT.textContent=c.querySelector("h3").textContent;
+        iP.textContent=c.querySelector("p").textContent;
+        iGo.href=c.getAttribute("href");iGo.textContent=c.querySelector("em").textContent;
+        if(c.target){iGo.target="_blank";iGo.rel="noopener"}else{iGo.removeAttribute("target");iGo.removeAttribute("rel")}
+        cnt.textContent="0"+(k+1)+" / 0"+N;
+        info.classList.remove("swap");
+      },reduce?0:150);
     }
     function loop(){
       raf=0;pos+=(target-pos)*(reduce?1:.1);
@@ -248,10 +244,6 @@
     document.getElementById("exUp").onclick=function(){
       var terms=document.getElementById("order");
       smoothTo(terms.getBoundingClientRect().top+scrollY-navH());
-    };
-    document.getElementById("exDown").onclick=function(){
-      var foot=document.getElementById("contacts");
-      smoothTo(foot.getBoundingClientRect().top+scrollY-navH());
     };
     document.getElementById("backToWorks").addEventListener("click",function(e){
       if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!is3d())return;

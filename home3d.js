@@ -292,38 +292,10 @@
     return root.classList.contains("mode-3d") && !reduced.matches;
   }
 
-  function millCoversView() {
-    const works = document.getElementById("works");
-    if (!works || !root.classList.contains("mode-3d")) return false;
-    const rect = works.getBoundingClientRect();
-    return rect.top <= nav.offsetHeight + 32 && rect.bottom >= innerHeight * 0.8;
-  }
-
-  function cappedScroll() {
-    let y = window.scrollY || 0;
-    const works = document.getElementById("works");
-    if (works && root.classList.contains("mode-3d")) {
-      const limit = works.getBoundingClientRect().top + y - nav.offsetHeight;
-      if (y > limit) y = limit;
-    }
-    return y;
-  }
-
-  function releaseRibbon() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    lastTime = 0;
-    canvas.style.opacity = "0";
-  }
-
   function tick(now) {
     frame = 0;
     if (!enabled() || !visible || document.hidden || !width || !height || !(gl || ctx)) {
       lastTime = 0;
-      return;
-    }
-    if (millCoversView()) {
-      releaseRibbon();
       return;
     }
     const dt = lastTime ? Math.min(.05, (now - lastTime) / 1000) : 1 / 60;
@@ -348,17 +320,12 @@
   }
 
   function updateScroll() {
-    if (millCoversView()) {
-      releaseRibbon();
-      return;
-    }
     lastScroll = performance.now();
-    const y = cappedScroll();
-    pageScroll = y;
-    const travel = clamp((y - start) / distance);
+    pageScroll = window.scrollY || 0;
+    const travel = clamp((pageScroll - start) / distance);
     aim = 0.22 + 0.78 * travel;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    morph = clamp(y / maxScroll);
+    morph = clamp(pageScroll / maxScroll);
     schedule();
   }
 

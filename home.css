@@ -263,7 +263,6 @@ html.mode-2d .hero h1 { font-size: clamp(44px, 7vw, 96px); max-width: 12em; }
 /* terms */
 .terms { padding: 72px 0 88px; border-top: 1px solid var(--line); }
 .terms h2,
-.mill__head h2,
 dialog h2 {
   font-family: var(--serif);
   font-weight: 400;
@@ -377,9 +376,16 @@ dialog h2 {
 }
 .works { border-top: 1px solid var(--line); }
 .mill__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-.mill__head h2 { font-size: clamp(32px, 4vw, 52px); line-height: 1.05; }
+.mill__head h2 {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(28px, 4vw, 46px);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  text-transform: none;
+}
 .mill__head span { color: var(--mute); font-variant-numeric: tabular-nums; }
-.mill__info small { display: block; color: #ff5a6a; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+.mill__info small { display: block; color: #d4b483; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
 .mill__info, .exit { display: none; }
 
 html.mode-2d .works { padding: 56px 0 96px; }
@@ -389,7 +395,7 @@ html.mode-2d .ring { display: grid; grid-template-columns: repeat(2, 1fr); gap: 
 html.mode-2d .card { height: min(70vh, 560px); }
 html.mode-2d .card:hover img { transform: scale(1.04); }
 
-html.mode-3d .works { height: calc(100vh * var(--mill-cards, 5)); }
+html.mode-3d .works { height: calc(100vh * var(--mill-cards, 5)); background: transparent; }
 html.mode-3d .mill {
   perspective: 1500px;
   perspective-origin: 50% 30%;
@@ -400,11 +406,7 @@ html.mode-3d .mill {
   touch-action: pan-y;
   cursor: grab;
   user-select: none;
-  background:
-    radial-gradient(70% 55% at 50% 38%, rgba(211, 18, 42, 0.18), transparent 70%),
-    radial-gradient(880px 620px at 86% 18%, rgba(211, 18, 42, 0.28), transparent 62%),
-    radial-gradient(640px 480px at -8% 108%, rgba(110, 8, 22, 0.55), transparent 60%),
-    var(--bg);
+  background: radial-gradient(70% 55% at 50% 38%, rgba(212, 180, 131, 0.12), transparent 70%);
 }
 html.mode-3d .mill.drag { cursor: grabbing; }
 html.mode-3d .mill__head {
@@ -414,7 +416,9 @@ html.mode-3d .mill__head {
   top: 24px;
   z-index: 30;
   pointer-events: none;
+  text-shadow: 0 1px 2px rgba(7, 7, 8, 0.95), 0 10px 28px rgba(7, 7, 8, 0.9);
 }
+html.mode-3d .mill__info { text-shadow: 0 1px 2px rgba(7, 7, 8, 0.95), 0 10px 28px rgba(7, 7, 8, 0.9); }
 html.mode-3d .ring {
   transform-style: preserve-3d;
   --cw: clamp(180px, 21vw, 280px);
@@ -431,8 +435,8 @@ html.mode-3d .card {
   width: var(--cw);
   height: calc(var(--cw) * 1.4);
   margin-left: calc(var(--cw) / -2);
-  border-radius: 2px;
-  box-shadow: 0 40px 60px -20px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(211, 18, 42, 0.18);
+  border-radius: 4px;
+  box-shadow: 0 40px 60px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(244, 241, 234, 0.1);
   will-change: transform, opacity;
   backface-visibility: hidden;
 }
@@ -442,7 +446,7 @@ html.mode-3d .card::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: #0b0b0d;
+  background: #070708;
   opacity: var(--dim, 0);
   z-index: 2;
   pointer-events: none;
@@ -450,18 +454,29 @@ html.mode-3d .card::before {
 html.mode-3d .card__meta small,
 html.mode-3d .card__meta p,
 html.mode-3d .card__meta em { display: none; }
-html.mode-3d .card__meta h3 { font-size: 18px; }
+html.mode-3d .card__meta h3 {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
 html.mode-3d .mill__info {
   display: block;
   position: absolute;
   left: 50%;
   bottom: 34px;
   transform: translateX(-50%);
-  width: min(460px, calc(100% - 40px));
+  width: min(440px, calc(100% - 40px));
   text-align: center;
   z-index: 30;
 }
-.mill__info h3 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.15; }
+.mill__info h3 {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
 .mill__info p { color: var(--mute); font-size: 14.5px; margin-top: 6px; }
 .mill__info .go {
   display: inline-flex;
@@ -469,13 +484,16 @@ html.mode-3d .mill__info {
   min-height: 44px;
   margin-top: 14px;
   padding: 0 22px;
-  border-radius: 2px;
-  background: var(--red);
-  color: #fff;
-  font-weight: 700;
+  border-radius: 999px;
+  background: #d4b483;
+  color: #1c1404;
+  font-weight: 800;
   font-size: 14px;
 }
-.mill__info .go:hover { background: var(--red-hot); }
+.mill__info .go:hover { background: #e6c99a; }
+.mill__info .go:active { transform: scale(0.97); }
+.mill__info .sw { transition: opacity 0.3s, transform 0.4s var(--ease); }
+.mill__info.swap .sw { opacity: 0; transform: translateY(8px); }
 html.mode-3d .exit {
   display: inline-flex;
   align-items: center;
@@ -486,15 +504,16 @@ html.mode-3d .exit {
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--line);
-  border-radius: 2px;
-  background: rgba(11, 11, 13, 0.72);
+  border-radius: 999px;
+  background: rgba(7, 7, 8, 0.7);
   font-weight: 700;
   font-size: 13px;
+  backdrop-filter: blur(8px);
 }
-html.mode-3d .exit:hover { border-color: var(--red); }
+html.mode-3d .exit:hover { background: rgba(255, 255, 255, 0.1); }
+html.mode-3d .exit:active { transform: scale(0.96); }
 html.mode-3d .exit b { font-size: 18px; line-height: 1; }
 html.mode-3d .exit--up { bottom: 34px; }
-html.mode-3d .exit--down { bottom: 34px; right:auto; left:max(20px, calc((100% - 1180px) / 2)); }
 
 dialog {
   margin: auto;
