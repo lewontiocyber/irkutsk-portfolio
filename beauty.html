@@ -3,8 +3,6 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<script>try{document.documentElement.classList.add(localStorage.getItem("siteMode")==="2d"?"mode-2d":"mode-3d");}catch(e){document.documentElement.classList.add("mode-3d");}</script>
-<link rel="stylesheet" href="site-mode.css" />
 <title>Студия красоты «Люмьер» — Иркутск, ул. Примерная, 12</title>
 <meta name="description" content="Студия красоты «Люмьер» в Иркутске: стрижки, окрашивание, маникюр, уход за лицом. Запись в WhatsApp и Telegram. Ежедневно 10:00–20:00." />
 <style>
@@ -55,9 +53,23 @@ body.theme-beauty {
 h2, h3, .b-serif { font-family: Georgia, "Times New Roman", serif; }
 
 /* ---------- Шапка ---------- */
+.back {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 70;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(255,253,251,.92);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
 .b-header {
   position: sticky;
-  top: 46px;
+  top: 0;
   z-index: 50;
   background: rgba(255,253,251,.92);
   backdrop-filter: blur(12px);
@@ -201,9 +213,9 @@ h2, h3, .b-serif { font-family: Georgia, "Times New Roman", serif; }
 @media (max-width: 760px) {
   .b-gallery { grid-template-columns: 1fr 1fr; }
 }
-body.mode-3d .b-hero .deck { position:relative;cursor:pointer;width:100%;height:clamp(270px,37vw,510px);margin:0; }
-body.mode-3d .b-hero .b-book { grid-column:1/-1;width:min(100%,760px);justify-self:center;margin-top:8px; }
-body.mode-3d .deck__card {
+.b-hero .deck { position:relative;cursor:pointer;width:100%;height:clamp(270px,37vw,510px);margin:0; }
+.b-hero .b-book { grid-column:1/-1;width:min(100%,760px);justify-self:center;margin-top:8px; }
+.deck__card {
   position: absolute;
   border: 0;
   padding: 0;
@@ -215,10 +227,10 @@ body.mode-3d .deck__card {
   cursor: pointer;
   transition: transform .8s cubic-bezier(.2,.75,.2,1), width .8s cubic-bezier(.2,.75,.2,1), height .8s cubic-bezier(.2,.75,.2,1), left .8s cubic-bezier(.2,.75,.2,1), top .8s cubic-bezier(.2,.75,.2,1);
 }
-body.mode-3d .deck__card img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius:4px;box-shadow: 0 18px 30px rgba(40,24,20,.18), 0 40px 60px rgba(40,24,20,.16); }
-body.mode-3d .deck__card.is-front img { outline:4px solid var(--shade,#fdf5ec); }
-body.mode-3d .deck__card.is-back { z-index: 1; transform: rotate(-12deg); }
-body.mode-3d .deck__card.is-front {
+.deck__card img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius:4px;box-shadow: 0 18px 30px rgba(40,24,20,.18), 0 40px 60px rgba(40,24,20,.16); }
+.deck__card.is-front img { outline:4px solid var(--shade,#fdf5ec); }
+.deck__card.is-back { z-index: 1; transform: rotate(-12deg); }
+.deck__card.is-front {
   z-index: 2;
   left: 34%;
   top: 6%;
@@ -228,7 +240,7 @@ body.mode-3d .deck__card.is-front {
 }
 .b-book .btn { width: 100%; }
 @media (prefers-reduced-motion: reduce) {
-  body.mode-3d .deck__card { transition: none; }
+.deck__card { transition: none; }
 }
 
 /* ---------- Бегущая строка ---------- */
@@ -442,29 +454,14 @@ body.mode-3d .deck__card.is-front {
   .pf-switch__links { grid-column: 1 / -1; }
   .pf-switch__links a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 8px; }
   .pf-switch .mode-switch { margin-left: 0; justify-self: start; }
-  .b-header { top: 91px; }
+  .b-header { top: 0; }
   section { scroll-margin-top: 156px; }
 }
 </style>
 </head>
 <body class="theme-beauty">
 
-<nav class="pf-switch" aria-label="Навигация по портфолио">
-  <div class="pf-switch__inner">
-    <div class="pf-switch__links">
-      <a href="index.html">Все проекты</a>
-      <a href="avtopraktik/index.html">Автосервис</a>
-      <a href="beauty.html" class="is-current" aria-current="page">Салон красоты</a>
-      <a href="coffee.html">Кофейня</a>
-      <a href="gulchin-nails/index.html">Gulchin_nails</a>
-    </div>
-    <div class="mode-switch" role="group" aria-label="Режим отображения">
-      <button type="button" data-mode-toggle data-mode="2d" aria-pressed="false">2D</button>
-      <button type="button" data-mode-toggle data-mode="3d" aria-pressed="true">3D</button>
-    </div>
-    <a class="pf-switch__cta" href="index.html#order">Заказать сайт</a>
-  </div>
-</nav>
+<a class="back" href="index.html">Все проекты</a>
 
 <header class="b-header">
   <div class="wrap b-header__inner">
@@ -688,6 +685,5 @@ body.mode-3d .deck__card.is-front {
     });
   })();
 </script>
-<script src="site-mode.js"></script>
 </body>
 </html>

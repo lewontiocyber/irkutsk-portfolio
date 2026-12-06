@@ -84,16 +84,21 @@ img { display: block; max-width: 100%; }
 .btn__icon { width: 20px; height: 20px; flex-shrink: 0; }
 
 .pf-back {
-  display: block;
-  padding: 8px 20px;
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 70;
+  display: inline-flex;
+  padding: 7px 12px;
+  border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: .08em;
+  letter-spacing: .06em;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--ink-soft);
-  background: #fff;
-  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  background: rgba(255, 253, 251, 0.94);
+  border: 1px solid var(--line);
 }
 .pf-back:hover { color: var(--accent); }
 

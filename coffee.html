@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<script>try{document.documentElement.classList.add(localStorage.getItem("siteMode")==="2d"?"mode-2d":"mode-3d");}catch(e){document.documentElement.classList.add("mode-3d");}</script>
-<title>Кофейня «Тёплый край» — Иркутск, ул. Примерная, 12</title>
+<title>Кофейня «Тёплый край» — Иркутск</title>
 <meta name="description" content="Кофейня «Тёплый край» в Иркутске: кофе от локального обжарщика, десерты из своей кондитерской, завтраки, бронь столика на плане зала." />
 <meta name="theme-color" content="#F6EDE2" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -63,6 +62,20 @@ html.mode-2d .winter-scene{display:block}
 @keyframes settle{to{transform:scale(1)}}
 .glass{position:absolute;left:16px;right:16px;bottom:16px;padding:14px 18px;border-radius:16px;background:rgba(246,237,226,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.5);font-size:14px}
 .glass b{display:block;font-size:16px}
+.back{position:fixed;top:14px;left:14px;z-index:20;padding:8px 12px;border-radius:999px;background:rgba(20,12,8,.45);color:#fff4e6;border:1px solid rgba(255,255,255,.35);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(10px)}
+.hero--photo{position:relative;isolation:isolate;display:grid;place-items:end center;min-height:100svh;padding:0 0 72px;background:#1a120e;color:#fff4e6;overflow:hidden}
+.hero--photo .hero__photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.hero--photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,10,7,.18) 0%,rgba(18,10,7,.05) 32%,rgba(18,10,7,.62) 100%)}
+.hero--photo .hero__copy{position:relative;z-index:1;width:min(820px,calc(100% - 36px));text-align:center}
+.hero--photo .mark{font-family:Georgia,"Times New Roman",serif;font-size:22px;letter-spacing:.01em}
+.hero--photo .hero__season{margin:14px 0 10px;color:#ffe0b6;font-size:.73rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase}
+.hero--photo h1{max-width:12ch;margin:0 auto;font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.7rem,8vw,7.2rem);font-weight:500;line-height:.96;letter-spacing:-.03em}
+.hero--photo .lead{max-width:42ch;margin:18px auto 0;color:#f7e7d5;font-size:clamp(.97rem,1.65vw,1.18rem)}
+.hero--photo .cta{justify-content:center}
+.hero--photo .btn{background:#ffddae;color:#2d1c13;border-color:#ffddae}
+.hero--photo .btn--ghost{background:rgba(33,21,15,.55);color:#fff4e6;border-color:rgba(255,255,255,.45)}
+.hero--photo .note{margin-top:22px;color:#f3e2d0;font-size:14px}
+.hero--photo .note b{display:block;font-size:16px}
 html.mode-2d .hero{
   position:relative;isolation:isolate;display:grid;place-items:center;
   min-height:calc(100svh - var(--nav) - 65px);padding:112px 0 124px;
@@ -250,66 +263,18 @@ html.mode-2d .brew-link{display:none}
 </head>
 <body>
 
-<nav class="pf-switch" aria-label="Навигация по портфолио">
-  <div class="pf-switch__inner">
-    <div class="pf-switch__links">
-      <a href="index.html">Все проекты</a>
-      <a href="avtopraktik/index.html">Автосервис</a>
-      <a href="beauty.html">Салон красоты</a>
-      <a href="coffee.html" class="is-current" aria-current="page">Кофейня</a>
-      <a href="gulchin-nails/index.html">Gulchin_nails</a>
-    </div>
-    <div class="mode-switch" role="group" aria-label="Режим отображения">
-      <button type="button" data-mode-toggle data-mode="2d" aria-pressed="false">2D</button>
-      <button type="button" data-mode-toggle data-mode="3d" aria-pressed="true">3D</button>
-    </div>
-    <a class="pf-switch__cta" href="index.html#order">Заказать сайт</a>
-  </div>
-</nav>
-
-<header class="c-header">
-  <div class="wrap c-header__in">
-    <a class="logo" href="#top">Тёплый край</a>
-    <nav class="c-nav" aria-label="Разделы"><a href="#menu">Меню</a><a href="#tables">Где сесть</a><a href="#loyalty">Карта гостя</a><a href="#contacts">Контакты</a></nav>
-    <a class="btn" href="#tables">Забронировать</a>
-  </div>
-</header>
+<a class="back" href="index.html">Все проекты</a>
 
 <main id="top">
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero__copy">
-        <p class="hero__season">Зима в «Тёплом крае»</p>
-        <h1 id="h1" aria-label="Кофе, который согревает"></h1>
-        <p class="lead">Зерно от локального обжарщика, десерты из своей кондитерской и самые мягкие кресла в районе.</p>
-        <div class="cta"><a class="btn" href="#tables">Выбрать столик</a><a class="btn btn--ghost" href="#menu">Смотреть меню</a><a class="btn btn--ghost brew-link" href="#scene">Как готовим эспрессо ↓</a></div>
-      </div>
-      <div class="hero__ph">
-        <img src="images/coffee3.jpg" alt="Капучино, круассан и булочка на столе" width="560" height="357" />
-        <div class="winter-scene" role="group" aria-label="Чашка кофе у окна зимней кофейни">
-          <video id="winterVideo" muted loop playsinline preload="none" poster="images/winter-coffee.webp" data-src="images/winter-coffee.mp4" aria-hidden="true"></video>
-        </div>
-        <div class="glass"><b>Сегодня в витрине</b>Чизкейк «Сан-Себастьян», 320 ₽. Круассаны к 9:00.</div>
-      </div>
-    </div>
-  </section>
-
-  <section class="scene" id="scene" aria-label="Приготовление эспрессо">
-    <div class="scene__sticky">
-      <div class="scene__fallback"><img src="images/coffee1.jpg" alt="" loading="lazy"></div>
-      <canvas id="gl" role="img" aria-label="Кофемашина готовит эспрессо"></canvas>
-      <div class="scene__layout">
-        <div class="scene__copy">
-          <h2 class="scene__title" id="brew-title">Готовим эспрессо</h2>
-          <p class="scene__text" id="brew-description">От установки рожка до ароматной чашки.</p>
-          <div class="scene__actions">
-            <button type="button" class="scene__play" id="brewPlay" hidden>Сварить эспрессо</button>
-            <button type="button" class="scene__order" id="brewAdd" hidden>В заказ · 180 ₽</button>
-            <a class="scene__menu" href="#menu">В меню ↓</a>
-          </div>
-        </div>
-        <div class="scene__progress" aria-hidden="true"><div class="scene__bar"><i id="bar"></i></div></div>
-      </div>
+  <section class="hero hero--photo">
+    <img class="hero__photo" src="images/winter-coffee.webp" alt="Капучино на деревянном подоконнике, за окном снежный двор и тёплый свет" width="1600" height="1066" />
+    <div class="hero__copy">
+      <p class="mark">Тёплый край</p>
+      <p class="hero__season">Зима в «Тёплом крае»</p>
+      <h1>Кофе, который<br>согревает</h1>
+      <p class="lead">Зерно от локального обжарщика, десерты из своей кондитерской и самые мягкие кресла в районе.</p>
+      <div class="cta"><a class="btn" href="#tables">Выбрать столик</a><a class="btn btn--ghost" href="#menu">Смотреть меню</a></div>
+      <p class="note"><b>Сегодня в витрине</b>Чизкейк «Сан-Себастьян», 320 ₽. Круассаны к 9:00.</p>
     </div>
   </section>
 
@@ -370,43 +335,8 @@ html.mode-2d .brew-link{display:none}
 
 <script>
 (function(){
-  var KEY="siteMode",root=document.documentElement;
-  function setMode(m){
-    root.classList.remove(m==="2d"?"mode-3d":"mode-2d");root.classList.add(m==="2d"?"mode-2d":"mode-3d");
-    document.querySelectorAll("[data-mode-toggle]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-mode")===m?"true":"false")});
-    document.dispatchEvent(new CustomEvent("sitemode",{detail:m}));
-  }
-  var cur="3d";try{cur=localStorage.getItem(KEY)==="2d"?"2d":"3d"}catch(e){}
-  document.querySelectorAll("[data-mode-toggle]").forEach(function(b){
-    b.addEventListener("click",function(){var m=b.getAttribute("data-mode")==="2d"?"2d":"3d";try{localStorage.setItem(KEY,m)}catch(e){}setMode(m)});
-  });
-  setMode(cur);
-})();
-</script>
-<script>
-(function(){
   var $=function(id){return document.getElementById(id)};
   var rub=function(n){return n.toLocaleString("ru-RU")+" ₽"};
-
-  var video=$("winterVideo"), motion=matchMedia("(prefers-reduced-motion: reduce)");
-  var videoInView=false, videoFailed=false;
-  function syncWinterVideo(){
-    var active=document.documentElement.classList.contains("mode-2d")&&!motion.matches&&!videoFailed;
-    if(!active||!videoInView||document.hidden){video.pause();return}
-    if(!video.hasAttribute("src"))video.src=video.dataset.src;
-    video.play().catch(function(error){if(error.name==="NotAllowedError")video.removeAttribute("src")});
-  }
-  video.addEventListener("error",function(){videoFailed=true;syncWinterVideo()});
-  document.addEventListener("sitemode",syncWinterVideo);
-  document.addEventListener("visibilitychange",syncWinterVideo);
-  motion.addEventListener("change",syncWinterVideo);
-  if("IntersectionObserver" in window){
-    new IntersectionObserver(function(e){videoInView=e[0].isIntersecting;syncWinterVideo()},{threshold:.1}).observe(video);
-  }else{videoInView=true}
-  syncWinterVideo();
-
-  var h1=$("h1");
-  "Кофе, который согревает".split(" ").forEach(function(w,i){var s=document.createElement("span");s.textContent=w;s.style.setProperty("--i",i);s.setAttribute("aria-hidden","true");h1.appendChild(s);h1.appendChild(document.createTextNode(" "))});
 
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.18});
   document.querySelectorAll(".rv,.mask").forEach(function(el){io.observe(el)});
@@ -539,17 +469,7 @@ html.mode-2d .brew-link{display:none}
     this.textContent=cnt>=8?"Начать заново":"Поставить отметку";
   };
 
-  $("brewAdd").onclick=function(){
-    items["Эспрессо"]=items["Эспрессо"]||{p:180,q:0};items["Эспрессо"].q++;renderOrder();
-    this.textContent="Эспрессо в заказе";
-    $("menu").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"start"});
-  };
-
 })();
 </script>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-</script>
-<script defer src="coffee-scene.js"></script>
 </body>
 </html>

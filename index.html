@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<script>try{document.documentElement.classList.add(localStorage.getItem("siteMode")==="2d"?"mode-2d":"mode-3d");}catch(e){document.documentElement.classList.add("mode-3d");}</script>
 <title>Lev — сайты для бизнеса в Иркутске</title>
 <meta name="description" content="Сайты для локального бизнеса в Иркутске: заявки, калькуляторы и 3D. Действующая зоогостиница «Теремок» и демо автосервиса, салона красоты и кофейни. Запуск за 2–3 дня." />
 <meta property="og:type" content="website" />
@@ -18,12 +17,7 @@
 <link rel="stylesheet" href="home.css" />
 </head>
 <body>
-<div class="figure" id="figure">
-  <div class="figure__fallback" id="figureFallback">
-    <img src="home-fallback.png" alt="Абстрактная тёмно-красная объёмная фигура" width="800" height="800" />
-  </div>
-  <canvas id="figureCanvas" hidden></canvas>
-</div>
+<canvas id="ribbon" aria-hidden="true"></canvas>
 <div class="grain" aria-hidden="true"></div>
 
 <nav class="pf-switch" aria-label="Навигация по портфолио">
@@ -38,10 +32,6 @@
       <a href="beauty.html">Салон красоты</a>
       <a href="coffee.html">Кофейня</a>
       <a href="gulchin-nails/index.html">Gulchin_nails</a>
-    </div>
-    <div class="mode-switch" role="group" aria-label="Режим отображения">
-      <button type="button" data-mode-toggle data-mode="2d" aria-pressed="false">2D</button>
-      <button type="button" data-mode-toggle data-mode="3d" aria-pressed="true">3D</button>
     </div>
     <button type="button" class="pf-switch__cta" id="openOrder">Заказать сайт</button>
   </div>
@@ -59,7 +49,6 @@
       </div>
       <p class="hero__meta">Иркутск</p>
     </div>
-    <div class="hero__stage" aria-hidden="true"></div>
   </div>
 </header>
 
@@ -81,40 +70,57 @@
 </section>
 
 <section class="works" id="works" aria-label="Проекты">
-  <div class="mill" id="mill" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Проекты: колёсико, стрелки клавиатуры или перетаскивание вращают карусель">
-    <div class="wrap mill__head"><h2>Проекты</h2><span id="cnt">01 / 05</span></div>
-    <div class="ring" id="ring">
-      <a class="card" href="https://teremok38.ru" target="_blank" rel="noopener" draggable="false">
-        <img src="teremok/animalsinboxes.jpg" alt="Питомцы зоогостиницы «Теремок»" width="800" height="800" decoding="async" draggable="false" onerror="this.style.display='none'" />
-        <span class="live">Действующий сайт</span>
-        <div class="card__meta"><small>Мой действующий сайт · 2ГИС 5.0</small><h3>Зоогостиница «Теремок»</h3><p>Калькулятор цены, отзывы, запись в мессенджеры. +7 (914) 885-86-05 · г. Иркутск, мкр-н Ершовский, 128</p><em>Открыть сайт</em></div>
+  <div class="wrap">
+    <p class="kicker">Работы</p>
+    <h2>Сайты для бизнеса в Иркутске</h2>
+    <p class="works__lead">Один действующий клиент и четыре демо. На каждом сайте — услуги, адрес и запись. Запуск за 2–3 дня.</p>
+    <div class="projects">
+      <a class="project" href="https://teremok38.ru" target="_blank" rel="noopener">
+        <img src="teremok/animalsinboxes.jpg" alt="Питомцы зоогостиницы «Теремок»" width="800" height="800" />
+        <div>
+          <small>Действующий сайт · 2ГИС 5.0</small>
+          <h3>Зоогостиница «Теремок»</h3>
+          <p>Калькулятор цены, отзывы, запись в мессенджеры. +7 (914) 885-86-05 · г. Иркутск, мкр-н Ершовский, 128</p>
+          <em>Открыть сайт</em>
+        </div>
       </a>
-      <a class="card" href="avtopraktik/" draggable="false">
-        <img src="images/avtoservice1.jpg" alt="Бокс автосервиса «АвтоПрактик»" width="800" height="1000" decoding="async" draggable="false" />
-        <div class="card__meta"><small>Демо · автосервис</small><h3>Автосервис «АвтоПрактик»</h3><p>Калькулятор работ, 3D-шоурум и запись.</p><em>Смотреть страницу</em></div>
+      <a class="project" href="avtopraktik/">
+        <img src="images/avtoservice1.jpg" alt="Бокс автосервиса «АвтоПрактик»" width="800" height="1000" />
+        <div>
+          <small>Демо · автосервис</small>
+          <h3>Автосервис «АвтоПрактик»</h3>
+          <p>Смета до ремонта, 3D-автомобиль и запись в WhatsApp. ул. Лермонтова, 120.</p>
+          <em>Смотреть страницу</em>
+        </div>
       </a>
-      <a class="card" href="beauty.html" draggable="false">
-        <img src="images/hair2.jpg" alt="Окрашивание в салоне красоты «Люмьер»" width="800" height="1000" decoding="async" draggable="false" />
-        <div class="card__meta"><small>Демо · салон красоты</small><h3>Салон «Люмьер»</h3><p>Журнальная вёрстка, прайс и свободные окна.</p><em>Смотреть страницу</em></div>
+      <a class="project" href="beauty.html">
+        <img src="images/hair2.jpg" alt="Окрашивание в салоне красоты «Люмьер»" width="800" height="1000" />
+        <div>
+          <small>Демо · салон красоты</small>
+          <h3>Салон «Люмьер»</h3>
+          <p>Журнальная вёрстка, прайс и свободные окна.</p>
+          <em>Смотреть страницу</em>
+        </div>
       </a>
-      <a class="card" href="coffee.html" draggable="false">
-        <img src="images/coffee1.jpg" alt="Напитки кофейни «Тёплый край»" width="800" height="1000" decoding="async" draggable="false" />
-        <div class="card__meta"><small>Демо · кофейня</small><h3>Кофейня «Тёплый край»</h3><p>План зала, меню и бронь столика.</p><em>Смотреть страницу</em></div>
+      <a class="project" href="coffee.html">
+        <img src="images/winter-coffee.webp" alt="Капучино у зимнего окна кофейни «Тёплый край»" width="800" height="1000" />
+        <div>
+          <small>Демо · кофейня</small>
+          <h3>Кофейня «Тёплый край»</h3>
+          <p>Зимний зал, меню и бронь столика на плане.</p>
+          <em>Смотреть страницу</em>
+        </div>
       </a>
-      <a class="card" href="gulchin-nails/index.html" draggable="false">
-        <img src="gulchin-nails/beatifulnails.webp" alt="Маникюр студии Gulchin_nails" width="800" height="1000" decoding="async" draggable="false" />
-        <div class="card__meta"><small>Демо · маникюр</small><h3>Gulchin_nails</h3><p>Студия на Байкальской: прайс, работы и запись в Telegram.</p><em>Смотреть страницу</em></div>
+      <a class="project" href="gulchin-nails/index.html">
+        <img src="gulchin-nails/beatifulnails.webp" alt="Маникюр студии Gulchin_nails" width="800" height="1000" />
+        <div>
+          <small>Демо · маникюр</small>
+          <h3>Gulchin_nails</h3>
+          <p>Студия на Байкальской: прайс, работы и запись в Telegram.</p>
+          <em>Смотреть страницу</em>
+        </div>
       </a>
     </div>
-    <div class="mill__info" id="info" aria-live="polite">
-      <div class="sw">
-        <small id="iS">Мой действующий сайт · 2ГИС 5.0</small>
-        <h3 id="iT">Зоогостиница «Теремок»</h3>
-        <p id="iP">Калькулятор цены, отзывы, запись в мессенджеры. +7 (914) 885-86-05 · г. Иркутск, мкр-н Ершовский, 128</p>
-      </div>
-      <a class="go" id="iGo" href="https://teremok38.ru" target="_blank" rel="noopener">Открыть сайт</a>
-    </div>
-    <button type="button" class="exit exit--up" id="exUp" aria-label="Выйти из карусели вверх, к условиям"><b>↑</b> <span>К условиям</span></button>
   </div>
 </section>
 
@@ -139,153 +145,10 @@
 
 <script>
 (function(){
-  var KEY="siteMode",root=document.documentElement;
-  function setMode(m){
-    var on=m==="2d"?"mode-2d":"mode-3d",off=m==="2d"?"mode-3d":"mode-2d";
-    root.classList.remove(off);root.classList.add(on);
-    document.querySelectorAll("[data-mode-toggle]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-mode")===m?"true":"false")});
-    document.dispatchEvent(new CustomEvent("sitemode",{detail:m}));
-  }
-  var cur="3d";try{cur=localStorage.getItem(KEY)==="2d"?"2d":"3d"}catch(e){}
-  document.querySelectorAll("[data-mode-toggle]").forEach(function(b){
-    b.addEventListener("click",function(){
-      var m=b.getAttribute("data-mode")==="2d"?"2d":"3d";
-      try{localStorage.setItem(KEY,m)}catch(e){}
-      setMode(m);
-    });
-  });
-  setMode(cur);
-})();
-</script>
-<script>
-(function(){
-  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var is3d=function(){return document.documentElement.classList.contains("mode-3d")};
-
   var dlg=document.getElementById("dlg");
   document.getElementById("openOrder").onclick=function(){dlg.showModal()};
   document.getElementById("dlgX").onclick=function(){dlg.close()};
   dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});
-
-  /* mill: a wheel of cards; in 3D the page is locked here, exit only via the arrow */
-  (function(){
-    var works=document.getElementById("works"),mill=document.getElementById("mill"),ring=document.getElementById("ring"),
-        cards=[].slice.call(ring.children),N=cards.length,root=document.documentElement,
-        iS=document.getElementById("iS"),iT=document.getElementById("iT"),iP=document.getElementById("iP"),iGo=document.getElementById("iGo"),
-        info=document.getElementById("info"),cnt=document.getElementById("cnt"),
-        STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,locked=false,released=false,
-        down=false,moved=false,sx=0,st=0,shown=-1,entering=false,lx=0,lt=0,tv=0;
-    var navH=function(){return document.querySelector(".pf-switch").offsetHeight};
-    function rel(i,p){var d=i-p;return((d+N/2)%N+N)%N-N/2}
-    function layout(){
-      R=Math.min(Math.max(innerWidth*.9,520),1000);gap=R*Math.sin(STEP);paint();
-    }
-    function paint(){
-      if(!is3d()){
-        ring.style.transform="";mill.style.backgroundPosition="";
-        cards.forEach(function(c){c.style.transform="";c.style.opacity="";c.style.zIndex="";c.style.pointerEvents="";c.style.removeProperty("--dim");var im=c.querySelector("img");if(im)im.style.transform=""});
-        return;
-      }
-      var lead=Math.max(-1.5,Math.min(1.5,target-pos));
-      ring.style.transform="rotateX("+(Math.abs(lead)*-2).toFixed(2)+"deg) rotateY("+(lead*-7).toFixed(2)+"deg)";
-      mill.style.backgroundPosition=(50-((pos%N)*6)).toFixed(1)+"% 38%";
-      cards.forEach(function(c,i){
-        var d=rel(i,pos),a=Math.abs(d),t=d*STEP,im=c.querySelector("img");
-        c.style.transform="translate3d("+(R*Math.sin(t)).toFixed(1)+"px,"+(R*(1-Math.cos(t))).toFixed(1)+"px,"+(-a*140).toFixed(1)+"px) rotateZ("+t.toFixed(4)+"rad) rotateY("+(d*9).toFixed(2)+"deg) scale("+(1-Math.min(a,2)*.04).toFixed(3)+")";
-        c.style.opacity=Math.max(0,1-a*.5).toFixed(2);
-        c.style.setProperty("--dim",Math.min(.7,a*.36).toFixed(2));
-        c.style.zIndex=10-Math.round(a*2);
-        c.style.pointerEvents=a<1.95?"auto":"none";
-        if(im)im.style.transform="translateX("+(-d*18).toFixed(1)+"px) scale(1.2)";
-      });
-      var k=((Math.round(pos)%N)+N)%N;
-      if(k!==shown){shown=k;setInfo(k)}
-    }
-    function setInfo(k){
-      var c=cards[k];info.classList.add("swap");
-      setTimeout(function(){
-        iS.textContent=c.querySelector("small").textContent;iT.textContent=c.querySelector("h3").textContent;iP.textContent=c.querySelector("p").textContent;
-        iGo.href=c.getAttribute("href");iGo.textContent=c.querySelector("em").textContent;
-        if(c.target){iGo.target="_blank";iGo.rel="noopener"}else{iGo.removeAttribute("target");iGo.removeAttribute("rel")}
-        cnt.textContent="0"+(k+1)+" / 0"+N;info.classList.remove("swap");
-      },reduce?0:150);
-    }
-    function loop(){
-      raf=0;pos+=(target-pos)*(reduce?1:.075);
-      if(Math.abs(target-pos)<.0005)pos=target;
-      paint();if(pos!==target)raf=requestAnimationFrame(loop);
-    }
-    function go(t){target=t;if(!raf)raf=requestAnimationFrame(loop)}
-
-    function lock(){
-      if(locked||entering||released||reduce||!is3d())return;
-      var from=scrollY,to=works.getBoundingClientRect().top+scrollY-navH(),t0=performance.now(),dur=750;
-      entering=true;
-      (function step(now){
-        if(!entering)return;
-        var k=Math.min(1,(now-t0)/dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-        scrollTo({top:from+(to-from)*e,behavior:"instant"});
-        if(k<1)requestAnimationFrame(step);
-        else{entering=false;root.style.overflow="hidden";locked=true;mill.focus({preventScroll:true})}
-      })(t0);
-    }
-    function unlock(){entering=false;root.style.overflow="";locked=false}
-    function leave(){
-      unlock();released=true;
-      document.getElementById("order").scrollIntoView({behavior:reduce?"auto":"smooth"});
-    }
-    document.getElementById("exUp").onclick=leave;
-    var io=new IntersectionObserver(function(es){
-      var r=es[0].intersectionRatio;
-      if(r>=.6)lock();
-      if(r<.25)released=false;
-    },{threshold:[0,.25,.4,.5,.6,.75,1]});
-    io.observe(works);
-
-    window.addEventListener("wheel",function(e){
-      if(!locked&&!entering)return;
-      e.preventDefault();
-      if(entering)return;
-      var u=e.deltaMode===1?16:1,dy=Math.max(-120,Math.min(120,(e.deltaY+e.deltaX)*u));
-      go(target+dy*.0013);
-    },{passive:false});
-    window.addEventListener("keydown",function(e){
-      if(!is3d())return;
-      if(e.key==="Escape"&&locked){leave();return}
-      if(!locked&&!mill.contains(document.activeElement))return;
-      if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();go(Math.round(target)-1)}
-      if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();go(Math.round(target)+1)}
-    });
-
-    mill.addEventListener("pointerdown",function(e){
-      if(!is3d()||e.button>0||e.target.closest(".exit,.go"))return;
-      down=true;moved=false;sx=lx=e.clientX;st=target;lt=performance.now();tv=0;
-    });
-    window.addEventListener("pointermove",function(e){
-      if(!down)return;var dx=e.clientX-sx,now=performance.now();
-      if(Math.abs(dx)>7){moved=true;mill.classList.add("drag")}
-      if(moved){
-        go(st-dx/gap);
-        var dt=Math.max(8,now-lt);tv=tv*.7+(-(e.clientX-lx)/gap/dt)*.3;lx=e.clientX;lt=now;
-      }
-    },{passive:true});
-    function up(){
-      if(!down)return;down=false;mill.classList.remove("drag");
-      if(moved){go(target+Math.max(-1.2,Math.min(1.2,tv*220)));setTimeout(function(){moved=false},60)}
-    }
-    window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
-
-    cards.forEach(function(c){
-      c.addEventListener("click",function(e){if(moved)e.preventDefault()});
-    });
-
-    addEventListener("resize",layout,{passive:true});
-    document.addEventListener("sitemode",function(){
-      if(!is3d())unlock();else{released=false;io.unobserve(works);io.observe(works)}
-      shown=-1;layout();
-    });
-    layout();
-  })();
 })();
 </script>
 <script type="importmap">
