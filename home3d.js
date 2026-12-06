@@ -292,12 +292,22 @@
     return root.classList.contains("mode-3d") && !reduced.matches;
   }
 
+  function millHeld() {
+    return document.documentElement.dataset.mill === "locked";
+  }
+
   function tick(now) {
     frame = 0;
     if (!enabled() || !visible || document.hidden || !width || !height || !(gl || ctx)) {
       lastTime = 0;
       return;
     }
+    if (millHeld()) {
+      canvas.style.opacity = "0";
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    pageScroll = window.scrollY || 0;
     const dt = lastTime ? Math.min(.05, (now - lastTime) / 1000) : 1 / 60;
     lastTime = now;
     // Critically damped spring with a time-based solution for variable frame rates.
@@ -320,12 +330,10 @@
   }
 
   function updateScroll() {
+    if (millHeld()) return;
     lastScroll = performance.now();
-    pageScroll = window.scrollY || 0;
-    const travel = clamp((pageScroll - start) / distance);
+    const travel = clamp((scrollY - start) / distance);
     aim = 0.22 + 0.78 * travel;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    morph = clamp(pageScroll / maxScroll);
     schedule();
   }
 
@@ -388,5 +396,15 @@
   addEventListener("scroll", updateScroll, { passive:true });
   document.addEventListener("visibilitychange", schedule);
   reduced.addEventListener("change", resize);
+  if (window.gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ autoRefreshEvents: "visibilitychange,DOMContentLoaded,load" });
+    ScrollTrigger.create({
+      start: 0,
+      end: "max",
+      scrub: 0.4,
+      onUpdate: (self) => { if (!millHeld()) morph = self.progress; }
+    });
+  }
   resize();
 })();
