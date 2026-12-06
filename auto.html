@@ -4,8 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script>try{document.documentElement.classList.add(localStorage.getItem("siteMode")==="2d"?"mode-2d":"mode-3d");}catch(e){document.documentElement.classList.add("mode-3d");}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="site-mode.css" />
 <title>Автосервис «АвтоПрактик» — Иркутск, ул. Примерная, 12</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0D12'/%3E%3Cpath fill='%231D63ED' d='M6 20h20l-2-6H8z'/%3E%3C/svg%3E" />
 <meta name="description" content="Автосервис «АвтоПрактик» в Иркутске: диагностика, ремонт подвески, шиномонтаж, заправка кондиционеров. Честная смета, гарантия 6 месяцев, эвакуатор 24/7." />
 <style>
 /* ============================================================
@@ -14,7 +18,7 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
-  font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif;
+  font-family: Manrope, "Segoe UI", sans-serif;
   line-height: 1.6;
 }
 a { text-decoration: none; color: inherit; }
@@ -31,8 +35,8 @@ section { scroll-margin-top: 132px; }
   border-radius: 8px;
   font-size: 14.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .05em;
+  text-transform: none;
+  letter-spacing: -0.01em;
   transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
 }
 .btn:hover { transform: translateY(-2px); }
@@ -119,7 +123,7 @@ body.theme-auto {
   --line: rgba(255,255,255,.14);
   background: var(--bg);
   color: var(--ink);
-  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-family: Manrope, "Segoe UI", sans-serif;
 }
 body.theme-auto .btn--wa,
 body.theme-auto .btn--tg,
@@ -189,25 +193,26 @@ body.theme-auto .btn--wa:hover { background: #2563EB; color: #fff; border-color:
 /* ---------- Hero ---------- */
 .a-hero { padding: 28px 0 0; position: relative; overflow: hidden; }
 .a-hero__giant {
+  display: none;
   position: absolute;
   left: -2vw;
   top: 6%;
   z-index: 0;
   margin: 0;
-  font-size: clamp(92px, 16vw, 220px);
-  font-weight: 800;
-  letter-spacing: -.07em;
-  line-height: .78;
+  font-family: Unbounded, Manrope, sans-serif;
+  font-size: clamp(64px, 11vw, 148px);
+  font-weight: 500;
+  letter-spacing: -.04em;
+  line-height: .9;
   text-transform: uppercase;
-  color: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.045);
   pointer-events: none;
   user-select: none;
 }
 body.mode-3d .a-hero__giant {
   color: transparent;
-  -webkit-text-stroke: 2px rgba(37,99,235,.55);
-  transform: perspective(800px) rotateX(18deg) rotateY(-22deg);
-  transform-origin: left center;
+  -webkit-text-stroke: 1px rgba(120,160,255,.35);
+  transform: none;
 }
 .a-hero__inner {
   position: relative;
@@ -263,9 +268,11 @@ body.mode-3d .a-lift { perspective: 1000px; }
 .a-hero__status { display: none; }
 .a-lift { grid-column: 2; grid-row: 1 / 5; }
 .a-hero h2 {
-  font-size: clamp(34px, 7.5vw, 66px);
-  font-weight: 560;
-  letter-spacing: -.045em;
+  font-family: Unbounded, Manrope, sans-serif;
+  font-size: clamp(32px, 5.4vw, 58px);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  line-height: 1.08;
   text-transform: none;
   margin-bottom: 18px;
 }
@@ -489,7 +496,7 @@ body.mode-2d .a-why article:hover { transform: none; }
   background: #111114;
   color: #f4f4f5;
   border-bottom: 1px solid rgba(255,255,255,.08);
-  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: Manrope, "Segoe UI", sans-serif;
 }
 .pf-switch__inner {
   height: 100%;
@@ -528,9 +535,9 @@ body.mode-2d .a-why article:hover { transform: none; }
 }
 .pf-switch a.pf-switch__cta:hover { background: #fcd34d; color: #1c1404; }
 @media (max-width: 760px) {
-  .pf-switch { height: 91px; }
-  .pf-switch__inner { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 40px 42px; gap: 2px 8px; padding: 3px 0; }
-  .pf-switch__links { grid-column: 1 / -1; }
+  .pf-switch { height: auto; }
+  .pf-switch__inner { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 2px 8px; padding: 6px 0; }
+  .pf-switch__links { grid-column: 1 / -1; flex-wrap: wrap; overflow: visible; }
   .pf-switch__links a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 8px; }
   .pf-switch .mode-switch { margin-left: 0; justify-self: start; }
   .a-header { top: 91px; }
@@ -892,49 +899,45 @@ body.mode-2d .a-why article:hover { transform: none; }
   function build() {
     var T = window.THREE, cv = document.getElementById("gl"), gl;
     try {
-      gl = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
+      gl = new T.WebGLRenderer({ canvas: cv, antialias: false, alpha: false, powerPreference: "high-performance" });
     } catch (e) {
       console.error(e);
       return;
     }
-    gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    gl.setPixelRatio(Math.min(devicePixelRatio || 1, 1));
     gl.outputEncoding = T.sRGBEncoding;
     gl.toneMapping = T.ACESFilmicToneMapping;
-    gl.toneMappingExposure = 0.92;
-    gl.shadowMap.enabled = true;
-    gl.shadowMap.type = T.PCFSoftShadowMap;
+    gl.toneMappingExposure = 1.08;
+    gl.shadowMap.enabled = false;
     gl.setClearColor(0x0b0d12, 1);
 
     var scene = new T.Scene();
     var cam = new T.PerspectiveCamera(36, 1, 0.1, 60);
     scene.background = new T.Color(0x0b0d12);
     scene.fog = new T.Fog(0x0b0d12, 18, 36);
-    scene.add(new T.HemisphereLight(0x8ea0c4, 0x0b0d12, 0.32));
-    var key = new T.DirectionalLight(0xf4f7ff, 0.9);
+    scene.add(new T.HemisphereLight(0xd5deee, 0x1a140f, 0.85));
+    var key = new T.DirectionalLight(0xfff6ea, 1.85);
     key.position.set(5, 8, 4);
-    key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
-    key.shadow.camera.near = 0.4;
-    key.shadow.camera.far = 22;
-    key.shadow.camera.left = -6;
-    key.shadow.camera.right = 6;
-    key.shadow.camera.top = 6;
-    key.shadow.camera.bottom = -6;
-    key.shadow.bias = -0.0006;
     scene.add(key);
-    var fill = new T.DirectionalLight(0xfff4e8, 0.35);
+    var fill = new T.DirectionalLight(0xc5d4ee, 0.45);
     fill.position.set(-4, 3, -3);
     scene.add(fill);
-    var rimLight = new T.PointLight(0x8eb4ff, 0.6, 14);
+    var rimLight = new T.DirectionalLight(0x9ec0ff, 0.35);
     rimLight.position.set(-3, 2.2, -2);
     scene.add(rimLight);
+    var studioEnv = null;
     try {
       var pmrem = new T.PMREMGenerator(gl);
       var envScene = new T.Scene();
-      envScene.background = new T.Color(0x1a2230);
-      scene.environment = pmrem.fromScene(envScene, 0).texture;
+      envScene.background = new T.Color(0x243044);
+      envScene.add(new T.AmbientLight(0xffffff, 0.6));
+      var warm = new T.DirectionalLight(0xffe2c4, 2.2);
+      warm.position.set(4, 6, 3);
+      envScene.add(warm);
+      studioEnv = pmrem.fromScene(envScene, 0.04).texture;
       pmrem.dispose();
     } catch (e) {}
+    scene.environment = null;
 
     function add(mesh, parent) {
       mesh.castShadow = true;
@@ -945,11 +948,26 @@ body.mode-2d .a-why article:hover { transform: none; }
 
     var floor = add(new T.Mesh(
       new T.CircleGeometry(8, 64),
-      new T.MeshStandardMaterial({ color: 0x090b10, roughness: 0.96, metalness: 0.04 })
+      new T.MeshStandardMaterial({ color: 0x12151c, roughness: 0.42, metalness: 0.28 })
     ));
     floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
+    floor.receiveShadow = false;
     floor.castShadow = false;
+    var shadeCanvas = document.createElement("canvas");
+    shadeCanvas.width = shadeCanvas.height = 128;
+    var shadeCtx = shadeCanvas.getContext("2d");
+    var shadeGrad = shadeCtx.createRadialGradient(64, 64, 8, 64, 64, 64);
+    shadeGrad.addColorStop(0, "rgba(0,0,0,.5)");
+    shadeGrad.addColorStop(1, "rgba(0,0,0,0)");
+    shadeCtx.fillStyle = shadeGrad;
+    shadeCtx.fillRect(0, 0, 128, 128);
+    var carShadow = new T.Mesh(
+      new T.PlaneGeometry(3.2, 6.4),
+      new T.MeshBasicMaterial({ map: new T.CanvasTexture(shadeCanvas), transparent: true, depthWrite: false })
+    );
+    carShadow.rotation.x = -Math.PI / 2;
+    carShadow.position.y = 0.015;
+    scene.add(carShadow);
     var bayMat = new T.MeshStandardMaterial({ color: 0x1a1f2a, metalness: 0.45, roughness: 0.55 });
     [-2.35, 2.35].forEach(function (z) {
       var post = add(new T.Mesh(new T.CylinderGeometry(0.055, 0.055, 2.7, 16), bayMat));
@@ -1091,11 +1109,11 @@ body.mode-2d .a-why article:hover { transform: none; }
         o.receiveShadow = true;
         if (o.material && o.material.name === "paintC") {
           if (!paint) {
-            paint = new T.MeshPhysicalMaterial({
-              color: 0xc5ccd4, map: paintMap, roughnessMap: metalRough, bumpMap: paintMap, bumpScale: 0.008,
-              metalness: 0.82, roughness: 0.34,
-              clearcoat: 0.55, clearcoatRoughness: 0.22, envMapIntensity: 0.42,
-              emissive: 0x1d63ed, emissiveIntensity: 0, side: T.DoubleSide
+            paint = new T.MeshStandardMaterial({
+              color: 0xc5ccd4, map: paintMap, roughnessMap: metalRough, bumpMap: paintMap, bumpScale: 0.006,
+              metalness: 0.62, roughness: 0.36,
+              envMap: studioEnv, envMapIntensity: 0.7,
+              emissive: 0x1d63ed, emissiveIntensity: 0
             });
           }
           o.material = paint;
@@ -1468,7 +1486,12 @@ body.mode-2d .a-why article:hover { transform: none; }
       });
       bar.style.height = (P * 100) + "%";
       if (book) book.classList.toggle("on", P > 0.92);
+      var frameStart = performance.now();
       gl.render(scene, cam);
+      if (performance.now() - frameStart > 18 && gl.getPixelRatio() > 0.75) {
+        gl.setPixelRatio(Math.max(0.75, gl.getPixelRatio() - 0.15));
+        size();
+      }
     }
 
     size();

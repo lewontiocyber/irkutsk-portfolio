@@ -4,8 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script>try{document.documentElement.classList.add(localStorage.getItem("siteMode")==="2d"?"mode-2d":"mode-3d");}catch(e){document.documentElement.classList.add("mode-3d");}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,650;1,7..72,560&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="site-mode.css" />
 <title>Студия красоты «Люмьер» — Иркутск, ул. Примерная, 12</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FAF7F4'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' fill='%23b08958'%3EL%3C/text%3E%3C/svg%3E" />
 <meta name="description" content="Студия красоты «Люмьер» в Иркутске: стрижки, окрашивание, маникюр, уход за лицом. Запись в WhatsApp и Telegram. Ежедневно 10:00–20:00." />
 <style>
 /* ============================================================
@@ -14,7 +18,7 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
-  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: Manrope, "Segoe UI", sans-serif;
   line-height: 1.6;
 }
 a { text-decoration: none; color: inherit; }
@@ -52,7 +56,7 @@ body.theme-beauty {
   background: var(--bg);
   color: var(--ink);
 }
-h2, h3, .b-serif { font-family: Georgia, "Times New Roman", serif; }
+h2, h3, .b-serif { font-family: Literata, Georgia, serif; letter-spacing: -0.02em; }
 
 /* ---------- Шапка ---------- */
 .b-header {
@@ -65,16 +69,18 @@ h2, h3, .b-serif { font-family: Georgia, "Times New Roman", serif; }
 }
 .b-header__inner { display: flex; align-items: center; gap: 24px; padding: 13px 0; }
 .b-logo {
-  font-family: Georgia, serif;
+  font-family: Literata, Georgia, serif;
   font-style: italic;
-  font-size: 27px;
+  font-size: 28px;
+  font-weight: 560;
+  letter-spacing: -0.03em;
   color: var(--ink);
   white-space: nowrap;
 }
 .b-logo span { color: var(--accent); }
 .b-logo small {
   display: block;
-  font-family: -apple-system, "Segoe UI", sans-serif;
+  font-family: Manrope, sans-serif;
   font-style: normal;
   font-size: 10.5px;
   letter-spacing: .28em;
@@ -130,11 +136,13 @@ h2, h3, .b-serif { font-family: Georgia, "Times New Roman", serif; }
   margin-bottom: 18px;
 }
 .b-hero h1 {
-  font-size: clamp(42px, 8vw, 98px);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -.01em;
+  font-family: Literata, Georgia, serif;
+  font-size: clamp(42px, 6.4vw, 84px);
+  font-weight: 560;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
   margin-bottom: 22px;
+  text-wrap: balance;
 }
 .b-hero h1 em {
   font-style: italic;
@@ -148,7 +156,7 @@ h2, h3, .b-serif { font-family: Georgia, "Times New Roman", serif; }
 .b-book {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 20px;
   padding: 30px 26px;
   box-shadow: 0 30px 60px -35px rgba(150,71,95,.45);
   position: relative;
@@ -244,7 +252,7 @@ body.mode-3d .deck__card.is-front {
   gap: 42px;
   width: max-content;
   animation: b-scroll 26s linear infinite;
-  font-family: Georgia, serif;
+  font-family: Literata, Georgia, serif;
   font-style: italic;
   font-size: 19px;
   color: var(--accent-ink);
@@ -289,13 +297,13 @@ body.mode-3d .deck__card.is-front {
 }
 .b-acc summary::-webkit-details-marker { display: none; }
 .b-acc summary .num {
-  font-family: Georgia, serif;
+  font-family: Literata, Georgia, serif;
   font-style: italic;
   font-size: 24px;
   color: var(--gold);
   min-width: 34px;
 }
-.b-acc summary h4 { font-family: Georgia, serif; font-weight: 400; font-size: 21px; }
+.b-acc summary h4 { font-family: Literata, Georgia, serif; font-weight: 400; font-size: 21px; }
 .b-acc summary p { color: var(--soft); font-size: 13.5px; }
 .b-acc summary .plus {
   margin-left: auto;
@@ -338,19 +346,19 @@ body.mode-3d .deck__card.is-front {
 .b-why article:hover { transform: translateX(6px); box-shadow: 0 20px 40px -28px rgba(150,71,95,.45); }
 .b-why .big {
   grid-row: span 2;
-  font-family: Georgia, serif;
+  font-family: Literata, Georgia, serif;
   font-style: italic;
   font-size: 52px;
   line-height: 1;
   color: var(--accent);
 }
-.b-why h4 { font-family: Georgia, serif; font-weight: 400; font-size: 21px; }
+.b-why h4 { font-family: Literata, Georgia, serif; font-weight: 400; font-size: 21px; }
 .b-why p { color: var(--soft); font-size: 14.5px; }
 
 /* ---------- Отзыв ---------- */
 .b-quote { max-width: 720px; margin: 10px auto 0; text-align: center; padding: 0 10px; }
 .b-quote blockquote {
-  font-family: Georgia, serif;
+  font-family: Literata, Georgia, serif;
   font-style: italic;
   font-size: clamp(20px, 3.6vw, 28px);
   line-height: 1.45;
@@ -398,7 +406,7 @@ body.mode-3d .deck__card.is-front {
   background: #111114;
   color: #f4f4f5;
   border-bottom: 1px solid rgba(255,255,255,.08);
-  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: Manrope, "Segoe UI", sans-serif;
 }
 .pf-switch__inner {
   height: 100%;
@@ -437,9 +445,9 @@ body.mode-3d .deck__card.is-front {
 }
 .pf-switch a.pf-switch__cta:hover { background: #fcd34d; color: #1c1404; }
 @media (max-width: 720px) {
-  .pf-switch { height: 91px; }
-  .pf-switch__inner { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 40px 42px; gap: 2px 8px; padding: 3px 0; }
-  .pf-switch__links { grid-column: 1 / -1; }
+  .pf-switch { height: auto; }
+  .pf-switch__inner { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 2px 8px; padding: 6px 0; }
+  .pf-switch__links { grid-column: 1 / -1; flex-wrap: wrap; overflow: visible; }
   .pf-switch__links a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 8px; }
   .pf-switch .mode-switch { margin-left: 0; justify-self: start; }
   .b-header { top: 91px; }

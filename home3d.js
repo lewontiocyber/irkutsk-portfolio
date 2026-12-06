@@ -43,7 +43,7 @@
     return [s, .19 * Math.cos(s * 3.1) + .018 * Math.cos(s * 19),
       -.589 * Math.sin(s * 3.1) - .342 * Math.sin(s * 19)];
   });
-  let frame = 0, lastTime = 0, lastPaint = -Infinity, lastScroll = -Infinity;
+  let frame = 0, lastTime = 0, lastPaint = -Infinity, lastScroll = -Infinity, geometryReady = false;
   let total = 0, velocity = 0, aim = 0, start = 0, distance = 1, visible = false;
   let width = 0, height = 0, dpr = 1;
   let gl, program, buffer, viewportUniform, lightingUniform, scrollUniform, ctx, initialized = false;
@@ -69,7 +69,7 @@
   }
 
   function init() {
-    gl = canvas.getContext("webgl", { alpha:true, antialias:false, premultipliedAlpha:false });
+    gl = canvas.getContext("webgl", { alpha:true, antialias:false, premultipliedAlpha:false, powerPreference:"high-performance" });
     if (!gl) {
       ctx = canvas.getContext("2d");
       return;
@@ -111,10 +111,10 @@
         float reflection = pow(max(0.0, dot(n, cold)), 8.0);
         float edge = pow(abs(uv.y), 14.0) * (0.32 + 0.68 * body);
         float sweep = 0.67 + 0.33 * cos(uv.x * 18.0 - lighting + scrollProgress * 7.0);
-        vec3 color = silk * mix(vec3(0.11,0.024,0.034),vec3(0.42,0.078,0.12),body);
-        color += highlight * vec3(0.69,0.38,0.29) * sweep;
-        color += reflection * vec3(0.15,0.15,0.30) * (0.76 + 0.24 * sin(uv.x * 13.0 + lighting));
-        color += edge * vec3(0.14,0.05,0.045);
+        vec3 color = silk * mix(vec3(0.18,0.04,0.055),vec3(0.72,0.18,0.22),body);
+        color += highlight * vec3(1.0,0.78,0.62) * sweep;
+        color += reflection * vec3(0.22,0.24,0.42) * (0.7 + 0.3 * sin(uv.x * 13.0 + lighting));
+        color += edge * vec3(0.22,0.08,0.07);
         float visibility = viewport.x > 700.0 ? smoothstep(.17,.74,screenPoint.x) : smoothstep(.24,.83,screenPoint.y);
         gl_FragColor = vec4(clamp(color, 0.0, 1.0), mix(.18,1.0,visibility));
       }
@@ -266,11 +266,14 @@
     }
   }
 
-  function paint(time) {
-    build(time);
+  function paint(time, rebuild) {
+    if (rebuild || !geometryReady) {
+      build(time);
+      geometryReady = true;
+      if (gl) gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertices);
+    }
     if (!gl) { paintFallback(); return; }
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertices);
     gl.uniform2f(viewportUniform, width, height);
     gl.uniform1f(lightingUniform, time + total * 9.0);
     gl.uniform1f(scrollUniform, total);
@@ -294,13 +297,10 @@
     const damping = Math.exp(-drag * dt);
     total = clamp(aim + (gap + carried * dt) * damping);
     velocity = (velocity - drag * carried * dt) * damping;
-    const active = now - lastScroll < 220 || Math.abs(aim-total) > .001;
-    if (now - lastPaint >= (gl ? (active ? 12 : 28) : 32)) {
-      const opacity = ease((total - .008) / .16);
-      canvas.style.opacity = String(opacity);
-      if (opacity > .001) paint(now / 1000);
-      lastPaint = now;
-    }
+    const opacity = ease((total - .008) / .16);
+    canvas.style.opacity = String(opacity);
+    if (opacity > .001) paint(now / 1000, Math.abs(aim - total) > .001 || total < .97);
+    lastPaint = now;
     if (aim > 0 || total > .001) frame = requestAnimationFrame(tick);
   }
 
@@ -340,7 +340,8 @@
     start = scene.getBoundingClientRect().top + scrollY - nav.offsetHeight;
     distance = Math.max(1, scene.offsetHeight - pin.offsetHeight);
     if (!width || !height) return;
-    dpr = Math.min(devicePixelRatio || 1,1.25,Math.sqrt(1000000/(width*height)));
+    geometryReady = false;
+    dpr = Math.min(devicePixelRatio || 1,1.15,Math.sqrt(900000/(width*height)));
     const pixelWidth = Math.round(width * dpr), pixelHeight = Math.round(height * dpr);
     if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
       canvas.width = pixelWidth;

@@ -7,14 +7,15 @@
 <title>Кофейня «Тёплый край» — Иркутск, ул. Примерная, 12</title>
 <meta name="description" content="Кофейня «Тёплый край» в Иркутске: кофе от локального обжарщика, десерты из своей кондитерской, завтраки, бронь столика на плане зала." />
 <meta name="theme-color" content="#F6EDE2" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23241811'/%3E%3Ccircle cx='16' cy='18' r='7' fill='%23F6EDE2'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,560;0,7..72,650;1,7..72,560&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
 :root{--milk:#F6EDE2;--cream:#EFE2D1;--ink:#241811;--mute:#7a6554;--amber:#d98a3d;--line:rgba(36,24,17,.14);--ease:cubic-bezier(.22,1,.36,1);--nav:52px}
 *{margin:0;padding:0;box-sizing:border-box}
 html{background:var(--milk);color:var(--ink);scroll-behavior:smooth}
-body{font-family:Onest,"Helvetica Neue",Arial,sans-serif;line-height:1.55;overflow-x:clip;-webkit-font-smoothing:antialiased;
+body{font-family:Manrope,"Helvetica Neue",Arial,sans-serif;line-height:1.55;overflow-x:clip;-webkit-font-smoothing:antialiased;
   background:radial-gradient(60% 40% at 85% 8%,rgba(217,138,61,.22),transparent 70%),radial-gradient(50% 35% at 5% 55%,rgba(217,138,61,.12),transparent 70%),linear-gradient(180deg,var(--milk),var(--cream))}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -49,7 +50,7 @@ img{display:block;max-width:100%}
 
 .hero{padding:clamp(48px,9vh,96px) 0 clamp(40px,7vh,72px)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,72px);align-items:center}
-.hero h1{font-size:clamp(42px,6.6vw,92px);line-height:.95;letter-spacing:-.045em;font-weight:800}
+.hero h1{font-family:Literata,Georgia,serif;font-size:clamp(42px,6.2vw,84px);line-height:1.02;letter-spacing:-.03em;font-weight:560}
 .hero h1 span{display:inline-block;opacity:0;transform:translateY(.8em);animation:rise .9s var(--ease) forwards;animation-delay:calc(var(--i)*80ms + 100ms)}
 @keyframes rise{to{opacity:1;transform:none}}
 .lead{margin-top:22px;max-width:44ch;color:var(--mute);font-size:18px}
@@ -72,7 +73,7 @@ html.mode-2d .hero .wrap{display:contents}
 html.mode-2d .hero__copy{position:relative;z-index:2;width:min(760px,calc(100% - 36px));text-align:center}
 .hero__season{display:none}
 html.mode-2d .hero__season{display:inline-block;margin-bottom:19px;color:#ffe0b6;font-size:.73rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase}
-html.mode-2d .hero h1{max-width:12ch;margin-inline:auto;font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.7rem,8vw,7.2rem);font-weight:500;line-height:.98;letter-spacing:-.043em;text-wrap:balance}
+html.mode-2d .hero h1{max-width:12ch;margin-inline:auto;font-family:Literata,Georgia,serif;font-size:clamp(2.6rem,7vw,6.4rem);font-weight:560;line-height:1.02;letter-spacing:-.03em;text-wrap:balance}
 html.mode-2d .hero h1 span{display:inline}
 html.mode-2d .hero .lead{max-width:43ch;margin:21px auto 0;color:#f7e7d5;font-size:clamp(.97rem,1.65vw,1.19rem);text-wrap:pretty}
 html.mode-2d .hero .cta{justify-content:center}
@@ -106,7 +107,9 @@ html.mode-2d .glass b{font-size:.86rem}
 .scene{display:none;position:relative;background:#160e0c;scroll-margin-top:calc(var(--nav) + 64px)}
 html.mode-3d .scene{display:block}
 .scene__sticky{position:relative;min-height:36rem;height:calc(100svh - var(--nav) - 64px);overflow:clip;isolation:isolate;
- color:#f9eee2;background:radial-gradient(ellipse at 68% 47%,#573125,#291916 47%,#160e0c 83%)}
+ color:#f9eee2;background:
+ linear-gradient(90deg,#140e0c 0%,#140e0c 32%,rgba(20,14,12,.25) 56%,transparent 74%),
+ radial-gradient(ellipse at 76% 40%,#f6e4d2 0%,#e7c09a 34%,#8d5b43 64%,#211410 100%)}
 html.mode-3d .scene.is-ready::after{content:"";display:block;height:150svh}
 .scene.is-ready .scene__sticky{position:sticky;top:calc(var(--nav) + 64px)}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -116,7 +119,7 @@ html.mode-3d .scene.is-ready::after{content:"";display:block;height:150svh}
 .scene__layout{position:relative;z-index:2;width:min(1180px,calc(100% - 48px));height:100%;margin-inline:auto;display:flex;
  align-items:center;pointer-events:none}
 .scene__copy{max-width:21rem}
-.scene__title{font-size:clamp(2.4rem,5vw,4.95rem);line-height:.96;letter-spacing:-.055em;font-weight:800;margin:.55rem 0 .75rem}
+.scene__title{font-family:Literata,Georgia,serif;font-size:clamp(2.3rem,4.6vw,4.4rem);line-height:1.02;letter-spacing:-.03em;font-weight:560;margin:.55rem 0 .75rem}
 .scene__text{color:#efdbcd;max-width:29ch;font-size:clamp(.94rem,1.2vw,1.06rem);min-height:3.3em}
 .scene__actions{margin-top:1rem;display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;pointer-events:auto}
 .scene__actions :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;
@@ -233,9 +236,9 @@ html.mode-2d .brew-link{display:none}
   .list .add{grid-column:2/-1;justify-self:start}
 }
 @media(max-width:720px){
-  :root{--nav:91px}
-  .pf-switch__inner{display:grid;grid-template-columns:1fr auto;grid-template-rows:40px 42px;gap:2px 8px;padding:3px 0}
-  .pf-switch__links{grid-column:1/-1;min-width:0}
+  :root{--nav:128px}
+  .pf-switch__inner{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:2px 8px;padding:6px 0}
+  .pf-switch__links{grid-column:1/-1;min-width:0;flex-wrap:wrap;overflow:visible}
   .pf-switch__links a{display:inline-flex;align-items:center;min-height:40px;padding-inline:8px}
   .pf-switch .mode-switch{margin-left:0;justify-self:start}
   .pf-switch a.pf-switch__cta{justify-self:end}

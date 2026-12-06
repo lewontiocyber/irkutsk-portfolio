@@ -6,15 +6,12 @@
   <meta name="theme-color" content="#111214">
   <meta name="description" content="АвтоПрактик — автосервис в Иркутске. Обслуживание, ремонт, тюнинг и детейлинг по предварительной записи.">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <title>АвтоПрактик — премиальный автосервис в Иркутске</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23111214'/%3E%3Cpath fill='%23ff602d' d='m3 24 11-16h6L9 24zm11 0L25 8h5L19 24z'/%3E%3C/svg%3E">
   <style>
-@font-face {
-  font-family: Oswald;
-  src: url("oswald-bold.ttf") format("truetype");
-  font-weight: 700;
-  font-display: swap;
-}
 :root {
   color-scheme: dark;
   --bg: #101113;
@@ -24,9 +21,9 @@
   --rule: #333438;
   --accent: #ff652f;
   --gutter: clamp(1.25rem, 5.2vw, 6rem);
-  --display: Oswald, "Arial Narrow", Arial, sans-serif;
+  --display: Manrope, Arial, sans-serif;
   --mono: Consolas, "Courier New", monospace;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Manrope, Arial, sans-serif;
   color: var(--text);
   background: var(--bg);
   scroll-behavior: smooth;
@@ -45,7 +42,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 .skip:focus { transform: none; }
 .masthead { position: relative; z-index: 5; border-bottom: 1px solid var(--rule); background: #101113; }
 .masthead-inner { min-height: 5rem; display: flex; align-items: center; gap: clamp(1.4rem, 4vw, 4.5rem); }
-.wordmark { display: inline-flex; gap: .55rem; align-items: center; font: italic 900 clamp(1.15rem, 1.8vw, 1.65rem)/1 Arial, sans-serif; text-transform: uppercase; letter-spacing: -.075em; white-space: nowrap; }
+.wordmark { display: inline-flex; gap: .55rem; align-items: center; font: 700 clamp(1.05rem, 1.5vw, 1.35rem)/1 Manrope, sans-serif; letter-spacing: .08em; white-space: nowrap; }
 .wordmark svg { width: 2.45rem; height: 1.85rem; color: var(--accent); }
 .navigation { display: flex; gap: clamp(1.5rem, 3vw, 3.5rem); margin-left: auto; }
 .navigation a { padding-block: .6rem; font-size: .94rem; color: #d3d4d6; }
@@ -58,7 +55,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 .eyebrow { display: flex; align-items: center; gap: .8rem; color: #d5d5d4; font: 700 .78rem/1.5 var(--mono); letter-spacing: .13em; text-transform: uppercase; }
 .line { width: 2.3rem; height: 2px; background: var(--accent); }
 h1, h2, h3 { font-family: var(--display); font-weight: 700; }
-h1 { margin: 1.6rem 0 1.25rem -.045em; font-size: clamp(5.2rem, 8.2vw, 9.5rem); letter-spacing: -.049em; text-transform: uppercase; line-height: .96; transform: skewX(-5deg); transform-origin: left bottom; }
+h1 { margin: 1.6rem 0 1.25rem 0; font-size: clamp(3.4rem, 6vw, 6.2rem); letter-spacing: -.04em; text-transform: none; line-height: 1.02; }
 h1 em { font-style: normal; color: var(--accent); }
 .primary { min-height: 3.1rem; padding: .8rem 1.35rem; background: var(--accent); color: #101113; transition: background .2s, transform .2s; }
 .primary:hover { background: #ff804f; transform: translateY(-2px); }
@@ -68,7 +65,7 @@ h1 em { font-style: normal; color: var(--accent); }
 
 .section, .about, footer { padding-block: clamp(3.75rem, 6.5vw, 7rem); }
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 2.2rem; }
-h2 { text-transform: uppercase; font-size: clamp(2.8rem, 4.6vw, 5.25rem); letter-spacing: -.045em; line-height: 1.04; }
+h2 { text-transform: none; font-size: clamp(2rem, 3.4vw, 3.4rem); letter-spacing: -.04em; line-height: 1.1; font-weight: 750; }
 h2 span { color: var(--accent); }
 .section-head p { color: var(--muted); line-height: 1.4; font-size: .94rem; }
 .services-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: .8rem; }
@@ -191,7 +188,7 @@ html.mode-3d .showroom.pinned .showroom-panel { top:var(--portfolio-nav-height,5
 :target { scroll-margin-top: calc(var(--portfolio-nav-height,54px) + 10px); }
 @media(max-width:700px){
   .pf-switch__inner { height:auto; flex-wrap:wrap; padding-block:5px; }
-  .pf-switch__links { flex-basis:100%; }
+  .pf-switch__links { flex-basis:100%; flex-wrap:wrap; overflow:visible; }
   .pf-switch .mode-switch { margin-left:0; }
   .pf-switch__links a { min-height:39px; display:inline-flex; align-items:center; }
   .mode-switch button { min-height:36px; }
@@ -305,9 +302,9 @@ html.mode-3d .showroom.pinned .showroom-panel { top:var(--portfolio-nav-height,5
 .showroom.pinned .showroom-panel { min-height:calc(100svh - 4.65rem); }
 .showroom-layout { width:min(calc(100% - 2 * var(--gutter)),100rem); grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr); gap:clamp(1rem,3vw,4rem); padding-block:clamp(2rem,4vh,4.2rem); }
 .showroom-copy { padding:0; }
-.showroom-copy .eyebrow { color:#efb486; font:650 .73rem/1.5 system-ui,sans-serif; letter-spacing:.17em; }
+.showroom-copy .eyebrow { color:#efb486; font:600 .73rem/1.5 Manrope,sans-serif; letter-spacing:.16em; }
 .showroom-copy .eyebrow .line { width:21px; background:#efb486; }
-.showroom h1 { font-family:system-ui,sans-serif; font-size:clamp(2.75rem,13.2cqi,7rem); font-weight:550; letter-spacing:-.085em; line-height:.97; margin:1.45rem 0 1.55rem; }
+.showroom h1 { font-family:Manrope,sans-serif; font-size:clamp(2.6rem,11cqi,5.6rem); font-weight:650; letter-spacing:-.045em; line-height:1.02; margin:1.45rem 0 1.55rem; }
 .showroom h1 span,.showroom h1 em { display:block; }
 .showroom h1 em { color:#fac19a; }
 .showroom-intro { max-width:33ch; color:#d5d4d7; line-height:1.65; }
@@ -328,12 +325,12 @@ html.mode-3d .showroom.pinned .showroom-panel { top:var(--portfolio-nav-height,5
 .showroom.pinned .showroom-progress { opacity:1; }
 .showroom-progress span { display:block; height:100%; background:#ff8b47; transform:scaleX(0); transform-origin:left; }
 #canvas-container { inset:0 -36%; }
-.section-head h2,.about h2,footer h2 { font-family:Arial,Helvetica,sans-serif; text-transform:none; letter-spacing:-.06em; font-weight:800; }
+.section-head h2,.about h2,footer h2 { font-family:Manrope,sans-serif; text-transform:none; letter-spacing:-.04em; font-weight:750; }
 .section-head { border-bottom:1px solid var(--rule); padding-bottom:1.5rem; }
 .section-head p { max-width:17rem; }
 .service { min-height:13rem; border-radius:.8rem; padding:clamp(1rem,2vw,2rem); background:linear-gradient(152deg,#1b1f26,#14171c 70%); }
 .service .part { margin-bottom:1.25rem; }
-.service h3 { font-family:Arial,Helvetica,sans-serif; font-size:clamp(1.11rem,1.7vw,1.55rem); letter-spacing:-.035em; }
+.service h3 { font-family:Manrope,sans-serif; font-size:clamp(1.11rem,1.7vw,1.45rem); letter-spacing:-.03em; font-weight:700; }
 .service p { color:#b7bac2; font-size:.94rem; }
 .about { background:#12151a; }
 .workshop img { border-radius:.8rem; }
@@ -699,10 +696,11 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
     track.getBoundingClientRect().bottom < innerHeight * .42;
   let ignitionSince = null, lastScroll = -Infinity;
   let travel = 0, previousFrame = 0, audioAttempted = false, shadowTravel = -Infinity;
+  let studioEnv = null;
+  let pixelCap = matchMedia("(pointer:coarse)").matches ? 1 : 1.15;
   let exhaust, lamps, engineAudio, localEngine, daytimeLights, amberLens, fogLens;
   const paint = {
-    color:0x171b22, roughness:0.245, metalness:0.34,
-    clearcoat:0.85, clearcoatRoughness:0.145, envMapIntensity:0.89
+    color:0x171b22, roughness:0.28, metalness:0.62, envMapIntensity:0.95
   };
   function metallicFinish(material, properties) {
     material.setValues({ ...paint, ...properties });
@@ -803,7 +801,12 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
     camera.position.copy(cameraHome).addScaledVector(direction, cameraTravel);
     cameraTarget.set(0, -0.14, 0).addScaledVector(direction, cameraTravel);
     camera.lookAt(cameraTarget);
+    const frameStart = performance.now();
     renderer.render(scene, camera);
+    if (performance.now() - frameStart > 18 && pixelCap > 0.75) {
+      pixelCap = Math.max(0.75, pixelCap - 0.15);
+      fitCamera();
+    }
 
     const fade = pinned ? THREE.MathUtils.smoothstep(move, 0.01, 0.92) : 0;
     copy.style.opacity = String(1 - fade);
@@ -859,7 +862,7 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
       core.position.copy(glow.position);
       core.position.x += 0.01;
       core.scale.set(0.36, 0.15, 1);
-      pivot.add(light, light.target, glow, core);
+      pivot.add(glow, core);
       return { light, glow, core, facingCamera:side > 0 };
     });
     exhaust = Array.from({ length:13 }, () => {
@@ -961,10 +964,10 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
   ];
 
   function detailCamry(car) {
-    const pearl = metallicFinish(new THREE.MeshPhysicalMaterial(), {});
+    const pearl = metallicFinish(new THREE.MeshStandardMaterial({ envMap: studioEnv, envMapIntensity: 0.95 }), {});
     const graphite = new THREE.MeshStandardMaterial({ color:0x15191e, metalness:0.08, roughness:0.65 });
     const grilleBacking = new THREE.MeshStandardMaterial({ color:0x11161c, roughness:0.76, side:THREE.DoubleSide, name:"Bumper insets" });
-    const silver = new THREE.MeshPhysicalMaterial({ color:0x949eab, metalness:0.82, roughness:0.25, clearcoat:0.36 });
+    const silver = new THREE.MeshStandardMaterial({ color:0x949eab, metalness:0.82, roughness:0.25 });
     const gunmetal = new THREE.MeshStandardMaterial({ color:0x424953, metalness:0.69, roughness:0.38 });
     const rotor = new THREE.MeshStandardMaterial({ color:0x4c5056, metalness:0.45, roughness:0.72 });
     const mirror = new THREE.MeshStandardMaterial({ color:0xb4c2cd, metalness:0.88, roughness:0.14 });
@@ -987,8 +990,8 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
       return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 32, radius, 6, false), material, [0, 0, 0]);
     }
 
-    const grilleSlat = new THREE.MeshPhysicalMaterial({
-      color:0x40464b, metalness:0.68, roughness:0.29, clearcoat:0.3
+    const grilleSlat = new THREE.MeshStandardMaterial({
+      color:0x40464b, metalness:0.68, roughness:0.29
     });
     for (let row = 0; row < 3; row++) {
       const points = [];
@@ -1079,8 +1082,8 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
       ellipsoid(pearl,[0,0,0],[.110,.049,.097],housing);
       ellipsoid(graphite,[-.068,-.002,0],[.043,.044,.090],housing);
       ellipsoid(mirror,[-.099,-.001,0],[.014,.038,.080],housing);
-      const indicatorStrip=new THREE.MeshPhysicalMaterial({
-        color:0x9ca6ad,metalness:.28,roughness:.29,clearcoat:.7
+      const indicatorStrip=new THREE.MeshStandardMaterial({
+        color:0x9ca6ad,metalness:.55,roughness:.29
       });
       ellipsoid(indicatorStrip,[.070,-.016,side*.060],[.031,.0035,.019],housing);
       const surface = [];
@@ -1146,8 +1149,8 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
     }
 
     const chrome = new THREE.MeshStandardMaterial({ color:0xd9e1eb, metalness:0.77, roughness:0.18 });
-    const enamel = new THREE.MeshPhysicalMaterial({
-      color:0x101822, metalness:0.13, roughness:0.23, clearcoat:0.75
+    const enamel = new THREE.MeshStandardMaterial({
+      color:0x101822, metalness:0.35, roughness:0.28
     });
     const base = new THREE.ExtrudeGeometry(ovalShape(0.184, 0.113), {
       depth:0.0105, bevelEnabled:true, bevelThickness:0.003, bevelSize:0.0025,
@@ -1174,13 +1177,13 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
     fitBadge(-1, 0.13, 0.77);
 
     car.updateWorldMatrix(true, true);
-    const optic = new THREE.MeshPhysicalMaterial({color:0x3e5164, metalness:0.45,
-      roughness:0.14, clearcoat:0.85, clearcoatRoughness:0.15});
+    const optic = new THREE.MeshStandardMaterial({color:0x3e5164, metalness:0.55,
+      roughness:0.16});
     daytimeLights = new THREE.MeshStandardMaterial({color:0xc2d4eb, roughness:0.24,
       emissive:0xc9dfff, emissiveIntensity:0.12});
-    amberLens = new THREE.MeshPhysicalMaterial({
+    amberLens = new THREE.MeshStandardMaterial({
       color:0xc56a15, emissive:0xff8500, emissiveIntensity:0.10,
-      roughness:0.29, metalness:0.13, clearcoat:0.88, clearcoatRoughness:0.13, side:THREE.DoubleSide
+      roughness:0.32, metalness:0.2, side:THREE.DoubleSide
     });
     amberLens.defines = { USE_UV:"" };
     amberLens.onBeforeCompile = shader => {
@@ -1190,9 +1193,9 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
         diffuseColor.rgb *= 0.78 + 0.22 * fluting;
       `);
     };
-    fogLens = new THREE.MeshPhysicalMaterial({
-      color:0xbfcbd6, emissive:0xd9eaff, emissiveIntensity:0.04,
-      roughness:0.18, metalness:0.28, clearcoat:0.9, clearcoatRoughness:0.12
+    fogLens = new THREE.MeshStandardMaterial({
+      color:0xbfcbd6, emissive:0xd9eaff, emissiveIntensity:0.08,
+      roughness:0.2, metalness:0.35
     });
     for (const side of [-1, 1]) {
       const lensSurface = (y, z) => sampleSurface(new THREE.Vector3(4, y, z * side),
@@ -1315,7 +1318,7 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
       [.308,.077],[.303,.086],[.298,.091],[.292,.096],[.285,.099],[.267,.101],
       [.239,.101],[.217,.097],[.196,.092]
     ];
-    const tireGeo = new THREE.LatheGeometry(tireProfile.map(p=>new THREE.Vector2(...p)),240);
+    const tireGeo = new THREE.LatheGeometry(tireProfile.map(p=>new THREE.Vector2(...p)),72);
     const tirePosition=tireGeo.getAttribute("position");
     const tireUV=tireGeo.getAttribute("uv");
     const tireColors=new Float32Array(tirePosition.count*3);
@@ -1369,9 +1372,9 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
     const treadBump=new THREE.CanvasTexture(tireSurface);
     treadBump.wrapS=THREE.RepeatWrapping;
     treadBump.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-    const tireMaterial=new THREE.MeshPhysicalMaterial({
-      color:0x292a2e,roughness:.83,envMapIntensity:.40,bumpMap:treadBump,bumpScale:.009,
-      vertexColors:true,sheen:.18,sheenRoughness:.8
+    const tireMaterial=new THREE.MeshStandardMaterial({
+      color:0x292a2e,roughness:.86,metalness:.04,envMapIntensity:.25,bumpMap:treadBump,bumpScale:.009,
+      vertexColors:true
     });
 
     const barrel = new THREE.LatheGeometry([
@@ -1421,7 +1424,7 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
         [0.025, 0.048, 0.018]);
       caliper.rotation.z = -0.18;
       const rubberTire=mesh(tireGeo,tireMaterial,[0,0,0],alloy);
-      rubberTire.castShadow=true;
+      rubberTire.castShadow=false;
       mesh(barrel, gunmetal, [0, 0, 0], alloy);
       mesh(discGeo, rotor, [0, 0, 0.025], alloy);
       mesh(rotorEdge, silver, [0, 0, 0.033], alloy);
@@ -1453,8 +1456,8 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
     if (!bounds) return;
     const width = container.clientWidth, height = container.clientHeight;
     if (!width || !height) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer:coarse)").matches?1.25:1.6,
-      Math.sqrt(1400000/(width*height))));
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1, pixelCap,
+      Math.sqrt(720000/(width*height))));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     // Цилиндр охватывает кузов во всех ракурсах, включая вид строго сбоку.
@@ -1512,37 +1515,22 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
     showLoading(true);
 
     try {
-      renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+      renderer = new THREE.WebGLRenderer({ antialias:false, alpha:true, powerPreference:"high-performance" });
       renderer.domElement.style.removeProperty("display");
       renderer.setClearColor(0x000000, 0);
-      renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer:coarse)").matches ? 1.5 : 2));
+      renderer.setPixelRatio(1);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.94;
-      scene.environment = makeStudioEnvironment();
-      scene.add(new THREE.AmbientLight(0xc0cffa, 0.16));
-      const key = new THREE.DirectionalLight(0xfff4e3, 1.70);
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.autoUpdate = false;
-      renderer.shadowMap.needsUpdate = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      Object.assign(key.shadow.camera, { left:-7, right:7, top:6, bottom:-6, near:0.5, far:16 });
-      key.shadow.camera.updateProjectionMatrix();
-      key.castShadow = true;
-      key.shadow.mapSize.set(768, 768);
-      key.shadow.normalBias = 0.004;
-      key.shadow.bias = -0.00015;
+      renderer.toneMappingExposure = 1.02;
+      studioEnv = makeStudioEnvironment();
+      scene.environment = null;
+      scene.add(new THREE.AmbientLight(0xd5def5, 0.28));
+      const key = new THREE.DirectionalLight(0xfff4e3, 1.85);
+      renderer.shadowMap.enabled = false;
       key.position.set(-4, 6, 3);
       scene.add(key);
-      const warmLight = new THREE.PointLight(0xffa368, 12, 14, 2);
-      warmLight.position.set(2.4, 0.7, -1.65);
-      const fill = new THREE.DirectionalLight(0xa6c5ff, 1.32);
-      fill.position.set(-5, 2, -3);
-      const centerLight = new THREE.SpotLight(0xfff0d8, 68, 15, 0.64, 0.9);
-      centerLight.position.set(-0.75, 5.3, 2.5);
-      centerLight.target.position.set(0, -0.55, 0);
-      const frontFill = new THREE.PointLight(0xc9dfff, 14, 12, 2);
-      frontFill.position.set(-2.4, 1.9, 3.3);
-      scene.add(warmLight, fill, centerLight, centerLight.target, frontFill);
+      const fill = new THREE.DirectionalLight(0xffd2ae, 0.7);
+      fill.position.set(3, 2, 4);
+      scene.add(fill);
 
       const { scene: car } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(modelBytes, "");
       if (document.documentElement.hasAttribute("data-scene-fallback")) {
@@ -1558,7 +1546,7 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
       car.traverse(part => {
         if (/^Wheel_[FR][LR]$/.test(part.name)) wheels.push({ axle:part, radius:0.312 });
         if (!part.isMesh) return;
-        part.castShadow = true;
+        part.castShadow = false;
         const material = part.material;
         if (material.name === "Pearl white") {
           part.geometry.computeBoundingBox();
@@ -1575,22 +1563,21 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
             bodyPaint.set(name,metallicFinish(material.clone(),tuning));
           }
           part.material=bodyPaint.get(name);
+          part.material.envMap = studioEnv;
         } else if (material.name === "Glass") {
           part.geometry.computeBoundingBox();
           panelBox.copy(part.geometry.boundingBox).applyMatrix4(part.matrixWorld);
           const windscreen=panelBox.min.x>.19;
           if (!glassFinish.has(windscreen)) {
-            const glaze=material.clone();
-            glaze.setValues({
-              color:windscreen?0x15222e:0x172b3a, roughness:windscreen?.17:.21, metalness:.16,
-              clearcoat:.88, clearcoatRoughness:.14, envMapIntensity:windscreen?.71:.78,
-              opacity:1, transparent:false, transmission:0, depthWrite:true
+            const glaze=new THREE.MeshStandardMaterial({
+              color:windscreen?0x15222e:0x172b3a, roughness:windscreen?0.12:0.18, metalness:.42,
+              envMap:studioEnv, envMapIntensity:windscreen?1.05:0.85
             });
             glassFinish.set(windscreen,glaze);
           }
           part.material=glassFinish.get(windscreen);
         } else if (material.name === "Headlight") {
-          material.setValues({color:0x435361,roughness:.18,metalness:.39,clearcoat:1,clearcoatRoughness:.10,envMapIntensity:.82});
+          part.material = new THREE.MeshStandardMaterial({color:0x435361,roughness:.2,metalness:.55,envMapIntensity:.9});
         } else if (material.name === "Tire rubber") {
           material.color.set(0x202126);
           material.roughness = 0.88;
@@ -1608,8 +1595,23 @@ function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
         new THREE.MeshStandardMaterial({ color:0x2d3037, metalness:0.42, roughness:0.42 })
       );
       platform.position.y = top - floorThickness / 2;
-      platform.receiveShadow = true;
       scene.add(platform);
+      const shadeCanvas = document.createElement("canvas");
+      shadeCanvas.width = shadeCanvas.height = 256;
+      const shadeCtx = shadeCanvas.getContext("2d");
+      const shadeGrad = shadeCtx.createRadialGradient(128, 128, 24, 128, 128, 128);
+      shadeGrad.addColorStop(0, "rgba(0,0,0,.55)");
+      shadeGrad.addColorStop(0.62, "rgba(0,0,0,.18)");
+      shadeGrad.addColorStop(1, "rgba(0,0,0,0)");
+      shadeCtx.fillStyle = shadeGrad;
+      shadeCtx.fillRect(0, 0, 256, 256);
+      const shade = new THREE.Mesh(
+        new THREE.CircleGeometry(platformRadius * 0.86, 48),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadeCanvas), transparent:true, depthWrite:false })
+      );
+      shade.rotation.x = -Math.PI / 2;
+      shade.position.y = top + 0.006;
+      scene.add(shade);
       const rim = new THREE.Mesh(
         new THREE.TorusGeometry(platformRadius, 0.016, 8, 128),
         new THREE.MeshStandardMaterial({ color:0xcc713d, emissive:0xff8a49, emissiveIntensity:1.75 })
