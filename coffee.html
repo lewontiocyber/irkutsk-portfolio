@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet" />
 <style>
-:root{--milk:#F6EDE2;--cream:#EFE2D1;--ink:#241811;--mute:#7a6554;--amber:#d98a3d;--line:rgba(36,24,17,.14);--ease:cubic-bezier(.22,1,.36,1);--nav:52px}
+:root{--milk:#F6EDE2;--cream:#EFE2D1;--ink:#241811;--mute:#5e4638;--amber:#d98a3d;--line:rgba(36,24,17,.14);--ease:cubic-bezier(.22,1,.36,1);--nav:52px}
 *{margin:0;padding:0;box-sizing:border-box}
 html{background:var(--milk);color:var(--ink);scroll-behavior:smooth}
 body{font-family:Onest,"Helvetica Neue",Arial,sans-serif;line-height:1.55;overflow-x:clip;-webkit-font-smoothing:antialiased;
@@ -65,7 +65,10 @@ html.mode-2d .winter-scene{display:block}
 .back{position:fixed;top:14px;left:14px;z-index:20;padding:8px 12px;border-radius:999px;background:rgba(20,12,8,.45);color:#fff4e6;border:1px solid rgba(255,255,255,.35);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(10px)}
 .hero--photo{position:relative;isolation:isolate;display:grid;place-items:end center;min-height:100svh;padding:0 0 72px;background:#1a120e;color:#fff4e6;overflow:hidden}
 .hero--photo .hero__photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
-.hero--photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,10,7,.18) 0%,rgba(18,10,7,.05) 32%,rgba(18,10,7,.62) 100%)}
+#snow{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+.hero--photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,10,7,.22) 0%,rgba(18,10,7,.28) 42%,rgba(18,10,7,.72) 100%)}
+.hero--photo .hero__copy{text-shadow:0 1px 2px rgba(12,6,3,.55),0 10px 28px rgba(12,6,3,.45)}
+.hero--photo .btn:active{transform:scale(.97)}
 .hero--photo .hero__copy{position:relative;z-index:1;width:min(820px,calc(100% - 36px));text-align:center}
 .hero--photo .mark{font-family:Georgia,"Times New Roman",serif;font-size:22px;letter-spacing:.01em}
 .hero--photo .hero__season{margin:14px 0 10px;color:#ffe0b6;font-size:.73rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase}
@@ -268,6 +271,7 @@ html.mode-2d .brew-link{display:none}
 <main id="top">
   <section class="hero hero--photo">
     <img class="hero__photo" src="images/winter-coffee.webp" alt="Капучино на деревянном подоконнике, за окном снежный двор и тёплый свет" width="1600" height="1066" />
+    <canvas id="snow" aria-hidden="true"></canvas>
     <div class="hero__copy">
       <p class="mark">Тёплый край</p>
       <p class="hero__season">Зима в «Тёплом крае»</p>
@@ -469,6 +473,71 @@ html.mode-2d .brew-link{display:none}
     this.textContent=cnt>=8?"Начать заново":"Поставить отметку";
   };
 
+})();
+</script>
+<script>
+(function () {
+  var canvas = document.getElementById("snow");
+  var hero = canvas && canvas.parentElement;
+  if (!canvas || !hero) return;
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ctx = canvas.getContext("2d");
+  var flakes = [];
+  var width = 0, height = 0, drift = 0;
+  function build() {
+    var mobile = width < 700;
+    var count = mobile ? 42 : 120;
+    flakes = [];
+    for (var i = 0; i < count; i++) {
+      var depth = i % 3;
+      flakes.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: depth === 0 ? 0.7 : depth === 1 ? 1.3 : 2.1,
+        s: (0.25 + depth * 0.35) * (mobile ? 0.7 : 1),
+        w: (Math.random() - 0.5) * (0.3 + depth * 0.25),
+        depth: (depth + 1) / 3,
+        a: 0.28 + depth * 0.22
+      });
+    }
+  }
+  function size() {
+    var rect = hero.getBoundingClientRect();
+    width = Math.max(1, rect.width);
+    height = Math.max(1, rect.height);
+    var dpr = Math.min(devicePixelRatio || 1, mobileCap());
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+  }
+  function mobileCap() { return width < 700 ? 1 : 2; }
+  function frame() {
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = "#fff";
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.y += f.s;
+      f.x += f.w + drift * f.depth;
+      if (f.y > height + 4) { f.y = -4; f.x = Math.random() * width; }
+      if (f.x > width + 8) f.x = -8;
+      if (f.x < -8) f.x = width + 8;
+      ctx.globalAlpha = f.a;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  hero.addEventListener("pointermove", function (event) {
+    var rect = hero.getBoundingClientRect();
+    drift = ((event.clientX - rect.left) / rect.width - 0.5) * 0.6;
+  });
+  addEventListener("resize", size);
+  size();
+  if (reduce) frame();
+  else requestAnimationFrame(frame);
 })();
 </script>
 </body>

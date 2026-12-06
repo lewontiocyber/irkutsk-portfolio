@@ -4,164 +4,204 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>АвтоПрактик — смета до ремонта, Иркутск</title>
-<meta name="description" content="АвтоПрактик — автосервис в Иркутске на Лермонтова, 120. Смета до ремонта, запись в WhatsApp, 6 месяцев гарантии." />
-<meta name="theme-color" content="#09090b" />
+<meta name="description" content="АвтоПрактик — автосервис в Иркутске на Лермонтова, 120. Смета до ремонта, запись в WhatsApp, 6 месяцев письменной гарантии." />
+<meta name="theme-color" content="#07080a" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet" />
 <style>
-:root { --ink:#f4efe8; --mute:#b7b1a8; --line:rgba(244,239,232,.16); --brass:#e4c48a; --bg:#09090b; }
+:root { --ink:#f4f6f8; --steel:#9aa3ad; --line:rgba(244,246,248,.16); --red:#e10600; --bg:#07080a; }
 * { margin:0; padding:0; box-sizing:border-box; }
-html { background:var(--bg); color:var(--ink); scroll-behavior:smooth; }
-body { font-family:Manrope, "Helvetica Neue", Arial, sans-serif; line-height:1.5; overflow-x:hidden; }
+html { background:var(--bg); color:var(--ink); }
+body { font-family:Manrope, "Helvetica Neue", Arial, sans-serif; line-height:1.45; overflow-x:hidden; }
 a { color:inherit; text-decoration:none; }
-button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
-img { display:block; max-width:100%; }
-:focus-visible { outline:2px solid var(--brass); outline-offset:3px; }
+img, video { display:block; max-width:100%; }
+:focus-visible { outline:2px solid var(--red); outline-offset:3px; }
+.skip { position:absolute; left:12px; top:12px; z-index:20; padding:8px 12px; background:#fff; color:#111; transform:translateY(-160%); }
+.skip:focus { transform:none; }
 .back {
-  position:fixed; top:14px; left:14px; z-index:5;
+  position:fixed; top:14px; left:14px; z-index:8;
   padding:8px 12px; border-radius:999px;
-  background:rgba(9,9,11,.55); color:#fff;
+  background:rgba(7,8,10,.55); color:#fff;
   border:1px solid rgba(255,255,255,.28);
-  font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
-  backdrop-filter:blur(10px);
+  font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  backdrop-filter:blur(8px);
 }
-.drive {
-  position:relative; height:100svh; min-height:640px; overflow:hidden;
+.night { position:relative; height:100svh; min-height:640px; overflow:hidden; background:#07080a; }
+.night video, .night__poster {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:62% 50%;
+}
+.night__shade {
+  position:absolute; inset:0;
   background:
-    radial-gradient(900px 520px at 70% 60%, rgba(228,196,138,.08), transparent 60%),
-    #09090b;
+    linear-gradient(90deg, rgba(7,8,10,.88) 0%, rgba(7,8,10,.55) 34%, rgba(7,8,10,.12) 62%, rgba(7,8,10,.35) 100%),
+    linear-gradient(180deg, rgba(7,8,10,.35) 0%, transparent 28%, rgba(7,8,10,.72) 100%);
 }
-.giant {
-  position:absolute; left:-2vw; top:6vh; z-index:0;
-  font-family:"Instrument Serif", Georgia, serif;
-  font-size:clamp(120px, 28vw, 420px); line-height:.78; letter-spacing:-.045em;
-  color:transparent; -webkit-text-stroke:1px rgba(244,239,232,.22);
-  user-select:none; pointer-events:none;
+.night__copy {
+  position:absolute; left:28px; right:28px; bottom:118px; z-index:2;
+  width:min(760px, calc(100% - 56px));
 }
-#car { position:absolute; inset:0; z-index:1; width:100%; height:100%; display:block; touch-action:none; }
-.drive__copy {
-  position:relative; z-index:2; width:min(520px, calc(100% - 48px));
-  padding:88px 24px 0 28px; pointer-events:none;
+.eye { color:#ff4d3a; font-size:12px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; }
+.night h1 {
+  margin-top:8px;
+  font-family:Oswald, Impact, sans-serif;
+  font-weight:500; font-size:clamp(64px, 9vw, 128px);
+  line-height:.86; letter-spacing:-.02em; text-transform:uppercase;
 }
-.drive__copy a, .drive__copy button { pointer-events:auto; }
-.eye { color:var(--brass); font-size:12px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; }
-.drive h1 {
-  margin-top:12px; font-family:"Instrument Serif", Georgia, serif;
-  font-weight:400; font-size:clamp(56px, 7vw, 92px); line-height:.9; letter-spacing:-.03em;
-}
-.drive .lead { margin-top:18px; max-width:34ch; color:var(--mute); font-size:16px; }
-.book {
+.night .lead { margin-top:14px; max-width:36ch; color:var(--steel); font-size:16px; }
+.go {
   display:inline-flex; align-items:center; min-height:48px; margin-top:22px; padding:0 18px;
-  background:var(--brass); color:#1c160c; font-weight:700;
+  background:var(--red); color:#fff; font-weight:700; letter-spacing:.02em;
 }
-.book:hover { background:#f0d7a8; }
-.proof { margin-top:14px; color:var(--mute); font-size:14px; }
-.proof strong { color:var(--ink); font-weight:700; }
-#carStatus {
-  position:absolute; right:24px; bottom:24px; z-index:2;
-  color:var(--mute); font-size:13px; letter-spacing:.08em; text-transform:uppercase;
+.go:hover { background:#c40000; }
+.go:active { transform: scale(0.97); }
+.specs {
+  position:absolute; left:0; right:0; bottom:0; z-index:2;
+  display:grid; grid-template-columns:repeat(3, 1fr);
+  list-style:none; border-top:1px solid var(--line);
+  background:rgba(7,8,10,.72); backdrop-filter:blur(8px);
 }
-.rail, .list, .shop, .bookband { position:relative; z-index:2; }
-.rail { padding:72px 28px 20px; width:min(1100px, 100%); margin:0 auto; }
-.rail h2, .list h2, .shop h2, .bookband h2 {
-  font-family:"Instrument Serif", Georgia, serif; font-weight:400; font-size:clamp(36px, 5vw, 64px); letter-spacing:-.03em;
+.specs li { padding:16px 22px; border-right:1px solid var(--line); }
+.specs li:last-child { border-right:0; }
+.specs b { display:block; font-family:Oswald, sans-serif; font-size:22px; font-weight:500; letter-spacing:.04em; text-transform:uppercase; }
+.specs span { color:var(--steel); font-size:13px; }
+.work { background:#07080a; }
+.work__pin { min-height:100svh; display:grid; grid-template-columns: .9fr 1.1fr; gap:48px; align-items:center; width:min(1180px, calc(100% - 56px)); margin:0 auto; }
+.work h2 {
+  font-family:Oswald, sans-serif; font-weight:500; font-size:clamp(48px, 6vw, 88px);
+  line-height:.9; letter-spacing:-.02em; text-transform:uppercase;
 }
-.steps { display:grid; grid-template-columns:repeat(4, 1fr); gap:22px; margin-top:28px; list-style:none; }
-.steps li { border-top:1px solid var(--line); padding-top:14px; }
-.steps b { display:block; color:var(--brass); font-family:"Instrument Serif", Georgia, serif; font-size:28px; font-weight:400; }
-.steps span { display:block; margin-top:8px; }
-.list { width:min(1100px, 100%); margin:0 auto; padding:48px 28px; }
-.list article { display:grid; grid-template-columns:88px 1fr; gap:12px; padding:22px 0; border-top:1px solid var(--line); }
-.list b { font-family:"Instrument Serif", Georgia, serif; font-size:32px; color:var(--brass); font-weight:400; }
-.list h3 { font-size:22px; font-weight:600; }
-.list p { margin-top:6px; color:var(--mute); max-width:62ch; }
-.shop { width:min(1100px, 100%); margin:0 auto; padding:20px 28px 64px; display:grid; grid-template-columns:1.1fr .9fr; gap:36px; align-items:center; }
-.shop img { width:100%; height:420px; object-fit:cover; }
-.shop p + p { margin-top:12px; color:var(--mute); }
-.bookband { padding:64px 28px 80px; border-top:1px solid var(--line); }
-.bookband .inner { width:min(1100px, 100%); margin:0 auto; display:flex; justify-content:space-between; gap:32px; align-items:end; }
-.bookband address { font-style:normal; color:var(--mute); margin-top:12px; }
-.foot { padding:22px 28px 32px; color:var(--mute); font-size:13px; border-top:1px solid var(--line); }
+.work ol { list-style:none; }
+.work li { padding:18px 0 18px 18px; border-top:1px solid var(--line); transform:translateY(12px); opacity:.62; transition:transform .35s cubic-bezier(.22,1,.36,1), opacity .35s cubic-bezier(.22,1,.36,1); }
+.work, .bay, .book { scroll-margin-top: 24px; }
+.work li.is-on { opacity:1; transform:translateY(0); }
+.work li b { color:var(--red); font-family:Oswald, sans-serif; font-size:14px; letter-spacing:.14em; }
+.work h3 { margin-top:4px; font-family:Oswald, sans-serif; font-size:32px; font-weight:500; letter-spacing:.02em; text-transform:uppercase; }
+.work p { margin-top:6px; color:var(--steel); max-width:46ch; }
+.bay { display:grid; grid-template-columns:1.15fr .85fr; min-height:88svh; background:#0c0e12; }
+.bay__frame { overflow:hidden; }
+.bay img { width:100%; height:100%; object-fit:cover; transform:scale(1.12); }
+.bay__copy { display:flex; flex-direction:column; justify-content:flex-end; padding:48px 40px; }
+.bay h2 { font-family:Oswald, sans-serif; font-size:clamp(42px, 5vw, 72px); line-height:.9; text-transform:uppercase; font-weight:500; }
+.bay p { margin-top:14px; color:var(--steel); max-width:38ch; }
+.bay p + p { margin-top:10px; }
+.book {
+  display:flex; justify-content:space-between; align-items:flex-end; gap:28px;
+  width:min(1180px, calc(100% - 56px)); margin:0 auto; padding:72px 0 88px;
+}
+.book h2 { font-family:Oswald, sans-serif; font-size:clamp(42px, 6vw, 80px); line-height:.9; text-transform:uppercase; font-weight:500; }
+.book address { margin-top:12px; font-style:normal; color:var(--steel); }
+.foot { padding:18px 28px 28px; color:var(--steel); font-size:13px; border-top:1px solid var(--line); }
 @media (max-width: 800px) {
-  .drive__copy { padding:78px 18px 0; }
-  .steps { grid-template-columns:1fr 1fr; }
-  .shop, .bookband .inner { grid-template-columns:1fr; display:grid; }
-  .shop img { height:240px; }
-  .bookband .inner { align-items:start; }
+  .night__copy { bottom:148px; left:18px; }
+  .specs { grid-template-columns:1fr; }
+  .specs li { border-right:0; border-bottom:1px solid var(--line); }
+  .work__pin, .bay, .book { grid-template-columns:1fr; display:grid; }
+  .work__pin { width:min(1180px, calc(100% - 36px)); min-height:0; padding:64px 0; gap:24px; }
+  .bay img { height:280px; }
+  .bay__copy, .book { padding:36px 18px; width:auto; }
+}
+.night__still { display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:62% 50%; }
+@media (prefers-reduced-motion: reduce) {
+  .night video { display:none; }
+  .night__still { display:block; }
+  .work li { transform:none; opacity:1; }
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#book">К записи</a>
 <a class="back" href="../index.html">Все проекты</a>
 <main>
-  <section class="drive" aria-labelledby="headline">
-    <p class="giant" aria-hidden="true">СМЕТА</p>
-    <canvas id="car" aria-label="Трёхмерный автомобиль едет по дороге. Можно повернуть камеру." aria-busy="true"></canvas>
-    <div class="drive__copy">
-      <p class="eye">Автосервис в Иркутске</p>
-      <h1 id="headline">Смета до<br>ремонта.</h1>
-      <p class="lead">Объясняем, что требует ремонта, согласуем работы и фиксируем стоимость в заказ-наряде.</p>
-      <a class="book" href="#book">Записаться в WhatsApp</a>
-      <p class="proof"><strong>6 месяцев</strong> письменной гарантии на ремонт</p>
+  <section class="night" aria-labelledby="headline">
+    <img class="night__still" src="night-poster.jpg" alt="" />
+    <video id="drive" autoplay muted loop playsinline poster="night-poster.jpg" aria-hidden="true">
+      <source src="night.webm" type="video/webm" />
+      <source src="night.mp4" type="video/mp4" />
+    </video>
+    <div class="night__shade" aria-hidden="true"></div>
+    <div class="night__copy">
+      <p class="eye">Автосервис · Иркутск</p>
+      <h1 id="headline">Смета<br>до ремонта.</h1>
+      <p class="lead">Сначала осмотр и цена. Потом ключи.</p>
+      <a class="go" href="#book">Запись в WhatsApp</a>
     </div>
-    <p id="carStatus">Загрузка модели</p>
+    <ul class="specs">
+      <li><b data-count="6">6</b><span>месяцев письменной гарантии</span></li>
+      <li><b>Лермонтова, 120</b><span>Иркутск, каждый день</span></li>
+      <li><b>10:00–20:00</b><span>запись в WhatsApp</span></li>
+    </ul>
   </section>
 
-  <section class="rail" aria-labelledby="how">
-    <h2 id="how">От осмотра до выдачи</h2>
-    <ol class="steps">
-      <li><b>01</b><span>Осмотр и смета до того, как машина остаётся в боксе.</span></li>
-      <li><b>02</b><span>Согласуем работы в WhatsApp и вносим их в заказ-наряд.</span></li>
-      <li><b>03</b><span>Во время ремонта присылаем фотографии.</span></li>
-      <li><b>04</b><span>При выдаче объясняем, что заменили, и отдаём гарантийный талон.</span></li>
-    </ol>
+  <section class="work" id="work">
+    <div class="work__pin">
+      <h2>Что делаем в боксе</h2>
+      <ol>
+        <li class="is-on"><b>01</b><h3>Обслуживание</h3><p>Масло, фильтры, жидкости и проверка по регламенту.</p></li>
+        <li><b>02</b><h3>Тюнинг</h3><p>Подвеска и отклик двигателя под ваш стиль.</p></li>
+        <li><b>03</b><h3>Детейлинг</h3><p>Полировка, защита кузова, чистка салона.</p></li>
+        <li><b>04</b><h3>Ремонт</h3><p>Диагностика, ходовая и тормоза. Смета до работ.</p></li>
+      </ol>
+    </div>
   </section>
 
-  <section class="list" aria-labelledby="services">
-    <h2 id="services">Что делаем</h2>
-    <article><b>01</b><div><h3>Обслуживание</h3><p>Масло, фильтры, жидкости и проверка систем по регламенту.</p></div></article>
-    <article><b>02</b><div><h3>Тюнинг</h3><p>Настройка подвески и отклика двигателя под ваш стиль вождения.</p></div></article>
-    <article><b>03</b><div><h3>Детейлинг</h3><p>Полировка кузова, защитные покрытия и бережная чистка салона.</p></div></article>
-    <article><b>04</b><div><h3>Ремонт</h3><p>Диагностика, восстановление ходовой части и тормозной системы.</p></div></article>
-  </section>
-
-  <section class="shop">
-    <img src="../images/avtoservice1.jpg" alt="Бокс автосервиса" width="800" height="500" />
-    <div>
+  <section class="bay" id="bay">
+    <div class="bay__frame"><img src="../images/avtoservice1.jpg" alt="Бокс автосервиса" width="1200" height="800" /></div>
+    <div class="bay__copy">
       <p class="eye">Мастерская</p>
-      <h2>Внутри бокса</h2>
-      <p>В «АвтоПрактике» ремонт начинается с осмотра. Мастер покажет, где обнаружен износ, и внесёт согласованные работы в заказ-наряд.</p>
-      <p>Во время ремонта присылаем фотографии. При выдаче автомобиля объясняем, что заменили, и передаём гарантийный талон.</p>
+      <h2>Фото из бокса, пока машина у нас.</h2>
+      <p>Мастер показывает износ и вносит согласованные работы в заказ-наряд.</p>
+      <p>На выдаче объясняем, что заменили, и отдаём гарантийный талон.</p>
     </div>
   </section>
 
-  <section class="bookband" id="book">
-    <div class="inner">
-      <div>
-        <p class="eye">Запись</p>
-        <h2>ул. Лермонтова, 120</h2>
-        <address>Иркутск<br>Ежедневно с 10:00 до 20:00</address>
-      </div>
-      <a class="book" id="wa" href="https://wa.me/79000000000" target="_blank" rel="noopener">Написать в WhatsApp</a>
+  <section class="book" id="book">
+    <div>
+      <p class="eye">Запись</p>
+      <h2>ул. Лермонтова, 120</h2>
+      <address>Иркутск<br>Ежедневно 10:00–20:00<br>6 месяцев письменной гарантии</address>
     </div>
+    <a class="go" id="wa" href="https://wa.me/79000000000" target="_blank" rel="noopener">Написать в WhatsApp</a>
   </section>
 </main>
-<footer class="foot">© 2026 АвтоПрактик · Иркутск, ул. Лермонтова, 120</footer>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-  }
-}
-</script>
-<script type="module" src="drive.js"></script>
+<footer class="foot">АвтоПрактик · Иркутск, ул. Лермонтова, 120</footer>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script>
 (function () {
   var link = document.getElementById("wa");
   var text = "Здравствуйте! Хочу записаться в «АвтоПрактик» на осмотр и смету до ремонта. ул. Лермонтова, 120.";
   link.href = "https://wa.me/79000000000?text=" + encodeURIComponent(text);
+  var video = document.getElementById("drive");
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) video.removeAttribute("autoplay");
+  else video.play().catch(function () {});
+
+  if (!window.gsap || reduce) return;
+  gsap.registerPlugin(ScrollTrigger);
+  var mm = gsap.matchMedia();
+  mm.add("(min-width: 801px)", function () {
+    var items = gsap.utils.toArray(".work li");
+    ScrollTrigger.create({
+      trigger: ".work",
+      start: "top top",
+      end: "+=" + (items.length * 40) + "%",
+      pin: true,
+      scrub: 0.4,
+      onUpdate: function (self) {
+        var index = Math.min(items.length - 1, Math.floor(self.progress * items.length));
+        items.forEach(function (item, i) { item.classList.toggle("is-on", i === index); });
+      }
+    });
+  });
+  mm.add("(prefers-reduced-motion: no-preference)", function () {
+    gsap.set(".bay img", { willChange: "transform" });
+    gsap.to(".bay img", {
+      scale: 1,
+      ease: "none",
+      scrollTrigger: { trigger: ".bay", start: "top bottom", end: "bottom top", scrub: true }
+    });
+  });
 })();
 </script>
 </body>

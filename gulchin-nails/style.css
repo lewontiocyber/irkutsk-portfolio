@@ -103,6 +103,7 @@ img { display: block; max-width: 100%; }
 .pf-back:hover { color: var(--accent); }
 
 /* ===== Шапка ===== */
+.header { display: none; }
 .header {
   position: sticky;
   top: 0;
