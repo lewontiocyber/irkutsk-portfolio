@@ -18,6 +18,9 @@ body {
 }
 a { color: inherit; }
 .wrap { width: min(860px, 100%); margin: 0 auto; }
+.portfolio-back { display:inline-flex;align-items:center;min-height:44px;margin-bottom:12px;color:#c5d0dc;text-underline-offset:4px; }
+.portfolio-back:hover { color:#ffb48e; }
+:focus-visible { outline:2px solid #ffab7b;outline-offset:3px; }
 
 h1 { font-size: clamp(24px, 5vw, 38px); font-weight: 800; line-height: 1.15; margin-bottom: 6px; }
 h1 span { color: #ff6b1a; }
@@ -164,6 +167,7 @@ select:focus { outline: none; border-color: #ff6b1a; }
 <body>
 <div class="wrap">
 
+  <a class="portfolio-back" href="../index.html">← Все проекты</a>
   <h1>Лиды без сайта <span>· Иркутск и район</span></h1>
   <p class="sub">Ищет салоны красоты, кофейни и автосервисы, у которых нет сайта — ваши потенциальные клиенты.</p>
 
@@ -200,7 +204,7 @@ select:focus { outline: none; border-color: #ff6b1a; }
     <button class="find-btn" id="findBtn">🔍 Найти 5 бизнесов без сайта</button>
   </div>
 
-  <div class="status" id="status"></div>
+  <div class="status" id="status" role="status"></div>
 
   <div class="toolbar" id="toolbar" style="display:none">
     <button id="copyAll">📋 Скопировать все контакты</button>
@@ -315,10 +319,11 @@ select:focus { outline: none; border-color: #ff6b1a; }
     if (!niches.length) { setStatus('Выберите хотя бы одну нишу.', true); return false; }
 
     const key = $('city').value + '|' + niches.sort().join(',');
-    if (key === poolKey && pool.length) return true; // пул уже собран
+    if (key === poolKey) return true;
 
     findBtn.disabled = true;
-    setStatus('Запрашиваю базу OpenStreetMap… (может занять до 20 секунд)');
+    $('moreBtn').disabled = true;
+    setStatus('Запрашиваю базу OpenStreetMap…');
 
     try {
       const blocks = niches.map((n) => NICHES[n].tag + '(around:' + radius + ',' + lat + ',' + lon + ');').join('\n');
@@ -359,6 +364,8 @@ select:focus { outline: none; border-color: #ff6b1a; }
         });
       });
 
+      resultsEl.replaceChildren();
+      toolbar.style.display = 'none';
       poolKey = key;
       return true;
     } catch (e) {
@@ -366,6 +373,7 @@ select:focus { outline: none; border-color: #ff6b1a; }
       return false;
     } finally {
       findBtn.disabled = false;
+      $('moreBtn').disabled = false;
     }
   }
 
@@ -404,6 +412,7 @@ select:focus { outline: none; border-color: #ff6b1a; }
   }
 
   async function findLeads() {
+    if (findBtn.disabled) return;
     const ok = await buildPool();
     if (!ok) return;
 
@@ -422,7 +431,7 @@ select:focus { outline: none; border-color: #ff6b1a; }
   findBtn.addEventListener('click', findLeads);
   $('moreBtn').addEventListener('click', findLeads);
 
-  $('copyAll').addEventListener('click', () => {
+  $('copyAll').addEventListener('click', async () => {
     const lines = [...resultsEl.querySelectorAll('.card')].map((c) => {
       const name = c.querySelector('.name').childNodes[0].textContent.trim();
       const phone = c.querySelector('.phone').textContent.trim();
@@ -432,9 +441,12 @@ select:focus { outline: none; border-color: #ff6b1a; }
       return name + ' (' + niche + ') — ' + phone + (addr ? ' — ' + addr : '') + '\n' + link;
     });
     if (!lines.length) return;
-    navigator.clipboard.writeText(lines.join('\n\n')).then(() => {
+    try {
+      await navigator.clipboard.writeText(lines.join('\n\n'));
       setStatus('✓ Скопировано ' + lines.length + ' контактов — вставьте в заметки или таблицу.');
-    });
+    } catch {
+      setStatus('Браузер не разрешил копирование. Разрешите доступ к буферу обмена и повторите.', true);
+    }
   });
 })();
 </script>

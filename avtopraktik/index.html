@@ -1,61 +1,367 @@
-<!DOCTYPE html>
-<html lang="ru">
+<!doctype html>
+<html lang="ru" class="mode-3d">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>АвтоПрактик — честный автосервис в Иркутске</title>
-  <meta name="description" content="Автосервис «АвтоПрактик» в Иркутске: честный ремонт, точная смета, гарантия 6 месяцев на бумаге. Диагностика 600 ₽, замена масла 900 ₽. Пн–сб 9:00–21:00, вс 10:00–18:00, ул. Лермонтова, 120.">
-  <meta name="theme-color" content="#0a0a0f">
-  <link rel="canonical" href="https://lewontiocyber.github.io/irkutsk-portfolio/avtopraktik/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111214">
+  <meta name="description" content="АвтоПрактик — автосервис в Иркутске. Обслуживание, ремонт, тюнинг и детейлинг по предварительной записи.">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <title>АвтоПрактик — премиальный автосервис в Иркутске</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23111214'/%3E%3Cpath fill='%23ff602d' d='m3 24 11-16h6L9 24zm11 0L25 8h5L19 24z'/%3E%3C/svg%3E">
+  <style>
+@font-face {
+  font-family: Oswald;
+  src: url("oswald-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --bg: #101113;
+  --panel: #18191c;
+  --text: #f3f2ef;
+  --muted: #b6b7ba;
+  --rule: #333438;
+  --accent: #ff652f;
+  --gutter: clamp(1.25rem, 5.2vw, 6rem);
+  --display: Oswald, "Arial Narrow", Arial, sans-serif;
+  --mono: Consolas, "Courier New", monospace;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, p { margin: 0; }
+body { line-height: 1.5; }
+a { color: inherit; text-decoration: none; }
+button, select { font: inherit; }
+button { cursor: pointer; }
+a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+::selection { color: #141414; background: var(--accent); }
+.wrap { width: min(100% - 2 * var(--gutter), 100rem); margin-inline: auto; }
+.symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+.skip { position: fixed; z-index: 20; top: .7rem; left: .7rem; padding: .6rem 1rem; color: black; background: white; transform: translateY(-160%); }
+.skip:focus { transform: none; }
+.masthead { position: relative; z-index: 5; border-bottom: 1px solid var(--rule); background: #101113; }
+.masthead-inner { min-height: 5rem; display: flex; align-items: center; gap: clamp(1.4rem, 4vw, 4.5rem); }
+.wordmark { display: inline-flex; gap: .55rem; align-items: center; font: italic 900 clamp(1.15rem, 1.8vw, 1.65rem)/1 Arial, sans-serif; text-transform: uppercase; letter-spacing: -.075em; white-space: nowrap; }
+.wordmark svg { width: 2.45rem; height: 1.85rem; color: var(--accent); }
+.navigation { display: flex; gap: clamp(1.5rem, 3vw, 3.5rem); margin-left: auto; }
+.navigation a { padding-block: .6rem; font-size: .94rem; color: #d3d4d6; }
+.navigation a:hover, .text-link:hover, .phone:hover { color: var(--accent); }
+.book-small, .primary { display: inline-flex; justify-content: center; align-items: center; gap: .7rem; border-radius: 2px; font-size: .9375rem; font-weight: 700; }
+.book-small { border: 1px solid #6f7072; padding: .56rem 1.3rem; }
+.book-small:hover { border-color: var(--accent); color: var(--accent); }
+.menu-toggle { display: none; border: 0; background: transparent; padding: 9px; color: var(--text); }
+.menu-toggle span { display: block; width: 22px; height: 2px; margin-block: 5px; background: currentColor; }
+.eyebrow { display: flex; align-items: center; gap: .8rem; color: #d5d5d4; font: 700 .78rem/1.5 var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+.line { width: 2.3rem; height: 2px; background: var(--accent); }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; }
+h1 { margin: 1.6rem 0 1.25rem -.045em; font-size: clamp(5.2rem, 8.2vw, 9.5rem); letter-spacing: -.049em; text-transform: uppercase; line-height: .96; transform: skewX(-5deg); transform-origin: left bottom; }
+h1 em { font-style: normal; color: var(--accent); }
+.primary { min-height: 3.1rem; padding: .8rem 1.35rem; background: var(--accent); color: #101113; transition: background .2s, transform .2s; }
+.primary:hover { background: #ff804f; transform: translateY(-2px); }
+.primary svg { width: 1.15rem; height: 1.15rem; }
+.text-link { display: inline-block; font-size: .94rem; font-weight: 600; padding-block: .15rem; border-bottom: 1px solid #88898c; }
 
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="ru_RU">
-  <meta property="og:site_name" content="АвтоПрактик">
-  <meta property="og:title" content="АвтоПрактик — честный ремонт. Точная смета.">
-  <meta property="og:description" content="Автосервис в Иркутске. 13 лет на рынке, 380+ авто в месяц, гарантия 6 месяцев на бумаге.">
-  <meta property="og:url" content="https://lewontiocyber.github.io/irkutsk-portfolio/avtopraktik/">
-  <meta property="og:image" content="https://lewontiocyber.github.io/irkutsk-portfolio/avtopraktik/car-fallback.png">
-  <meta name="twitter:card" content="summary_large_image">
 
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "AutoRepair",
-    "name": "АвтоПрактик",
-    "description": "Честный автосервис в Иркутске: диагностика, ремонт подвески, шиномонтаж, замена масла. Гарантия 6 месяцев на бумаге.",
-    "url": "https://lewontiocyber.github.io/irkutsk-portfolio/avtopraktik/",
-    "telephone": "+79000000000",
-    "priceRange": "₽₽",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "ул. Лермонтова, 120",
-      "addressLocality": "Иркутск",
-      "addressCountry": "RU"
-    },
-    "geo": { "@type": "GeoCoordinates", "latitude": 52.2869, "longitude": 104.3050 },
-    "openingHoursSpecification": [
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
-        "opens": "09:00",
-        "closes": "21:00"
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": "Sunday",
-        "opens": "10:00",
-        "closes": "18:00"
-      }
-    ]
-  }
+.section, .about, footer { padding-block: clamp(3.75rem, 6.5vw, 7rem); }
+.section-head { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 2.2rem; }
+h2 { text-transform: uppercase; font-size: clamp(2.8rem, 4.6vw, 5.25rem); letter-spacing: -.045em; line-height: 1.04; }
+h2 span { color: var(--accent); }
+.section-head p { color: var(--muted); line-height: 1.4; font-size: .94rem; }
+.services-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: .8rem; }
+.service { position: relative; overflow: hidden; background: linear-gradient(135deg,#1d1e21,#17181b); border: 1px solid var(--rule); padding: 1.5rem; transition: border-color .25s, background-color .25s; }
+.service::before { content: ""; position: absolute; width: 1.4rem; top: -1px; left: -1px; height: 2px; background: var(--accent); transition: width .3s; }
+.service:hover { border-color: #926348; background: linear-gradient(135deg,#282423,#19191b); }
+.service:hover::before { width: 100%; }
+.part { display: block; height: 4.4rem; margin: 0 auto 1.8rem 0; fill: none; stroke: #c4c6c8; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.part .ink { stroke: var(--accent); }
+h3 { font-size: clamp(1.45rem,2vw,2.2rem); line-height: 1.2; letter-spacing: -.02em; }
+.service p, .about-copy > p:not(.eyebrow), address p, dialog > p:not(.eyebrow) { margin-top: .8rem; font-size: 1rem; color: var(--muted); line-height: 1.6; }
+.about { background: #191a1c; border-block: 1px solid var(--rule); }
+.about-grid, .contact-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem,7vw,7.5rem); align-items: center; }
+.workshop { position: relative; }
+.workshop::after { content: ""; position: absolute; inset: auto auto .9rem .9rem; width: 2rem; height: 2rem; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); }
+.workshop img { display: block; width: 100%; height: auto; filter: saturate(.28) contrast(1.08); }
+.about-copy h2, footer h2, dialog h2 { margin-top: 1.4rem; }
+.about-copy > p:not(.eyebrow) { max-width: 32rem; }
+footer { padding-bottom: 1.7rem; }
+address { font-style: normal; }
+.phone { font: 700 clamp(1.7rem,3vw,3rem)/1.2 var(--display); }
+address .text-link { margin-top: 1rem; }
+.footline { border-top: 1px solid var(--rule); margin-top: 4rem; padding-top: 1.7rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.footline .wordmark { font-size: 1rem; }
+.footline .wordmark svg { width: 1.6rem; }
+.footline > span { color: var(--muted); font: .8rem var(--mono); }
+dialog { width: min(28rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: clamp(1.5rem,4vw,2.5rem); border: 1px solid #4a4b4d; background: var(--panel); color: var(--text); }
+dialog::backdrop { background: #08090bdc; }
+dialog h2 { font-size: clamp(2.4rem,4vw,3.3rem); }
+dialog label { display: block; margin-top: 1.5rem; }
+dialog select { width: 100%; padding: .75rem 2.5rem .75rem .8rem; margin: .4rem 0 1rem; border: 1px solid #66686b; background: #101113; color: var(--text); }
+dialog .primary { width: 100%; }
+dialog .text-link { display: table; margin: .9rem auto 0; }
+.close { position: absolute; right: .6rem; top: .4rem; width: 2.75rem; height: 2.75rem; color: var(--text); background: none; border: none; font-size: 1.8rem; }
+body:has(dialog[open]) { overflow: hidden; }
+.cursor { display: none; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .custom-cursor, .custom-cursor :is(a,button) { cursor: none; }
+  .custom-cursor .cursor { display: block; position: fixed; top: 0; left: 0; z-index: 12; pointer-events: none; }
+  .cursor::before, .cursor::after { content: ""; position: absolute; top: 0; left: 0; border-radius: 50%; transform: translate(-50%,-50%); }
+  .cursor::before { width: 18px; height: 18px; border: 1px solid #edeeefaa; box-shadow: 0 0 1px #111; transition: width .16s,height .16s; }
+  .cursor::after { width: 4px; height: 4px; background: var(--accent); }
+  .cursor.over::before { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal.entered { animation: rise .65s ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(17px); } to { opacity: 1; transform: none; } }
+}
+@media (max-width: 900px) {
+  .services-grid { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 700px) {
+  .masthead-inner { min-height: 4rem; gap: .8rem; flex-wrap: wrap; }
+  .masthead-inner:has(.navigation.enhanced) { flex-wrap: nowrap; gap: .5rem; }
+  .wordmark { font-size: clamp(.94rem,4vw,1.15rem); gap: .4rem; }
+  .wordmark svg { width: 1.7rem; }
+  .book-small { margin-left: auto; font-size: .875rem; padding: .48rem .7rem; }
+  .menu-toggle:not([hidden]) { display: block; }
+  .navigation { order: 4; width: 100%; margin: 0; justify-content: space-between; }
+  .navigation.enhanced { position: absolute; inset: 100% 0 auto; padding: .7rem var(--gutter); background: #18191c; border-bottom: 1px solid var(--rule); }
+  .navigation.enhanced:not(.open) { display: none; }
+  .eyebrow { font-size: .75rem; }
+  h1 { font-size: clamp(4.3rem,15.2vw,6.6rem); margin: 1rem 0; }
+  .primary { padding-inline: 1rem; }
+
+  .section-head { align-items: start; flex-direction: column; gap: .7rem; margin-bottom: 1.5rem; }
+  .section-head br { display: none; }
+  .section-head br::after { content: " "; }
+  .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 1.8rem; }
+  .about-copy { grid-row: 1; }
+  .footline { margin-top: 2.5rem; }
+}
+@media (max-width: 480px) {
+  .service { padding: 1rem; }
+  .service p { font-size: .95rem; }
+  .part { margin-bottom: 1rem; height: 3.4rem; }
+}
+@media (max-width: 370px) {
+  .masthead-inner:has(.navigation.enhanced) { gap: .25rem; }
+  .masthead .wordmark { font-size: .88rem; gap: .25rem; }
+  .masthead .wordmark svg { width: 1.4rem; }
+  .book-small { padding-inline: .5rem; }
+  .menu-toggle { padding-inline: 5px; }
+  .services-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.pf-switch{position:sticky;top:0;z-index:90;background:rgba(7,7,8,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
+.pf-switch__inner{height:var(--nav);width:min(1180px,calc(100% - 20px));margin:0 auto;display:flex;align-items:center;gap:8px}
+.pf-switch__links{display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.pf-switch__links::-webkit-scrollbar{display:none}
+.pf-switch a{color:#d4d4d8;font-size:13px;font-weight:700;padding:8px 11px;border-radius:999px;white-space:nowrap;transition:background .2s}
+.pf-switch a:hover{background:rgba(255,255,255,.08)}
+.pf-switch a.is-current{background:#fafafa;color:#111114}
+.pf-switch a.pf-switch__cta{margin-left:auto;flex-shrink:0;background:#d4b483;color:#1c1404;font-weight:800}
+.mode-switch{display:inline-flex;flex-shrink:0;margin-left:8px;padding:3px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.mode-switch button{font-size:12px;font-weight:800;letter-spacing:.08em;line-height:1;padding:8px 11px;border-radius:999px;color:#d4d4d8}
+.mode-switch button[aria-pressed="true"]{background:#fafafa;color:#111114}
+
+
+.pf-switch { --nav: 54px; background:#141416; border-top:1px solid #233348; }
+.pf-switch__inner { width:min(1280px,calc(100% - 24px)); }
+.pf-switch a.pf-switch__cta { background:#ffc530; color:#261b05; }
+.pf-switch a.pf-switch__cta:hover { background:#ffd466; }
+.mode-switch button { min-width:42px; min-height:32px; }
+.mode-switch button[aria-pressed="false"]:hover { background:#ffffff14; }
+.showroom-photo { display:none; margin:0; }
+.mode-2d .showroom-photo { display:block; width:100%; overflow:hidden; border-radius:clamp(.65rem,1.8vw,1.4rem); border:1px solid #ffffff25; background:#141922; box-shadow:0 1.5rem 5rem #0005; }
+.showroom-photo img { width:100%; height:auto; display:block; }
+.mode-2d .showroom-stage { display:grid; align-items:center; }
+.mode-2d #canvas-container, .mode-2d .showroom-orbit { display:none; }
+.mode-2d .showroom-copy, .mode-2d .showroom-stage { opacity:1 !important; transform:none !important; }
+html.mode-2d .showroom-panel,html.mode-3d .showroom-panel { min-height:calc(100svh - var(--portfolio-nav-height, 54px) - 4.65rem); }
+html.mode-3d .showroom.pinned .showroom-panel { top:var(--portfolio-nav-height,54px); }
+
+.mode-switch button { background: transparent; border: 0; }
+:target { scroll-margin-top: calc(var(--portfolio-nav-height,54px) + 10px); }
+@media(max-width:700px){
+  .pf-switch__inner { height:auto; flex-wrap:wrap; padding-block:5px; }
+  .pf-switch__links { flex-basis:100%; }
+  .pf-switch .mode-switch { margin-left:0; }
+  .pf-switch__links a { min-height:39px; display:inline-flex; align-items:center; }
+  .mode-switch button { min-height:36px; }
+}
+
+
+/* Главный экран */
+.masthead { background:#0b0b10; border:0; }
+.masthead-inner { position:relative; min-height:5.25rem; justify-content:space-between; }
+.masthead .navigation { margin:0; gap:clamp(1.1rem,2vw,2.1rem); }
+.masthead .navigation a { color:#92939e; font-weight:600; }
+.masthead .wordmark { position:absolute; left:50%; transform:translateX(-50%); font-size:1.04rem; letter-spacing:0; font-style:normal; }
+.masthead .wordmark span { color:#ff7200; }
+.masthead .book-small { margin-left:auto; background:#ff7200; border-color:#ff7200; color:white; border-radius:999px; padding:.78rem 1.65rem; }
+.masthead .book-small:hover { background:#ff8730; color:white; }
+@media(max-width:1100px){
+  .masthead .wordmark { position:static; transform:none; order:-1; }
+  .masthead .navigation { margin-left:auto; }
+}
+@media(max-width:700px){
+  .masthead-inner { min-height:4rem; }
+  .masthead .wordmark { font-size:.92rem; }
+  .masthead .navigation { margin:0; }
+}
+@media(max-width:370px){
+}
+
+@media(max-width:700px){
+  .masthead-inner { width:calc(100% - 1.5rem); gap:.3rem; }
+  .masthead .wordmark { font-size:clamp(.75rem,3.8vw,.94rem); }
+  .masthead .book-small { padding:.48rem .6rem; font-size:.8rem; }
+  .menu-toggle { padding-inline:4px; }
+}
+@media(max-width:370px){
+}
+.showroom { position:relative; background:#0b0b10; }
+.showroom-panel { position:relative; display:grid; align-items:center; min-height:calc(100svh - 5.25rem); overflow:clip; isolation:isolate; }
+.showroom.pinned::after { content:""; display:block; height:85svh; }
+.showroom.pinned .showroom-panel { position:sticky; top:0; min-height:100svh; }
+.showroom-layout { margin-inline:auto; width:min(94%,106rem); display:grid; align-items:center; grid-template-columns:minmax(0, .86fr) minmax(0,1.14fr); gap:clamp(1rem,2vw,3rem); padding-block:clamp(2rem,4vh,4rem); }
+.showroom-copy { container-type:inline-size; min-width:0; position:relative; z-index:2; padding-inline-start:clamp(0rem,2vw,2rem); }
+.showroom-copy .eyebrow { color:#ff883b; letter-spacing:.13em; }
+.showroom h1 { width:auto; font:800 min(13cqi,6.65rem)/1.01 Arial,Helvetica,sans-serif; text-transform:none; letter-spacing:-.055em; transform:none; margin:1.35rem 0; color:#fafafa; }
+.showroom h1 em { font:inherit; color:#ff791a; }
+.showroom-intro { max-width:32rem; font-size:clamp(1rem,1.18vw,1.25rem); line-height:1.55; color:#c9c9d1; }
+.showroom-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.4rem; margin-top:1.55rem; }
+.showroom-actions a { display:inline-flex; align-items:center; min-height:46px; }
+.showroom-actions .primary,.masthead .book-small { background:#ff7d28; color:#16120f; border-radius:999px; }
+.showroom-actions .primary { padding:.85rem 1.4rem; }
+.showroom-stage { min-width:0; position:relative; width:100%; aspect-ratio:1.24; max-height:72svh; isolation:isolate; }
+.showroom-o { position:absolute; right:3%; top:5%; font:900 clamp(12rem,24vw,30rem)/1 Arial,sans-serif; color:#fa7417; z-index:-1; }
+#canvas-container { position:absolute; inset:0; }
+#canvas-container::before {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:url("camry-preview.webp") center / min(58%, 47rem) auto no-repeat;
+}
+#canvas-container.rendered::before { opacity:0; }
+@media(prefers-reduced-motion:no-preference) {
+  #canvas-container::before { transition:opacity .32s ease; }
+}
+#canvas-container canvas { display:block; width:100%; height:100%; }
+.showroom-loading {
+  position:absolute; z-index:2; left:50%; bottom:clamp(.6rem,2.4vw,2rem);
+  translate:-50% 0; display:flex; align-items:center; gap:.68rem;
+  padding:.55rem .85rem; width:max-content; max-width:100%;
+  background:#141820e8; border:1px solid #ffffff27; border-radius:999px;
+  color:#e4e6eb; font-size:.78rem; box-shadow:0 .4rem 1.5rem #0005;
+}
+.showroom-loading[hidden],.mode-2d .showroom-loading { display:none; }
+.showroom-loading i { width:1.55rem; height:2px; overflow:hidden; background:#ffffff31; border-radius:2px; }
+.showroom-loading i::before { content:""; display:block; width:50%; height:100%; background:#ff8c56; }
+@media(prefers-reduced-motion:no-preference) {
+  .showroom-loading i::before { animation:load-sweep 1s ease-in-out infinite alternate; }
+  @keyframes load-sweep { to { translate:100% 0; } }
+}
+.navigation a { min-height:44px; display:inline-flex; align-items:center; }
+.masthead .navigation a { color:#bdbdc8; }
+.masthead .book-small,.menu-toggle { min-height:44px; }
+.menu-toggle { min-width:44px; }
+.service { transition:translate .22s ease, box-shadow .22s ease, border-color .22s ease; }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .service:hover { translate:0 -4px; box-shadow:0 12px 25px #0004; }
+  .showroom-actions .primary:hover { background:#ff944e; box-shadow:0 5px 22px #ff792b38; }
+}
+@media(max-width:800px) {
+  .showroom-layout { display:flex; flex-direction:column; align-items:stretch; gap:.5rem; width:min(calc(100% - 2.5rem),38rem); padding-block:1.8rem; }
+  .showroom-copy { padding:0; }
+  .showroom h1 { font-size:min(13cqi,4.6rem); margin:1rem 0; }
+  .showroom-stage { aspect-ratio:1.8; max-height:26rem; }
+  .showroom-o { font-size:clamp(8rem,30vw,16rem); }
+  .showroom-actions { margin-top:1rem; }
+}
+@media(max-width:370px) { .showroom-actions { flex-direction:column; align-items:stretch; } .showroom-actions a { justify-content:center; } }
+
+
+:root { --accent:#ff8b47; --bg:#0e1014; --panel:#15181d; --text:#f4f4f6; --muted:#b7bac2; --rule:#282c33; }
+.masthead { background:#0b0d11; border-bottom:1px solid #ffffff13; }
+.masthead-inner { min-height:4.65rem; }
+.masthead .wordmark { gap:.1em; }
+.masthead .book-small,.showroom-actions .primary { color:#1b1009; background:#ff8b47; border:1px solid transparent; }
+.masthead .book-small:hover,.showroom-actions .primary:hover { color:#1b1009; background:#ffad79; }
+.showroom { background:#0b0d11; }
+.showroom-panel {
+  min-height:calc(100svh - 4.65rem); grid-template-rows:1fr auto;
+  background:
+    radial-gradient(ellipse 42% 60% at 63% 46%, #899db921, transparent 82%),
+    radial-gradient(ellipse 48% 47% at 66% 78%, #a34a261f, transparent 80%),
+    radial-gradient(ellipse at 70% 59%,#1c222d 0%,#12151c 42%,#0b0d11 76%);
+}
+.showroom.pinned::after { height:clamp(58rem, 145svh, 116rem); }
+.showroom.pinned .showroom-panel { min-height:calc(100svh - 4.65rem); }
+.showroom-layout { width:min(calc(100% - 2 * var(--gutter)),100rem); grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr); gap:clamp(1rem,3vw,4rem); padding-block:clamp(2rem,4vh,4.2rem); }
+.showroom-copy { padding:0; }
+.showroom-copy .eyebrow { color:#efb486; font:650 .73rem/1.5 system-ui,sans-serif; letter-spacing:.17em; }
+.showroom-copy .eyebrow .line { width:21px; background:#efb486; }
+.showroom h1 { font-family:system-ui,sans-serif; font-size:clamp(2.75rem,13.2cqi,7rem); font-weight:550; letter-spacing:-.085em; line-height:.97; margin:1.45rem 0 1.55rem; }
+.showroom h1 span,.showroom h1 em { display:block; }
+.showroom h1 em { color:#fac19a; }
+.showroom-intro { max-width:33ch; color:#d5d4d7; line-height:1.65; }
+.showroom-actions { margin-top:1.65rem; }
+.showroom-actions .primary { border-radius:4px; background:#efb78d; color:#231a15; box-shadow:none; }
+.showroom-actions .primary:hover { background:#ffd0aa; }
+.showroom-actions .text-link { border-color:#a9a09c; }
+.showroom-proof { margin:2rem 0 0; padding-top:.85rem; border-top:1px solid #fff3; max-width:28rem; color:#bebcc4; font-size:.82rem; display:flex; flex-wrap:wrap; gap:.3rem 1rem; }
+.showroom-proof strong { color:#f8ece0; font-weight:650; }
+.showroom-stage { aspect-ratio:1.34; max-height:72svh; }
+.showroom-orbit { position:absolute; width:72%; aspect-ratio:1; top:4%; right:7%; z-index:-1; border-radius:50%; border:1px solid #ffffff13; background:radial-gradient(circle,#9daac013,transparent 71%); }
+.showroom-orbit::after { content:""; position:absolute; inset:12%; border:1px solid #ffffff12; border-radius:50%; }
+.showroom-footer { margin-inline:auto; width:min(calc(100% - 2 * var(--gutter)),109rem); min-height:3.85rem; display:grid; grid-template-columns:auto minmax(5rem,12rem) 1fr; gap:clamp(.8rem,3vw,3rem); align-items:center; border-top:1px solid #ffffff20; color:#aeb2be; font-size:.8rem; }
+.showroom-footer a { grid-column:-2; justify-self:end; display:flex; gap:.6rem; align-items:center; min-height:44px; }
+.showroom-footer a:hover { color:var(--accent); }
+.showroom-footer a span { color:var(--accent); }
+.showroom-progress { opacity:0; height:2px; background:#ffffff22; }
+.showroom.pinned .showroom-progress { opacity:1; }
+.showroom-progress span { display:block; height:100%; background:#ff8b47; transform:scaleX(0); transform-origin:left; }
+#canvas-container { inset:0 -36%; }
+.section-head h2,.about h2,footer h2 { font-family:Arial,Helvetica,sans-serif; text-transform:none; letter-spacing:-.06em; font-weight:800; }
+.section-head { border-bottom:1px solid var(--rule); padding-bottom:1.5rem; }
+.section-head p { max-width:17rem; }
+.service { min-height:13rem; border-radius:.8rem; padding:clamp(1rem,2vw,2rem); background:linear-gradient(152deg,#1b1f26,#14171c 70%); }
+.service .part { margin-bottom:1.25rem; }
+.service h3 { font-family:Arial,Helvetica,sans-serif; font-size:clamp(1.11rem,1.7vw,1.55rem); letter-spacing:-.035em; }
+.service p { color:#b7bac2; font-size:.94rem; }
+.about { background:#12151a; }
+.workshop img { border-radius:.8rem; }
+@media(max-width:800px){
+  .showroom-layout { display:flex; width:min(calc(100% - 2.5rem),38rem); gap:.6rem; padding-block:1.8rem .75rem; }
+  .showroom h1 { font-size:clamp(2.8rem,13.5cqi,5.25rem); margin:.7rem 0 1rem; }
+  .showroom-stage { aspect-ratio:1.52; max-height:24rem; }
+  .showroom-orbit { width:62%; top:1%; }
+  .showroom-actions { margin-top:1.1rem; }
+  .showroom-proof { margin-top:1.15rem; padding-top:.7rem; }
+  .showroom-footer { grid-template-columns:1fr auto; min-height:3.25rem; }
+  .showroom-footer a { display:none; }
+  .showroom-progress { display:none; }
+}
+@media(max-width:370px){ .showroom-footer > span { font-size:.72rem; } }
+.asset-credit { color:#b6b7ba; font-size:.75rem; margin-top:2rem; }
+.asset-credit a { text-decoration:underline; text-underline-offset:.16em; }
+
+</style>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      try {
+        if (localStorage.getItem("siteMode") === "2d") root.classList.replace("mode-3d", "mode-2d");
+      } catch {}
+    })();
   </script>
-
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0f'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' font-weight='700' fill='%23ff6b00'%3E%D0%90%3C/text%3E%3C/svg%3E">
-  <link rel="preload" href="car.glb" as="fetch" crossorigin="anonymous">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=24">
 
   <script type="importmap">
   {
@@ -67,336 +373,1329 @@
   </script>
 </head>
 <body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="brand" viewBox="0 0 52 34"><path fill="currentColor" d="M0 30 18 4h11L11 30zm17 0L35 4h10L27 30zm16 0 11-16 8 16z"/></symbol>
+      <symbol id="calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4m9-4v4M4 10h16m-12 5 2.5 2.5 5-5"/></g></symbol>
+      <symbol id="pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+      <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-3 8-8 11-5-3-8-6-8-11V5zM8.5 12l2.5 2.5 4.5-5"/></symbol>
+    </defs>
+  </svg>
 
-  <header class="header" id="header">
-    <nav class="header__links" aria-label="Основная навигация">
-      <a href="#services">Услуги</a>
-      <a href="#works">Работы</a>
-      <a href="#reviews">Отзывы</a>
-      <a href="#booking">Запись</a>
-      <a href="#contacts">Контакты</a>
-    </nav>
-    <a class="header__logo" href="#top">АвтоПрактик<span>.</span></a>
-    <a class="btn btn--small" href="https://wa.me/79000000000?text=Здравствуйте!%20Хочу%20записаться%20в%20АвтоПрактик" target="_blank" rel="noopener">Записаться</a>
+  <a class="skip" href="#main">К содержанию</a>
+  <nav class="pf-switch" aria-label="Навигация по портфолио">
+    <div class="pf-switch__inner">
+      <div class="pf-switch__links">
+        <a href="../index.html">Все проекты</a>
+        <a href="index.html" class="is-current" aria-current="page">Автосервис</a>
+        <a href="../beauty.html">Салон красоты</a>
+        <a href="../coffee.html">Кофейня</a>
+        <a href="../gulchin-nails/index.html">Gulchin_nails</a>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Режим отображения">
+        <button type="button" data-mode-toggle data-mode="2d" aria-pressed="false">2D</button>
+        <button type="button" data-mode-toggle data-mode="3d" aria-pressed="true">3D</button>
+      </div>
+      <a class="pf-switch__cta" href="../index.html#order">Заказать сайт</a>
+    </div>
+  </nav>
+
+<header class="masthead" id="top">
+    <div class="wrap masthead-inner">
+      <nav class="navigation" id="navigation" aria-label="Основная навигация">
+        <a href="#services">Услуги</a><a href="#process">О нас</a><a href="#contacts">Контакты</a>
+      </nav>
+      <a class="wordmark" href="#top" aria-label="АвтоПрактик, в начало">АВТОПРАКТИК<span>.</span></a>
+      <a class="book-small" href="#contacts" data-book>Записаться</a>
+      <button class="menu-toggle" hidden aria-controls="navigation" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span></button>
+    </div>
   </header>
 
-  <!-- ============ HERO ============ -->
-  <section class="hero" id="top">
-    <div class="hero__sticky">
-      <div class="hero__word" id="hero-word" aria-hidden="true">ТОЧ<em>НО</em></div>
-      <div class="hero__glow" aria-hidden="true"></div>
-
-      <div id="hero-3d" class="hero__canvas" aria-hidden="true">
-        <div class="hero__fallback" id="hero-fallback">
-          <img src="car-fallback.png" alt="" width="512" height="512" fetchpriority="high">
-        </div>
-        <div class="hero__splash" id="hero-splash">
-          <div class="hero__splash-ring"></div>
-        </div>
-      </div>
-
-      <div class="hero__content" id="hero-content">
-        <p class="hero__eyebrow">Автосервис в Иркутске · с 2013 года</p>
-        <h1 class="hero__title">Честный ремонт.<br><span>Точная смета.</span></h1>
-        <p class="hero__sub">Цена фиксируется в заказ-наряде до начала работ — и не растёт. Гарантия 6 месяцев. На бумаге.</p>
-        <div class="hero__actions">
-          <a class="btn" href="https://wa.me/79000000000?text=Здравствуйте!%20Хочу%20записаться%20в%20АвтоПрактик" target="_blank" rel="noopener">Записаться в WhatsApp</a>
-          <a class="hero__link" href="#services">Цены на услуги ↓</a>
-        </div>
-      </div>
-
-      <div class="hero__meta" id="hero-meta">
-        <span>ул. Лермонтова, 120</span>
-        <span>пн–сб 9:00–21:00, вс 10:00–18:00</span>
-        <span>8 (900) 000-00-00</span>
-      </div>
-      <p class="hero__drag" id="hero-drag">Левая или правая кнопка — повернуть машину</p>
-    </div>
-  </section>
-
-  <!-- ============ ЦИФРЫ ============ -->
-  <section class="stats">
-    <div class="container stats__row">
-      <div class="stat">
-        <div class="stat__num"><span data-count="13">0</span></div>
-        <div class="stat__label">лет на рынке</div>
-      </div>
-      <div class="stat">
-        <div class="stat__num"><span data-count="380">0</span><i>+</i></div>
-        <div class="stat__label">авто в месяц</div>
-      </div>
-      <div class="stat">
-        <div class="stat__num"><span data-count="6">0</span><i>мес.</i></div>
-        <div class="stat__label">гарантия на работы</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ УСЛУГИ ============ -->
-  <section class="services" id="services">
-    <div class="container">
-      <p class="kicker">Прайс</p>
-      <h2 class="h-giant">Услуги<br>и цены</h2>
-      <ul class="srv" id="price-list">
-        <li>
-          <label class="srv__row">
-            <input type="checkbox" name="svc" value="diag" data-price="600" data-name="Компьютерная диагностика">
-            <span class="srv__name">Компьютерная диагностика</span>
-            <span class="srv__note">все блоки, распечатка на руки</span>
-            <span class="srv__price">600 ₽</span>
-          </label>
-        </li>
-        <li>
-          <label class="srv__row">
-            <input type="checkbox" name="svc" value="oil" data-price="900" data-name="Замена масла и фильтров">
-            <span class="srv__name">Замена масла и фильтров</span>
-            <span class="srv__note">расходники со склада по опту</span>
-            <span class="srv__price">900 ₽</span>
-          </label>
-        </li>
-        <li>
-          <label class="srv__row">
-            <input type="checkbox" name="svc" value="tyres" data-price="1800" data-name="Шиномонтаж и балансировка">
-            <span class="srv__name">Шиномонтаж и балансировка</span>
-            <span class="srv__note">комплект до R17 за 40 минут</span>
-            <span class="srv__price">1 800 ₽</span>
-          </label>
-        </li>
-        <li>
-          <label class="srv__row">
-            <input type="checkbox" name="svc" value="susp" data-price="2500" data-from="1" data-name="Ремонт подвески">
-            <span class="srv__name">Ремонт подвески</span>
-            <span class="srv__note">стойки, рычаги, сайлентблоки, ШРУСы</span>
-            <span class="srv__price">от 2 500 ₽</span>
-          </label>
-        </li>
-        <li>
-          <label class="srv__row">
-            <input type="checkbox" name="svc" value="pads" data-price="1200" data-name="Тормозные колодки">
-            <span class="srv__name">Тормозные колодки</span>
-            <span class="srv__note">в наличии на популярные модели</span>
-            <span class="srv__price">1 200 ₽</span>
-          </label>
-        </li>
-        <li>
-          <label class="srv__row">
-            <input type="checkbox" name="svc" value="ac" data-price="2400" data-name="Заправка кондиционера">
-            <span class="srv__name">Заправка кондиционера</span>
-            <span class="srv__note">вакуумирование и проверка утечек</span>
-            <span class="srv__price">2 400 ₽</span>
-          </label>
-        </li>
-      </ul>
-      <div class="estimate" id="estimate" aria-live="polite">
-        <p class="estimate__label">Смета</p>
-        <ul class="estimate__lines" id="estimate-lines"></ul>
-        <p class="estimate__empty" id="estimate-empty">Отметьте услуги — сумма появится здесь.</p>
-        <div class="estimate__sum"><span>Итого</span><b id="estimate-sum">0 ₽</b></div>
-        <a class="hero__link" href="#booking">Записаться с этой сметой ↓</a>
-      </div>
-      <p class="services__foot">Сложный ремонт — после бесплатной сметы. Диагностика ходовой — 0 ₽ при ремонте у нас. Цена «от» — стартовая, точную назовём до работ.</p>
-    </div>
-  </section>
-
-  <!-- ============ ПРОЦЕСС ============ -->
-  <section class="process" id="process">
-    <div class="container process__grid">
-      <div class="process__sticky">
-        <p class="kicker">Как мы работаем</p>
-        <h2 class="h-giant">Ремонт<br>без сюрпризов</h2>
-        <p class="process__sub">Вы всегда знаете, что происходит с машиной и за что платите.</p>
-      </div>
-      <ol class="process__list">
-        <li class="step">
-          <span class="step__num">01</span>
-          <div>
-            <h3>Заявка</h3>
-            <p>Пишете в WhatsApp или звоните. Подбираем время, по симптомам консультируем бесплатно.</p>
+  <main id="main">
+    <section class="showroom" aria-labelledby="headline">
+      <div class="showroom-panel">
+        <div class="showroom-layout">
+          <div class="showroom-copy">
+          <p class="eyebrow"><span class="line"></span> Автосервис в Иркутске</p>
+          <h1 id="headline"><span>Смета до</span> <em>ремонта.</em></h1>
+          <p class="showroom-intro">Объясняем, что требует ремонта, согласуем работы и фиксируем стоимость в заказ-наряде.</p>
+          <div class="showroom-actions">
+            <a class="primary" href="https://wa.me/79000000000?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%B2%20%D0%90%D0%B2%D1%82%D0%BE%D0%9F%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%BA." target="_blank" rel="noopener">Записаться в WhatsApp</a>
+            <a class="text-link" href="#services">Услуги и цены ↓</a>
           </div>
-        </li>
-        <li class="step">
-          <span class="step__num">02</span>
-          <div>
-            <h3>Диагностика и смета</h3>
-            <p>Проверяем машину и называем точную цену до начала работ. Смета — в заказ-наряде.</p>
+          <p class="showroom-proof"><strong>6 месяцев</strong> письменной гарантии на ремонт</p>
+        </div>
+          <div class="showroom-stage">
+            <span class="showroom-orbit" aria-hidden="true"></span>
+            <div id="canvas-container" role="img" aria-label="Чёрная Toyota Camry на подиуме"></div>
+            <p class="showroom-loading" id="showroom-loading" role="status" hidden><i aria-hidden="true"></i>Загружаем 3D-модель</p>
+            <figure class="showroom-photo">
+              <img src="black-camry.webp" alt="Чёрная Toyota Camry в студии" width="1440" height="960" loading="lazy">
+            </figure>
           </div>
-        </li>
-        <li class="step">
-          <span class="step__num">03</span>
-          <div>
-            <h3>Ремонт с фотоотчётом</h3>
-            <p>Фото и видео ключевых этапов — в мессенджер. Старые запчасти отдаём вам.</p>
-          </div>
-        </li>
-        <li class="step">
-          <span class="step__num">04</span>
-          <div>
-            <h3>Гарантия</h3>
-            <p>Гарантийный талон на 6 месяцев. Если что-то не так — исправим бесплатно.</p>
-          </div>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- ============ ДОВЕРИЕ ============ -->
-  <section class="trust">
-    <div class="container">
-      <p class="kicker">Почему нам доверяют</p>
-      <div class="trust__lines">
-        <div class="trust__line">
-          <h3>Смета не растёт<i>.</i></h3>
-          <p>Найдём что-то ещё — сначала позвоним и согласуем. Цена из заказ-наряда финальная.</p>
         </div>
-        <div class="trust__line">
-          <h3>Свой склад<i>.</i></h3>
-          <p>Расходники и ходовые запчасти в наличии — без ожидания доставки и наценок посредников.</p>
-        </div>
-        <div class="trust__line">
-          <h3>Гарантия на бумаге<i>.</i></h3>
-          <p>Талон с печатью на каждую работу. 6 месяцев — и мы действительно отвечаем.</p>
+        <div class="showroom-footer">
+          <span>Иркутск, ул. Лермонтова, 120</span>
+          <div class="showroom-progress" aria-hidden="true"><span></span></div>
+          <a href="#services">Услуги <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ============ РАБОТЫ ============ -->
-  <section class="works" id="works">
-    <div class="container">
-      <p class="kicker">Бокс</p>
-      <h2 class="h-giant">Как проходит<br>ремонт</h2>
-      <div class="gallery">
-        <figure>
-          <img src="../images/avtoservice1.jpg" alt="Бокс автосервиса: белый седан и красный кроссовер на подъёмнике" width="1200" height="800" loading="lazy" decoding="async">
-          <figcaption>Бокс и подъёмники</figcaption>
-        </figure>
-        <figure>
-          <img src="../images/avtoserviceworker.jpg" alt="Мастер осматривает подвеску машины на подъёмнике" width="1200" height="800" loading="lazy" decoding="async">
-          <figcaption>Осмотр ходовой</figcaption>
-        </figure>
-        <figure>
-          <img src="../images/engine.jpg" alt="Работа в моторном отсеке: руки в перчатках и инструмент" width="1200" height="800" loading="lazy" decoding="async">
-          <figcaption>Моторный отсек</figcaption>
-        </figure>
+    <section class="wrap section" id="services" aria-labelledby="services-title">
+      <div class="section-head reveal">
+        <h2 id="services-title">Наши услуги<span>.</span></h2>
+        <p>От планового ТО до восстановления после поломки.</p>
       </div>
-
-      <div class="ba">
-        <div class="ba__head">
-          <h3>До и после</h3>
-          <p>Тормозной диск на Kia: слева износ, справа новый диск и колодки. Потяните ползунок.</p>
-        </div>
-        <div class="compare" id="compare">
-          <img src="works/brakes-after.jpg" alt="Новый тормозной диск и колодки после замены" width="1280" height="720">
-          <img class="compare__before" src="works/brakes-before.jpg" alt="Изношенный тормозной диск до замены" width="1280" height="720">
-          <span class="compare__tag compare__tag--before">До</span>
-          <span class="compare__tag compare__tag--after">После</span>
-          <input type="range" min="0" max="100" value="56" aria-label="Сравнение тормозов до и после замены" id="compare-range">
-        </div>
+      <div class="services-grid">
+        <article class="service reveal">
+          <svg class="part" viewBox="0 0 112 72" aria-hidden="true"><g transform="rotate(-18 56 36)"><ellipse cx="57" cy="38" rx="31" ry="25"/><ellipse cx="54" cy="35" rx="31" ry="25"/><ellipse cx="54" cy="35" rx="25" ry="20"/><ellipse cx="54" cy="35" rx="13" ry="10"/><ellipse cx="54" cy="35" rx="6" ry="4"/><path d="m33 30 5-5m1 22 5 4m26-8 4-5m-8-17-5-2"/><path class="ink" d="m44 11 15-3 8 5-3 8-15 2-6-5z"/></g></svg>
+          <h3>Обслуживание</h3><p>Масло, фильтры, жидкости и проверка систем по регламенту.</p>
+        </article>
+        <article class="service reveal">
+          <svg class="part" viewBox="0 0 112 72" aria-hidden="true"><g transform="rotate(32 56 36)"><path d="M49 10h14v49H49zM48 13h16M48 57h16"/><rect x="49" y="2" width="14" height="9" rx="4"/><rect x="50" y="59" width="12" height="10" rx="4"/><path class="ink" d="M45 18q-5-5 3-6l18 1q7 1 3 6l-24 5q-5-4 0-6l24-4m-24 16q-5-4 0-6l24-5q6 4 0 6zm0 7q-6-4 0-7l24-5q6 4 0 7zm0 7q-6-4 0-7l24-5q6 4 0 7zm0 7q-6-4 0-7l24-5q6 4 0 7z"/></g></svg>
+          <h3>Тюнинг</h3><p>Настройка подвески и отклика двигателя под ваш стиль вождения.</p>
+        </article>
+        <article class="service reveal">
+          <svg class="part" viewBox="0 0 112 72" aria-hidden="true"><g transform="rotate(-16 56 36)"><path d="M24 33c3-10 10-16 19-16h17l4 5 25 3 3 9-30 1-7-3H33zM38 18v-6h13v6M62 23l-5 7m13-5-3 6m10-5-2 5M35 32v9m15-9v9"/><ellipse cx="43" cy="44" rx="21" ry="6"/><path class="ink" d="M20 47q24 10 46 0v7q-21 12-46 0z"/></g></svg>
+          <h3>Детейлинг</h3><p>Полировка кузова, защитные покрытия и бережная чистка салона.</p>
+        </article>
+        <article class="service reveal">
+          <svg class="part" viewBox="0 0 112 72" aria-hidden="true"><g transform="rotate(26 56 36)"><ellipse cx="56" cy="12" rx="17" ry="5"/><path d="M39 12v18q3 7 12 7l1 14-4 6q-2 10 8 11 11 0 9-10l-5-7 1-15q9-1 12-6V12"/><path class="ink" d="M39 17q17 8 34 0m-34 5q17 8 34 0"/><circle cx="56" cy="59" r="5"/><circle cx="56" cy="29" r="3"/></g></svg>
+          <h3>Ремонт</h3><p>Диагностика, восстановление ходовой части и тормозной системы.</p>
+        </article>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ============ ОТЗЫВЫ ============ -->
-  <section class="reviews" id="reviews">
-    <div class="container">
-      <p class="kicker">Отзывы</p>
-      <div class="carousel" id="carousel">
-        <div class="carousel__track" id="carousel-track">
-          <blockquote class="review">
-            <p>«В другом сервисе насчитали 18 тысяч. Здесь показали на подъёмнике: нужна была только стойка стабилизатора. Отдал 2 800 вместе с работой»</p>
-            <footer><strong>Дмитрий</strong><span>Kia Rio · подвеска</span></footer>
-          </blockquote>
-          <blockquote class="review">
-            <p>«Присылали фото каждого этапа, старые колодки отдали в пакете. Смета совпала до рубля — такое впервые»</p>
-            <footer><strong>Анна</strong><span>Hyundai Solaris · тормоза</span></footer>
-          </blockquote>
-          <blockquote class="review">
-            <p>«Переобуваюсь тут третий сезон. Сорок минут — и готово, первый месяц хранения колёс бесплатно»</p>
-            <footer><strong>Сергей</strong><span>Toyota Camry · шиномонтаж</span></footer>
-          </blockquote>
-          <blockquote class="review">
-            <p>«Сломался на трассе ночью — эвакуатор приехал за 40 минут, утром уже были диагноз и смета»</p>
-            <footer><strong>Игорь</strong><span>Skoda Octavia · эвакуатор</span></footer>
-          </blockquote>
-        </div>
-        <div class="carousel__nav">
-          <button class="carousel__btn" id="prev" aria-label="Предыдущий отзыв">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <div class="carousel__dots" id="dots"></div>
-          <button class="carousel__btn" id="next" aria-label="Следующий отзыв">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
+    <section class="about" id="process" aria-labelledby="about-title">
+      <div class="wrap about-grid">
+        <div class="workshop reveal"><img src="data:image/jpeg;base64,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" alt="Мастер осматривает подвеску автомобиля на подъёмнике" width="547" height="365" loading="lazy"></div>
+        <div class="about-copy reveal"><p class="eyebrow"><span class="line"></span>О нас</p><h2 id="about-title">Внутри<br>мастерской<span>.</span></h2>
+          <p>В «АвтоПрактике» ремонт начинается с осмотра. Мастер покажет, где обнаружен износ, и внесёт согласованные работы в заказ-наряд.</p>
+          <p>Во время ремонта присылаем фотографии. При выдаче автомобиля объясняем, что заменили, и передаём гарантийный талон.</p>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <!-- ============ ЗАПИСЬ ============ -->
-  <section class="booking" id="booking">
-    <div class="container booking__grid">
-      <div>
-        <p class="kicker">Запись</p>
-        <h2 class="h-giant">Напишите,<br>когда удобно</h2>
-        <p class="process__sub">Форма откроет WhatsApp или Telegram с готовым текстом: имя, машина и смета уже внутри.</p>
+  <footer id="contacts">
+    <div class="wrap">
+      <div class="contact-grid"><div><p class="eyebrow"><span class="line"></span>Контакты</p><h2>Запись в сервис<span>.</span></h2></div>
+        <address><a class="phone" href="tel:+79000000000">+7 (900) 000-00-00</a><p>Иркутск, ул. Лермонтова, 120<br>Ежедневно с 10:00 до 20:00</p><a class="text-link" href="https://wa.me/79000000000">Написать в WhatsApp</a></address>
       </div>
-      <form class="book" id="book">
-        <label>Имя
-          <input name="name" autocomplete="name" placeholder="Как к вам обращаться" required>
-        </label>
-        <label>Телефон
-          <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="8 900 000-00-00" required>
-        </label>
-        <label>Автомобиль
-          <input name="car" placeholder="Kia Rio, 2018" autocomplete="off">
-        </label>
-        <label>Когда удобно
-          <input name="when" placeholder="Завтра после 18:00">
-        </label>
-        <label>Комментарий
-          <textarea name="note" rows="3" placeholder="Стук справа, хочу диагностику"></textarea>
-        </label>
-        <p class="book__estimate" id="book-estimate">Смета пока не выбрана — можно отметить услуги выше.</p>
-        <p class="book__need" id="book-need" hidden>Укажите имя и телефон, чтобы открыть сообщение.</p>
-        <div class="book__actions">
-          <a class="btn" id="book-wa" href="https://wa.me/79000000000?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%B2%20%D0%90%D0%B2%D1%82%D0%BE%D0%9F%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%BA" target="_blank" rel="noopener">WhatsApp</a>
-          <a class="btn btn--ghost" id="book-tg" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Favtopraktik_irk&amp;text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%B2%20%D0%90%D0%B2%D1%82%D0%BE%D0%9F%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%BA" target="_blank" rel="noopener">Telegram</a>
-        </div>
-      </form>
-    </div>
-  </section>
-
-  <!-- ============ КОНТАКТЫ ============ -->
-  <section class="contacts" id="contacts">
-    <div class="container">
-      <p class="kicker">Контакты</p>
-      <a class="contacts__phone" href="tel:+79000000000">8 900 000-00-00</a>
-      <p class="contacts__addr">Иркутск, ул. Лермонтова, 120 · пн–сб 9:00–21:00, вс 10:00–18:00</p>
-      <div class="contacts__actions">
-        <a class="btn" href="https://wa.me/79000000000?text=Здравствуйте!%20Хочу%20записаться%20в%20АвтоПрактик" target="_blank" rel="noopener">WhatsApp</a>
-        <a class="btn btn--ghost" href="https://t.me/avtopraktik_irk" target="_blank" rel="noopener">Telegram</a>
-      </div>
-    </div>
-    <a class="evac" href="tel:+79000000000">
-      <span class="evac__label">Сломались в дороге?</span>
-      <span class="evac__text">Эвакуатор 24/7 · от 1 500 ₽</span>
-      <span class="evac__arrow" aria-hidden="true">→</span>
-    </a>
-  </section>
-
-  <footer class="footer">
-    <div class="container">
-      <div class="footer__inner">
-        <span>© 2026 АвтоПрактик · Иркутск</span>
-        <span>Честный ремонт. Точная смета.</span>
-      </div>
-      <p class="footer__note">Демо-сайт для портфолио. Контакты вымышленные. <a href="v2/">Прежняя 3D-сцена</a></p>
+      <p class="asset-credit">3D-геометрия Toyota Camry 2012 — <a href="https://www.ccsa.gmu.edu/models/2012-toyota-camry/">CCSA / FHWA</a>. Запись запуска — <a href="https://freesound.org/people/vacuumfan7072/sounds/322552/">vacuumfan7072, Freesound</a>. Изображение Camry в 2D сгенерировано с помощью ИИ.</p>
+      <div class="footline"><a class="wordmark" href="#top"><svg aria-hidden="true"><use href="#brand"/></svg>АвтоПрактик</a><span>© 2026 АвтоПрактик</span></div>
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="main.js?v=24" defer></script>
-  <script type="module" src="scene3d.js?v=32"></script>
+  <dialog id="booking" aria-labelledby="booking-title">
+    <button class="close" type="button" aria-label="Закрыть окно">×</button>
+    <p class="eyebrow"><span class="line"></span>АвтоПрактик</p>
+    <h2 id="booking-title">Запись в сервис<span>.</span></h2>
+    <p>Выберите услугу и напишите мастеру. Время визита согласуем в переписке.</p>
+    <label for="service-choice">Услуга</label>
+    <select id="service-choice"><option>Обслуживание</option><option>Тюнинг</option><option>Детейлинг</option><option>Ремонт</option><option>Консультация мастера</option></select>
+    <a class="primary" id="booking-chat" href="https://wa.me/79000000000" target="_blank" rel="noopener">Продолжить в WhatsApp</a>
+    <a class="text-link" href="tel:+79000000000">Позвонить в сервис</a>
+  </dialog>
+
+
+<script>
+// Обычный скрипт без импортов: работает и при открытии index.html с диска.
+(() => {
+  const menu = document.querySelector(".menu-toggle");
+  const navigation = document.querySelector(".navigation");
+  const mobile = matchMedia("(max-width: 700px)");
+
+  function setMenu(open) {
+    navigation.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", String(open));
+    menu.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+  }
+
+  navigation.classList.add("enhanced");
+  menu.hidden = false;
+  menu.addEventListener("click", () => setMenu(menu.getAttribute("aria-expanded") !== "true"));
+  mobile.addEventListener("change", () => setMenu(false));
+  document.addEventListener("click", event => {
+    if (!menu.contains(event.target)) setMenu(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && navigation.classList.contains("open")) {
+      setMenu(false);
+      menu.focus();
+    }
+  });
+
+  // Базовые ссылки ведут к контактам даже при отключённом JavaScript.
+  const booking = document.querySelector("#booking");
+  const choice = document.querySelector("#service-choice");
+  const chat = document.querySelector("#booking-chat");
+  const chatBase = chat.href;
+  function updateMessage() {
+    const url = new URL(chatBase);
+    url.searchParams.set("text", "Здравствуйте! Хочу записаться в АвтоПрактик. Услуга — " + choice.value + ".");
+    chat.href = url.href;
+  }
+  updateMessage();
+  choice.addEventListener("change", updateMessage);
+  document.querySelectorAll("[data-book]").forEach(link => {
+    link.addEventListener("click", event => {
+      if (typeof booking.showModal !== "function" || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      document.body.classList.remove("custom-cursor");
+      booking.showModal();
+      choice.focus();
+    });
+  });
+  booking.querySelector(".close").addEventListener("click", () => booking.close());
+  booking.addEventListener("click", event => {
+    if (event.target !== booking) return;
+    const rect = booking.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) booking.close();
+  });
+
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  if ("IntersectionObserver" in window) {
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        if (motion.matches) entry.target.classList.add("entered");
+        reveal.unobserve(entry.target);
+      }
+    }, { threshold: 0.1 });
+    document.querySelectorAll(".reveal").forEach(element => reveal.observe(element));
+  }
+
+})();
+
+
+</script>
+
+
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const nav = document.querySelector(".pf-switch");
+  const section = document.querySelector(".showroom");
+  const buttons = nav.querySelectorAll("[data-mode-toggle]");
+  const syncHeight = () => root.style.setProperty("--portfolio-nav-height", nav.offsetHeight + "px");
+  syncHeight();
+  new ResizeObserver(syncHeight).observe(nav);
+  function paint() {
+    buttons.forEach(button => button.setAttribute("aria-pressed",
+      String(root.classList.contains("mode-" + button.dataset.mode))));
+  }
+  paint();
+  buttons.forEach(button => button.addEventListener("click", () => {
+    const mode = button.dataset.mode;
+    if (root.classList.contains("mode-" + mode)) return;
+    const rect = section.getBoundingClientRect();
+    const before = scrollY;
+    root.classList.toggle("mode-2d", mode === "2d");
+    root.classList.toggle("mode-3d", mode === "3d");
+    try { localStorage.setItem("siteMode", mode); } catch {}
+    paint();
+    document.dispatchEvent(new CustomEvent("sitemode", { detail:mode }));
+    if (mode === "2d" && rect.height > section.offsetHeight) {
+      const top = rect.bottom <= nav.offsetHeight
+        ? before - (rect.height - section.offsetHeight)
+        : Math.min(before, before + rect.top - nav.offsetHeight);
+      if (before > 0) window.scrollTo({ top:Math.max(0, top), behavior:"instant" });
+    }
+  }));
+})();
+</script>
+<script type="module">
+const root = document.documentElement;
+const is3D = () => root.classList.contains("mode-3d");
+let loadingShowroom = false;
+let showroomAssets;
+let stageNearby = false;
+const showroomStage = document.querySelector(".showroom-stage");
+const showroomLoading = document.getElementById("showroom-loading");
+function showLoading(active) {
+  showroomLoading.hidden = !active;
+}
+
+function readModel() {
+  // Классический скрипт с геометрией также загружается при открытии страницы с диска.
+  return new Promise((resolve, reject) => {
+    const asset = document.createElement("script");
+    asset.src = "camry-model.js";
+    asset.onload = () => {
+      asset.remove();
+      const encoded = globalThis.avtopraktikCamry;
+      delete globalThis.avtopraktikCamry;
+      if (!encoded) { reject(new Error("Пустой файл модели")); return; }
+      if (Uint8Array.fromBase64) {
+        resolve(Uint8Array.fromBase64(encoded).buffer);
+        return;
+      }
+      const binary = atob(encoded), bytes = new Uint8Array(binary.length);
+      for (let i=0; i<binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      resolve(bytes.buffer);
+    };
+    asset.onerror = () => { asset.remove(); reject(new Error("Файл модели недоступен")); };
+    document.head.append(asset);
+  });
+}
+
+async function loadShowroom() {
+  if (loadingShowroom || !stageNearby || !is3D() || root.hasAttribute("data-scene-fallback")) return;
+  loadingShowroom = true;
+  showLoading(true);
+  try {
+    showroomAssets ??= Promise.all([
+      import("three"), import("three/addons/loaders/GLTFLoader.js"),
+      import("three/addons/libs/meshopt_decoder.module.js"), readModel()
+    ]);
+    const [THREE, { GLTFLoader }, { MeshoptDecoder }, bytes] = await showroomAssets;
+    if (!is3D() || !stageNearby) { loadingShowroom = false; showLoading(false); return; }
+    observer.disconnect();
+    showroomAssets = null;
+    setupShowroom(THREE, GLTFLoader, MeshoptDecoder, bytes);
+  } catch (error) {
+    root.dataset.sceneFallback = "";
+    observer.disconnect();
+    showroomAssets = null;
+    loadingShowroom = false;
+    showLoading(false);
+    console.warn("Не удалось загрузить 3D-сцену", error);
+  }
+}
+const observer = new IntersectionObserver(([entry]) => {
+  stageNearby = entry.isIntersecting;
+  if (stageNearby) requestAnimationFrame(() => requestAnimationFrame(loadShowroom));
+}, { rootMargin:"160px 0px" });
+observer.observe(showroomStage);
+document.addEventListener("sitemode", loadShowroom);
+
+function setupShowroom(THREE, GLTFLoader, MeshoptDecoder, modelBytes) {
+  document.removeEventListener("sitemode", loadShowroom);
+  const container = document.getElementById("canvas-container");
+  const track = document.querySelector(".showroom");
+  const panel = track.querySelector(".showroom-panel");
+  const layout = track.querySelector(".showroom-layout");
+  const copy = track.querySelector(".showroom-copy");
+  const stage = track.querySelector(".showroom-stage");
+  const progressBar = track.querySelector(".showroom-progress span");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 100);
+  const heading = -0.80;
+  const direction = new THREE.Vector3(Math.cos(heading), 0, -Math.sin(heading));
+  const pivot = new THREE.Group();
+  pivot.rotation.y = heading;
+  scene.add(pivot);
+
+  const wheels = [];
+  let renderer, bounds, platformRadius, road, pendingFrame = 0;
+  let starting = false, inViewport = true;
+  let scrollStart = 0, scrollDistance = 1, pinned = false;
+  let enteringSection = Boolean(location.hash && !["#top", "#main"].includes(location.hash)) ||
+    track.getBoundingClientRect().bottom < innerHeight * .42;
+  let ignitionSince = null, lastScroll = -Infinity;
+  let travel = 0, previousFrame = 0, audioAttempted = false, shadowTravel = -Infinity;
+  let exhaust, lamps, engineAudio, localEngine, daytimeLights, amberLens, fogLens;
+  const paint = {
+    color:0x171b22, roughness:0.245, metalness:0.34,
+    clearcoat:0.85, clearcoatRoughness:0.145, envMapIntensity:0.89
+  };
+  function metallicFinish(material, properties) {
+    material.setValues({ ...paint, ...properties });
+    material.onBeforeCompile = shader => {
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>","#include <common>\nvarying vec3 vPaintSurface;")
+        .replace("#include <begin_vertex>","#include <begin_vertex>\nvPaintSurface = position;");
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>","#include <common>\nvarying vec3 vPaintSurface;")
+        .replace("#include <roughnessmap_fragment>",`
+          #include <roughnessmap_fragment>
+          vec3 flake = fract(floor(vPaintSurface * 880.0) * vec3(0.1031,0.1099,0.1379));
+          flake += dot(flake,flake.yzx + 33.33);
+          float fitted = fract((flake.x + flake.y) * flake.z);
+          float grain = 1.0 - smoothstep(0.002,0.006,length(fwidth(vPaintSurface)));
+          roughnessFactor += (fitted - 0.5) * 0.024 * grain;
+        `);
+    };
+    return material;
+  }
+  const ignitionStart = 0.045;
+  const driveStart = 0.235;
+  const crankDuration = 0.68;
+  const departureDelay = crankDuration + 1.12;
+  const maxTravel = 9.5;
+  const cameraHome = new THREE.Vector3();
+  const cameraTarget = new THREE.Vector3();
+  const floorThickness = 0.21;
+
+  function measureScroll() {
+    const viewportHeight = innerHeight;
+    const stageHeight = stage.clientHeight;
+    const navHeight = document.querySelector(".pf-switch").offsetHeight;
+    pinned = Boolean(bounds) && is3D() && !enteringSection && !reduced.matches && layout.offsetHeight + 62 + navHeight < viewportHeight;
+    track.classList.toggle("pinned", pinned);
+    const trackTop = track.getBoundingClientRect().top + scrollY;
+    const lead = pinned ? 0 : stage.offsetTop - viewportHeight * 0.43;
+    scrollStart = pinned ? trackTop - navHeight : Math.max(trackTop, trackTop + lead);
+    scrollDistance = pinned ? track.offsetHeight - panel.offsetHeight : Math.max(350, stageHeight * 1.65);
+    invalidate();
+  }
+
+  function draw(time = performance.now()) {
+    pendingFrame = 0;
+    if (!bounds || !is3D() || document.hidden) return;
+    const progress = reduced.matches ? 0 : THREE.MathUtils.clamp((scrollY - scrollStart) / scrollDistance, 0, 1);
+    const targetTravel = THREE.MathUtils.smoothstep(progress, driveStart, 0.98);
+    const started = !reduced.matches && progress > ignitionStart;
+    if (started && ignitionSince === null) ignitionSince = time;
+    if (!started) ignitionSince = null;
+    const engineTime = ignitionSince === null ? 0 : (time - ignitionSince) / 1000;
+    const waiting = started && engineTime < departureDelay;
+    const goal = waiting ? 0 : targetTravel;
+    const dt = Math.min(0.055, Math.max(0, (time - previousFrame) / 1000));
+    previousFrame = time;
+    travel = started ? THREE.MathUtils.damp(travel, goal, goal > travel ? 4.1 : 7, dt) : 0;
+    if (Math.abs(goal - travel) < 0.0005) travel = goal;
+    const move = travel;
+    const distance = move * (pinned ? maxTravel : 6.4);
+    const lampPower = started ? THREE.MathUtils.smoothstep(engineTime, 0.39, 0.82) : 0;
+    const puff = Math.max(1 - THREE.MathUtils.smoothstep(engineTime, 4.4, 6),
+      1 - THREE.MathUtils.smoothstep(time - lastScroll, 160, 1850));
+    const exhaustPower = (started ? THREE.MathUtils.smoothstep(engineTime, 0.54, 0.98) : 0) *
+      (1 - THREE.MathUtils.smoothstep(move, 0.68, 0.99)) * puff;
+    pivot.position.copy(direction).multiplyScalar(distance);
+    for (const { axle, radius } of wheels) axle.rotation.z = -distance / radius;
+
+    const pulse = started ? 0.94 + 0.06 * Math.sin(engineTime * 31) * Math.max(0, 1 - engineTime * 1.7) : 1;
+    if (daytimeLights) daytimeLights.emissiveIntensity = 0.09 + lampPower * 0.95;
+    if (amberLens) amberLens.emissiveIntensity = 0.16 + lampPower * 0.47;
+    if (fogLens) fogLens.emissiveIntensity = 0.04 + lampPower * 0.95;
+    for (const { light, glow, core, facingCamera } of lamps) {
+      light.intensity = 95 * lampPower * pulse;
+      glow.material.opacity = (facingCamera ? 0.37 : 0.045) * lampPower * pulse;
+      core.material.opacity = (facingCamera ? 0.74 : 0.05) * lampPower * pulse;
+      glow.visible = core.visible = lampPower > 0;
+    }
+    for (let i = 0; i < exhaust.length; i++) {
+      const plume = exhaust[i];
+      const age = (engineTime * 0.62 + i / exhaust.length) % 1;
+      const spread = 0.09 + age * 0.34;
+      const trail = distance - age * (0.75 + move * 2.4);
+      plume.position.set(-2.16 - age * 0.68, -bounds.y / 2 + 0.25 + age * 0.43,
+        0.53 + Math.sin(i * 11.6 + age * 4.5) * spread);
+      plume.position.applyAxisAngle(THREE.Object3D.DEFAULT_UP, heading).addScaledVector(direction, trail);
+      plume.scale.setScalar(0.18 + age * 0.89);
+      plume.material.opacity = Math.sin(age * Math.PI) * exhaustPower * 0.26;
+      plume.visible = exhaustPower > 0.001;
+    }
+    updateEngineSound(started && move < 0.97, engineTime, move);
+    road.material.opacity = THREE.MathUtils.smoothstep(Math.max(progress * 0.23, move), 0.035, 0.27) * 0.92;
+    road.visible = road.material.opacity > 0;
+    if (Math.abs(distance-shadowTravel)>.066) {
+      renderer.shadowMap.needsUpdate=true;
+      shadowTravel=distance;
+    }
+    const cameraTravel = distance * 0.32;
+    camera.position.copy(cameraHome).addScaledVector(direction, cameraTravel);
+    cameraTarget.set(0, -0.14, 0).addScaledVector(direction, cameraTravel);
+    camera.lookAt(cameraTarget);
+    renderer.render(scene, camera);
+
+    const fade = pinned ? THREE.MathUtils.smoothstep(move, 0.01, 0.92) : 0;
+    copy.style.opacity = String(1 - fade);
+    copy.style.transform = "translate3d(0," + (-36 * fade) + "px,0)";
+    stage.style.opacity = String(1 - THREE.MathUtils.smoothstep(move, 0.76, 1) * (pinned ? 1 : 0.78));
+    progressBar.style.transform = "scaleX(" + progress + ")";
+    copy.inert = fade > 0.96 && !copy.contains(document.activeElement);
+    if (waiting || travel !== goal || exhaustPower > 0.001) invalidate();
+  }
+
+  function invalidate() {
+    if (!pendingFrame && bounds && is3D() && inViewport && !document.hidden) pendingFrame = requestAnimationFrame(draw);
+  }
+
+  function makeGlowTexture(smoke) {
+    const sprite = document.createElement("canvas");
+    sprite.width = sprite.height = 96;
+    const ctx = sprite.getContext("2d");
+    const count = smoke ? 8 : 1;
+    for (let i = 0; i < count; i++) {
+      const angle = i * 2.4;
+      const x = 48 + (smoke ? Math.cos(angle) * 18 : 0);
+      const y = 48 + (smoke ? Math.sin(angle) * 16 : 0);
+      const radius = smoke ? 27 + 4 * Math.sin(i * 4) : 47;
+      const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      gradient.addColorStop(0, smoke ? "rgba(224,231,242,.5)" : "rgba(255,251,232,1)");
+      gradient.addColorStop(smoke ? 0.48 : 0.14, smoke ? "rgba(198,209,224,.22)" : "rgba(200,227,255,.55)");
+      gradient.addColorStop(1, "rgba(154,178,200,0)");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 96, 96);
+    }
+    const texture = new THREE.CanvasTexture(sprite);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }
+
+  function buildIgnition() {
+    const glowTexture = makeGlowTexture(false);
+    const smokeTexture = makeGlowTexture(true);
+    lamps = [-0.59, 0.59].map(side => {
+      const light = new THREE.SpotLight(0xe2edff, 0, 10, 0.43, 0.86);
+      light.position.set(2.035, -0.021, side);
+      light.target.position.set(5.1, -0.96, side * 0.92);
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map:glowTexture, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0
+      }));
+      glow.position.copy(light.position);
+      glow.position.x += 0.04;
+      glow.position.z += Math.sign(side) * 0.035;
+      glow.scale.set(0.49, 0.25, 1);
+      const core = new THREE.Sprite(glow.material.clone());
+      core.material.toneMapped = false;
+      core.position.copy(glow.position);
+      core.position.x += 0.01;
+      core.scale.set(0.36, 0.15, 1);
+      pivot.add(light, light.target, glow, core);
+      return { light, glow, core, facingCamera:side > 0 };
+    });
+    exhaust = Array.from({ length:13 }, () => {
+      const plume = new THREE.Sprite(new THREE.SpriteMaterial({
+        map:smokeTexture, transparent:true, depthWrite:false, opacity:0
+      }));
+      plume.visible = false;
+      scene.add(plume);
+      return plume;
+    });
+  }
+
+  function updateEngineSound(started, seconds, move) {
+    if (localEngine) {
+      const playing = started && inViewport && !document.hidden;
+      if (playing && localEngine.paused) {
+        localEngine.currentTime = seconds < crankDuration ? 0 : Math.min(seconds, 4);
+        localEngine.play().catch(() => {});
+      } else if (!playing && !localEngine.paused) {
+        localEngine.pause();
+      }
+      if (localEngine.currentTime >= 7.3) localEngine.currentTime = 4;
+      localEngine.volume = 0.88 * (1 - 0.57 * move);
+      localEngine.playbackRate = 0.96 + move * 0.14;
+      return;
+    }
+    if (!engineAudio?.buffer || engineAudio.ctx.state !== "running") return;
+    const audio = engineAudio;
+    const audible = started && inViewport && !document.hidden;
+    const now = audio.ctx.currentTime;
+    if (!audible) {
+      if (audio.source) {
+        audio.gain.gain.setTargetAtTime(0, now, 0.045);
+        audio.source.stop(now + 0.18);
+        audio.source = null;
+      }
+      return;
+    }
+    if (!audio.source) {
+      // Записанный стартер звучит один раз, затем зацикливается участок холостого хода.
+      const source = audio.ctx.createBufferSource();
+      source.buffer = audio.buffer;
+      source.loop = true;
+      source.loopStart = 4;
+      source.loopEnd = 7.3;
+      const gain = audio.ctx.createGain();
+      gain.gain.value = 0;
+      source.connect(gain).connect(audio.ctx.destination);
+      source.playbackRate.value = 0.96;
+      source.start(now, seconds < crankDuration ? 0 : Math.min(seconds * 0.96, source.loopStart));
+      source.onended = () => { source.disconnect(); gain.disconnect(); };
+      audio.source = source;
+      audio.gain = gain;
+    }
+    audio.gain.gain.setTargetAtTime(0.9 * (1 - 0.57 * move), now, 0.11);
+    audio.source.playbackRate.setTargetAtTime(0.96 + move * 0.14, now, 0.2);
+  }
+
+  async function unlockEngineAudio(event) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext || !is3D() || engineAudio?.ctx.state === "running" || reduced.matches) return;
+    const gesture = event?.isTrusted && event.type !== "scroll";
+    if (location.protocol === "file:") {
+      if (gesture && !localEngine) {
+        localEngine = new Audio("camry-ignition.mp3");
+        localEngine.preload = "auto";
+        localEngine.addEventListener("timeupdate", () => {
+          if (localEngine.currentTime >= 7.3) localEngine.currentTime = 4;
+        });
+      }
+      return;
+    }
+    if (audioAttempted && !gesture) return;
+    audioAttempted = true;
+    try {
+      if (!engineAudio) {
+        const ctx = new AudioContext();
+        const audio = { ctx, buffer:null, source:null, gain:null };
+        engineAudio = audio;
+        fetch("camry-ignition.mp3").then(response => {
+          if (!response.ok) throw new Error("Запись запуска недоступна");
+          return response.arrayBuffer();
+        }).then(bytes => ctx.decodeAudioData(bytes)).then(buffer => {
+          audio.buffer = buffer;
+          invalidate();
+        }).catch(() => { /* При ошибке декодирования сцена остаётся доступной. */ });
+      }
+      await engineAudio.ctx.resume();
+      invalidate();
+    } catch {
+      // Если браузер ограничивает автовоспроизведение, ждём следующего жеста.
+    }
+  }
+
+  const bumperOpenings = [
+    [[2.1832,-0.294,0.4494],[2.1753,-0.3426,0.4802],[2.1633,-0.3989,0.4984],[2.1669,-0.4269,0.4572],[2.1763,-0.4276,0.4003],[2.1863,-0.4287,0.3416],[2.195,-0.4296,0.2827],[2.2026,-0.43,0.2236],[2.2079,-0.4303,0.1643],[2.2112,-0.4305,0.1049],[2.2135,-0.4305,0.0454],[2.2135,-0.4306,-0.0156],[2.212,-0.4305,-0.0751],[2.2101,-0.4304,-0.1346],[2.2051,-0.4301,-0.1939],[2.1991,-0.4298,-0.2532],[2.1912,-0.4291,-0.3122],[2.1814,-0.4282,-0.371],[2.1701,-0.4265,-0.4293],[2.1575,-0.4219,-0.4849],[2.1689,-0.3704,-0.4902],[2.179,-0.3154,-0.4677],[2.19,-0.2936,-0.4204],[2.2024,-0.2953,-0.3614],[2.2129,-0.297,-0.3022],[2.2208,-0.2973,-0.2418],[2.2272,-0.2978,-0.1812],[2.2322,-0.2973,-0.1205],[2.2349,-0.2978,-0.0597],[2.2357,-0.2974,0.0],[2.2349,-0.2978,0.0597],[2.2322,-0.2973,0.1205],[2.2272,-0.2978,0.1812],[2.2208,-0.2973,0.2418],[2.2129,-0.297,0.3022],[2.2024,-0.2953,0.3614],[2.19,-0.2936,0.4204]],
+    [[2.1153,-0.4154,0.5873],[2.1059,-0.391,0.5949],[2.0906,-0.3701,0.6098],[2.0754,-0.3493,0.6251],[2.0602,-0.329,0.6408],[2.0458,-0.3084,0.657],[2.0312,-0.2881,0.6734],[2.0124,-0.2654,0.6936],[1.9947,-0.2497,0.7128],[1.9752,-0.2393,0.7336],[1.9529,-0.2322,0.7529],[1.9385,-0.2408,0.7689],[1.9533,-0.2665,0.7667],[1.9664,-0.2929,0.7625],[1.979,-0.3195,0.7577],[1.9916,-0.3461,0.7527],[2.0037,-0.3727,0.7466],[2.0127,-0.3974,0.7336],[2.0291,-0.4091,0.7125],[2.0486,-0.4147,0.6912],[2.0656,-0.4181,0.667],[2.083,-0.4209,0.6429],[2.0996,-0.4225,0.6182],[2.1139,-0.4201,0.5927]],
+    [[2.1153,-0.4154,-0.5873],[2.1059,-0.391,-0.5949],[2.0906,-0.3701,-0.6098],[2.0754,-0.3493,-0.6251],[2.0602,-0.329,-0.6408],[2.0458,-0.3084,-0.657],[2.0312,-0.2881,-0.6734],[2.0124,-0.2654,-0.6936],[1.9947,-0.2497,-0.7128],[1.9752,-0.2393,-0.7336],[1.9529,-0.2322,-0.7529],[1.9385,-0.2408,-0.7689],[1.9533,-0.2665,-0.7667],[1.9664,-0.2929,-0.7625],[1.979,-0.3195,-0.7577],[1.9916,-0.3461,-0.7527],[2.0037,-0.3727,-0.7466],[2.0127,-0.3974,-0.7336],[2.0291,-0.4091,-0.7125],[2.0486,-0.4147,-0.6912],[2.0656,-0.4181,-0.667],[2.083,-0.4209,-0.6429],[2.0996,-0.4225,-0.6182],[2.1139,-0.4201,-0.5927]]
+  ];
+
+  function detailCamry(car) {
+    const pearl = metallicFinish(new THREE.MeshPhysicalMaterial(), {});
+    const graphite = new THREE.MeshStandardMaterial({ color:0x15191e, metalness:0.08, roughness:0.65 });
+    const grilleBacking = new THREE.MeshStandardMaterial({ color:0x11161c, roughness:0.76, side:THREE.DoubleSide, name:"Bumper insets" });
+    const silver = new THREE.MeshPhysicalMaterial({ color:0x949eab, metalness:0.82, roughness:0.25, clearcoat:0.36 });
+    const gunmetal = new THREE.MeshStandardMaterial({ color:0x424953, metalness:0.69, roughness:0.38 });
+    const rotor = new THREE.MeshStandardMaterial({ color:0x4c5056, metalness:0.45, roughness:0.72 });
+    const mirror = new THREE.MeshStandardMaterial({ color:0xb4c2cd, metalness:0.88, roughness:0.14 });
+    const oval = new THREE.SphereGeometry(1, 24, 14);
+
+    function mesh(geometry, material, position, parent = pivot) {
+      const object = new THREE.Mesh(geometry, material);
+      object.position.set(...position);
+      parent.add(object);
+      return object;
+    }
+
+    function ellipsoid(material, position, size, parent = pivot) {
+      const object = mesh(oval, material, position, parent);
+      object.scale.set(...size);
+      return object;
+    }
+
+    function moulding(points, radius, material) {
+      return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 32, radius, 6, false), material, [0, 0, 0]);
+    }
+
+    const grilleSlat = new THREE.MeshPhysicalMaterial({
+      color:0x40464b, metalness:0.68, roughness:0.29, clearcoat:0.3
+    });
+    for (let row = 0; row < 3; row++) {
+      const points = [];
+      const width = 0.33 + row * .026;
+      for (let i = 0; i <= 16; i++) {
+        const u = i / 8 - 1;
+        points.push(new THREE.Vector3(2.154 - .102 * u * u, -.128 + row * .039 + .031 * u * u, u * width));
+      }
+      moulding(points, row === 2 ? .007 : .010, row === 2 ? silver : grilleSlat);
+    }
+    bumperOpenings.forEach((contour, index) => {
+      const center = contour.reduce((point, [, y, z]) => point.add(new THREE.Vector2(z, y)),
+        new THREE.Vector2()).divideScalar(contour.length);
+      const outline = contour.map(([, y, z]) => new THREE.Vector2(z, y));
+      const triangles = THREE.ShapeUtils.triangulateShape(outline, []).flat();
+      const geometry = new THREE.BufferGeometry();
+      const positions = [];
+      const uvs = [];
+      const bottom = Math.min(...contour.map(([, y]) => y));
+      const height = Math.max(...contour.map(([, y]) => y)) - bottom;
+      for (const [x, y, z] of contour) {
+        const inset = index === 0 ? 0.055 : 0.011;
+        const margin = index === 0 ? 1.07 : 1.12;
+        positions.push(x - inset, center.y + (y - center.y) * margin, center.x + (z - center.x) * margin);
+        uvs.push(z, (y - bottom) / height);
+      }
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      geometry.setIndex(triangles);
+      geometry.computeVertexNormals();
+      const material = index === 0 ? new THREE.MeshStandardMaterial({
+        color:0x383e42, metalness:0.55, roughness:0.57, side:THREE.DoubleSide
+      }) : grilleBacking;
+      if (index === 0) {
+        material.defines = { USE_UV:"" };
+        material.onBeforeCompile = shader => {
+          shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", `
+            #include <color_fragment>
+            float slot = smoothstep(0.10, 0.38, fract(vUv.x * 64.0));
+            float fin = 0.80 + 0.20 * cos(vUv.y * 124.0);
+            diffuseColor.rgb *= mix(0.42, 1.03, slot) * fin;
+          `);
+        };
+      }
+      mesh(geometry, material, [0, 0, 0], car);
+      if (index !== 0) return;
+      const maxY = bottom + height;
+      for (let row = 1; row <= 5; row++) {
+        const y = bottom + (maxY - bottom) * row / 6;
+        const limits = contour.flatMap((first, i) => {
+          const next = contour[(i + 1) % contour.length];
+          if ((first[1] > y) === (next[1] > y)) return [];
+          const t = (y - first[1]) / (next[1] - first[1]);
+          return [[THREE.MathUtils.lerp(first[0], next[0], t), THREE.MathUtils.lerp(first[2], next[2], t)]];
+        }).sort((a,b) => a[1] - b[1]);
+        if (limits.length < 2) continue;
+        const [leftX,leftZ] = limits[0], [rightX,rightZ] = limits.at(-1);
+        const blade = [];
+        for (let i = 0; i <= 16; i++) {
+          const t = .015 + .97 * i / 16;
+          blade.push(new THREE.Vector3(THREE.MathUtils.lerp(leftX, rightX, t) - .021 + .012 * Math.sin(Math.PI * t),
+            y, THREE.MathUtils.lerp(leftZ, rightZ, t)).add(car.position));
+        }
+        moulding(blade, .0057, grilleSlat);
+      }
+    });
+    for (const side of [-1, 1]) {
+      const raycaster = new THREE.Raycaster();
+      function findPanel(x, y) {
+        const origin = pivot.localToWorld(new THREE.Vector3(x, y, side * 2));
+        const direction = new THREE.Vector3(0, 0, -side).applyQuaternion(pivot.quaternion);
+        raycaster.set(origin, direction);
+        const hit = raycaster.intersectObject(car, true).find(({ object }) => object.material?.name === "Pearl white");
+        return hit ? pivot.worldToLocal(hit.point) : null;
+      }
+      const base = findPanel(.685,.190) ?? new THREE.Vector3(.685,.190,side*.80);
+      const mirrorTip = base.z + side*.207;
+      ellipsoid(graphite,[base.x,base.y+.003,base.z+side*.012],[.057,.029,.026]);
+      moulding([
+        base.clone().add(new THREE.Vector3(0,0,side*.012)),
+        new THREE.Vector3(.672,.205,base.z+side*.090),
+        new THREE.Vector3(.651,.275,mirrorTip-side*.068)
+      ],.021,graphite);
+      const housing=new THREE.Group();
+      housing.position.set(.643,.281,mirrorTip);
+      housing.rotation.y=side*.16;
+      pivot.add(housing);
+      ellipsoid(pearl,[0,0,0],[.110,.049,.097],housing);
+      ellipsoid(graphite,[-.068,-.002,0],[.043,.044,.090],housing);
+      ellipsoid(mirror,[-.099,-.001,0],[.014,.038,.080],housing);
+      const indicatorStrip=new THREE.MeshPhysicalMaterial({
+        color:0x9ca6ad,metalness:.28,roughness:.29,clearcoat:.7
+      });
+      ellipsoid(indicatorStrip,[.070,-.016,side*.060],[.031,.0035,.019],housing);
+      const surface = [];
+      const indices = [];
+      const pillarSections = [[.249,-.222,-.104],[.314,-.230,-.121],[.382,-.238,-.136],
+        [.449,-.246,-.152],[.514,-.253,-.171],[.575,-.259,-.186]];
+      for (const [y, rear, front] of pillarSections) {
+        for (let column = 0; column < 5; column++) {
+          const x = THREE.MathUtils.lerp(rear, front, column / 4);
+          const point = findPanel(x, y);
+          if (!point) continue;
+          surface.push(point.x, point.y, point.z + side * 0.0045);
+        }
+      }
+      if (surface.length === pillarSections.length * 15) {
+        for (let row = 0; row < pillarSections.length - 1; row++) {
+          for (let column = 0; column < 4; column++) {
+            const i = row * 5 + column;
+            indices.push(i, i + 1, i + 6, i, i + 6, i + 5);
+          }
+        }
+        const pillar = new THREE.BufferGeometry();
+        pillar.setAttribute("position", new THREE.Float32BufferAttribute(surface, 3));
+        pillar.setIndex(indices);
+        pillar.computeVertexNormals();
+        mesh(pillar, new THREE.MeshStandardMaterial({
+          color:0x161b22, roughness:0.45, metalness:0.02, side:THREE.DoubleSide
+        }), [0, 0, 0]);
+      }
+
+      for (const x of [0.045, -0.965]) {
+        const point = findPanel(x, 0.213);
+        if (!point) continue;
+        const z = point.z + side * 0.005;
+        ellipsoid(graphite, [x, 0.213, z], [0.076, 0.015, 0.0045]);
+        ellipsoid(pearl, [x, 0.219, z + side * 0.007], [0.069, 0.008, 0.009]);
+        ellipsoid(gunmetal,[x+.053,.218,z+side*.009],[.011,.005,.003]);
+      }
+    }
+
+    const surfaceRay = new THREE.Raycaster();
+    function sampleSurface(origin, direction, materialNames) {
+      surfaceRay.set(pivot.localToWorld(origin), direction.applyQuaternion(pivot.quaternion));
+      const hit = surfaceRay.intersectObject(car, true).find(({ object }) => materialNames.includes(object.material?.name));
+      return hit ? pivot.worldToLocal(hit.point) : null;
+    }
+
+    function ovalShape(width, height) {
+      const shape = new THREE.Shape();
+      shape.absellipse(0, 0, width / 2, height / 2, 0, Math.PI * 2, false);
+      return shape;
+    }
+
+    function chromeOutline(width, height, thickness) {
+      const shape = ovalShape(width, height);
+      const opening = new THREE.Path();
+      opening.absellipse(0, 0, width / 2 - thickness, height / 2 - thickness, 0, Math.PI * 2, true);
+      shape.holes.push(opening);
+      return new THREE.ExtrudeGeometry(shape, {
+        depth:0.0045, bevelEnabled:true, bevelThickness:0.0015, bevelSize:0.0014,
+        bevelSegments:2, curveSegments:24
+      });
+    }
+
+    const chrome = new THREE.MeshStandardMaterial({ color:0xd9e1eb, metalness:0.77, roughness:0.18 });
+    const enamel = new THREE.MeshPhysicalMaterial({
+      color:0x101822, metalness:0.13, roughness:0.23, clearcoat:0.75
+    });
+    const base = new THREE.ExtrudeGeometry(ovalShape(0.184, 0.113), {
+      depth:0.0105, bevelEnabled:true, bevelThickness:0.003, bevelSize:0.0025,
+      bevelSegments:3, curveSegments:24
+    });
+    const badgeRing = chromeOutline(0.184, 0.113, 0.009);
+    const badgeHorizontal = chromeOutline(0.149, 0.046, 0.006);
+    const badgeVertical = chromeOutline(0.058, 0.104, 0.007);
+    function fitBadge(side, height, size) {
+      const surface = sampleSurface(new THREE.Vector3(side * 4, height, 0),
+        new THREE.Vector3(-side, 0, 0), ["Pearl white"]);
+      if (!surface && side < 0) return;
+      const badge = new THREE.Group();
+      badge.position.set((surface?.x ?? 2.179) + side * 0.014, height, 0);
+      badge.rotation.y = side * Math.PI / 2;
+      badge.scale.setScalar(size);
+      mesh(base, enamel, [0, 0, -0.007], badge);
+      mesh(badgeRing, chrome, [0, 0, 0.006], badge);
+      mesh(badgeHorizontal, chrome, [0, 0.020, 0.009], badge);
+      mesh(badgeVertical, chrome, [0, 0.002, 0.0105], badge);
+      pivot.add(badge);
+    }
+    fitBadge(1, -0.035, 1);
+    fitBadge(-1, 0.13, 0.77);
+
+    car.updateWorldMatrix(true, true);
+    const optic = new THREE.MeshPhysicalMaterial({color:0x3e5164, metalness:0.45,
+      roughness:0.14, clearcoat:0.85, clearcoatRoughness:0.15});
+    daytimeLights = new THREE.MeshStandardMaterial({color:0xc2d4eb, roughness:0.24,
+      emissive:0xc9dfff, emissiveIntensity:0.12});
+    amberLens = new THREE.MeshPhysicalMaterial({
+      color:0xc56a15, emissive:0xff8500, emissiveIntensity:0.10,
+      roughness:0.29, metalness:0.13, clearcoat:0.88, clearcoatRoughness:0.13, side:THREE.DoubleSide
+    });
+    amberLens.defines = { USE_UV:"" };
+    amberLens.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", `
+        #include <color_fragment>
+        float fluting = pow(abs(sin(vUv.x * 47.0)), 4.0);
+        diffuseColor.rgb *= 0.78 + 0.22 * fluting;
+      `);
+    };
+    fogLens = new THREE.MeshPhysicalMaterial({
+      color:0xbfcbd6, emissive:0xd9eaff, emissiveIntensity:0.04,
+      roughness:0.18, metalness:0.28, clearcoat:0.9, clearcoatRoughness:0.12
+    });
+    for (const side of [-1, 1]) {
+      const lensSurface = (y, z) => sampleSurface(new THREE.Vector3(4, y, z * side),
+        new THREE.Vector3(-1, 0, 0), ["Headlight"]);
+      for (const [z,y,projectorRadius] of [[.592,-.006,.032],[.534,-.013,.018]]) {
+        const lens = lensSurface(y,z);
+        if (!lens) continue;
+        const holder = new THREE.Group();
+        holder.position.copy(lens);
+        const normal = new THREE.Vector3(0.83, 0.22, side * 0.45).normalize();
+        holder.position.addScaledVector(normal, 0.004);
+        holder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+        ellipsoid(graphite,[0,0,-.002],[projectorRadius*1.10,projectorRadius*1.10,.006],holder);
+        mesh(new THREE.TorusGeometry(projectorRadius,.0028,8,36), chrome, [0, 0, .001], holder);
+        ellipsoid(optic, [0, 0, 0.003], [projectorRadius*.82,projectorRadius*.82,.006], holder);
+        mesh(new THREE.TorusGeometry(projectorRadius*.71,.0009,5,28),silver,[0,0,.005],holder);
+        pivot.add(holder);
+      }
+
+      const lightGuide = [];
+      for (let point = 0; point <= 10; point++) {
+        const blend = point / 10;
+        const lensEdge = lensSurface(-0.040 + blend * 0.019, 0.467 + blend * 0.208);
+        if (lensEdge) {
+          lensEdge.x += 0.0045;
+          lightGuide.push(lensEdge);
+        }
+      }
+      if (lightGuide.length > 3) {
+        const curve = new THREE.CatmullRomCurve3(lightGuide);
+        mesh(new THREE.TubeGeometry(curve, 22, 0.0028, 6, false), daytimeLights, [0, 0, 0]);
+      }
+
+      // Секции повторяют кривизну штатных фар, включая заворот на крыло.
+      const positions = [];
+      const uvs = [];
+      const triangles = [];
+      const cells = [];
+      const columns = 14;
+      const rows = 18;
+      for (let column = 0; column <= columns; column++) {
+        const u = column / columns;
+        cells[column] = [];
+        for (let row = 0; row <= rows; row++) {
+          const v = row / rows;
+          const y = -0.07 + v * 0.17;
+          const start = 0.715 - (y + 0.045) * 0.34;
+          const z = THREE.MathUtils.lerp(start, 0.797, u);
+          const point = lensSurface(y, z);
+          if (!point) continue;
+          cells[column][row] = positions.length / 3;
+          positions.push(point.x + 0.0048, point.y, point.z + side * 0.0015);
+          uvs.push(u, v);
+        }
+      }
+      for (let column = 1; column <= columns; column++) {
+        for (let row = 1; row <= rows; row++) {
+          const a = cells[column - 1][row - 1], b = cells[column][row - 1];
+          const c = cells[column][row], d = cells[column - 1][row];
+          if (a !== undefined && b !== undefined && c !== undefined) triangles.push(a, b, c);
+          if (a !== undefined && c !== undefined && d !== undefined) triangles.push(a, c, d);
+        }
+      }
+      if (triangles.length) {
+        const marker = new THREE.BufferGeometry();
+        marker.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        marker.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+        marker.setIndex(triangles);
+        marker.computeVertexNormals();
+        mesh(marker, amberLens, [0, 0, 0]);
+      }
+
+      const fog = sampleSurface(new THREE.Vector3(4, -0.363, side * 0.686),
+        new THREE.Vector3(-1, 0, 0), ["Bumper insets"]);
+      if (fog) {
+        const fogTrim = new THREE.Group();
+        fogTrim.position.copy(fog);
+        fogTrim.position.x += 0.016;
+        fogTrim.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1),
+          new THREE.Vector3(0.94, 0.03, side * 0.34).normalize());
+        ellipsoid(graphite, [0, 0, 0.001], [0.049, 0.049, 0.017], fogTrim);
+        mesh(new THREE.TorusGeometry(0.042, 0.0048, 8, 40), chrome, [0, 0, 0.016], fogTrim);
+        mesh(new THREE.TorusGeometry(0.033, 0.0032, 8, 32), gunmetal, [0, 0, 0.012], fogTrim);
+        ellipsoid(fogLens, [0, 0, 0.013], [0.0305, 0.0305, 0.010], fogTrim);
+        pivot.add(fogTrim);
+      }
+    }
+
+    const rubber = new THREE.MeshStandardMaterial({color:0x141619, roughness:0.74});
+    // Lower windshield profile measured on the Camry mesh.
+    function cowlPoint(z, inset = 0, clearance = 0) {
+      return new THREE.Vector3(1.166 - .218 * z * z - inset,
+        .230 - .014 * z * z + inset * .36 + clearance, z).add(car.position);
+    }
+    const cowl = Array.from({ length:21 }, (_, i) => cowlPoint(-.62 + i * .062));
+    moulding(cowl, .011, rubber);
+    const cabinBacking = mesh(new THREE.BoxGeometry(1.77,.27,1.08), graphite, [-.23,.316,0], car);
+    cabinBacking.name = "Dark inner window lining";
+
+    for (const [pivotZ, start, end] of [[-.50,-.59,-.017],[.52,.60,.043]]) {
+      const blade = Array.from({ length:13 }, (_, i) => {
+        const t = i / 12;
+        return cowlPoint(THREE.MathUtils.lerp(start,end,t), .036 + .041 * t, .007);
+      });
+      moulding(blade, .0057, rubber);
+      const root = cowlPoint(pivotZ, .007, .01), joint = blade[5];
+      ellipsoid(graphite, [root.x,root.y,root.z], [.022,.010,.020]);
+      moulding([
+        root.clone().add(new THREE.Vector3(0,.006,0)),
+        root.clone().lerp(joint,.56).add(new THREE.Vector3(0,.009,0)),
+        joint.clone().add(new THREE.Vector3(0,.004,0))
+      ], .0048, graphite);
+    }
+
+    const tireProfile = [
+      [.196,-.097],[.217,-.105],[.239,-.108],[.267,-.109],[.285,-.104],[.292,-.100],
+      [.298,-.095],[.303,-.089],[.308,-.079],[.311,-.064],[.313,-.052],[.313,-.046],
+      [.314,-.040],[.315,-.022],[.315,-.014],[.315,-.009],[.315,0],[.315,.009],
+      [.315,.014],[.315,.022],[.314,.040],[.313,.046],[.313,.052],[.311,.064],
+      [.308,.077],[.303,.086],[.298,.091],[.292,.096],[.285,.099],[.267,.101],
+      [.239,.101],[.217,.097],[.196,.092]
+    ];
+    const tireGeo = new THREE.LatheGeometry(tireProfile.map(p=>new THREE.Vector2(...p)),240);
+    const tirePosition=tireGeo.getAttribute("position");
+    const tireUV=tireGeo.getAttribute("uv");
+    const tireColors=new Float32Array(tirePosition.count*3);
+    for (let i=0;i<tirePosition.count;i++){
+      const x=tirePosition.getX(i), y=tirePosition.getY(i), z=tirePosition.getZ(i);
+      const radius=Math.hypot(x,z);
+      const phase=tireUV.getX(i)*40+Math.abs(y)*6.8+(y<0?.42:0);
+      const shoulder=THREE.MathUtils.smoothstep(radius,.278,.309);
+      const nearest=Math.abs(phase-Math.round(phase));
+      const sipes=(1-THREE.MathUtils.smoothstep(nearest,.06,.22))*shoulder;
+      const channelDistance=Math.min(Math.abs(Math.abs(y)-.046),Math.abs(Math.abs(y)-.009));
+      const channels=(1-THREE.MathUtils.smoothstep(channelDistance,.002,.006))*
+        THREE.MathUtils.smoothstep(radius,.304,.312);
+      const depth=.0068*sipes + .0055*channels;
+      const scale=(radius-depth)/radius;
+      tirePosition.setXYZ(i,x*scale,y,z*scale);
+      const shade=1-.46*Math.max(sipes,.82*channels);
+      tireColors.fill(shade,i*3,i*3+3);
+    }
+    tireGeo.setAttribute("color",new THREE.BufferAttribute(tireColors,3));
+    tireGeo.computeVertexNormals();
+    tireGeo.rotateX(Math.PI/2);
+    const tireSurface=document.createElement("canvas");
+    tireSurface.width=1024;tireSurface.height=256;
+    const tireDrawing=tireSurface.getContext("2d");
+    const rubberGradient=tireDrawing.createLinearGradient(0,0,0,256);
+    for (const [stop,shade] of [[0,96],[.20,154],[.36,180],[.64,180],[.80,154],[1,96]]) {
+      rubberGradient.addColorStop(stop,`rgb(${shade},${shade},${shade})`);
+    }
+    tireDrawing.fillStyle=rubberGradient;
+    tireDrawing.fillRect(0,0,1024,256);
+    tireDrawing.strokeStyle="#393939";
+    tireDrawing.lineWidth=3.6;
+    for (const v of [100,116,140,156]) {
+      tireDrawing.beginPath();tireDrawing.moveTo(0,v);tireDrawing.lineTo(1024,v);tireDrawing.stroke();
+    }
+    for (let x=-32;x<=1024;x+=18) {
+      tireDrawing.beginPath();
+      tireDrawing.moveTo(x,80);tireDrawing.lineTo(x+10,100);tireDrawing.lineTo(x+17,116);
+      tireDrawing.moveTo(x+4,176);tireDrawing.lineTo(x+13,156);tireDrawing.lineTo(x+20,140);
+      tireDrawing.stroke();
+    }
+    tireDrawing.strokeStyle="#919191";
+    tireDrawing.lineWidth=1.5;
+    for (const v of [35,47,63,193,209,221]) {
+      tireDrawing.beginPath();tireDrawing.moveTo(0,v);tireDrawing.lineTo(1024,v);tireDrawing.stroke();
+    }
+    tireDrawing.font="650 15px Arial";
+    tireDrawing.fillStyle="#a4a4a4";
+    for (const x of [18,268,526,784]) tireDrawing.fillText("215 / 55 R17",x,201);
+    const treadBump=new THREE.CanvasTexture(tireSurface);
+    treadBump.wrapS=THREE.RepeatWrapping;
+    treadBump.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+    const tireMaterial=new THREE.MeshPhysicalMaterial({
+      color:0x292a2e,roughness:.83,envMapIntensity:.40,bumpMap:treadBump,bumpScale:.009,
+      vertexColors:true,sheen:.18,sheenRoughness:.8
+    });
+
+    const barrel = new THREE.LatheGeometry([
+      [0.202, -0.112], [0.207, -0.108], [0.207, 0.067], [0.202, 0.073],
+      [0.193, 0.073], [0.187, 0.062], [0.188, -0.10], [0.195, -0.112]
+    ].map(p => new THREE.Vector2(...p)), 64);
+    barrel.rotateX(Math.PI / 2);
+
+    const spokeShape = new THREE.Shape();
+    spokeShape.moveTo(-0.014, 0.050);
+    spokeShape.bezierCurveTo(-0.016, 0.090, -0.027, 0.132, -0.036, 0.185);
+    spokeShape.quadraticCurveTo(-0.031, 0.196, -0.019, 0.193);
+    spokeShape.bezierCurveTo(-0.013, 0.154, 0.005, 0.100, 0.014, 0.055);
+    spokeShape.quadraticCurveTo(0.004, 0.047, -0.014, 0.050);
+    const spokeGeo = new THREE.ExtrudeGeometry(spokeShape, {
+      depth:0.012, bevelEnabled:true, bevelSize:0.0025, bevelThickness:0.0026,
+      bevelSegments:2, curveSegments:7
+    });
+    const spokePoints = spokeGeo.getAttribute("position");
+    for (let i=0; i<spokePoints.count; i++) {
+      const rise = THREE.MathUtils.smoothstep(spokePoints.getY(i), .050, .189);
+      spokePoints.setZ(i, spokePoints.getZ(i) + rise * .030 - .020);
+    }
+    spokeGeo.computeVertexNormals();
+    const discGeo = new THREE.CylinderGeometry(0.154, 0.154, 0.014, 48);
+    discGeo.rotateX(Math.PI / 2);
+    const lipGeo = new THREE.TorusGeometry(0.196, 0.0039, 8, 80);
+    const beadGeo = new THREE.TorusGeometry(0.212,0.0015,6,80);
+    const caliperPaint = new THREE.MeshStandardMaterial({color:0x8e4232, metalness:0.48, roughness:0.39});
+    const rotorEdge = new THREE.TorusGeometry(0.148,0.0014,6,56);
+    const rotorGroove = new THREE.TorusGeometry(.117,.00085,5,52);
+    const hubGeo = new THREE.CylinderGeometry(0.055, 0.061, 0.022, 36);
+    hubGeo.rotateX(Math.PI / 2);
+    const hubRing = new THREE.TorusGeometry(0.030, 0.0017, 6, 32);
+    const boltGeo = new THREE.CylinderGeometry(0.0065, 0.007, 0.009, 6);
+    boltGeo.rotateX(Math.PI / 2);
+
+    const spokePlacement = new THREE.Object3D();
+    for (const { axle } of wheels) {
+      const side = Math.sign(axle.position.z);
+      axle.traverse(part=>{if(part.material?.name==="Tire rubber")part.visible=false;});
+      const alloy = new THREE.Group();
+      alloy.scale.set(1 / axle.scale.x, 1 / axle.scale.y, side / axle.scale.z);
+      axle.add(alloy);
+      const center = pivot.worldToLocal(axle.getWorldPosition(new THREE.Vector3()));
+      const caliper = ellipsoid(caliperPaint, [center.x + 0.132, center.y + 0.021, center.z + side * 0.04],
+        [0.025, 0.048, 0.018]);
+      caliper.rotation.z = -0.18;
+      const rubberTire=mesh(tireGeo,tireMaterial,[0,0,0],alloy);
+      rubberTire.castShadow=true;
+      mesh(barrel, gunmetal, [0, 0, 0], alloy);
+      mesh(discGeo, rotor, [0, 0, 0.025], alloy);
+      mesh(rotorEdge, silver, [0, 0, 0.033], alloy);
+      mesh(rotorGroove, graphite, [0, 0, 0.033], alloy);
+      mesh(beadGeo, graphite, [0, 0, 0.096], alloy);
+      mesh(lipGeo, silver, [0, 0, 0.079], alloy);
+      mesh(hubGeo, silver, [0, 0, 0.072], alloy);
+      ellipsoid(gunmetal, [0, 0, 0.085], [0.022, 0.022, 0.004], alloy);
+      const inset=mesh(badgeVertical,silver,[0,0,.090],alloy);
+      inset.scale.set(.16,.16,.38);
+      mesh(hubRing, chrome, [0, 0, 0.085], alloy);
+      const spokes = new THREE.InstancedMesh(spokeGeo,[silver,gunmetal],10);
+      alloy.add(spokes);
+      spokePlacement.position.z = .057;
+      for (let pair = 0; pair < 5; pair++) {
+        const angle = pair * Math.PI * 0.4;
+        for (let side=0; side<2; side++) {
+          spokePlacement.rotation.z = angle + (side ? .22 : -.12);
+          spokePlacement.updateMatrix();
+          spokes.setMatrixAt(pair * 2 + side,spokePlacement.matrix);
+        }
+        mesh(boltGeo, gunmetal, [Math.cos(angle) * 0.039, Math.sin(angle) * 0.039, 0.086], alloy);
+      }
+    }
+  }
+
+
+  function fitCamera() {
+    if (!bounds) return;
+    const width = container.clientWidth, height = container.clientHeight;
+    if (!width || !height) return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer:coarse)").matches?1.25:1.6,
+      Math.sqrt(1400000/(width*height))));
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    // Цилиндр охватывает кузов во всех ракурсах, включая вид строго сбоку.
+    const radius = platformRadius + 0.023;
+    const elevation = THREE.MathUtils.degToRad(13);
+    const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
+    const horizontal = Math.atan(Math.tan(halfFov) * stage.clientWidth / height);
+    const distance = Math.max(radius / Math.sin(horizontal) * 1.02,
+      radius + (bounds.y / 2 + 0.14 + radius * Math.sin(elevation)) / Math.tan(halfFov)) * 0.99;
+    cameraHome.set(0, distance * Math.sin(elevation), distance * Math.cos(elevation));
+    camera.updateProjectionMatrix();
+    invalidate();
+  }
+
+  function makeStudioEnvironment() {
+    const width=256, height=128, pixels=new Uint16Array(width*height*4);
+    const panels=[
+      {u:.20,v:.39,w:.26,h:.052,color:[2.5,2.8,3.25]},
+      {u:.53,v:.27,w:.31,h:.056,color:[2.1,2.3,2.7]},
+      {u:.76,v:.47,w:.076,h:.13,color:[2.40,1.35,.72]},
+      {u:.02,v:.54,w:.16,h:.025,color:[1.0,1.24,1.65]}
+    ];
+    for (let y=0;y<height;y++) {
+      for (let x=0;x<width;x++) {
+        const u=(x+.5)/width, v=1-(y+.5)/height;
+        const ambient=.065 + .11 * Math.max(0,1-v*1.6);
+        const rgb=[ambient*.86,ambient*.91,ambient];
+        for (const panel of panels) {
+          const dx=Math.abs(u-panel.u), dy=Math.abs(v-panel.v);
+          const weight=(1-THREE.MathUtils.smoothstep(Math.min(dx,1-dx),panel.w*.42,panel.w*.51)) *
+            (1-THREE.MathUtils.smoothstep(dy,panel.h*.30,panel.h*.55));
+          for (let channel=0;channel<3;channel++) rgb[channel]+=panel.color[channel]*weight;
+        }
+        const i=(y*width+x)*4;
+        for (let channel=0;channel<3;channel++) pixels[i+channel]=THREE.DataUtils.toHalfFloat(rgb[channel]);
+        pixels[i+3]=THREE.DataUtils.toHalfFloat(1);
+      }
+    }
+    const source=new THREE.DataTexture(pixels,width,height,THREE.RGBAFormat,THREE.HalfFloatType);
+    source.mapping=THREE.EquirectangularReflectionMapping;
+    source.magFilter=THREE.LinearFilter;
+    source.minFilter=THREE.LinearFilter;
+    source.needsUpdate=true;
+    const generator=new THREE.PMREMGenerator(renderer);
+    const reflection=generator.fromEquirectangular(source);
+    source.dispose();
+    generator.dispose();
+    return reflection.texture;
+  }
+
+  async function start() {
+    invalidate();
+    if (!is3D() || starting || bounds || root.hasAttribute("data-scene-fallback")) return;
+    starting = true;
+    showLoading(true);
+
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+      renderer.domElement.style.removeProperty("display");
+      renderer.setClearColor(0x000000, 0);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer:coarse)").matches ? 1.5 : 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.94;
+      scene.environment = makeStudioEnvironment();
+      scene.add(new THREE.AmbientLight(0xc0cffa, 0.16));
+      const key = new THREE.DirectionalLight(0xfff4e3, 1.70);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      Object.assign(key.shadow.camera, { left:-7, right:7, top:6, bottom:-6, near:0.5, far:16 });
+      key.shadow.camera.updateProjectionMatrix();
+      key.castShadow = true;
+      key.shadow.mapSize.set(768, 768);
+      key.shadow.normalBias = 0.004;
+      key.shadow.bias = -0.00015;
+      key.position.set(-4, 6, 3);
+      scene.add(key);
+      const warmLight = new THREE.PointLight(0xffa368, 12, 14, 2);
+      warmLight.position.set(2.4, 0.7, -1.65);
+      const fill = new THREE.DirectionalLight(0xa6c5ff, 1.32);
+      fill.position.set(-5, 2, -3);
+      const centerLight = new THREE.SpotLight(0xfff0d8, 68, 15, 0.64, 0.9);
+      centerLight.position.set(-0.75, 5.3, 2.5);
+      centerLight.target.position.set(0, -0.55, 0);
+      const frontFill = new THREE.PointLight(0xc9dfff, 14, 12, 2);
+      frontFill.position.set(-2.4, 1.9, 3.3);
+      scene.add(warmLight, fill, centerLight, centerLight.target, frontFill);
+
+      const { scene: car } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(modelBytes, "");
+      if (document.documentElement.hasAttribute("data-scene-fallback")) {
+        renderer.dispose();
+        return;
+      }
+      const box = new THREE.Box3().setFromObject(car, true);
+      bounds = box.getSize(new THREE.Vector3());
+      car.position.sub(box.getCenter(new THREE.Vector3()));
+      car.updateMatrixWorld(true);
+      const panelBox=new THREE.Box3();
+      const bodyPaint=new Map(), glassFinish=new Map();
+      car.traverse(part => {
+        if (/^Wheel_[FR][LR]$/.test(part.name)) wheels.push({ axle:part, radius:0.312 });
+        if (!part.isMesh) return;
+        part.castShadow = true;
+        const material = part.material;
+        if (material.name === "Pearl white") {
+          part.geometry.computeBoundingBox();
+          panelBox.copy(part.geometry.boundingBox).applyMatrix4(part.matrixWorld);
+          const hood=panelBox.min.x>1 && panelBox.max.x>2 && panelBox.max.y>.20;
+          const roof=panelBox.min.y>.49;
+          const door=panelBox.max.x<1.02 && panelBox.max.x-panelBox.min.x<1.19 &&
+            panelBox.min.y<-.31 && Math.max(Math.abs(panelBox.min.z),Math.abs(panelBox.max.z))>.72;
+          const name=hood?"hood":roof?"roof":door?"door":"body";
+          if (!bodyPaint.has(name)) {
+            const tuning=hood?{roughness:.24,clearcoatRoughness:.16}:
+              roof?{roughness:.275,envMapIntensity:.77}:
+              door?{roughness:.26,envMapIntensity:.87,clearcoatRoughness:.175}:{};
+            bodyPaint.set(name,metallicFinish(material.clone(),tuning));
+          }
+          part.material=bodyPaint.get(name);
+        } else if (material.name === "Glass") {
+          part.geometry.computeBoundingBox();
+          panelBox.copy(part.geometry.boundingBox).applyMatrix4(part.matrixWorld);
+          const windscreen=panelBox.min.x>.19;
+          if (!glassFinish.has(windscreen)) {
+            const glaze=material.clone();
+            glaze.setValues({
+              color:windscreen?0x15222e:0x172b3a, roughness:windscreen?.17:.21, metalness:.16,
+              clearcoat:.88, clearcoatRoughness:.14, envMapIntensity:windscreen?.71:.78,
+              opacity:1, transparent:false, transmission:0, depthWrite:true
+            });
+            glassFinish.set(windscreen,glaze);
+          }
+          part.material=glassFinish.get(windscreen);
+        } else if (material.name === "Headlight") {
+          material.setValues({color:0x435361,roughness:.18,metalness:.39,clearcoat:1,clearcoatRoughness:.10,envMapIntensity:.82});
+        } else if (material.name === "Tire rubber") {
+          material.color.set(0x202126);
+          material.roughness = 0.88;
+        }
+      });
+      pivot.add(car);
+      pivot.updateMatrixWorld(true);
+      detailCamry(car);
+
+      if (panel.getBoundingClientRect().bottom < innerHeight * .42) enteringSection = true;
+      const top = -bounds.y / 2;
+      platformRadius = Math.hypot(bounds.x, bounds.z) * 0.54;
+      const platform = new THREE.Mesh(
+        new THREE.CylinderGeometry(platformRadius, platformRadius * 1.012, floorThickness, 128),
+        new THREE.MeshStandardMaterial({ color:0x2d3037, metalness:0.42, roughness:0.42 })
+      );
+      platform.position.y = top - floorThickness / 2;
+      platform.receiveShadow = true;
+      scene.add(platform);
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(platformRadius, 0.016, 8, 128),
+        new THREE.MeshStandardMaterial({ color:0xcc713d, emissive:0xff8a49, emissiveIntensity:1.75 })
+      );
+      rim.rotation.x = Math.PI / 2;
+      rim.position.y = top - 0.045;
+      scene.add(rim);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(platformRadius * 0.72, platformRadius * 0.729, 96),
+        new THREE.MeshBasicMaterial({ color:0xf17e43, transparent:true, opacity:0.25, depthWrite:false }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = top + 0.002;
+      scene.add(ring);
+
+      const lane = new THREE.Group();
+      lane.rotation.y = heading;
+      road = new THREE.Mesh(new THREE.PlaneGeometry(13, 2.9),
+        new THREE.MeshStandardMaterial({ color:0x21242a, metalness:0.33, roughness:0.47,
+          transparent:true, opacity:0, depthWrite:false }));
+      road.material.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace("#include <alphatest_fragment>", `
+          diffuseColor.a *= smoothstep(0.0, 0.12, vUv.y) * (1.0 - smoothstep(0.88, 1.0, vUv.y))
+            * (1.0 - smoothstep(0.82, 1.0, vUv.x));
+          #include <alphatest_fragment>`);
+      };
+      road.material.defines = { ...road.material.defines, USE_UV:"" };
+      road.rotation.x = -Math.PI / 2;
+      road.position.set(7.5, top - 0.016, 0);
+      road.receiveShadow = true;
+      lane.add(road);
+      scene.add(lane);
+      buildIgnition();
+      renderer.domElement.setAttribute("aria-hidden", "true");
+      container.replaceChildren(renderer.domElement);
+      fitCamera();
+      measureScroll();
+      draw();
+      container.classList.add("rendered");
+    } catch (error) {
+      root.dataset.sceneFallback = "";
+      renderer?.dispose();
+      bounds = null;
+      container.classList.remove("rendered");
+      console.warn("Не удалось загрузить модель автомобиля", error);
+    } finally {
+      starting = false;
+      showLoading(false);
+    }
+  }
+
+  new ResizeObserver(() => { fitCamera(); measureScroll(); }).observe(layout);
+  new IntersectionObserver(([entry]) => {
+    inViewport = entry.isIntersecting;
+    if (!inViewport) updateEngineSound(false, 0, 0);
+    invalidate();
+  }).observe(container);
+  window.addEventListener("scroll", () => {
+    lastScroll = performance.now();
+    if (enteringSection && scrollY <= document.querySelector(".masthead").offsetHeight + 1) {
+      enteringSection = false;
+      measureScroll();
+    }
+    if (bounds && inViewport) unlockEngineAudio();
+    invalidate();
+  }, { passive:true });
+  window.addEventListener("resize", measureScroll);
+  reduced.addEventListener("change", measureScroll);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) updateEngineSound(false, 0, 0);
+    invalidate();
+  });
+  window.addEventListener("pointerup", unlockEngineAudio, { passive:true });
+  window.addEventListener("touchend", unlockEngineAudio, { passive:true });
+  window.addEventListener("keydown", unlockEngineAudio);
+  document.addEventListener("sitemode", () => {
+    copy.inert = false;
+    ignitionSince = null;
+    previousFrame = 0;
+    travel = 0;
+    updateEngineSound(false, 0, 0);
+    enteringSection = is3D() && scrollY > track.offsetTop + panel.offsetHeight / 2;
+    measureScroll();
+    if (is3D()) start();
+  });
+  start();
+}
+</script>
+
 </body>
 </html>

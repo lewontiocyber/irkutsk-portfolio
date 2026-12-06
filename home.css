@@ -44,25 +44,12 @@ img { display: block; max-width: 100%; }
 ::selection { background: var(--red); color: #fff; }
 .wrap { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
 
-.grain {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  opacity: 0.4;
-  mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  background-size: 180px 180px;
-}
-
 /* nav */
 .pf-switch {
   position: sticky;
   top: 0;
   z-index: 90;
-  background: rgba(11, 11, 13, 0.82);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #101013;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 .pf-switch__inner {
@@ -155,11 +142,17 @@ img { display: block; max-width: 100%; }
   width: min(1180px, calc(100% - 40px));
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
-  gap: 8px 12px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
 }
-.hero__copy { animation: rise 0.9s var(--ease) both; }
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 11% max(20px,calc((100% - 1180px)/2));
+  pointer-events: none;
+  border-block: 1px solid var(--line);
+  opacity: .55;
+}
+.hero__copy { width:min(770px,100%); animation: rise .75s var(--ease) both; }
 @keyframes rise {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
@@ -169,7 +162,7 @@ img { display: block; max-width: 100%; }
   align-items: center;
   gap: 12px;
   margin-bottom: 18px;
-  color: var(--red);
+  color: #e6a49d;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.22em;
@@ -179,36 +172,23 @@ img { display: block; max-width: 100%; }
 .hero h1 {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(36px, 4.7vw, 68px);
-  line-height: 0.94;
-  letter-spacing: 0.005em;
-  text-transform: uppercase;
+  font-size: clamp(59px,7vw,110px);
+  line-height: 1.02;
+  letter-spacing: -.075em;
   max-width: 11em;
-  text-wrap: balance;
 }
-.hero__more {
-  display: block;
-  margin-top: 0.28em;
-  font-size: 0.56em;
-  line-height: 1.2;
-  letter-spacing: 0.035em;
-  color: #f0e6e4;
-  max-width: 22em;
+.hero h1 em {
+  font-style: normal;
+  color:#e4a8a0;
+  letter-spacing:-.08em;
 }
 .lede {
-  margin-top: 22px;
-  max-width: 38ch;
+  margin-top: 30px;
+  max-width: 41ch;
   color: var(--mute);
   font-size: 17px;
 }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.hero__meta {
-  margin-top: 18px;
-  color: rgba(246, 241, 234, 0.46);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
 .btn {
   display: inline-flex;
   align-items: center;
@@ -225,41 +205,28 @@ img { display: block; max-width: 100%; }
 .btn--ghost { border: 1px solid rgba(246, 241, 234, 0.32); color: var(--ink); }
 .btn--ghost:hover { border-color: var(--red); }
 
-.hero__stage { width: 100%; aspect-ratio: 1; pointer-events: none; }
-.figure {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 1;
-  width: min(42vw, 520px);
-  aspect-ratio: 1;
-  pointer-events: none;
-  transform-origin: 0 0;
-  -webkit-mask-image: radial-gradient(closest-side, #000 64%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 64%, transparent 100%);
+.signature {
+  --scene-height: max(275px, calc(100svh - var(--signature-nav, var(--nav))));
+  position: relative;
 }
-.figure canvas,
-.figure__fallback,
-.figure__fallback img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.figure canvas { display: block; }
-.figure__fallback { display: grid; place-items: center; }
-.figure__fallback img { object-fit: contain; transform-origin: 50% 50%; }
-.figure.is-webgl .figure__fallback { display: none; }
-.figure::after {
-  content: "";
-  position: absolute;
-  inset: 8% 0;
-  z-index: -1;
-  background: radial-gradient(closest-side, rgba(211, 18, 42, 0.38), rgba(211, 18, 42, 0) 72%);
-  filter: blur(6px);
-  pointer-events: none;
+.signature[data-motion] { height: calc(var(--pin-height) + 235svh); }
+.signature { --pin-height: max(var(--scene-height), calc(var(--intro-height, 0px) + 110px)); }
+.signature[data-motion] .signature__pin {
+  height: var(--pin-height);
+  position: sticky;
+  top: var(--signature-nav, var(--nav));
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
 }
-html.can-grab,
-html.can-grab body { cursor: grab; }
-html.is-grabbing,
-html.is-grabbing body { cursor: grabbing; }
-html.mode-2d .figure,
-html.mode-2d .hero__stage { display: none; }
+.signature[data-motion] .hero { width:100%; min-height:100%; }
+.signature__pin canvas {
+  position:absolute; inset:0; z-index:1; width:100%; height:100%; opacity:0;
+  pointer-events:none; visibility:hidden;
+}
+.signature[data-motion] canvas { visibility:visible; }
+.hero__copy { text-shadow:0 2px 18px #100a10; }
 html.mode-2d .hero { min-height: 0; padding: clamp(72px, 14vh, 140px) 0 48px; }
 html.mode-2d .hero__grid { display: block; }
 html.mode-2d .hero h1 { font-size: clamp(44px, 7vw, 96px); max-width: 12em; }
@@ -475,8 +442,6 @@ html.mode-3d .mill__info {
   font-size: 14px;
 }
 .mill__info .go:hover { background: var(--red-hot); }
-.mill__info .sw { transition: opacity 0.3s, transform 0.4s var(--ease); }
-.mill__info.swap .sw { opacity: 0; transform: translateY(8px); }
 html.mode-3d .exit {
   display: inline-flex;
   align-items: center;
@@ -495,6 +460,7 @@ html.mode-3d .exit {
 html.mode-3d .exit:hover { border-color: var(--red); }
 html.mode-3d .exit b { font-size: 18px; line-height: 1; }
 html.mode-3d .exit--up { bottom: 34px; }
+html.mode-3d .exit--down { bottom: 34px; right:auto; left:max(20px, calc((100% - 1180px) / 2)); }
 
 dialog {
   margin: auto;
@@ -508,6 +474,10 @@ dialog {
 dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 dialog h2 { font-size: 28px; line-height: 1.1; margin-bottom: 8px; }
 dialog p { color: var(--mute); }
+.dlg__label { display:block; margin-top:20px; font-size:14px; font-weight:700; }
+.dlg__brief { display:block; width:100%; margin-top:8px; padding:12px; resize:vertical; border:1px solid var(--line); border-radius:3px; background:#0c090a; color:var(--ink); font:inherit; }
+.dlg__actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; margin-top:16px; }
+.dlg__status:not(:empty) { margin-top:12px; font-size:14px; }
 .dlg__x {
   position: absolute;
   top: 8px;
@@ -524,6 +494,8 @@ dialog p { color: var(--mute); }
 .foot .logo__name { font-size: 34px; color: var(--ink); }
 .foot a { border-bottom: 1px solid rgba(211, 18, 42, 0.8); padding-bottom: 1px; }
 .foot a:hover { color: #fff; }
+.foot a.foot__back { margin-inline-start:auto; min-height:44px; display:inline-flex; align-items:center; gap:8px; border-bottom:0; }
+.foot__back span { color:#ff7184; font-size:1.15em; }
 
 @media (min-width: 861px) {
   .pf-switch__inner {
@@ -540,13 +512,13 @@ dialog p { color: var(--mute); }
 
 @media (max-width: 860px) {
   :root { --nav: 108px; }
-  .hero { min-height: 0; padding: 16px 0 12px; }
+  .hero { padding: 38px 0 96px; }
   .hero__grid { grid-template-columns: 1fr; }
   .lede { margin-top: 14px; }
   .hero__actions { margin-top: 18px; }
-  .hero__meta { margin-top: 12px; }
-  .hero__stage { aspect-ratio: auto; height: 200px; }
-  .hero h1 { font-size: clamp(32px, 8.8vw, 46px); }
+  .signature[data-motion] { height: calc(var(--pin-height) + 190svh); }
+  .signature[data-motion] .hero { align-items:flex-start; padding-block:clamp(28px,6svh,64px) 118px; }
+  .hero h1 { font-size: clamp(39px,10.8vw,68px); }
   .terms { padding: 48px 0 56px; }
   .terms__grid { grid-template-columns: 1fr; gap: 22px; }
   html.mode-2d .ring { grid-template-columns: 1fr; }
@@ -557,14 +529,10 @@ dialog p { color: var(--mute); }
   .logo__name { font-size: 36px; }
   .pf-switch a { font-size: 12.5px; padding: 8px 8px; }
 }
-@media (max-width: 860px) and (max-height: 760px) {
-  .hero { padding-top: 8px; }
-  .hero__stage { height: 168px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero__copy { animation: none; }
+  .signature__pin canvas { display: none; }
   .live::before { animation: none; }
   .btn, .msgs a, .term .more, .card img, .mill__info .go, .mill__info .sw { transition: none; }
 }
