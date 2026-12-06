@@ -148,15 +148,14 @@
         iS=document.getElementById("iS"),iT=document.getElementById("iT"),iP=document.getElementById("iP"),iGo=document.getElementById("iGo"),
         info=document.getElementById("info"),cnt=document.getElementById("cnt"),
         STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,locked=false,released="",lastY=scrollY,
-        phone=matchMedia("(max-width: 860px)"),
-        down=false,moved=false,sx=0,st=0,shown=-1,entering=false,lx=0,lt=0,tv=0,infoAnimation;
+        down=false,moved=false,sx=0,st=0,shown=-1,entering=false,lx=0,lt=0,tv=0,infoAnimation,over=0;
     var navH=function(){return document.querySelector(".pf-switch").offsetHeight};
     function rel(i,p){var d=i-p;return((d+N/2)%N+N)%N-N/2}
     function layout(){
       R=Math.min(Math.max(innerWidth*.9,520),1000);gap=R*Math.sin(STEP);paint();
     }
     function paint(){
-      if(!is3d()||phone.matches){
+      if(!is3d()){
         ring.style.transform="";mill.style.backgroundPosition="";
         cards.forEach(function(c){c.style.transform="";c.style.opacity="";c.style.zIndex="";c.style.pointerEvents="";c.style.removeProperty("--dim");c.inert=false;var im=c.querySelector("img");if(im)im.style.transform=""});
         return;
@@ -201,7 +200,6 @@
     function go(t){target=t;if(!raf)raf=requestAnimationFrame(loop)}
 
     function lock(){
-      return;
       if(locked||entering||released||reduce||!is3d())return;
       var from=scrollY,to=works.getBoundingClientRect().top+scrollY-navH(),t0=performance.now(),dur=750;
       entering=true;
@@ -251,6 +249,14 @@
       e.preventDefault();
       if(entering)return;
       var u=e.deltaMode===1?16:1,dy=Math.max(-120,Math.min(120,(e.deltaY+e.deltaX)*u));
+      var front=((Math.round(target)%N)+N)%N;
+      if(dy>0&&front===N-1&&target>=N-1){
+        over+=dy;
+        if(over>160){over=0;leave("contacts");return}
+      }else if(dy<0&&target<=0.04){
+        over+=dy;
+        if(over<-140){over=0;leave("order");return}
+      }else over=0;
       go(target+dy*.0013);
     },{passive:false});
     window.addEventListener("keydown",function(e){

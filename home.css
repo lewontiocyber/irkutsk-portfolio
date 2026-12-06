@@ -550,13 +550,9 @@ dialog p { color: var(--mute); }
   .hero h1 { font-size: clamp(39px,10.8vw,68px); }
   .terms { padding: 48px 0 56px; }
   .terms__grid { grid-template-columns: 1fr; gap: 22px; }
-  html.mode-3d .works { height: auto; min-height: 0; padding: 28px 0 64px; }
-  html.mode-3d .mill { height: auto; overflow: visible; touch-action: pan-y; cursor: auto; perspective: none; background: none; }
-  html.mode-3d .mill__head { position: static; margin-bottom: 18px; }
-  html.mode-3d .ring { position: static; left: auto; top: auto; width: auto; height: auto; display: grid; gap: 16px; }
-  html.mode-3d .card { position: relative; left: auto; top: auto; width: 100%; height: 280px; margin: 0; transform: none !important; opacity: 1 !important; }
-  html.mode-3d .card__meta small, html.mode-3d .card__meta p, html.mode-3d .card__meta em { display: block; }
-  html.mode-3d .mill__info, html.mode-3d .exit { display: none; }
+  html.mode-3d .ring { --cw: clamp(150px, 50vw, 230px); top: 20%; }
+  html.mode-3d .exit span { display: none; }
+  html.mode-3d .exit { padding: 0 14px; }
   .logo__name { font-size: 36px; }
   .pf-switch a { font-size: 12.5px; padding: 8px 8px; }
 }

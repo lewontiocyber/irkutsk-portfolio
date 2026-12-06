@@ -8,165 +8,187 @@
 <meta name="theme-color" content="#07080a" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Syne:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
-:root { --ink:#f4f6f8; --steel:#9aa3ad; --line:rgba(244,246,248,.16); --red:#e10600; --bg:#07080a; }
+:root { --ink:#f4f6f8; --steel:#b7c0c8; --line:rgba(244,246,248,.14); --red:#e10600; --bg:#07080a; }
 * { margin:0; padding:0; box-sizing:border-box; }
 html { background:var(--bg); color:var(--ink); }
-body { font-family:Manrope, "Helvetica Neue", Arial, sans-serif; line-height:1.45; overflow-x:hidden; }
+body { font-family:Manrope, "Helvetica Neue", Arial, sans-serif; line-height:1.55; overflow-x:hidden; font-size:17px; }
 a { color:inherit; text-decoration:none; }
 img, video { display:block; max-width:100%; }
 :focus-visible { outline:2px solid var(--red); outline-offset:3px; }
 .skip { position:absolute; left:12px; top:12px; z-index:20; padding:8px 12px; background:#fff; color:#111; transform:translateY(-160%); }
 .skip:focus { transform:none; }
 .back {
-  position:fixed; top:14px; left:14px; z-index:8;
+  position:fixed; top:18px; left:18px; z-index:8;
   padding:8px 12px; border-radius:999px;
-  background:rgba(7,8,10,.55); color:#fff;
+  background:rgba(7,8,10,.45); color:#fff;
   border:1px solid rgba(255,255,255,.28);
-  font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
-  backdrop-filter:blur(8px);
+  font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
 }
-.night { position:relative; height:100svh; min-height:640px; overflow:hidden; background:#07080a; }
-.night video, .night__poster {
-  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:62% 50%;
+.progress { position:fixed; top:0; left:0; right:0; height:2px; z-index:9; pointer-events:none; }
+.progress i { display:block; height:100%; background:var(--red); transform:scaleX(0); transform-origin:0 50%; }
+.grain {
+  position:fixed; inset:0; z-index:7; pointer-events:none; opacity:.22; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.night { position:relative; height:100svh; min-height:680px; overflow:hidden; background:#07080a; }
+.night video, .night__still {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:60% 50%;
 }
 .night__shade {
   position:absolute; inset:0;
   background:
-    linear-gradient(90deg, rgba(7,8,10,.88) 0%, rgba(7,8,10,.55) 34%, rgba(7,8,10,.12) 62%, rgba(7,8,10,.35) 100%),
-    linear-gradient(180deg, rgba(7,8,10,.35) 0%, transparent 28%, rgba(7,8,10,.72) 100%);
+    radial-gradient(120% 80% at 70% 40%, transparent 30%, rgba(0,0,0,.45) 100%),
+    linear-gradient(90deg, rgba(7,8,10,.82) 0%, rgba(7,8,10,.35) 46%, rgba(7,8,10,.08) 70%),
+    linear-gradient(180deg, rgba(7,8,10,.2), transparent 24%, rgba(7,8,10,.55) 100%);
 }
 .night__copy {
-  position:absolute; left:28px; right:28px; bottom:118px; z-index:2;
-  width:min(760px, calc(100% - 56px));
+  position:absolute; z-index:2;
+  left:8vw; right:8vw; bottom:12vw;
+  width:min(980px, 78vw);
 }
-.eye { color:#ff4d3a; font-size:12px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; }
+.eye { color:#ffb4a8; font-size:13px; font-weight:600; letter-spacing:.22em; text-transform:uppercase; }
 .night h1 {
-  margin-top:8px;
-  font-family:Oswald, Impact, sans-serif;
-  font-weight:500; font-size:clamp(64px, 9vw, 128px);
-  line-height:.86; letter-spacing:-.02em; text-transform:uppercase;
+  margin-top:28px;
+  font-family:Syne, "Arial Narrow", sans-serif;
+  font-weight:700;
+  font-size:clamp(64px, 7.6vw, 118px);
+  line-height:.9;
+  letter-spacing:-.045em;
+  text-wrap:balance;
+  animation:rise 1.05s cubic-bezier(.22,1,.36,1) both;
 }
-.night .lead { margin-top:14px; max-width:36ch; color:var(--steel); font-size:16px; }
+@keyframes rise { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:none; } }
+.night .lead { margin-top:36px; max-width:28ch; color:var(--steel); font-size:18px; }
 .go {
-  display:inline-flex; align-items:center; min-height:48px; margin-top:22px; padding:0 18px;
-  background:var(--red); color:#fff; font-weight:700; letter-spacing:.02em;
+  display:inline-flex; align-items:center; min-height:52px; margin-top:40px; padding:0 22px;
+  background:var(--red); color:#fff; font-weight:600; letter-spacing:.01em;
 }
 .go:hover { background:#c40000; }
-.go:active { transform: scale(0.97); }
+.go:active { transform:scale(.97); }
 .specs {
   position:absolute; left:0; right:0; bottom:0; z-index:2;
   display:grid; grid-template-columns:repeat(3, 1fr);
   list-style:none; border-top:1px solid var(--line);
-  background:rgba(7,8,10,.72); backdrop-filter:blur(8px);
+  background:rgba(7,8,10,.62);
 }
-.specs li { padding:16px 22px; border-right:1px solid var(--line); }
+.specs li { padding:28px 8vw 32px; border-right:1px solid var(--line); }
 .specs li:last-child { border-right:0; }
-.specs b { display:block; font-family:Oswald, sans-serif; font-size:22px; font-weight:500; letter-spacing:.04em; text-transform:uppercase; }
-.specs span { color:var(--steel); font-size:13px; }
-.work { background:#07080a; }
-.work__pin { min-height:100svh; display:grid; grid-template-columns: .9fr 1.1fr; gap:48px; align-items:center; width:min(1180px, calc(100% - 56px)); margin:0 auto; }
+.specs b { display:block; font-family:Syne, sans-serif; font-size:26px; font-weight:600; letter-spacing:-.03em; }
+.specs span { display:block; margin-top:8px; color:var(--steel); font-size:15px; }
+.work { padding:180px 8vw; }
 .work h2 {
-  font-family:Oswald, sans-serif; font-weight:500; font-size:clamp(48px, 6vw, 88px);
-  line-height:.9; letter-spacing:-.02em; text-transform:uppercase;
+  font-family:Syne, sans-serif; font-weight:700;
+  font-size:clamp(48px, 5vw, 80px); letter-spacing:-.04em; line-height:.95;
+  max-width:10ch; text-wrap:balance;
 }
-.work ol { list-style:none; }
-.work li { padding:18px 0 18px 18px; border-top:1px solid var(--line); transform:translateY(12px); opacity:.62; transition:transform .35s cubic-bezier(.22,1,.36,1), opacity .35s cubic-bezier(.22,1,.36,1); }
-.work, .bay, .book { scroll-margin-top: 24px; }
-.work li.is-on { opacity:1; transform:translateY(0); }
-.work li b { color:var(--red); font-family:Oswald, sans-serif; font-size:14px; letter-spacing:.14em; }
-.work h3 { margin-top:4px; font-family:Oswald, sans-serif; font-size:32px; font-weight:500; letter-spacing:.02em; text-transform:uppercase; }
-.work p { margin-top:6px; color:var(--steel); max-width:46ch; }
-.bay { display:grid; grid-template-columns:1.15fr .85fr; min-height:88svh; background:#0c0e12; }
-.bay__frame { overflow:hidden; }
-.bay img { width:100%; height:100%; object-fit:cover; transform:scale(1.12); }
-.bay__copy { display:flex; flex-direction:column; justify-content:flex-end; padding:48px 40px; }
-.bay h2 { font-family:Oswald, sans-serif; font-size:clamp(42px, 5vw, 72px); line-height:.9; text-transform:uppercase; font-weight:500; }
-.bay p { margin-top:14px; color:var(--steel); max-width:38ch; }
-.bay p + p { margin-top:10px; }
-.book {
-  display:flex; justify-content:space-between; align-items:flex-end; gap:28px;
-  width:min(1180px, calc(100% - 56px)); margin:0 auto; padding:72px 0 88px;
+.services { display:grid; grid-template-columns:1fr 1fr; gap:28px 64px; margin-top:72px; max-width:980px; }
+.services article { padding-top:22px; border-top:1px solid var(--line); }
+.services h3 { font-family:Syne, sans-serif; font-size:28px; font-weight:600; letter-spacing:-.03em; }
+.services p { margin-top:12px; color:var(--steel); max-width:36ch; }
+.still {
+  position:relative; min-height:78svh; display:grid; align-items:end;
+  background:#07080a center/cover no-repeat;
+  padding:160px 8vw 80px;
 }
-.book h2 { font-family:Oswald, sans-serif; font-size:clamp(42px, 6vw, 80px); line-height:.9; text-transform:uppercase; font-weight:500; }
-.book address { margin-top:12px; font-style:normal; color:var(--steel); }
-.foot { padding:18px 28px 28px; color:var(--steel); font-size:13px; border-top:1px solid var(--line); }
+.still::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(7,8,10,.15), rgba(7,8,10,.72)); }
+.still h2 {
+  position:relative; z-index:1;
+  font-family:Syne, sans-serif; font-weight:700;
+  font-size:clamp(52px, 6.4vw, 104px); letter-spacing:-.045em; line-height:.92;
+  max-width:12ch; text-wrap:balance;
+}
+.quote { padding:180px 8vw; max-width:1100px; }
+.quote p {
+  font-family:Syne, sans-serif; font-weight:600;
+  font-size:clamp(32px, 3.4vw, 52px); letter-spacing:-.035em; line-height:1.32;
+}
+.quote ul { display:flex; flex-wrap:wrap; gap:18px 40px; margin-top:48px; list-style:none; color:var(--steel); }
+.book { display:grid; grid-template-columns:1fr 1.1fr; min-height:560px; border-top:1px solid var(--line); }
+.book__copy { padding:100px 8vw; display:flex; flex-direction:column; justify-content:flex-end; gap:28px; }
+.book h2 { font-family:Syne, sans-serif; font-size:clamp(40px, 4vw, 68px); letter-spacing:-.04em; line-height:.95; font-weight:700; }
+.book address { font-style:normal; color:var(--steel); font-size:18px; }
+.book iframe { width:100%; height:100%; min-height:420px; border:0; filter:grayscale(1) contrast(1.05); }
+.foot { padding:28px 8vw 40px; color:var(--steel); font-size:14px; border-top:1px solid var(--line); }
 @media (max-width: 800px) {
-  .night__copy { bottom:148px; left:18px; }
+  .night__copy { left:24px; right:24px; bottom:168px; width:auto; }
+  .night h1 { font-size:56px; }
   .specs { grid-template-columns:1fr; }
-  .specs li { border-right:0; border-bottom:1px solid var(--line); }
-  .work__pin, .bay, .book { grid-template-columns:1fr; display:grid; }
-  .work__pin { width:min(1180px, calc(100% - 36px)); min-height:0; padding:64px 0; gap:24px; }
-  .bay img { height:280px; }
-  .bay__copy, .book { padding:36px 18px; width:auto; }
+  .specs li { border-right:0; border-bottom:1px solid var(--line); padding:20px 24px; }
+  .work, .quote, .still { padding:96px 24px; }
+  .services { grid-template-columns:1fr; margin-top:40px; }
+  .book { grid-template-columns:1fr; }
+  .book__copy { padding:72px 24px; }
 }
-.night__still { display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:62% 50%; }
+.night__still { display:none; }
 @media (prefers-reduced-motion: reduce) {
   .night video { display:none; }
   .night__still { display:block; }
-  .work li { transform:none; opacity:1; }
+  .night h1 { animation:none; }
 }
 </style>
 </head>
 <body>
 <a class="skip" href="#book">К записи</a>
 <a class="back" href="../index.html">Все проекты</a>
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<div class="grain" aria-hidden="true"></div>
 <main>
   <section class="night" aria-labelledby="headline">
     <img class="night__still" src="night-poster.jpg" alt="" />
     <video id="drive" autoplay muted loop playsinline poster="night-poster.jpg" aria-hidden="true">
-      <source src="night.webm" type="video/webm" />
       <source src="night.mp4" type="video/mp4" />
+      <source src="night.webm" type="video/webm" />
     </video>
     <div class="night__shade" aria-hidden="true"></div>
     <div class="night__copy">
       <p class="eye">Автосервис · Иркутск</p>
-      <h1 id="headline">Смета<br>до ремонта.</h1>
+      <h1 id="headline">Смета до ремонта.</h1>
       <p class="lead">Сначала осмотр и цена. Потом ключи.</p>
       <a class="go" href="#book">Запись в WhatsApp</a>
     </div>
     <ul class="specs">
-      <li><b data-count="6">6</b><span>месяцев письменной гарантии</span></li>
+      <li><b>6 месяцев</b><span>письменная гарантия</span></li>
       <li><b>Лермонтова, 120</b><span>Иркутск, каждый день</span></li>
       <li><b>10:00–20:00</b><span>запись в WhatsApp</span></li>
     </ul>
   </section>
 
   <section class="work" id="work">
-    <div class="work__pin">
-      <h2>Что делаем в боксе</h2>
-      <ol>
-        <li class="is-on"><b>01</b><h3>Обслуживание</h3><p>Масло, фильтры, жидкости и проверка по регламенту.</p></li>
-        <li><b>02</b><h3>Тюнинг</h3><p>Подвеска и отклик двигателя под ваш стиль.</p></li>
-        <li><b>03</b><h3>Детейлинг</h3><p>Полировка, защита кузова, чистка салона.</p></li>
-        <li><b>04</b><h3>Ремонт</h3><p>Диагностика, ходовая и тормоза. Смета до работ.</p></li>
-      </ol>
+    <h2>Четыре направления</h2>
+    <div class="services">
+      <article><h3>Обслуживание</h3><p>Масло, фильтры, жидкости и проверка по регламенту.</p></article>
+      <article><h3>Тюнинг</h3><p>Подвеска и отклик двигателя под ваш стиль.</p></article>
+      <article><h3>Детейлинг</h3><p>Полировка, защита кузова, чистка салона.</p></article>
+      <article><h3>Ремонт</h3><p>Диагностика, ходовая и тормоза. Смета до работ.</p></article>
     </div>
   </section>
 
-  <section class="bay" id="bay">
-    <div class="bay__frame"><img src="../images/avtoservice1.jpg" alt="Бокс автосервиса" width="1200" height="800" /></div>
-    <div class="bay__copy">
-      <p class="eye">Мастерская</p>
-      <h2>Фото из бокса, пока машина у нас.</h2>
-      <p>Мастер показывает износ и вносит согласованные работы в заказ-наряд.</p>
-      <p>На выдаче объясняем, что заменили, и отдаём гарантийный талон.</p>
-    </div>
+  <section class="still" style="background-image:url('night-poster.jpg')" aria-label="Смета раньше ключей">
+    <h2>Смета раньше, чем ключи.</h2>
+  </section>
+
+  <section class="quote">
+    <p>Цена и список работ фиксируются в заказ-наряде до того, как машина остаётся в боксе.</p>
+    <ul>
+      <li>Осмотр</li>
+      <li>Согласование в WhatsApp</li>
+      <li>Гарантийный талон на выдаче</li>
+    </ul>
   </section>
 
   <section class="book" id="book">
-    <div>
+    <div class="book__copy">
       <p class="eye">Запись</p>
       <h2>ул. Лермонтова, 120</h2>
       <address>Иркутск<br>Ежедневно 10:00–20:00<br>6 месяцев письменной гарантии</address>
+      <a class="go" id="wa" href="https://wa.me/79000000000" target="_blank" rel="noopener">Написать в WhatsApp</a>
     </div>
-    <a class="go" id="wa" href="https://wa.me/79000000000" target="_blank" rel="noopener">Написать в WhatsApp</a>
+    <iframe title="АвтоПрактик на карте — ул. Лермонтова, 120" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=104.246%2C52.253%2C104.267%2C52.264&amp;layer=mapnik&amp;marker=52.2583%2C104.2564"></iframe>
   </section>
 </main>
 <footer class="foot">АвтоПрактик · Иркутск, ул. Лермонтова, 120</footer>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script>
 (function () {
   var link = document.getElementById("wa");
@@ -176,32 +198,11 @@ img, video { display:block; max-width:100%; }
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) video.removeAttribute("autoplay");
   else video.play().catch(function () {});
-
-  if (!window.gsap || reduce) return;
-  gsap.registerPlugin(ScrollTrigger);
-  var mm = gsap.matchMedia();
-  mm.add("(min-width: 801px)", function () {
-    var items = gsap.utils.toArray(".work li");
-    ScrollTrigger.create({
-      trigger: ".work",
-      start: "top top",
-      end: "+=" + (items.length * 40) + "%",
-      pin: true,
-      scrub: 0.4,
-      onUpdate: function (self) {
-        var index = Math.min(items.length - 1, Math.floor(self.progress * items.length));
-        items.forEach(function (item, i) { item.classList.toggle("is-on", i === index); });
-      }
-    });
-  });
-  mm.add("(prefers-reduced-motion: no-preference)", function () {
-    gsap.set(".bay img", { willChange: "transform" });
-    gsap.to(".bay img", {
-      scale: 1,
-      ease: "none",
-      scrollTrigger: { trigger: ".bay", start: "top bottom", end: "bottom top", scrub: true }
-    });
-  });
+  var bar = document.getElementById("prog");
+  addEventListener("scroll", function () {
+    var max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = "scaleX(" + (max > 0 ? scrollY / max : 0) + ")";
+  }, { passive: true });
 })();
 </script>
 </body>
