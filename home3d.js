@@ -292,8 +292,28 @@
     return root.classList.contains("mode-3d") && !reduced.matches;
   }
 
-  function millHeld() {
-    return document.documentElement.dataset.mill === "locked";
+  function millCoversView() {
+    const works = document.getElementById("works");
+    if (!works || !root.classList.contains("mode-3d")) return false;
+    const rect = works.getBoundingClientRect();
+    return rect.top <= nav.offsetHeight + 32 && rect.bottom >= innerHeight * 0.8;
+  }
+
+  function cappedScroll() {
+    let y = window.scrollY || 0;
+    const works = document.getElementById("works");
+    if (works && root.classList.contains("mode-3d")) {
+      const limit = works.getBoundingClientRect().top + y - nav.offsetHeight;
+      if (y > limit) y = limit;
+    }
+    return y;
+  }
+
+  function releaseRibbon() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    lastTime = 0;
+    canvas.style.opacity = "0";
   }
 
   function tick(now) {
@@ -302,12 +322,10 @@
       lastTime = 0;
       return;
     }
-    if (millHeld()) {
-      canvas.style.opacity = "0";
-      frame = requestAnimationFrame(tick);
+    if (millCoversView()) {
+      releaseRibbon();
       return;
     }
-    pageScroll = window.scrollY || 0;
     const dt = lastTime ? Math.min(.05, (now - lastTime) / 1000) : 1 / 60;
     lastTime = now;
     // Critically damped spring with a time-based solution for variable frame rates.
@@ -330,10 +348,17 @@
   }
 
   function updateScroll() {
-    if (millHeld()) return;
+    if (millCoversView()) {
+      releaseRibbon();
+      return;
+    }
     lastScroll = performance.now();
-    const travel = clamp((scrollY - start) / distance);
+    const y = cappedScroll();
+    pageScroll = y;
+    const travel = clamp((y - start) / distance);
     aim = 0.22 + 0.78 * travel;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    morph = clamp(y / maxScroll);
     schedule();
   }
 
@@ -396,15 +421,5 @@
   addEventListener("scroll", updateScroll, { passive:true });
   document.addEventListener("visibilitychange", schedule);
   reduced.addEventListener("change", resize);
-  if (window.gsap && window.ScrollTrigger) {
-    gsap.registerPlugin(ScrollTrigger);
-    ScrollTrigger.config({ autoRefreshEvents: "visibilitychange,DOMContentLoaded,load" });
-    ScrollTrigger.create({
-      start: 0,
-      end: "max",
-      scrub: 0.4,
-      onUpdate: (self) => { if (!millHeld()) morph = self.progress; }
-    });
-  }
   resize();
 })();

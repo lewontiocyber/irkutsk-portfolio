@@ -70,7 +70,7 @@
 </section>
 
 <section class="works" id="works" aria-label="Проекты">
-  <div class="mill" id="mill" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Проекты: колёсико, стрелки клавиатуры или перетаскивание вращают карусель">
+  <div class="mill" id="mill" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Проекты: прокрутка страницы или перетаскивание вращают карусель">
     <div class="wrap mill__head"><h2>Проекты</h2><span id="cnt">01 / 05</span></div>
     <div class="ring" id="ring">
       <a class="card" href="https://teremok38.ru" target="_blank" rel="noopener" draggable="false">
@@ -141,20 +141,38 @@
   if(location.hash==="#order")openOrder();
   addEventListener("hashchange",function(){if(location.hash==="#order")openOrder()});
 
-  /* mill: a wheel of cards; in 3D the page is locked here, exit only via the arrow */
+  /* mill: tall sticky track. Scroll progress turns the wheel; nothing captures the wheel. */
   (function(){
     var works=document.getElementById("works"),mill=document.getElementById("mill"),ring=document.getElementById("ring"),
-        cards=[].slice.call(ring.children),N=cards.length,root=document.documentElement,
+        cards=[].slice.call(ring.children),N=cards.length,
         iS=document.getElementById("iS"),iT=document.getElementById("iT"),iP=document.getElementById("iP"),iGo=document.getElementById("iGo"),
         info=document.getElementById("info"),cnt=document.getElementById("cnt"),
-        STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,snapRaf=0,
-        down=false,moved=false,sx=0,st=0,shown=-1,lx=0,lt=0,tv=0,infoAnimation,
-        mode="idle",coolUntil=0,seenOut=true,pinY=0,
-        lastWheel=0,gestureAccum=0,gestureStepped=false,restCard=0,entryTail=false;
-    var navH=function(){return document.querySelector(".pf-switch").offsetHeight};
+        STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,
+        drag=null,moved=false,shown=-1,infoAnimation,
+        snapTimer=0,snapLock=false,lockTimer=0,snapGen=0;
+    function navH(){return document.querySelector(".pf-switch").offsetHeight}
     function rel(i,p){var d=i-p;return((d+N/2)%N+N)%N-N/2}
+    function span(){
+      var start=works.getBoundingClientRect().top+scrollY-navH();
+      var travel=Math.max(1,works.offsetHeight-mill.offsetHeight);
+      return {start:start,travel:travel,end:start+travel};
+    }
+    function clamp01(v){return v<0?0:v>1?1:v}
+    function progressAt(y){var r=span();return clamp01((y-r.start)/r.travel)}
+    function scrollFor(index){
+      var r=span();
+      var t=N<=1?0:index/(N-1);
+      return r.start+t*r.travel;
+    }
+    function insideTrack(){
+      var r=span();
+      return scrollY>r.start+1&&scrollY<r.end-1;
+    }
     function layout(){
-      R=Math.min(Math.max(innerWidth*.9,520),1000);gap=R*Math.sin(STEP);paint();
+      R=Math.min(Math.max(innerWidth*.9,520),1000);
+      gap=R*Math.sin(STEP);
+      works.style.setProperty("--mill-cards",String(N));
+      if(is3d()) sync(); else paint();
     }
     function paint(){
       if(!is3d()){
@@ -175,7 +193,7 @@
         c.inert=a>=1.95;
         if(im)im.style.transform="translateX("+(-d*18).toFixed(1)+"px) scale(1.2)";
       });
-      var k=((Math.round(pos)%N)+N)%N;
+      var k=Math.max(0,Math.min(N-1,Math.round(pos)));
       if(k!==shown){shown=k;setInfo(k)}
     }
     function setInfo(k){
@@ -195,135 +213,100 @@
       }
     }
     function loop(){
-      raf=0;pos+=(target-pos)*(reduce?1:.075);
+      raf=0;pos+=(target-pos)*(reduce?1:.1);
       if(Math.abs(target-pos)<.0005)pos=target;
       paint();if(pos!==target)raf=requestAnimationFrame(loop);
     }
-    function go(t){target=t;if(!raf)raf=requestAnimationFrame(loop)}
-
-    function haltMotion(){
-      cancelAnimationFrame(snapRaf);snapRaf=0;
-      cancelAnimationFrame(raf);raf=0;
-      gestureAccum=0;gestureStepped=false;down=false;moved=false;mill.classList.remove("drag");
+    function sync(){
+      if(!is3d())return;
+      target=progressAt(scrollY)*(N-1);
+      if(!raf)raf=requestAnimationFrame(loop);
     }
-    function setLocked(on){
-      root.style.overflow=on?"hidden":"";
-      root.style.scrollBehavior=on?"auto":"";
+    function holdSnap(ms){
+      snapLock=true;clearTimeout(snapTimer);clearTimeout(lockTimer);
+      var gen=++snapGen;
+      lockTimer=setTimeout(function(){if(gen===snapGen)snapLock=false},ms);
     }
-    function settleIdle(){haltMotion();mode="idle";setLocked(false);delete root.dataset.mill}
-    function hold(){if(mode==="locked"&&Math.abs(scrollY-pinY)>1)scrollTo({top:pinY,behavior:"instant"})}
-    function leave(to){
-      if(mode==="idle")return;
-      settleIdle();
-      seenOut=false;
-      coolUntil=performance.now()+900;
-      var top=works.getBoundingClientRect().top+scrollY;
-      var dest=to==="order"?Math.max(0,top-innerHeight-48):top+works.offsetHeight-navH()+48;
-      scrollTo({top:dest,behavior:"instant"});
+    function releaseSnap(){snapGen++;clearTimeout(lockTimer);snapLock=false}
+    function smoothTo(top){
+      holdSnap(1600);
+      scrollTo({top:Math.max(0,top),behavior:reduce?"instant":"smooth"});
     }
-    function lock(){
-      if(mode!=="idle"||!seenOut||reduce||!is3d()||performance.now()<coolUntil)return;
-      root.dataset.mill="locked";
-      mode="arming";target=0;pos=0;shown=-1;
-      var from=scrollY,to=works.getBoundingClientRect().top+scrollY-navH(),t0=performance.now();
-      (function step(now){
-        if(mode!=="arming")return;
-        var k=Math.min(1,(now-t0)/750),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-        scrollTo({top:from+(to-from)*e,behavior:"instant"});
-        if(k<1)snapRaf=requestAnimationFrame(step);
-        else{
-          mode="locked";pinY=to;setLocked(true);
-          entryTail=true;lastWheel=performance.now();gestureAccum=0;gestureStepped=false;restCard=0;
-          mill.focus({preventScroll:true});paint()
-        }
-      })(t0);
+    function scheduleSnap(){
+      if(snapLock||drag||dlg.open||!is3d())return;
+      clearTimeout(snapTimer);
+      snapTimer=setTimeout(snapNearest,180);
     }
-    document.getElementById("exUp").onclick=function(){leave("order")};
-    document.getElementById("exDown").onclick=function(){leave("contacts")};
+    function snapNearest(){
+      if(snapLock||drag||dlg.open||!is3d()||!insideTrack())return;
+      var index=Math.max(0,Math.min(N-1,Math.round(progressAt(scrollY)*(N-1))));
+      var dest=scrollFor(index);
+      if(Math.abs(scrollY-dest)<3)return;
+      holdSnap(1200);
+      scrollTo({top:dest,behavior:reduce?"instant":"smooth"});
+    }
+    document.getElementById("exUp").onclick=function(){
+      var terms=document.getElementById("order");
+      smoothTo(terms.getBoundingClientRect().top+scrollY-navH());
+    };
+    document.getElementById("exDown").onclick=function(){
+      var foot=document.getElementById("contacts");
+      smoothTo(foot.getBoundingClientRect().top+scrollY-navH());
+    };
     document.getElementById("backToWorks").addEventListener("click",function(e){
-      if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!is3d())return;
       e.preventDefault();
-      settleIdle();seenOut=true;coolUntil=0;
       if(location.hash!=="#works")history.pushState(null,"","#works");
-      scrollTo({top:works.getBoundingClientRect().top+scrollY-navH(),behavior:"instant"});
-      lock();
+      smoothTo(scrollFor(0));
     });
-    var io=new IntersectionObserver(function(es){
-      var r=es[0].intersectionRatio;
-      if(r<.25)seenOut=true;
-      if(r>=.6)lock();
-    },{threshold:[0,.25,.4,.5,.6,.75,1]});
-    io.observe(works);
-    addEventListener("scroll",hold,{passive:true});
-
-    window.addEventListener("wheel",function(e){
-      if(dlg.open||mode==="idle")return;
-      e.preventDefault();
-      hold();
-      if(mode!=="locked")return;
-      var now=performance.now(),gap=now-lastWheel;
-      if(entryTail){
-        if(gap>150)entryTail=false;
-        else{lastWheel=now;return}
-      }
-      if(gap>150){
-        restCard=((Math.round(target)%N)+N)%N;
-        gestureAccum=0;gestureStepped=false;
-      }
-      lastWheel=now;
-      if(gestureStepped)return;
-      var u=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;
-      var dy=Math.max(-120,Math.min(120,(e.deltaY+e.deltaX)*u));
-      gestureAccum+=dy;
-      if(Math.abs(gestureAccum)<80)return;
-      var dir=gestureAccum>0?1:-1;
-      gestureStepped=true;
-      if(Math.abs(dy)<=120&&dir>0&&restCard===N-1){leave("contacts");return}
-      if(Math.abs(dy)<=120&&dir<0&&restCard===0){leave("order");return}
-      go(Math.round(target)+dir);
-    },{passive:false});
-    window.addEventListener("keydown",function(e){
-      if(dlg.open||!is3d())return;
-      if(e.key==="Escape"&&mode==="locked"){leave("order");return}
-      if(mode!=="locked"&&!mill.contains(document.activeElement))return;
-      if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();go(Math.round(target)-1)}
-      if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();go(Math.round(target)+1)}
+    addEventListener("scroll",function(){
+      sync();
+      if(!snapLock&&!drag)scheduleSnap();
+    },{passive:true});
+    addEventListener("scrollend",releaseSnap);
+    addEventListener("wheel",function(){if(snapLock)releaseSnap()},{passive:true});
+    addEventListener("touchstart",function(){if(snapLock)releaseSnap()},{passive:true});
+    addEventListener("keydown",function(e){
+      if(!snapLock)return;
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"||e.key==="PageDown"||e.key==="PageUp"||e.key===" "||e.key==="Home"||e.key==="End")releaseSnap();
     });
 
     mill.addEventListener("pointerdown",function(e){
       if(!is3d()||e.button>0||e.target.closest(".exit,.go"))return;
-      down=true;moved=false;sx=lx=e.clientX;st=target;lt=performance.now();tv=0;
+      drag={x:e.clientX,y:e.clientY,scroll:scrollY,active:false,id:e.pointerId};
+      moved=false;
     });
     window.addEventListener("pointermove",function(e){
-      if(!down)return;var dx=e.clientX-sx,now=performance.now();
-      if(Math.abs(dx)>7){moved=true;mill.classList.add("drag")}
-      if(moved){
-        go(st-dx/gap);
-        var dt=Math.max(8,now-lt);tv=tv*.7+(-(e.clientX-lx)/gap/dt)*.3;lx=e.clientX;lt=now;
+      if(!drag||e.pointerId!==drag.id)return;
+      var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      if(!drag.active){
+        if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+        if(Math.abs(dy)>Math.abs(dx)){drag=null;return}
+        drag.active=true;moved=true;mill.classList.add("drag");
+        try{mill.setPointerCapture(e.pointerId)}catch(err){}
       }
+      var r=span();
+      var startIndex=(drag.scroll-r.start)/r.travel*(N-1);
+      var next=Math.max(0,Math.min(N-1,startIndex-dx/gap));
+      holdSnap(400);
+      scrollTo({top:r.start+(next/(N-1))*r.travel,behavior:"instant"});
     },{passive:true});
-    function up(){
-      if(!down)return;down=false;mill.classList.remove("drag");
-      if(moved){go(target+Math.max(-1.2,Math.min(1.2,tv*220)));setTimeout(function(){moved=false},60)}
+    function up(e){
+      if(!drag||(e&&e.pointerId!==drag.id))return;
+      var was=drag.active;drag=null;mill.classList.remove("drag");
+      if(was){releaseSnap();scheduleSnap();setTimeout(function(){moved=false},80)}
     }
     window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
-
     cards.forEach(function(c){
       c.addEventListener("click",function(e){if(moved)e.preventDefault()});
     });
 
     addEventListener("resize",layout,{passive:true});
-    document.addEventListener("sitemode",function(){
-      if(!is3d())settleIdle();
-      else{seenOut=true;coolUntil=0;io.unobserve(works);io.observe(works)}
-      shown=-1;layout();
-    });
+    document.addEventListener("sitemode",function(){shown=-1;layout()});
     layout();
   })();
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="home3d.js"></script>
 </body>
 </html>

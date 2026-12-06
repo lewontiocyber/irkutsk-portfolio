@@ -389,17 +389,22 @@ html.mode-2d .ring { display: grid; grid-template-columns: repeat(2, 1fr); gap: 
 html.mode-2d .card { height: min(70vh, 560px); }
 html.mode-2d .card:hover img { transform: scale(1.04); }
 
-html.mode-3d .works { height: calc(100svh - var(--nav)); min-height: 580px; }
+html.mode-3d .works { height: calc(100vh * var(--mill-cards, 5)); }
 html.mode-3d .mill {
   perspective: 1500px;
   perspective-origin: 50% 30%;
-  position: relative;
-  height: 100%;
+  position: sticky;
+  top: var(--nav);
+  height: calc(100svh - var(--nav));
   overflow: hidden;
-  touch-action: none;
+  touch-action: pan-y;
   cursor: grab;
   user-select: none;
-  background: radial-gradient(70% 55% at 50% 38%, rgba(211, 18, 42, 0.18), transparent 70%);
+  background:
+    radial-gradient(70% 55% at 50% 38%, rgba(211, 18, 42, 0.18), transparent 70%),
+    radial-gradient(880px 620px at 86% 18%, rgba(211, 18, 42, 0.28), transparent 62%),
+    radial-gradient(640px 480px at -8% 108%, rgba(110, 8, 22, 0.55), transparent 60%),
+    var(--bg);
 }
 html.mode-3d .mill.drag { cursor: grabbing; }
 html.mode-3d .mill__head {
