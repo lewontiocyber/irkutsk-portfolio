@@ -41,6 +41,7 @@
   </div>
 </nav>
 
+<div class="ribbon-strip" aria-hidden="true"><div class="ribbon-strip__layer"></div></div>
 <section class="signature" id="signature" aria-label="Главный экран">
   <div class="signature__pin">
     <canvas id="figureCanvas" aria-hidden="true"></canvas>
@@ -164,9 +165,9 @@
     function cardIndex(t){return((Math.round(t)%N)+N)%N}
     function destFor(dir){
       var nh=navH(),y=scrollY;
-      if(dir==="order"){
-        var terms=document.getElementById("order");
-        return Math.max(0,terms.getBoundingClientRect().top+y-nh-14);
+      if(dir==="order"||dir==="hero"){
+        var hero=document.getElementById("signature");
+        return Math.max(0,hero.getBoundingClientRect().top+y-nh);
       }
       var contacts=document.getElementById("contacts");
       return contacts.getBoundingClientRect().top+y-nh;
@@ -354,8 +355,8 @@
       if(dlg.open||!is3d())return;
       if(e.key==="Escape"&&mode==="locked"){leave("order");return}
       if(mode!=="locked"&&!mill.contains(document.activeElement))return;
-      if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();go(Math.round(target)-1)}
-      if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();go(Math.round(target)+1)}
+      if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();stepCard(-1)}
+      if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();stepCard(1)}
     });
 
     mill.addEventListener("pointerdown",function(e){
@@ -366,10 +367,13 @@
       if(!down)return;var dx=dragFrom-e.clientX;
       if(Math.abs(dx)>9){moved=true;mill.classList.add("drag")}
       if(moved){
-        var step=0;
-        if(dx>gap*0.32)step=1;
-        else if(dx<-gap*0.32)step=-1;
-        go(dragCard+step);
+        if(dx>gap*0.32){
+          if(dragCard===N-1){leave("contacts");down=false;return}
+          go(dragCard+1);
+        }else if(dx<-gap*0.32){
+          if(dragCard===0){leave("order");down=false;return}
+          go(dragCard-1);
+        }
       }
     },{passive:true});
     function up(){
