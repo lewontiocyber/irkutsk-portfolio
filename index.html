@@ -155,7 +155,8 @@
         STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,snapRaf=0,
         down=false,moved=false,sx=0,st=0,shown=-1,lx=0,lt=0,tv=0,infoAnimation,
         mode="idle",coolUntil=0,seenOut=true,pinY=0,
-        lastWheel=0,gestureAccum=0,gestureStepped=false,restCard=0,entryTail=false;
+        lastWheel=0,gestureAccum=0,gestureStepped=false,restCard=0,
+        lockSettledAt=0,wheelDrainUntil=0,wheelExitsEnabled=false,WHEEL_DRAIN_MS=950,WHEEL_EXIT_ARM_MS=1400,GESTURE_GAP_MS=280;
     var navH=function(){return document.querySelector(".pf-switch").offsetHeight};
     function rel(i,p){var d=i-p;return((d+N/2)%N+N)%N-N/2}
     function layout(){
@@ -204,7 +205,16 @@
       if(Math.abs(target-pos)<.0005)pos=target;
       paint();if(pos!==target)raf=requestAnimationFrame(loop);
     }
-    function go(t){target=t;if(!raf)raf=requestAnimationFrame(loop)}
+    function markWheelEngaged(){
+      if(mode==="locked")wheelExitsEnabled=true;
+    }
+    function go(t){
+      if(mode==="locked"&&Math.round(t)!==Math.round(target))markWheelEngaged();
+      target=t;if(!raf)raf=requestAnimationFrame(loop);
+    }
+    function wheelExitAllowed(){
+      return wheelExitsEnabled||performance.now()-lockSettledAt>WHEEL_EXIT_ARM_MS;
+    }
 
     function haltMotion(){
       cancelAnimationFrame(snapRaf);snapRaf=0;
@@ -238,7 +248,10 @@
         if(k<1)snapRaf=requestAnimationFrame(step);
         else{
           mode="locked";pinY=to;setLocked(true);
-          entryTail=true;lastWheel=performance.now();gestureAccum=0;gestureStepped=false;restCard=0;
+          var settled=performance.now();
+          lockSettledAt=settled;wheelDrainUntil=settled+WHEEL_DRAIN_MS;
+          wheelExitsEnabled=false;
+          lastWheel=settled;gestureAccum=0;gestureStepped=false;restCard=0;
           mill.focus({preventScroll:true});paint()
         }
       })(t0);
@@ -267,11 +280,8 @@
       hold();
       if(mode!=="locked")return;
       var now=performance.now(),gap=now-lastWheel;
-      if(entryTail){
-        if(gap>150)entryTail=false;
-        else{lastWheel=now;return}
-      }
-      if(gap>150){
+      if(now<wheelDrainUntil){lastWheel=now;return}
+      if(gap>GESTURE_GAP_MS){
         restCard=((Math.round(target)%N)+N)%N;
         gestureAccum=0;gestureStepped=false;
       }
@@ -283,8 +293,14 @@
       if(Math.abs(gestureAccum)<80)return;
       var dir=gestureAccum>0?1:-1;
       gestureStepped=true;
-      if(Math.abs(dy)<=120&&dir>0&&restCard===N-1){leave("contacts");return}
-      if(Math.abs(dy)<=120&&dir<0&&restCard===0){leave("order");return}
+      if(Math.abs(dy)<=120&&dir>0&&restCard===N-1){
+        if(wheelExitAllowed())leave("contacts");
+        return;
+      }
+      if(Math.abs(dy)<=120&&dir<0&&restCard===0){
+        if(wheelExitAllowed())leave("order");
+        return;
+      }
       go(Math.round(target)+dir);
     },{passive:false});
     window.addEventListener("keydown",function(e){
@@ -309,7 +325,7 @@
     },{passive:true});
     function up(){
       if(!down)return;down=false;mill.classList.remove("drag");
-      if(moved){go(target+Math.max(-1.2,Math.min(1.2,tv*220)));setTimeout(function(){moved=false},60)}
+      if(moved){markWheelEngaged();go(target+Math.max(-1.2,Math.min(1.2,tv*220)));setTimeout(function(){moved=false},60)}
     }
     window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
 
