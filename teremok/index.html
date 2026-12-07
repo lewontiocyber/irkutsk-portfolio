@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Зоогостиница «Теремок» в Иркутске — передержка кошек, мелких собак, птиц и грызунов</title>
 <meta name="description" content="Бережная передержка домашних животных в Иркутске: просторные боксы с окном, ежедневные фотоотчёты, медуход, скидка 10% с 11-го дня. Рассчитайте стоимость онлайн." />
-<link rel="icon" href="logo-crop.jpg" />
 <meta name="keywords" content="зоогостиница Иркутск, передержка кошек Иркутск, передержка собак Иркутск, гостиница для животных Иркутск, Теремок Иркутск" />
 <!-- OpenGraph: превью при отправке ссылки в WhatsApp, Telegram, ВК -->
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Зоогостиница «Теремок» в Иркутске — передержка кошек, мелких собак, птиц и грызунов" />
 <meta property="og:description" content="Бережная передержка домашних животных в Иркутске: просторные боксы с окном, ежедневные фотоотчёты, медуход, скидка 10% с 11-го дня. Рассчитайте стоимость онлайн." />
-<meta property="og:image" content="https://teremok38.ru/og-preview.jpg" />
+<meta property="og:image" content="https://lewontiocyber.github.io/irkutsk-portfolio/teremok/animalsinboxes.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Питомцы зоогостиницы «Теремок» — передержка животных в Иркутске" />
-<meta property="og:url" content="https://teremok38.ru/" />
+<meta property="og:url" content="https://lewontiocyber.github.io/irkutsk-portfolio/teremok/" />
+<link rel="canonical" href="https://lewontiocyber.github.io/irkutsk-portfolio/teremok/" />
 <meta property="og:locale" content="ru_RU" />
 <meta property="og:site_name" content="Зоогостиница «Теремок»" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -82,7 +82,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
 @media (min-width: 560px) { .topbar__phone span { display: inline; margin-right: 8px; } }
 
 /* ---------- Hero ---------- */
-.hero { padding: 40px 0 26px; text-align: center; position: relative; overflow: hidden; }
+.hero { padding: clamp(42px,8vw,112px) 0 clamp(36px,6vw,78px); text-align: center; position: relative; overflow: hidden; }
 .hero::before {
   content: "";
   position: absolute;
@@ -112,8 +112,8 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
 }
 .badge .star { color: var(--terra); font-size: 15px; }
 .badge .sep { color: var(--line); }
-.hero h1 { font-size: clamp(26px, 6.4vw, 46px); font-weight: 800; letter-spacing: -.01em; margin-bottom: 16px; }
-.hero h1 em { font-style: normal; color: var(--terra); }
+.hero h1 { font-size: clamp(28px, 5vw, 54px); font-weight: 800; line-height:1.04; letter-spacing: -.045em; margin-bottom: 18px; text-wrap:balance; }
+.hero h1 em { font-style: normal; color:#974719; }
 .hero__lead { color: var(--muted); font-size: 16px; max-width: 46ch; margin: 0 auto 26px; }
 .hero__img {
   margin: 26px auto 0;
@@ -124,6 +124,17 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
   box-shadow: 0 24px 50px -28px rgba(31,78,61,.45);
 }
 .hero__img img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 3; }
+@media (min-width:880px) {
+  .hero { text-align:left; }
+  .hero > .wrap { display:grid;grid-template-columns:1fr .95fr;align-items:center;gap:clamp(28px,5vw,66px); }
+  .hero__img { width:100%;margin:0; }
+  .hero__lead { margin-inline:0; }
+  .hero .badge { justify-content:flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior:auto; }
+  .carousel__track, .gallery img, .footer__socials a { transition:none; }
+}
 
 .btn {
   display: inline-flex;
@@ -281,12 +292,9 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
   border-radius: 13px;
   background: var(--terra-soft);
   display: flex; align-items: center; justify-content: center;
-  gap: 1px;
-  color: var(--emerald);
+  font-size: 22px;
   flex-shrink: 0;
 }
-.price-group__head .icon svg { width: 26px; height: 26px; display: block; }
-.price-group__head .icon svg.mini { width: 18px; height: 18px; }
 .price-group__head h3 { font-size: 17px; font-weight: 800; color: var(--emerald); line-height: 1.25; }
 .price-group__head small { display: block; font-size: 12.5px; color: var(--terra); font-weight: 700; }
 .price-group ul { display: grid; gap: 2px; }
@@ -519,6 +527,8 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
 </head>
 <body>
 
+<a href="../index.html" style="position:fixed;top:12px;right:12px;z-index:80;padding:7px 12px;border-radius:999px;background:#1F4E3D;color:#fff;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;">Все проекты</a>
+
 <!-- Шапка -->
 <header class="topbar">
   <div class="wrap topbar__inner">
@@ -534,6 +544,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
   <!-- 1 · Главный экран -->
   <section class="hero">
     <div class="wrap">
+      <div>
       <div class="badge">
         <span class="star">★</span> 5.0 в 2ГИС
         <span class="sep">·</span> 57 отзывов
@@ -545,6 +556,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
         Рассчитать и забронировать
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
       </a>
+      </div>
       <div class="hero__img">
         <img src="animalsinboxes.jpg" alt="Питомцы зоогостиницы «Теремок» — кот и собака в боксах" />
       </div>
@@ -557,7 +569,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
       <div class="section__head">
         <span class="over">Два формата — одна цена</span>
         <h2>Выберите по характеру питомца</h2>
-        <p>Оба формата стоят одинаково. Смотрите, где питомцу будет спокойнее.</p>
+        <p>Оба формата стоят одинаково — решайте, где вашему хвостику будет спокойнее.</p>
       </div>
       <div class="formats">
         <article class="format">
@@ -566,7 +578,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
           </div>
           <div class="format__body">
             <h3>Просторный бокс с окном</h3>
-            <p>Огромный, светлый номер: наполовину окно, наполовину решётка. Питомец видит всё вокруг и общается с соседями и администратором.</p>
+            <p>Огромный, светлый номер: наполовину окно, наполовину решётка — питомец видит всё вокруг и общается с соседями и администратором.</p>
             <span class="who">Для общительных и активных</span>
           </div>
         </article>
@@ -576,12 +588,12 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
           </div>
           <div class="format__body">
             <h3>Уютный закрытый номер</h3>
-            <p>Спокойное, укрытое пространство без лишних раздражителей. Питомец отдыхает в тишине и постепенно привыкает к новому месту.</p>
+            <p>Спокойное, укрытое пространство без лишних раздражителей — питомец отдыхает в тишине и постепенно привыкает к новому месту.</p>
             <span class="who">Для пугливых и осторожных</span>
           </div>
         </article>
       </div>
-      <p class="price-note">Цена от формата не зависит. Выбирайте, где питомцу спокойнее.</p>
+      <p class="price-note">Формат на цену не влияет — выбирайте сердцем</p>
     </div>
   </section>
 
@@ -618,7 +630,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
           </div>
           <div>
             <h3>Фото- и видеоотчёты каждый день</h3>
-            <p>Администратор Анна ежедневно присылает, как ваш питомец ест, спит и играет. Так вы спокойны, где бы ни были.</p>
+            <p>Администратор Анна ежедневно присылает, как ваш питомец ест, спит и играет — вы спокойны, где бы ни были.</p>
           </div>
         </article>
         <article class="why__item">
@@ -631,7 +643,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
           </div>
           <div>
             <h3>Прогулки под присмотром</h3>
-            <p>Выпускаем питомцев погулять и размяться. Никто не сидит весь день в четырёх стенах.</p>
+            <p>Выпускаем питомцев погулять и размяться — никто не сидит весь день в четырёх стенах.</p>
           </div>
         </article>
         <article class="why__item">
@@ -644,7 +656,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
           </div>
           <div>
             <h3>Корм и уход строго по графику</h3>
-            <p>Привычный корм, чистый лоток, лекарства и уход. Всё по вашим инструкциям и в своё время.</p>
+            <p>Привычный корм, чистый лоток, лекарства и уход — всё по вашим инструкциям и в своё время.</p>
           </div>
         </article>
         <article class="why__item">
@@ -656,7 +668,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
           </div>
           <div>
             <h3>Тихий уголок в Ершовском</h3>
-            <p>Уютное место вдали от городской суеты. Питомцы отдыхают, а не нервничают от шума.</p>
+            <p>Уютное место вдали от городской суеты — питомцы отдыхают, а не нервничают от шума.</p>
           </div>
         </article>
       </div>
@@ -669,12 +681,12 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
       <div class="section__head">
         <span class="over">Прайс-лист</span>
         <h2>Тарифы на передержку</h2>
-        <p>Цена за сутки. Несколько питомцев одного владельца живут вместе, так им спокойнее.</p>
+        <p>Цена за сутки. Несколько питомцев одного владельца живут вместе — так им спокойнее.</p>
       </div>
       <div class="price-groups">
         <div class="price-group">
           <div class="price-group__head">
-            <div class="icon" aria-hidden="true"><svg viewBox="0 0 64 64"><polygon points="8,30 18,6 30,26" fill="currentColor"/><polygon points="56,30 46,6 34,26" fill="currentColor"/><circle cx="32" cy="38" r="20" fill="currentColor"/><polygon points="14,26 19,13 26,24" fill="#F4E3D6"/><polygon points="50,26 45,13 38,24" fill="#F4E3D6"/><circle cx="24" cy="38" r="2.6" fill="#F4E3D6"/><circle cx="40" cy="38" r="2.6" fill="#F4E3D6"/><path d="M29 44h6l-3 3z" fill="#F4E3D6"/></svg></div>
+            <div class="icon">🐱</div>
             <h3>Кошки</h3>
           </div>
           <ul>
@@ -685,7 +697,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
         </div>
         <div class="price-group">
           <div class="price-group__head">
-            <div class="icon" aria-hidden="true"><svg viewBox="0 0 64 64"><ellipse cx="14" cy="38" rx="8" ry="14" fill="currentColor"/><ellipse cx="50" cy="38" rx="8" ry="14" fill="currentColor"/><circle cx="32" cy="34" r="18" fill="currentColor"/><ellipse cx="14" cy="40" rx="3.6" ry="8" fill="#F4E3D6"/><ellipse cx="50" cy="40" rx="3.6" ry="8" fill="#F4E3D6"/><circle cx="25" cy="32" r="2.5" fill="#F4E3D6"/><circle cx="39" cy="32" r="2.5" fill="#F4E3D6"/><ellipse cx="32" cy="40" rx="3.2" ry="2.3" fill="#F4E3D6"/></svg></div>
+            <div class="icon">🐶</div>
             <h3>Собаки мелких пород<small>весом до 8 кг</small></h3>
           </div>
           <ul>
@@ -696,7 +708,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
         </div>
         <div class="price-group">
           <div class="price-group__head">
-            <div class="icon" aria-hidden="true"><svg class="mini" viewBox="0 0 64 64"><polygon points="8,30 18,6 30,26" fill="currentColor"/><polygon points="56,30 46,6 34,26" fill="currentColor"/><circle cx="32" cy="38" r="20" fill="currentColor"/></svg><svg class="mini" viewBox="0 0 64 64"><ellipse cx="14" cy="38" rx="8" ry="14" fill="currentColor"/><ellipse cx="50" cy="38" rx="8" ry="14" fill="currentColor"/><circle cx="32" cy="34" r="18" fill="currentColor"/></svg></div>
+            <div class="icon">🐱🐶</div>
             <h3>Комбо «Кошка + собака»</h3>
           </div>
           <ul>
@@ -707,7 +719,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
         </div>
         <div class="price-group">
           <div class="price-group__head">
-            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16.4" rx="3.2" ry="2.5" fill="currentColor"/><ellipse cx="7.2" cy="11.3" rx="1.5" ry="2" fill="currentColor"/><ellipse cx="10.7" cy="8.5" rx="1.45" ry="2" fill="currentColor"/><ellipse cx="14.6" cy="8.7" rx="1.45" ry="2" fill="currentColor"/><ellipse cx="17.6" cy="12.1" rx="1.4" ry="1.85" fill="currentColor"/></svg></div>
+            <div class="icon">🐾</div>
             <h3>Другие питомцы</h3>
           </div>
           <ul>
@@ -802,7 +814,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
           <div class="individual" id="individualNote">Свыше 30 дней — расчёт индивидуальный, уточним по телефону</div>
         </div>
 
-        <a class="btn btn--wa" id="waBtn" href="https://wa.me/79148858605?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%B1%D1%80%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B4%D0%B5%D1%80%D0%B6%D0%BA%D1%83%20%D0%B2%20%D0%B7%D0%BE%D0%BE%D0%B3%D0%BE%D1%81%D1%82%D0%B8%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%A2%D0%B5%D1%80%D0%B5%D0%BC%D0%BE%D0%BA%C2%BB." target="_blank" rel="noopener">
+        <a class="btn btn--wa" id="waBtn" href="#" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.6-5.9c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 .9-1 2.3s1 2.7 1.2 2.8c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>
           Отправить заявку в WhatsApp
         </a>
@@ -912,7 +924,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
 </footer>
 
 <!-- Лайтбокс для галереи -->
-<div class="lightbox" id="lightbox" role="dialog" aria-label="Просмотр фото">
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фото">
   <button class="lightbox__close" id="lightboxClose" aria-label="Закрыть">✕</button>
   <img id="lightboxImg" src="" alt="Фото зоогостиницы" />
 </div>
@@ -987,6 +999,7 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
   const track = $('carouselTrack');
   const dotsBox = $('carouselDots');
   const slides = track.children.length;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0, timer = null;
 
   for (let i = 0; i < slides; i++) {
@@ -1004,7 +1017,9 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
   }
   function restart() {
     clearInterval(timer);
-    timer = setInterval(() => goTo(current + 1), 5000);
+    if (!reduced.matches && !document.hidden && !dotsBox.contains(document.activeElement)) {
+      timer = setInterval(() => goTo(current + 1), 5000);
+    }
   }
   goTo(0);
   restart();
@@ -1014,6 +1029,10 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
   carousel.addEventListener('mouseleave', restart);
   carousel.addEventListener('touchstart', () => clearInterval(timer), { passive: true });
   carousel.addEventListener('touchend', restart);
+  dotsBox.addEventListener('focusin', () => clearInterval(timer));
+  dotsBox.addEventListener('focusout', () => requestAnimationFrame(restart));
+  document.addEventListener('visibilitychange', restart);
+  reduced.addEventListener('change', restart);
 
   // свайп на мобильных
   let startX = null;
@@ -1027,20 +1046,35 @@ h1, h2 { color: var(--emerald); line-height: 1.15; }
 
   /* ---------- Лайтбокс галереи ---------- */
   const lightbox = $('lightbox'), lightboxImg = $('lightboxImg');
+  let photoTrigger;
   document.querySelectorAll('.gallery img').forEach((img) => {
+    img.tabIndex = 0;
+    img.setAttribute('role','button');
+    img.setAttribute('aria-label','Открыть фото: ' + img.alt);
     img.addEventListener('click', () => {
+      photoTrigger = img;
       lightboxImg.src = img.src;
+      lightboxImg.alt = img.alt;
       lightbox.classList.add('open');
       document.body.style.overflow = 'hidden';
+      $('lightboxClose').focus();
+    });
+    img.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); img.click(); }
     });
   });
   function closeLightbox() {
+    if (!lightbox.classList.contains('open')) return;
     lightbox.classList.remove('open');
     document.body.style.overflow = '';
+    photoTrigger?.focus();
   }
   $('lightboxClose').addEventListener('click', closeLightbox);
   lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'Tab' && lightbox.classList.contains('open')) { e.preventDefault(); $('lightboxClose').focus(); }
+  });
 
   $('year').textContent = new Date().getFullYear();
 })();

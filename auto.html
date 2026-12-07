@@ -7,11 +7,14 @@
 <link rel="stylesheet" href="site-mode.css" />
 <title>Автосервис «АвтоПрактик» — Иркутск, ул. Примерная, 12</title>
 <meta name="description" content="Автосервис «АвтоПрактик» в Иркутске: диагностика, ремонт подвески, шиномонтаж, заправка кондиционеров. Честная смета, гарантия 6 месяцев, эвакуатор 24/7." />
+<link rel="canonical" href="https://lewontiocyber.github.io/irkutsk-portfolio/auto.html" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Автосервис «АвтоПрактик» — Иркутск, ул. Примерная, 12" />
-<meta property="og:description" content="Автосервис «АвтоПрактик» в Иркутске: диагностика, ремонт подвески, шиномонтаж, заправка кондиционеров. Честная смета, гарантия 6 месяцев, эвакуатор 24/7." />
+<meta property="og:locale" content="ru_RU" />
+<meta property="og:title" content="Автосервис «АвтоПрактик» — Иркутск" />
+<meta property="og:description" content="Демо автосервиса в Иркутске: честная смета, гарантия 6 месяцев, запись в WhatsApp." />
+<meta property="og:url" content="https://lewontiocyber.github.io/irkutsk-portfolio/auto.html" />
 <meta property="og:image" content="https://lewontiocyber.github.io/irkutsk-portfolio/images/avtoservice1.jpg" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231D63ED'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' font-weight='700' fill='%23ffffff'%3E%D0%90%3C/text%3E%3C/svg%3E" />
+<meta property="og:image:alt" content="Бокс автосервиса «АвтоПрактик», Иркутск" />
 <style>
 /* ============================================================
    АВТОСЕРВИС «АвтоПрактик» — индустриальный дашборд
@@ -20,7 +23,9 @@
 html { scroll-behavior: smooth; }
 body {
   font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif;
+  font-size: 16px;
   line-height: 1.6;
+  overflow-x: hidden;
 }
 a { text-decoration: none; color: inherit; }
 ul { list-style: none; }
@@ -103,11 +108,14 @@ section { scroll-margin-top: 132px; }
   color: #fff;
 }
 .a-quote a { color: #fff; font-weight: 700; }
+.a-quote[hidden] { display: none; }
 @media (max-width: 760px) {
   .a-gallery { grid-template-columns: 1fr; }
   .a-gallery img { height: 220px; }
   .a-hero__inner { display: block; }
   .a-stats { display: grid; }
+  html.mode-3d .scene{height:420vh}
+  .scene__sticky{top:96px;height:calc(100svh - 96px)}
 }
 
 body.theme-auto {
@@ -171,7 +179,6 @@ body.theme-auto .btn--wa:hover { background: #2563EB; color: #fff; border-color:
   display: flex; align-items: center; justify-content: center;
   font-size: 18px;
 }
-.a-logo .mark svg { width: 18px; height: 18px; display: block; }
 .a-logo span span { color: var(--accent); }
 .a-nav { display: none; gap: 22px; margin-left: auto; }
 .a-nav a {
@@ -220,7 +227,7 @@ body.mode-3d .a-hero__giant {
   gap: 28px 40px;
   align-items: center;
 }
-.a-hero__status, .a-hero h2, .a-hero__lead, .a-hero__cta { grid-column: 1; }
+.a-hero__status, .a-hero h1, .a-hero__lead, .a-hero__cta { grid-column: 1; }
 .a-lift {
   position: relative;
   height: 420px;
@@ -234,6 +241,13 @@ body.mode-3d .a-hero__giant {
   object-fit: cover;
   box-shadow: 0 16px 28px rgba(0,0,0,.35);
   transition: transform .7s cubic-bezier(.2,.7,.2,1), opacity .7s ease;
+  border:1px solid #fff3;
+  border-radius:12px;
+}
+.a-lift:focus-visible { outline:2px solid #91b5ff;outline-offset:4px; }
+.a-gallery img { border-radius:10px; }
+@media (prefers-reduced-motion: reduce) {
+  .a-lift img { transition:none; }
 }
 body.mode-3d .a-lift { perspective: 1000px; }
 .a-stats, .a-gallery, .a-bays { grid-column: 1 / -1; }
@@ -258,18 +272,35 @@ body.mode-3d .a-lift { perspective: 1000px; }
 .a-bays button.is-on { background: #1D63ED; border-color: #1D63ED; }
 .a-hero__status { display: none; }
 .a-lift { grid-column: 2; grid-row: 1 / 5; }
-.a-hero h2 {
+.a-hero h1 {
   font-size: clamp(34px, 7.5vw, 66px);
   font-weight: 560;
   letter-spacing: -.045em;
   text-transform: none;
   margin-bottom: 18px;
 }
-.a-hero h2 .outline { color: transparent; -webkit-text-stroke: 1.5px #fff; }
-.a-hero h2 .fill { color: var(--accent); }
+.a-hero h1 .outline { color: transparent; -webkit-text-stroke: 1.5px #fff; }
+.a-hero h1 .fill { color: var(--accent); }
 .a-hero__lead { color: var(--soft); font-size: 17px; max-width: 52ch; margin-bottom: 30px; }
 .a-hero__lead strong { color: var(--ink); }
 .a-hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 44px; }
+
+.scene{display:none}
+html.mode-3d .scene{display:block;height:480vh;position:relative;background:#0B0D12}
+html.mode-2d .scene,body.mode-2d .scene{display:none}
+.scene__sticky{position:sticky;top:108px;height:calc(100svh - 108px);overflow:hidden;background:radial-gradient(70% 80% at 50% 42%,#1a2740,#0B0D12 74%)}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene__steps{position:absolute;top:18px;left:50%;z-index:3;display:flex;gap:14px;margin:0;padding:0;list-style:none;transform:translateX(-50%);pointer-events:none}
+.scene__steps li{min-width:84px;text-align:center;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.38)}
+.scene__steps li b{display:block;height:3px;margin-bottom:8px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+.scene__steps li i{display:block;height:100%;width:0;background:#1D63ED}
+.scene__steps li.on{color:#fff}
+.scene__steps li.done{color:rgba(255,255,255,.72)}
+.scene__bar{position:absolute;right:max(20px,calc((100% - 1120px)/2));bottom:36px;width:3px;height:120px;background:rgba(255,255,255,.18);border-radius:2px;z-index:2}
+.scene__bar i{display:block;width:100%;height:0;background:#1D63ED;border-radius:2px}
+.scene__order{position:absolute;left:50%;bottom:28px;z-index:3;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:#1D63ED;color:#fff;border-radius:999px;padding:13px 22px;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;transition:opacity .7s ease,transform .7s ease}
+.scene__order.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.scene__order:hover{background:#2563EB}
 
 .a-stats {
   display: grid;
@@ -295,6 +326,7 @@ body.mode-3d .a-lift { perspective: 1000px; }
 .a-section { padding: 62px 0 0; }
 .a-section__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 30px; flex-wrap: wrap; }
 .a-section__head h3 { font-size: clamp(24px, 4.6vw, 36px); font-weight: 800; text-transform: uppercase; }
+.a-section__head h3::before { content: "// "; color: var(--accent); }
 .a-section__head p { color: var(--soft); font-size: 14.5px; }
 
 .a-brands { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
@@ -350,7 +382,6 @@ body.mode-2d .a-why article:hover { transform: none; }
 }
 .a-service .desc { color: var(--soft); font-size: 14px; }
 .a-service .meta { grid-column: 1; display: flex; gap: 16px; color: var(--soft); font-size: 13px; }
-.a-service .meta svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 5px; }
 .a-service .price {
   grid-row: 1;
   grid-column: 2;
@@ -404,8 +435,7 @@ body.mode-2d .a-why article:hover { transform: none; }
   border-top: 2px solid var(--accent);
   border-right: 2px solid var(--accent);
 }
-.a-why .icon { font-size: 26px; margin-bottom: 12px; line-height: 0; }
-.a-why .icon svg { width: 26px; height: 26px; display: block; }
+.a-why .icon { font-size: 26px; margin-bottom: 12px; }
 .a-why h4 { font-size: 16.5px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
 .a-why p { color: var(--soft); font-size: 14.5px; }
 
@@ -438,7 +468,6 @@ body.mode-2d .a-why article:hover { transform: none; }
 .a-panel h4 { text-transform: uppercase; font-size: 15px; letter-spacing: .1em; color: var(--accent); margin-bottom: 16px; }
 .a-panel .addr { font-size: 19px; font-weight: 700; margin-bottom: 6px; }
 .a-panel .hint { color: var(--soft); font-size: 14.5px; margin-bottom: 18px; }
-.a-panel .hint svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 5px; }
 .a-hours { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .a-hours td { padding: 9px 0; border-bottom: 1px dashed var(--line); color: var(--soft); }
 .a-hours td:last-child { text-align: right; color: var(--ink); font-weight: 600; }
@@ -454,7 +483,6 @@ body.mode-2d .a-why article:hover { transform: none; }
   font-size: 13.5px;
   color: var(--soft);
 }
-.a-footer__note { margin-top: 8px; }
 
 @media (min-width: 760px) {
   .a-services { grid-template-columns: 1fr 1fr; }
@@ -509,6 +537,28 @@ body.mode-2d .a-why article:hover { transform: none; }
   font-weight: 800;
 }
 .pf-switch a.pf-switch__cta:hover { background: #fcd34d; color: #1c1404; }
+@media (max-width: 760px) {
+  .pf-switch { height: 91px; }
+  .pf-switch__inner { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 40px 42px; gap: 2px 8px; padding: 3px 0; }
+  .pf-switch__links { grid-column: 1 / -1; }
+  .pf-switch__links a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 8px; }
+  .pf-switch .mode-switch { margin-left: 0; justify-self: start; }
+  .a-header { top: 91px; }
+  .a-header__inner { gap: 10px; }
+  .a-header .btn { padding-inline: 12px; }
+  .a-hero__inner { grid-template-columns: minmax(0, 1fr); }
+  .a-lift { grid-column: 1; grid-row: auto; margin: 0; }
+  .a-bays strong { margin-left: 0; }
+  .a-gallery figcaption { white-space: normal; }
+  .scene__sticky { top: 91px; height: calc(100svh - 91px); }
+  .scene__steps { width: min(460px, 100% - 24px); gap: 8px; }
+  .scene__steps li { min-width: 0; flex: 1; letter-spacing: .04em; font-size: 10px; }
+  section { scroll-margin-top: 156px; }
+}
+@media (max-width: 370px) {
+  .a-logo { gap: 6px; font-size: 15px; }
+  .a-logo .mark { width: 28px; height: 28px; }
+}
 </style>
 </head>
 <body class="theme-auto">
@@ -532,7 +582,7 @@ body.mode-2d .a-why article:hover { transform: none; }
 
 <header class="a-header">
   <div class="wrap a-header__inner">
-    <a class="a-logo" href="#top"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" fill-rule="evenodd" d="M10.1 1.6h3.8l.5 2.4c.6.2 1.2.5 1.7.9l2.2-1.1 1.9 3.3-1.7 1.7c.2.5.3 1.1.3 1.6l2.3.6v3.8l-2.3.6c0 .6-.1 1.1-.3 1.6l1.7 1.7-1.9 3.3-2.2-1.1c-.5.4-1.1.7-1.7.9l-.5 2.4h-3.8l-.5-2.4a6.6 6.6 0 0 1-1.7-.9l-2.2 1.1-1.9-3.3 1.7-1.7a6.4 6.4 0 0 1-.3-1.6l-2.3-.6V9.4l2.3-.6c0-.6.1-1.1.3-1.6L2.8 5.5l1.9-3.3 2.2 1.1c.5-.4 1.1-.7 1.7-.9l.5-2.4zM12 8.6a3.4 3.4 0 1 0 .01 6.8A3.4 3.4 0 0 0 12 8.6z"/></svg></span><span>Авто<span>Практик</span></span></a>
+    <a class="a-logo" href="#top"><span class="mark">⚙</span><span>Авто<span>Практик</span></span></a>
     <nav class="a-nav">
       <a href="#services">Услуги</a>
       <a href="#process">Процесс</a>
@@ -548,23 +598,24 @@ body.mode-2d .a-why article:hover { transform: none; }
   <section class="a-hero">
     <p class="a-hero__giant" aria-hidden="true">Свободные<br>посты</p>
     <div class="wrap a-hero__inner">
-      <h2><span class="outline">Честный</span> ремонт.<br><span class="fill">Точная</span> смета.</h2>
+      <h1><span class="outline">Честный</span> ремонт.<br><span class="fill">Точная</span> смета.</h1>
       <p class="a-hero__lead">Автосервис «АвтоПрактик»: диагностика в день обращения, <strong>фотоотчет о каждом этапе</strong> и письменная гарантия 6 месяцев на все работы.</p>
       <div class="a-hero__cta">
         <a class="btn btn--wa" href="https://wa.me/73952000000" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.6-5.9c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 .9-1 2.3s1 2.7 1.2 2.8c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>
           Записаться в WhatsApp
         </a>
+        <a class="btn btn--tg" href="tel:+73952000000">Позвонить</a>
       </div>
-      <div class="a-lift" id="aLift" aria-label="Листать фото бокса">
+      <div class="a-lift" id="aLift" tabindex="0" role="button" aria-label="Следующее фото бокса">
         <img src="images/avtoservice1.jpg" alt="Бокс автосервиса" />
         <img src="images/avtoserviceworker.jpg" alt="Мастер за работой" />
         <img src="images/engine.jpg" alt="Диагностика двигателя" />
       </div>
       <div class="a-gallery">
-        <figure><img src="images/avtoservice1.jpg" alt="Бокс автосервиса" /><figcaption>Подъёмник</figcaption></figure>
-        <figure><img src="images/avtoserviceworker.jpg" alt="Мастер за работой" /><figcaption>Мастер</figcaption></figure>
-        <figure><img src="images/engine.jpg" alt="Двигатель" /><figcaption>Диагностика</figcaption></figure>
+        <figure><img src="images/avtoservice1.jpg" alt="Бокс автосервиса" loading="lazy" /><figcaption>Подъёмник</figcaption></figure>
+        <figure><img src="images/avtoserviceworker.jpg" alt="Мастер за работой" loading="lazy" /><figcaption>Мастер</figcaption></figure>
+        <figure><img src="images/engine.jpg" alt="Двигатель" loading="lazy" /><figcaption>Диагностика</figcaption></figure>
       </div>
       <div class="a-bays" id="aBays">
         <p>Свободный пост</p>
@@ -581,6 +632,20 @@ body.mode-2d .a-why article:hover { transform: none; }
       </div>
     </div>
     <div class="a-hazard"></div>
+  </section>
+
+  <section class="scene" id="scene" aria-label="Ремонт автомобиля">
+    <div class="scene__sticky">
+      <canvas id="gl" role="img" aria-label="Автомобиль на подъёмнике: сварка, капот, колёса и покраска"></canvas>
+      <ol class="scene__steps" aria-label="Этапы ремонта">
+        <li class="on"><b><i></i></b>Днище</li>
+        <li><b><i></i></b>Капот</li>
+        <li><b><i></i></b>Колёса</li>
+        <li><b><i></i></b>Покраска</li>
+      </ol>
+      <div class="scene__bar" aria-hidden="true"><i id="bar"></i></div>
+      <a class="scene__order" id="bayBook" href="#contacts">Записаться</a>
+    </div>
   </section>
 
   <section class="a-section">
@@ -605,42 +670,42 @@ body.mode-2d .a-why article:hover { transform: none; }
         <div class="a-service" data-tilt data-name="Диагностика" data-price="600">
           <h4>Компьютерная диагностика <span class="tag">Хит</span></h4>
           <p class="desc">Все блоки, расшифровка ошибок, отчет в мессенджер</p>
-          <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>40 мин</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="1.5"/><path d="M9 4.5h6V3.5h-6zM9 9h6M9 13h6M9 17h4"/></svg>отчет включен</span></div>
+          <div class="meta"><span>⏱ 40 мин</span><span>📋 отчет включен</span></div>
           <button type="button" class="a-add">В смету</button>
           <span class="price a-mono">600 ₽</span>
         </div>
         <div class="a-service" data-tilt data-name="Замена масла" data-price="900">
           <h4>Замена масла ДВС</h4>
           <p class="desc">Работа + промывка, масло ваше или со склада</p>
-          <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>1 час</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.2a3.8 3.8 0 0 0-5.3 5.1L4.2 16.3 7.7 19.8l5-5a3.8 3.8 0 0 0 5.1-5.3L15 12.2l-3.2-3.2z"/></svg>фильтр в наличии</span></div>
+          <div class="meta"><span>⏱ 1 час</span><span>🔧 фильтр в наличии</span></div>
           <button type="button" class="a-add">В смету</button>
           <span class="price a-mono">900 ₽</span>
         </div>
         <div class="a-service" data-tilt data-name="Шиномонтаж" data-price="1800">
           <h4>Шиномонтаж R13–R17 <span class="tag">Сезон</span></h4>
           <p class="desc">Комплект: снятие, балансировка, установка</p>
-          <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>45 мин</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.4"/><path d="M12 4v5.2M12 14.8V20M4 12h5.2M14.8 12H20"/></svg>бесплатный осмотр</span></div>
+          <div class="meta"><span>⏱ 45 мин</span><span>🛞 бесплатный осмотр</span></div>
           <button type="button" class="a-add">В смету</button>
           <span class="price a-mono">1 800 ₽</span>
         </div>
         <div class="a-service" data-tilt data-name="Подвеска" data-price="2500">
           <h4>Ремонт подвески</h4>
           <p class="desc">Стойки, рычаги, сайлентблоки — по дефектовке</p>
-          <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>от 2 часов</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3"/></svg>фото до/после</span></div>
+          <div class="meta"><span>⏱ от 2 часов</span><span>📷 фото до/после</span></div>
           <button type="button" class="a-add">В смету</button>
           <span class="price a-mono">от 2 500 ₽</span>
         </div>
         <div class="a-service" data-tilt data-name="Колодки" data-price="1200">
           <h4>Замена тормозных колодок</h4>
           <p class="desc">Ось, притирка, контроль состояния дисков</p>
-          <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>50 мин</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 4.2 2.9 7.2 7 9 4.1-1.8 7-4.8 7-9V6z"/></svg>гарантия 6 мес.</span></div>
+          <div class="meta"><span>⏱ 50 мин</span><span>🛡️ гарантия 6 мес.</span></div>
           <button type="button" class="a-add">В смету</button>
           <span class="price a-mono">1 200 ₽</span>
         </div>
         <div class="a-service" data-tilt data-name="Кондиционер" data-price="2400">
           <h4>Заправка кондиционера</h4>
           <p class="desc">Вакуумирование, фреон, УФ-диагностика утечек</p>
-          <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>1 час</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M5 7.5l14 9M19 7.5l-14 9"/></svg>проверка давления</span></div>
+          <div class="meta"><span>⏱ 1 час</span><span>❄️ проверка давления</span></div>
           <button type="button" class="a-add">В смету</button>
           <span class="price a-mono">2 400 ₽</span>
         </div>
@@ -661,7 +726,7 @@ body.mode-2d .a-why article:hover { transform: none; }
       <div class="a-steps">
         <div class="a-step">
           <span class="a-step__n a-mono">01</span>
-          <div><h4>Заявка</h4><p>Пишете в WhatsApp или звоните. Отвечаем за 15 минут и подбираем время.</p></div>
+          <div><h4>Заявка</h4><p>Подбираем время по телефону или в WhatsApp.</p></div>
         </div>
         <div class="a-step">
           <span class="a-step__n a-mono">02</span>
@@ -687,17 +752,17 @@ body.mode-2d .a-why article:hover { transform: none; }
       </div>
       <div class="a-why">
         <article data-tilt class="rise">
-          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>
+          <div class="icon">🧾</div>
           <h4>Смета не растет</h4>
           <p>Цена из заказ-наряда — финальная. Нашли что-то еще? Сначала звоним и согласовываем.</p>
         </article>
         <article data-tilt class="rise">
-          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.1 1.6h3.8l.5 2.4c.6.2 1.2.5 1.7.9l2.2-1.1 1.9 3.3-1.7 1.7c.2.5.3 1.1.3 1.6l2.3.6v3.8l-2.3.6c0 .6-.1 1.1-.3 1.6l1.7 1.7-1.9 3.3-2.2-1.1c-.5.4-1.1.7-1.7.9l-.5 2.4h-3.8l-.5-2.4a6.6 6.6 0 0 1-1.7-.9l-2.2 1.1-1.9-3.3 1.7-1.7a6.4 6.4 0 0 1-.3-1.6l-2.3-.6V9.4l2.3-.6c0-.6.1-1.1.3-1.6L2.8 5.5l1.9-3.3 2.2 1.1c.5-.4 1.1-.7 1.7-.9l.5-2.4zM12 8.6a3.4 3.4 0 1 0 .01 6.8A3.4 3.4 0 0 0 12 8.6z"/></svg></div>
+          <div class="icon">⚙️</div>
           <h4>Свой склад</h4>
           <p>Расходники и ходовые запчасти в наличии — 8 из 10 ремонтов закрываем в день обращения.</p>
         </article>
         <article data-tilt class="rise">
-          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.2 2.9 7.2 7 9 4.1-1.8 7-4.8 7-9V6z"/></svg></div>
+          <div class="icon">🛡️</div>
           <h4>Гарантия на бумаге</h4>
           <p>6 месяцев на работы, заказ-наряд с печатью. Случилась проблема — чиним за свой счет.</p>
         </article>
@@ -717,20 +782,21 @@ body.mode-2d .a-why article:hover { transform: none; }
     <div class="wrap">
       <div class="a-contacts__grid">
         <div class="a-panel">
-          <h4>Адрес и заезд</h4>
+          <h4>// Адрес и заезд</h4>
           <p class="addr">г. Иркутск, ул. Примерная, 12</p>
           <p class="hint">Заезд со двора через шлагбаум, 4 поста, зона ожидания с кофе и Wi-Fi.</p>
-          <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4h3l1.4 3.6-2 1.2a12 12 0 0 0 5.8 5.8l1.2-2L21 14v3a2 2 0 0 1-2.2 2A16 16 0 0 1 5 6.2 2 2 0 0 1 7 4z"/></svg><strong style="color:var(--ink)">+7 (3952) 00-00-00</strong> · запись и консультации</p>
+          <p class="hint">📞 <strong style="color:var(--ink)">+7 (3952) 00-00-00</strong> · запись и консультации</p>
           <a class="btn btn--wa" href="https://wa.me/73952000000" target="_blank" rel="noopener">Записаться на сервис</a>
         </div>
         <div class="a-panel">
-          <h4>Режим работы</h4>
+          <h4>// Режим работы</h4>
           <table class="a-hours a-mono">
             <tr><td>Понедельник — пятница</td><td>9:00–21:00</td></tr>
             <tr><td>Суббота</td><td>9:00–21:00</td></tr>
             <tr class="is-today"><td>Воскресенье</td><td>10:00–18:00</td></tr>
             <tr><td>Эвакуатор</td><td>круглосуточно</td></tr>
           </table>
+          <a class="btn btn--tg" href="tel:+73952000000">Позвонить</a>
         </div>
       </div>
     </div>
@@ -740,7 +806,6 @@ body.mode-2d .a-why article:hover { transform: none; }
 
 <footer class="a-footer">
   <p>© <span id="year">2026</span> Автосервис «АвтоПрактик» · Иркутск, ул. Примерная, 12 · Эвакуатор 24/7</p>
-  <p class="a-footer__note">Демо-сайт для портфолио. Контакты вымышленные.</p>
 </footer>
 
 <script>
@@ -763,6 +828,9 @@ body.mode-2d .a-why article:hover { transform: none; }
         top = (top + 1) % shots.length;
         park();
       });
+      lift.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lift.click(); }
+      });
     }
     document.querySelectorAll('#aBays button[data-bay]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -781,6 +849,7 @@ body.mode-2d .a-why article:hover { transform: none; }
     document.querySelectorAll('.a-service').forEach(function (row) {
       var btn = row.querySelector('.a-add');
       if (!btn) return;
+      btn.setAttribute('aria-pressed','false');
       btn.addEventListener('click', function () {
         var name = row.getAttribute('data-name');
         var price = Number(row.getAttribute('data-price')) || 0;
@@ -794,6 +863,7 @@ body.mode-2d .a-why article:hover { transform: none; }
           row.classList.add('is-picked');
           btn.textContent = 'Убрать';
         }
+        btn.setAttribute('aria-pressed',String(i<0));
         var sum = picked.reduce(function (acc, item) { return acc + item.price; }, 0);
         box.hidden = picked.length === 0;
         sumEl.textContent = sum.toLocaleString('ru-RU') + ' ₽';
@@ -803,6 +873,634 @@ body.mode-2d .a-why article:hover { transform: none; }
       });
     });
   })();
+</script>
+<script src="avtopraktik/coupe.js?v=1"></script>
+<script>
+(function () {
+  var sceneEl = document.getElementById("scene");
+  if (!sceneEl) return;
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var started = false, visible = false, raf = 0, api = null;
+  function is3d() { return document.documentElement.classList.contains("mode-3d"); }
+  function loadThree(cb) {
+    function gltf() {
+      if (window.THREE && window.THREE.GLTFLoader) return cb();
+      var g = document.createElement("script");
+      g.src = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js";
+      g.onload = cb;
+      g.onerror = function () { console.error("GLTFLoader failed"); };
+      document.head.appendChild(g);
+    }
+    if (window.THREE) return gltf();
+    var s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+    s.onload = gltf;
+    s.onerror = function () { console.error("three.js failed"); };
+    document.head.appendChild(s);
+  }
+
+  function build() {
+    var T = window.THREE, cv = document.getElementById("gl"), gl;
+    try {
+      gl = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
+    } catch (e) {
+      console.error(e);
+      return;
+    }
+    gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    gl.outputEncoding = T.sRGBEncoding;
+    gl.toneMapping = T.ACESFilmicToneMapping;
+    gl.toneMappingExposure = 0.92;
+    gl.shadowMap.enabled = true;
+    gl.shadowMap.type = T.PCFSoftShadowMap;
+    gl.setClearColor(0x0b0d12, 1);
+
+    var scene = new T.Scene();
+    var cam = new T.PerspectiveCamera(36, 1, 0.1, 60);
+    scene.background = new T.Color(0x0b0d12);
+    scene.fog = new T.Fog(0x0b0d12, 18, 36);
+    scene.add(new T.HemisphereLight(0x8ea0c4, 0x0b0d12, 0.32));
+    var key = new T.DirectionalLight(0xf4f7ff, 0.9);
+    key.position.set(5, 8, 4);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.near = 0.4;
+    key.shadow.camera.far = 22;
+    key.shadow.camera.left = -6;
+    key.shadow.camera.right = 6;
+    key.shadow.camera.top = 6;
+    key.shadow.camera.bottom = -6;
+    key.shadow.bias = -0.0006;
+    scene.add(key);
+    var fill = new T.DirectionalLight(0xfff4e8, 0.35);
+    fill.position.set(-4, 3, -3);
+    scene.add(fill);
+    var rimLight = new T.PointLight(0x8eb4ff, 0.6, 14);
+    rimLight.position.set(-3, 2.2, -2);
+    scene.add(rimLight);
+    try {
+      var pmrem = new T.PMREMGenerator(gl);
+      var envScene = new T.Scene();
+      envScene.background = new T.Color(0x1a2230);
+      scene.environment = pmrem.fromScene(envScene, 0).texture;
+      pmrem.dispose();
+    } catch (e) {}
+
+    function add(mesh, parent) {
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      (parent || scene).add(mesh);
+      return mesh;
+    }
+
+    var floor = add(new T.Mesh(
+      new T.CircleGeometry(8, 64),
+      new T.MeshStandardMaterial({ color: 0x090b10, roughness: 0.96, metalness: 0.04 })
+    ));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    floor.castShadow = false;
+    var bayMat = new T.MeshStandardMaterial({ color: 0x1a1f2a, metalness: 0.45, roughness: 0.55 });
+    [-2.35, 2.35].forEach(function (z) {
+      var post = add(new T.Mesh(new T.CylinderGeometry(0.055, 0.055, 2.7, 16), bayMat));
+      post.position.set(-2.25, 1.35, z);
+    });
+    var beam = add(new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 4.9, 12), bayMat));
+    beam.rotation.x = Math.PI / 2;
+    beam.position.set(-2.25, 2.66, 0);
+
+    var paint = null;
+    var rubber = new T.MeshStandardMaterial({ color: 0x141414, roughness: 0.92, metalness: 0.02 });
+    var newAlloy = new T.MeshStandardMaterial({ color: 0x16181c, metalness: 0.88, roughness: 0.28, emissive: 0xd7b56a, emissiveIntensity: 0.12 });
+    var lipMat = new T.MeshStandardMaterial({ color: 0xe2c27a, metalness: 0.9, roughness: 0.22 });
+    var weldMat = new T.MeshStandardMaterial({ color: 0xffe1a3, emissive: 0xffb15a, emissiveIntensity: 0, roughness: 0.3, metalness: 0.25 });
+    (function tread() {
+      var c = document.createElement("canvas");
+      c.width = 128; c.height = 128;
+      var g = c.getContext("2d");
+      g.fillStyle = "#7a7a7a";
+      g.fillRect(0, 0, 128, 128);
+      g.fillStyle = "#2a2a2a";
+      for (var i = 0; i < 128; i += 10) g.fillRect(0, i, 128, 3);
+      g.fillStyle = "#555";
+      for (var k = 0; k < 128; k += 16) g.fillRect(k, 0, 4, 128);
+      var tex = new T.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = T.RepeatWrapping;
+      tex.repeat.set(8, 3);
+      rubber.bumpMap = tex;
+      rubber.bumpScale = 0.035;
+    })();
+    function noiseTex(paintMode) {
+      var c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      var g = c.getContext("2d");
+      var img = g.createImageData(512, 512);
+      var d = img.data;
+      for (var y = 0; y < 512; y++) {
+        for (var x = 0; x < 512; x++) {
+          var n = ((x * 37 + y * 91) ^ (x * y)) & 255;
+          var flake = (n % 19) - 9;
+          var line = paintMode && (y % 180 > 172) ? -46 : 0;
+          var v = paintMode ? 208 + flake + line : 130 + (n % 55);
+          var i = (y * 512 + x) * 4;
+          d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, v));
+          d[i + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+      var map = new T.CanvasTexture(c);
+      map.wrapS = map.wrapT = T.RepeatWrapping;
+      map.repeat.set(paintMode ? 3 : 3, paintMode ? 3 : 3);
+      return map;
+    }
+    var paintMap = noiseTex(true);
+    var metalRough = noiseTex(false);
+
+    /* Силуэт в плоскости XY: X — длина (перед +X), Y — высота.
+       Вытяжка по ширине, затем поворот, чтобы передок смотрел в +Z. */
+    /* Кузов — свободная модель купе (CC0): отдельные капот, двери и колёса. */
+    var car = new T.Group();
+    scene.add(car);
+    var ready = false;
+    var hoodPivot = null;
+    var bead = null;
+    var fanG = null;
+    var fan = null;
+    var bayLight = null;
+    var weldLight = null;
+    var oldWheels = [];
+    var newWheels = [];
+    var jacks = [];
+
+    function part(geo, mat, x, y, z, parent) {
+      var mesh = new T.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      (parent || car).add(mesh);
+      return mesh;
+    }
+    function rounded(w, h, depth, mat, x, y, z, parent) {
+      var r = Math.min(w, h) * 0.22;
+      var s = new T.Shape();
+      var x0 = -w / 2, y0 = -h / 2, x1 = w / 2, y1 = h / 2;
+      s.moveTo(x0 + r, y0);
+      s.lineTo(x1 - r, y0);
+      s.quadraticCurveTo(x1, y0, x1, y0 + r);
+      s.lineTo(x1, y1 - r);
+      s.quadraticCurveTo(x1, y1, x1 - r, y1);
+      s.lineTo(x0 + r, y1);
+      s.quadraticCurveTo(x0, y1, x0, y1 - r);
+      s.lineTo(x0, y0 + r);
+      s.quadraticCurveTo(x0, y0, x0 + r, y0);
+      var geo = new T.ExtrudeGeometry(s, {
+        depth: depth, bevelEnabled: true, bevelThickness: 0.01,
+        bevelSize: 0.01, bevelSegments: 2, curveSegments: 6
+      });
+      geo.translate(0, 0, -depth / 2);
+      return part(geo, mat, x, y, z, parent);
+    }
+
+    function mountCar(gltf) {
+      var root = gltf.scene;
+      car.add(root);
+      car.updateMatrixWorld(true);
+      /* Арки: убираем панели кузова, которые закрывают шину. */
+      root.traverse(function (o) {
+        if (!o.isMesh || !o.geometry || !o.geometry.index || !o.material) return;
+        if (o.name.indexOf("wheel") === 0) return;
+        var painted = o.material.name === "paintC";
+        var flared = o.material.name === "trim";
+        if (!painted && !flared) return;
+        var attr = o.geometry.attributes.position;
+        var srcIdx = o.geometry.index.array;
+        if (!attr || !srcIdx.length) return;
+        var norm = attr.normalized ? 32767 : 1;
+        var keep = [];
+        var v = new T.Vector3();
+        var wells = [[0.788, 0.35, 1.36], [-0.788, 0.35, 1.36], [0.788, 0.35, -1.36], [-0.788, 0.35, -1.36]];
+        var radius = painted ? 0.46 : 0.36;
+        var r2 = radius * radius;
+        for (var tri = 0; tri < srcIdx.length; tri += 3) {
+          var hit = 0;
+          for (var k = 0; k < 3; k++) {
+            var ix = srcIdx[tri + k];
+            v.set(attr.getX(ix) / norm, attr.getY(ix) / norm, attr.getZ(ix) / norm).applyMatrix4(o.matrixWorld);
+            for (var w = 0; w < 4; w++) {
+              var dy = v.y - wells[w][1], dz = v.z - wells[w][2];
+              if (dy * dy + dz * dz < r2 && Math.abs(v.x - wells[w][0]) < 0.26) { hit++; break; }
+            }
+          }
+          if (hit < 3) keep.push(srcIdx[tri], srcIdx[tri + 1], srcIdx[tri + 2]);
+        }
+        if (keep.length > 12 && keep.length < srcIdx.length) o.geometry.setIndex(keep);
+      });
+      root.traverse(function (o) {
+        if (!o.isMesh) return;
+        o.castShadow = true;
+        o.receiveShadow = true;
+        if (o.material && o.material.name === "paintC") {
+          if (!paint) {
+            paint = new T.MeshPhysicalMaterial({
+              color: 0xc5ccd4, map: paintMap, roughnessMap: metalRough, bumpMap: paintMap, bumpScale: 0.008,
+              metalness: 0.82, roughness: 0.34,
+              clearcoat: 0.55, clearcoatRoughness: 0.22, envMapIntensity: 0.42,
+              emissive: 0x1d63ed, emissiveIntensity: 0, side: T.DoubleSide
+            });
+          }
+          o.material = paint;
+          var pos = o.geometry.attributes.position;
+          if (pos && !o.geometry.attributes.uv) {
+            var div = pos.normalized ? 32767 : 1;
+            var uv = new Float32Array(pos.count * 2);
+            for (var ui = 0; ui < pos.count; ui++) {
+              uv[ui * 2] = pos.getZ(ui) / div * 0.55 + 0.5;
+              uv[ui * 2 + 1] = pos.getY(ui) / div * 0.7 + 0.5;
+            }
+            o.geometry.setAttribute("uv", new T.BufferAttribute(uv, 2));
+          }
+        }
+        if (o.name.indexOf("wheel") === 0 && o.name.indexOf("trim") >= 0) o.material = rubber;
+      });
+      hoodPivot = root.getObjectByName("bonnet");
+      /* Крышка отсека — часть кузова. Переносим её на петлю капота, сетку не пересчитываем. */
+      var shell = root.getObjectByName("coupe_0");
+      if (shell && shell.geometry && shell.geometry.index && hoodPivot && paint) {
+        var sc = shell.scale.x, ty = shell.position.y;
+        var attr = shell.geometry.attributes.position;
+        var srcIdx = shell.geometry.index.array;
+        var keep = [];
+        var lidPos = [];
+        var norm = attr.normalized ? 32767 : 1;
+        var hy = hoodPivot.position.y, hz = hoodPivot.position.z;
+        function wv(i) {
+          return [attr.getX(i) / norm * sc, attr.getY(i) / norm * sc + ty, attr.getZ(i) / norm * sc];
+        }
+        for (var tri = 0; tri < srcIdx.length; tri += 3) {
+          var va = wv(srcIdx[tri]), vb = wv(srcIdx[tri + 1]), vc = wv(srcIdx[tri + 2]);
+          var cx = (va[0] + vb[0] + vc[0]) / 3;
+          var cy = (va[1] + vb[1] + vc[1]) / 3;
+          var cz = (va[2] + vb[2] + vc[2]) / 3;
+          if (Math.abs(cx) < 0.58 && cz > 1.06 && cz < 1.9 && cy > 0.16) {
+            lidPos.push(va[0], va[1] - hy, va[2] - hz, vb[0], vb[1] - hy, vb[2] - hz, vc[0], vc[1] - hy, vc[2] - hz);
+          } else {
+            keep.push(srcIdx[tri], srcIdx[tri + 1], srcIdx[tri + 2]);
+          }
+        }
+        if (lidPos.length > 12) {
+          shell.geometry.setIndex(keep);
+          var lidGeo = new T.BufferGeometry();
+          lidGeo.setAttribute("position", new T.Float32BufferAttribute(lidPos, 3));
+          lidGeo.computeVertexNormals();
+          var lidUv = new Float32Array((lidPos.length / 3) * 2);
+          for (var ui = 0; ui < lidPos.length; ui += 3) {
+            var k = (ui / 3) * 2;
+            lidUv[k] = lidPos[ui] * 0.35 + 0.5;
+            lidUv[k + 1] = lidPos[ui + 2] * 0.28 + 0.5;
+          }
+          lidGeo.setAttribute("uv", new T.BufferAttribute(lidUv, 2));
+          var lid = new T.Mesh(lidGeo, paint);
+          lid.castShadow = true;
+          lid.receiveShadow = true;
+          hoodPivot.add(lid);
+        }
+      }
+      ["wheel-front-right", "wheel-front-left", "wheel-rear-right", "wheel-rear-left"].forEach(function (name) {
+        var src = root.getObjectByName(name);
+        if (!src) return;
+        var side = src.position.x >= 0 ? 1 : -1;
+        src.position.x += side * 0.06;
+        src.userData.baseY = src.position.y;
+        src.userData.baseX = src.position.x;
+        var neu = src.clone(true);
+        neu.traverse(function (o) {
+          if (!o.isMesh) return;
+          if (o.name.indexOf("alloy") >= 0) o.material = newAlloy;
+          if (o.name.indexOf("trim") >= 0) o.material = rubber;
+          o.castShadow = true;
+        });
+        var lip = new T.Mesh(new T.TorusGeometry(0.3, 0.02, 8, 28), lipMat);
+        lip.rotation.y = Math.PI / 2;
+        lip.position.x = side * 0.14;
+        lip.castShadow = true;
+        neu.add(lip);
+        neu.userData.baseY = src.position.y;
+        neu.userData.baseX = src.position.x;
+        neu.scale.setScalar(0.001);
+        src.parent.add(neu);
+        oldWheels.push(src);
+        newWheels.push(neu);
+      });
+
+      /* Двигатель в отсеке: блок, крышка, впуск, ремень, вентилятор, проводка. */
+      var iron = new T.MeshStandardMaterial({ color: 0x6a737c, metalness: 0.72, roughness: 0.42, roughnessMap: metalRough, bumpMap: metalRough, bumpScale: 0.02 });
+      var alum = new T.MeshStandardMaterial({ color: 0xd5dde6, metalness: 0.9, roughness: 0.28, roughnessMap: metalRough, bumpMap: paintMap, bumpScale: 0.008 });
+      var plastic = new T.MeshStandardMaterial({ color: 0x1a1d22, metalness: 0.08, roughness: 0.62 });
+      var hoseM = new T.MeshStandardMaterial({ color: 0x121212, roughness: 0.8 });
+      var wireM = new T.MeshStandardMaterial({ color: 0xc4512a, roughness: 0.45 });
+      var capM = new T.MeshStandardMaterial({ color: 0xe2b322, roughness: 0.4, metalness: 0.2 });
+      var engine = new T.Group();
+      engine.position.set(0, 0.3, 1.28);
+      engine.scale.setScalar(0.95);
+      root.add(engine);
+      var tub = new T.Mesh(
+        new T.BoxGeometry(1.34, 0.42, 1.02),
+        new T.MeshStandardMaterial({ color: 0x2c343d, metalness: 0.55, roughness: 0.5, side: T.BackSide })
+      );
+      tub.position.set(0, 0.3, 1.36);
+      root.add(tub);
+      rounded(0.34, 0.22, 0.52, iron, 0, 0.12, 0, engine);
+      rounded(0.28, 0.07, 0.44, alum, 0, 0.25, -0.01, engine);
+      for (var rib = 0; rib < 6; rib++) {
+        var fin = part(new T.CylinderGeometry(0.01, 0.01, 0.36, 8), iron, 0, 0.08, -0.2 + rib * 0.08, engine);
+        fin.rotation.z = Math.PI / 2;
+      }
+      for (var coil = 0; coil < 4; coil++) {
+        var plug = part(new T.CylinderGeometry(0.018, 0.018, 0.045, 10), plastic, -0.04 + (coil % 2) * 0.08, 0.31, -0.14 + coil * 0.09, engine);
+        var lead = new T.CatmullRomCurve3([
+          new T.Vector3(plug.position.x, 0.33, plug.position.z),
+          new T.Vector3(0.12, 0.36, plug.position.z * 0.4),
+          new T.Vector3(0.16, 0.28, 0.22)
+        ]);
+        part(new T.TubeGeometry(lead, 10, 0.005, 5, false), wireM, 0, 0, 0, engine);
+      }
+      part(new T.CylinderGeometry(0.02, 0.02, 0.03, 10), capM, 0.06, 0.3, -0.16, engine);
+      var plenum = part(new T.CylinderGeometry(0.045, 0.045, 0.4, 14), alum, 0.2, 0.22, 0.02, engine);
+      plenum.rotation.x = Math.PI / 2;
+      for (var run = 0; run < 4; run++) {
+        var runner = part(new T.TorusGeometry(0.055, 0.016, 8, 14, Math.PI * 0.55), alum, 0.12, 0.2, -0.15 + run * 0.1, engine);
+        runner.rotation.y = Math.PI / 2;
+        runner.rotation.z = 0.4;
+      }
+      var air = part(new T.CylinderGeometry(0.07, 0.075, 0.08, 16), plastic, 0.16, 0.3, 0.22, engine);
+      part(new T.CylinderGeometry(0.055, 0.055, 0.02, 12), alum, 0.16, 0.35, 0.22, engine);
+      for (var ex = 0; ex < 4; ex++) {
+        var pipe = part(new T.TorusGeometry(0.04, 0.012, 6, 10, Math.PI * 0.6), iron, -0.16, 0.12, -0.14 + ex * 0.09, engine);
+        pipe.rotation.y = -Math.PI / 2;
+      }
+      part(new T.CylinderGeometry(0.028, 0.034, 0.22, 10), iron, -0.2, 0.06, 0.02, engine).rotation.x = Math.PI / 2;
+      [0.045, 0.07, 0.05].forEach(function (rad, idx) {
+        var pulley = part(new T.CylinderGeometry(rad, rad, 0.03, 16), alum, idx === 2 ? 0.1 : 0, 0.1 + idx * 0.02, 0.3, engine);
+        pulley.rotation.x = Math.PI / 2;
+      });
+      var belt = part(new T.TorusGeometry(0.09, 0.008, 8, 20), hoseM, 0.03, 0.12, 0.32, engine);
+      belt.rotation.y = Math.PI / 2;
+      var hose = part(new T.TorusGeometry(0.08, 0.012, 8, 12, Math.PI * 0.7), hoseM, -0.02, 0.22, 0.16, engine);
+      hose.rotation.z = 0.8;
+      fanG = new T.Group();
+      fanG.position.set(0, 0.14, 0.4);
+      engine.add(fanG);
+      fan = part(new T.CylinderGeometry(0.11, 0.11, 0.02, 18), new T.MeshStandardMaterial({
+        color: 0x23272e, metalness: 0.4, roughness: 0.45, emissive: 0xff7a2a, emissiveIntensity: 0
+      }), 0, 0, 0, fanG);
+      fan.rotation.x = Math.PI / 2;
+      for (var blade = 0; blade < 7; blade++) {
+        var ang = blade / 7 * Math.PI * 2;
+        var finB = part(new T.CylinderGeometry(0.012, 0.006, 0.1, 6), plastic, Math.cos(ang) * 0.06, Math.sin(ang) * 0.06, 0.01, fanG);
+        finB.rotation.z = ang - Math.PI / 2;
+        finB.rotation.y = 0.4;
+      }
+      bayLight = new T.PointLight(0xffe2b8, 0, 3.2);
+      bayLight.position.set(0, 0.7, 0.05);
+      engine.add(bayLight);
+
+      var beadGeo = new T.CylinderGeometry(0.012, 0.012, 2.4, 8);
+      beadGeo.translate(0, 1.2, 0);
+      bead = part(beadGeo, weldMat, 0, 0.08, -1.15, car);
+      bead.rotation.x = Math.PI / 2;
+      bead.scale.y = 0.001;
+      weldLight = new T.PointLight(0xffe2a8, 0, 2.4);
+      weldLight.position.set(0, 0.1, -1.15);
+      car.add(weldLight);
+      var jackGeo = new T.CylinderGeometry(0.045, 0.06, 1, 12);
+      jackGeo.translate(0, 0.5, 0);
+      [-0.7, 0.7].forEach(function (x) {
+        var j = part(jackGeo, bayMat, x, 0, 0.15, scene);
+        j.scale.y = 0.02;
+        jacks.push(j);
+      });
+      /* Целая модель в центре: колёса на полу. Если файл в других единицах — привести длину к ~4.6 м. */
+      root.updateMatrixWorld(true);
+      var fit = new T.Box3().setFromObject(root);
+      var fitSize = new T.Vector3();
+      var fitCenter = new T.Vector3();
+      fit.getSize(fitSize);
+      fit.getCenter(fitCenter);
+      var longest = Math.max(fitSize.x, fitSize.y, fitSize.z) || 1;
+      if (longest > 12 || longest < 1.5) {
+        root.scale.multiplyScalar(4.6 / longest);
+        root.updateMatrixWorld(true);
+        fit.setFromObject(root);
+        fit.getSize(fitSize);
+        fit.getCenter(fitCenter);
+      }
+      root.position.x -= fitCenter.x;
+      root.position.z -= fitCenter.z;
+      root.position.y -= fit.min.y;
+      ready = true;
+    }
+    /* file:// не отдаёт .glb через fetch, поэтому GLTFLoader читает локальную копию купе. */
+    var loader = new T.GLTFLoader();
+    if (window.COUPE_GLB) {
+      var raw = atob(window.COUPE_GLB);
+      var bytes = new Uint8Array(raw.length);
+      for (var bi = 0; bi < raw.length; bi++) bytes[bi] = raw.charCodeAt(bi);
+      try {
+        loader.parse(bytes.buffer, "", mountCar, function (err) { console.error(err); });
+      } catch (err) {
+        console.error(err);
+      }
+    } else {
+      loader.load("avtopraktik/coupe.glb", mountCar, undefined, function (err) { console.error(err); });
+    }
+
+    var NS = 110, pos = new Float32Array(NS * 3), col = new Float32Array(NS * 3), life = [];
+    for (var i = 0; i < NS; i++) life.push(Math.random());
+    var sparkGeo = new T.BufferGeometry();
+    sparkGeo.setAttribute("position", new T.BufferAttribute(pos, 3));
+    sparkGeo.setAttribute("color", new T.BufferAttribute(col, 3));
+    var sparks = new T.Points(sparkGeo, new T.PointsMaterial({
+      size: 0.055, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending
+    }));
+    sparks.frustumCulled = false;
+    scene.add(sparks);
+    var PS = 70, pPos = new Float32Array(PS * 3), pCol = new Float32Array(PS * 3), pLife = [];
+    for (var n = 0; n < PS; n++) pLife.push(Math.random());
+    var mistGeo = new T.BufferGeometry();
+    mistGeo.setAttribute("position", new T.BufferAttribute(pPos, 3));
+    mistGeo.setAttribute("color", new T.BufferAttribute(pCol, 3));
+    var mist = new T.Points(mistGeo, new T.PointsMaterial({
+      size: 0.07, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending
+    }));
+    mist.frustumCulled = false;
+    scene.add(mist);
+
+    var gray = new T.Color(0xc5ccd4), blue = new T.Color(0x1d63ed);
+    var P = 0, time = 0, last = performance.now();
+    var steps = sceneEl.querySelectorAll(".scene__steps li");
+    var bar = document.getElementById("bar");
+    var book = document.getElementById("bayBook");
+    function sm(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+    function cl(v) { return Math.max(0, Math.min(1, v)); }
+    function mix(a, b, t) { return a + (b - a) * t; }
+
+    function size() {
+      var r = cv.getBoundingClientRect();
+      gl.setSize(r.width, r.height, false);
+      cam.aspect = r.width / Math.max(1, r.height);
+      cam.updateProjectionMatrix();
+    }
+
+    function frame() {
+      raf = 0;
+      if (!is3d()) return;
+      try { frameBody(); } catch (err) { console.error(err); }
+      if (visible) raf = requestAnimationFrame(frame);
+    }
+    function frameBody() {
+      if (!visible) return;
+      var now = performance.now();
+      var dt = Math.min(0.05, (now - last) / 1000) || 0.016;
+      last = now;
+      time += dt;
+      var rect = sceneEl.getBoundingClientRect();
+      var target = cl(-rect.top / Math.max(1, rect.height - innerHeight));
+      P += (target - P) * (reduce ? 1 : (1 - Math.pow(0.972, dt * 60)));
+
+      /* 0.00–0.25 подварка днища: подъём, шов растёт сзади вперёд, искры у кончика шва */
+      var lift = sm(cl(P / 0.25));
+      var weldOn = cl((P - 0.02) / 0.18) * (1 - cl((P - 0.22) / 0.08));
+      /* 0.25–0.50 капот открывается к двигателю и снова закрывается к колёсам */
+      var hood = sm(cl((P - 0.25) / 0.14)) * (1 - sm(cl((P - 0.46) / 0.08)));
+      /* 0.50–0.75 домкрат, старые колёса сходят, новые встают */
+      var swap = sm(cl((P - 0.5) / 0.25));
+      /* 0.75–1.00 покраска кузова */
+      var paintT = sm(cl((P - 0.75) / 0.25));
+      var jackAmt = Math.sin(swap * Math.PI);
+
+      car.position.y = lift * 0.72 + jackAmt * 0.16 - paintT * 0.12;
+      if (ready && hoodPivot && paint) {
+        hoodPivot.rotation.x = -hood * 0.91;
+        bead.scale.y = Math.max(0.001, sm(cl((P - 0.04) / 0.18)));
+        weldMat.emissiveIntensity = weldOn * (1.6 + 0.9 * Math.sin(time * 26));
+        weldLight.intensity = weldOn * (2.6 + 1.5 * Math.sin(time * 30));
+        weldLight.position.z = -1.15 + bead.scale.y * 2.4;
+        bayLight.intensity = hood * 6 * (0.85 + 0.15 * Math.sin(time * 9));
+        fan.material.emissiveIntensity = hood * 0.7;
+        fanG.rotation.z += 0.7 * hood;
+        var off = sm(cl(swap / 0.42));
+        var on = sm(cl((swap - 0.32) / 0.5));
+        oldWheels.forEach(function (w, i) {
+          var side = w.userData.baseX >= 0 ? 1 : -1;
+          w.position.y = w.userData.baseY - off * 0.62;
+          w.position.x = w.userData.baseX + side * off * 0.45;
+          w.rotation.x = off * Math.PI * 4 * (i % 2 ? 1 : -1);
+          w.scale.setScalar(Math.max(0.001, 1 - off));
+          w.visible = off < 0.98;
+        });
+        newWheels.forEach(function (w, i) {
+          var side = w.userData.baseX >= 0 ? 1 : -1;
+          w.position.y = w.userData.baseY - (1 - on) * 0.62;
+          w.position.x = w.userData.baseX + side * (1 - on) * 0.4;
+          w.rotation.x = (1 - on) * Math.PI * 3 * (i % 2 ? -1 : 1);
+          w.scale.setScalar(Math.max(0.001, on));
+          w.visible = on > 0.02;
+        });
+        newAlloy.emissiveIntensity = jackAmt * 0.25;
+        jacks.forEach(function (j) { j.scale.y = 0.04 + jackAmt * (car.position.y + 0.28); });
+        paint.color.copy(gray).lerp(blue, paintT);
+        paint.roughness = 0.3 - paintT * 0.12;
+        paint.metalness = 0.72 + paintT * 0.12;
+        paint.emissiveIntensity = Math.sin(paintT * Math.PI) * 0.28;
+      }
+
+      var tipZ = weldLight ? car.position.z + weldLight.position.z : 0;
+      var bellyY = car.position.y + 0.22;
+      for (var k = 0; k < NS; k++) {
+        life[k] += 0.02 + weldOn * 0.05;
+        if (life[k] > 1) life[k] = 0;
+        var l = life[k];
+        var side = k % 2 ? 1 : -1;
+        pos[k * 3] = side * (0.04 + l * 0.9);
+        pos[k * 3 + 1] = bellyY - l * 0.45;
+        pos[k * 3 + 2] = tipZ + (k % 5 - 2) * 0.05;
+        var a = Math.sin(l * Math.PI) * weldOn;
+        col[k * 3] = a;
+        col[k * 3 + 1] = 0.72 * a;
+        col[k * 3 + 2] = 0.22 * a;
+      }
+      sparkGeo.attributes.position.needsUpdate = true;
+      sparkGeo.attributes.color.needsUpdate = true;
+
+      var spray = paintT * (1 - cl((P - 0.96) / 0.04));
+      for (var q = 0; q < PS; q++) {
+        pLife[q] += 0.015 + spray * 0.03;
+        if (pLife[q] > 1) pLife[q] = 0;
+        var u = pLife[q];
+        pPos[q * 3] = 1.05 + u * 0.7;
+        pPos[q * 3 + 1] = car.position.y + 0.7 + Math.sin(q) * 0.25;
+        pPos[q * 3 + 2] = -1.4 + ((q * 0.17 + time * 0.15) % 3.1);
+        var m = Math.sin(u * Math.PI) * spray;
+        pCol[q * 3] = 0.15 * m;
+        pCol[q * 3 + 1] = 0.4 * m;
+        pCol[q * 3 + 2] = m;
+      }
+      mistGeo.attributes.position.needsUpdate = true;
+      mistGeo.attributes.color.needsUpdate = true;
+
+      var dive = sm(cl((P - 0.08) / 0.14));
+      var toHood = sm(cl((P - 0.16) / 0.16));
+      var toWheel = sm(cl((P - 0.42) / 0.14));
+      var toPaint = sm(cl((P - 0.68) / 0.14));
+      var gy = car.position.y;
+      /* Камеры: подъезд, под днище, к открытому капоту, сбоку на колёса, общий план покраски. */
+      var shots = [
+        [4.2, gy + 1.45, 5.4, 0, gy + 0.62, 0.15],
+        [2.4, 0.32, 2.8, 0, gy + 0.2, 0],
+        [1.45, gy + 1.7, 2.85, 0.05, gy + 0.5, 1.22],
+        [5.4, gy + 0.35, 1.8, 0, gy + 0.25, 0],
+        [3.8, gy + 1.15, 4.6, 0, gy + 0.45, 0]
+      ];
+      function axis(j) {
+        var v = mix(shots[0][j], shots[1][j], dive);
+        v = mix(v, shots[2][j], toHood);
+        v = mix(v, shots[3][j], toWheel);
+        return mix(v, shots[4][j], toPaint);
+      }
+      cam.position.set(axis(0), Math.max(0.2, axis(1)), axis(2));
+      cam.lookAt(axis(3), axis(4), axis(5));
+
+      steps.forEach(function (li, idx) {
+        var local = cl((P - idx * 0.25) / 0.25);
+        li.querySelector("i").style.width = (local * 100) + "%";
+        li.classList.toggle("on", P >= idx * 0.25 && (idx === 3 || P < (idx + 1) * 0.25));
+        li.classList.toggle("done", P >= (idx + 1) * 0.25);
+      });
+      bar.style.height = (P * 100) + "%";
+      if (book) book.classList.toggle("on", P > 0.92);
+      gl.render(scene, cam);
+    }
+
+    size();
+    new ResizeObserver(size).observe(cv);
+    api = { kick: function () { if (!raf) raf = requestAnimationFrame(frame); }, size: size };
+    api.kick();
+  }
+
+  function ensure() {
+    if (!is3d() || started || !visible || sceneEl.classList.contains("nogl")) return;
+    started = true;
+    loadThree(build);
+  }
+  new IntersectionObserver(function (e) {
+    visible = e[0].isIntersecting;
+    ensure();
+    if (api) api.kick();
+  }, { rootMargin: "200px" }).observe(sceneEl);
+  document.addEventListener("sitemode", function () { ensure(); if (api) { api.size(); api.kick(); } });
+  document.addEventListener("visibilitychange", function () { if (api) api.kick(); });
+  addEventListener("scroll", function () { if (api) api.kick(); }, { passive: true });
+})();
 </script>
 <script src="site-mode.js"></script>
 </body>

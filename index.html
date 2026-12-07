@@ -3,13 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<script>try{document.documentElement.classList.add(localStorage.getItem("siteMode")==="2d"?"mode-2d":"mode-3d");}catch(e){document.documentElement.classList.add("mode-3d");}</script>
+<script>document.documentElement.classList.add("mode-3d");</script>
 <title>Lev — сайты для бизнеса в Иркутске</title>
 <meta name="description" content="Сайты для локального бизнеса в Иркутске: заявки, калькуляторы и 3D. Действующая зоогостиница «Теремок» и демо автосервиса, салона красоты и кофейни. Запуск за 2–3 дня." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Lev — сайты для бизнеса в Иркутске" />
 <meta property="og:description" content="Сайты для локального бизнеса в Иркутске: заявки, калькуляторы и 3D. Действующая зоогостиница «Теремок» и демо автосервиса, салона красоты и кофейни." />
-<meta property="og:image" content="https://lewontiocyber.github.io/irkutsk-portfolio/teremok/og-preview.jpg" />
+<link rel="canonical" href="https://lewontiocyber.github.io/irkutsk-portfolio/" />
+<meta property="og:url" content="https://lewontiocyber.github.io/irkutsk-portfolio/" />
+<meta property="og:image" content="https://lewontiocyber.github.io/irkutsk-portfolio/teremok/animalsinboxes.jpg" />
+<meta property="og:image:alt" content="Портфолио Lev — сайты для бизнеса в Иркутске" />
+<meta property="og:locale" content="ru_RU" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230b0b0d'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%23d3122a'%3EL%3C/text%3E%3C/svg%3E" />
 <meta name="theme-color" content="#0b0b0d" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,13 +22,7 @@
 <link rel="stylesheet" href="home.css" />
 </head>
 <body>
-<div class="figure" id="figure">
-  <div class="figure__fallback" id="figureFallback">
-    <img src="home-fallback.png" alt="Абстрактная тёмно-красная объёмная фигура" width="800" height="800" />
-  </div>
-  <canvas id="figureCanvas" hidden></canvas>
-</div>
-<div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#works">К работам</a>
 
 <nav class="pf-switch" aria-label="Навигация по портфолио">
   <div class="pf-switch__inner">
@@ -34,20 +32,19 @@
     </a>
     <div class="pf-switch__links">
       <a href="index.html" class="is-current" aria-current="page">Все проекты</a>
-      <a href="avtopraktik/">Автосервис</a>
+      <a href="avtopraktik/index.html">Автосервис</a>
       <a href="beauty.html">Салон красоты</a>
       <a href="coffee.html">Кофейня</a>
       <a href="gulchin-nails/index.html">Gulchin_nails</a>
-    </div>
-    <div class="mode-switch" role="group" aria-label="Режим отображения">
-      <button type="button" data-mode-toggle data-mode="2d" aria-pressed="false">2D</button>
-      <button type="button" data-mode-toggle data-mode="3d" aria-pressed="true">3D</button>
     </div>
     <button type="button" class="pf-switch__cta" id="openOrder">Заказать сайт</button>
   </div>
 </nav>
 
-<header class="hero">
+<section class="signature" id="signature" aria-label="Главный экран">
+  <div class="signature__pin">
+    <canvas id="figureCanvas" aria-hidden="true"></canvas>
+    <header class="hero">
   <div class="hero__grid">
     <div class="hero__copy">
       <p class="kicker">Сайты · Дизайн · 3D</p>
@@ -55,25 +52,22 @@
       <p class="lede">Действующая зоогостиница «Теремок», студия маникюра и три демо: автосервис, салон красоты и кофейня. Запуск за 2–3 дня.</p>
       <div class="hero__actions">
         <a class="btn btn--red" href="#works">Смотреть работы</a>
-        <a class="btn btn--ghost" href="https://t.me/ter_emok" target="_blank" rel="noopener">Написать в Telegram</a>
+        <button class="btn btn--ghost" type="button" data-order-open>Обсудить сайт</button>
       </div>
       <p class="hero__meta">Иркутск</p>
     </div>
-    <div class="hero__stage" aria-hidden="true"></div>
   </div>
-</header>
+    </header>
+  </div>
+</section>
 
 <section class="terms" id="order">
   <div class="wrap">
     <h2>Условия для бизнеса в Иркутске</h2>
     <div class="terms__grid">
       <article class="term"><b>01</b><h3>Запуск за 2–3 дня</h3><p>Одна страница, которая открывается с телефона: услуги, цены, адрес и кнопка записи.</p></article>
-      <article class="term"><b>02</b><h3>MAX · Telegram · WhatsApp</h3><p>Кнопки мессенджеров на сайте и связь со мной там, где вам удобнее.</p>
-        <div class="msgs">
-          <a href="https://max.ru/u/f9LHodD0cOJIs0Dwpn4rBK7mQYv37tppBgAx5n08OoXUXhkRObZygCHh5ps" target="_blank" rel="noopener">MAX</a>
-          <a href="https://t.me/ter_emok" target="_blank" rel="noopener">Telegram</a>
-          <a href="https://wa.me/79148858605?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%20%D1%81%D0%B0%D0%B9%D1%82%20%D0%B4%D0%BB%D1%8F%20%D0%B1%D0%B8%D0%B7%D0%BD%D0%B5%D1%81%D0%B0%20%D0%B2%20%D0%98%D1%80%D0%BA%D1%83%D1%82%D1%81%D0%BA%D0%B5." target="_blank" rel="noopener">WhatsApp</a>
-        </div></article>
+      <article class="term"><b>02</b><h3>Заявки и запись</h3><p>Онлайн-запись, калькуляторы и кнопки мессенджеров под задачи бизнеса.</p>
+        <button class="more" type="button" data-order-open>Обсудить</button></article>
       <article class="term"><b>03</b><h3>Живой кейс в 2ГИС</h3><p>Зоогостиница «Теремок» уже принимает гостей: рейтинг 5.0 и отзывы хозяев на карте города.</p>
         <a class="more" href="https://2gis.ru/irkutsk/firm/70000001057734790" target="_blank" rel="noopener">Открыть в 2ГИС</a></article>
     </div>
@@ -81,28 +75,28 @@
 </section>
 
 <section class="works" id="works" aria-label="Проекты">
-  <div class="mill" id="mill" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Проекты: колёсико, стрелки клавиатуры или перетаскивание вращают карусель">
+  <div class="mill" id="mill" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Проекты: стрелки, свайп или прокрутка вниз вращают карусель">
     <div class="wrap mill__head"><h2>Проекты</h2><span id="cnt">01 / 05</span></div>
     <div class="ring" id="ring">
       <a class="card" href="https://teremok38.ru" target="_blank" rel="noopener" draggable="false">
-        <img src="teremok/animalsinboxes.jpg" alt="Питомцы зоогостиницы «Теремок»" width="800" height="800" decoding="async" draggable="false" onerror="this.style.display='none'" />
+        <img src="teremok/animalsinboxes.jpg" alt="Питомцы зоогостиницы «Теремок»" width="800" height="800" decoding="async" loading="lazy" draggable="false" onerror="this.style.display='none'" />
         <span class="live">Действующий сайт</span>
         <div class="card__meta"><small>Мой действующий сайт · 2ГИС 5.0</small><h3>Зоогостиница «Теремок»</h3><p>Калькулятор цены, отзывы, запись в мессенджеры. +7 (914) 885-86-05 · г. Иркутск, мкр-н Ершовский, 128</p><em>Открыть сайт</em></div>
       </a>
-      <a class="card" href="avtopraktik/" draggable="false">
-        <img src="images/avtoservice1.jpg" alt="Бокс автосервиса «АвтоПрактик»" width="800" height="1000" decoding="async" draggable="false" />
-        <div class="card__meta"><small>Демо · автосервис</small><h3>Автосервис «АвтоПрактик»</h3><p>Калькулятор работ, 3D-шоурум и запись.</p><em>Смотреть страницу</em></div>
+      <a class="card" href="avtopraktik/index.html" draggable="false">
+        <img src="images/avtoservice1.jpg" alt="Бокс автосервиса «АвтоПрактик»" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
+        <div class="card__meta"><small>Демо · автосервис</small><h3>Автосервис «АвтоПрактик»</h3><p>Обслуживание, тюнинг, детейлинг и запись в сервис.</p><em>Смотреть страницу</em></div>
       </a>
       <a class="card" href="beauty.html" draggable="false">
-        <img src="images/hair2.jpg" alt="Окрашивание в салоне красоты «Люмьер»" width="800" height="1000" decoding="async" draggable="false" />
+        <img src="images/hair2.jpg" alt="Окрашивание в салоне красоты «Люмьер»" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
         <div class="card__meta"><small>Демо · салон красоты</small><h3>Салон «Люмьер»</h3><p>Журнальная вёрстка, прайс и свободные окна.</p><em>Смотреть страницу</em></div>
       </a>
       <a class="card" href="coffee.html" draggable="false">
-        <img src="images/coffee1.jpg" alt="Напитки кофейни «Тёплый край»" width="800" height="1000" decoding="async" draggable="false" />
+        <img src="images/coffee1.jpg" alt="Напитки кофейни «Тёплый край»" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
         <div class="card__meta"><small>Демо · кофейня</small><h3>Кофейня «Тёплый край»</h3><p>План зала, меню и бронь столика.</p><em>Смотреть страницу</em></div>
       </a>
       <a class="card" href="gulchin-nails/index.html" draggable="false">
-        <img src="gulchin-nails/beautifulnails.webp" alt="Маникюр студии Gulchin_nails" width="800" height="1000" decoding="async" draggable="false" />
+        <img src="gulchin-nails/beatifulnails.webp" alt="Маникюр студии Gulchin_nails" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
         <div class="card__meta"><small>Демо · маникюр</small><h3>Gulchin_nails</h3><p>Студия на Байкальской: прайс, работы и запись в Telegram.</p><em>Смотреть страницу</em></div>
       </a>
     </div>
@@ -114,20 +108,21 @@
       </div>
       <a class="go" id="iGo" href="https://teremok38.ru" target="_blank" rel="noopener">Открыть сайт</a>
     </div>
-    <button type="button" class="exit exit--up" id="exUp" aria-label="Выйти из карусели вверх, к условиям"><b>↑</b> <span>К условиям</span></button>
+    <button type="button" class="exit exit--prev" id="exPrev" aria-label="Предыдущий проект"><b>←</b> <span>Назад</span></button>
+    <button type="button" class="exit exit--next" id="exNext" aria-label="Следующий проект"><b>→</b> <span>Далее</span></button>
+    <button type="button" class="up" id="toTop" aria-label="Наверх, к началу страницы" tabindex="-1"><b aria-hidden="true">↑</b> <span>Наверх</span></button>
   </div>
+  <footer class="foot" id="contacts">
+    <div class="wrap foot__inner">
+      <span class="logo__name">Lev</span>
+      <span>Иркутск</span>
+      <a href="https://github.com/lewontiocyber" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
 </section>
 
-<footer class="foot">
-  <div class="wrap foot__inner">
-    <span class="logo__name">Lev</span>
-    <span>Иркутск</span>
-    <a href="https://t.me/ter_emok" target="_blank" rel="noopener">Telegram</a>
-  </div>
-</footer>
-
 <dialog id="dlg" aria-labelledby="dt">
-  <h2 id="dt">Заказать сайт</h2>
+  <h2 id="dt">Обсудить сайт</h2>
   <p>Напишите в удобный мессенджер. Запуск за 2–3 дня.</p>
   <div class="msgs">
     <a href="https://max.ru/u/f9LHodD0cOJIs0Dwpn4rBK7mQYv37tppBgAx5n08OoXUXhkRObZygCHh5ps" target="_blank" rel="noopener">MAX</a>
@@ -139,56 +134,39 @@
 
 <script>
 (function(){
-  var KEY="siteMode",root=document.documentElement;
-  function setMode(m){
-    var on=m==="2d"?"mode-2d":"mode-3d",off=m==="2d"?"mode-3d":"mode-2d";
-    root.classList.remove(off);root.classList.add(on);
-    document.querySelectorAll("[data-mode-toggle]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-mode")===m?"true":"false")});
-    document.dispatchEvent(new CustomEvent("sitemode",{detail:m}));
-  }
-  var cur="3d";try{cur=localStorage.getItem(KEY)==="2d"?"2d":"3d"}catch(e){}
-  document.querySelectorAll("[data-mode-toggle]").forEach(function(b){
-    b.addEventListener("click",function(){
-      var m=b.getAttribute("data-mode")==="2d"?"2d":"3d";
-      try{localStorage.setItem(KEY,m)}catch(e){}
-      setMode(m);
-    });
-  });
-  setMode(cur);
-})();
-</script>
-<script>
-(function(){
   var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   var is3d=function(){return document.documentElement.classList.contains("mode-3d")};
 
   var dlg=document.getElementById("dlg");
-  document.getElementById("openOrder").onclick=function(){dlg.showModal()};
+  function openOrder(){if(!dlg.open)dlg.showModal()}
+  document.querySelectorAll("#openOrder,[data-order-open]").forEach(function(b){b.addEventListener("click",openOrder)});
   document.getElementById("dlgX").onclick=function(){dlg.close()};
   dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});
+  if(location.hash==="#order")openOrder();
+  addEventListener("hashchange",function(){if(location.hash==="#order")openOrder()});
 
-  /* mill: a wheel of cards; in 3D the page is locked here, exit only via the arrow */
+  /* mill: independent 3D carousel; the page scrolls past it, cards loop forever */
   (function(){
-    var works=document.getElementById("works"),mill=document.getElementById("mill"),ring=document.getElementById("ring"),
-        cards=[].slice.call(ring.children),N=cards.length,root=document.documentElement,
+    var mill=document.getElementById("mill"),ring=document.getElementById("ring"),
+        cards=[].slice.call(ring.children),N=cards.length,
         iS=document.getElementById("iS"),iT=document.getElementById("iT"),iP=document.getElementById("iP"),iGo=document.getElementById("iGo"),
         info=document.getElementById("info"),cnt=document.getElementById("cnt"),
-        STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,locked=false,released=false,
-        down=false,moved=false,sx=0,st=0,shown=-1,entering=false,lx=0,lt=0,tv=0;
-    var navH=function(){return document.querySelector(".pf-switch").offsetHeight};
+        STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,
+        down=false,moved=false,shown=-1,infoAnimation,
+        axis=null,dragFrom=0,pointerId=null,sx=0,sy=0;
+    function cardIndex(t){return((Math.round(t)%N)+N)%N}
     function rel(i,p){var d=i-p;return((d+N/2)%N+N)%N-N/2}
     function layout(){
       R=Math.min(Math.max(innerWidth*.9,520),1000);gap=R*Math.sin(STEP);paint();
     }
     function paint(){
       if(!is3d()){
-        ring.style.transform="";mill.style.backgroundPosition="";
-        cards.forEach(function(c){c.style.transform="";c.style.opacity="";c.style.zIndex="";c.style.pointerEvents="";c.style.removeProperty("--dim");var im=c.querySelector("img");if(im)im.style.transform=""});
+        ring.style.transform="";
+        cards.forEach(function(c){c.style.transform="";c.style.opacity="";c.style.zIndex="";c.style.pointerEvents="";c.style.removeProperty("--dim");c.inert=false;var im=c.querySelector("img");if(im)im.style.transform=""});
         return;
       }
       var lead=Math.max(-1.5,Math.min(1.5,target-pos));
       ring.style.transform="rotateX("+(Math.abs(lead)*-2).toFixed(2)+"deg) rotateY("+(lead*-7).toFixed(2)+"deg)";
-      mill.style.backgroundPosition=(50-((pos%N)*6)).toFixed(1)+"% 38%";
       cards.forEach(function(c,i){
         var d=rel(i,pos),a=Math.abs(d),t=d*STEP,im=c.querySelector("img");
         c.style.transform="translate3d("+(R*Math.sin(t)).toFixed(1)+"px,"+(R*(1-Math.cos(t))).toFixed(1)+"px,"+(-a*140).toFixed(1)+"px) rotateZ("+t.toFixed(4)+"rad) rotateY("+(d*9).toFixed(2)+"deg) scale("+(1-Math.min(a,2)*.04).toFixed(3)+")";
@@ -196,105 +174,155 @@
         c.style.setProperty("--dim",Math.min(.7,a*.36).toFixed(2));
         c.style.zIndex=10-Math.round(a*2);
         c.style.pointerEvents=a<1.95?"auto":"none";
+        c.inert=a>=1.95;
         if(im)im.style.transform="translateX("+(-d*18).toFixed(1)+"px) scale(1.2)";
       });
-      var k=((Math.round(pos)%N)+N)%N;
+      var k=cardIndex(pos);
       if(k!==shown){shown=k;setInfo(k)}
     }
     function setInfo(k){
-      var c=cards[k];info.classList.add("swap");
-      setTimeout(function(){
-        iS.textContent=c.querySelector("small").textContent;iT.textContent=c.querySelector("h3").textContent;iP.textContent=c.querySelector("p").textContent;
-        iGo.href=c.getAttribute("href");iGo.textContent=c.querySelector("em").textContent;
-        if(c.target){iGo.target="_blank";iGo.rel="noopener"}else{iGo.removeAttribute("target");iGo.removeAttribute("rel")}
-        cnt.textContent="0"+(k+1)+" / 0"+N;info.classList.remove("swap");
-      },reduce?0:150);
+      var c=cards[k];
+      iS.textContent=c.querySelector("small").textContent;
+      iT.textContent=c.querySelector("h3").textContent;
+      iP.textContent=c.querySelector("p").textContent;
+      iGo.href=c.getAttribute("href");iGo.textContent=c.querySelector("em").textContent;
+      if(c.target){iGo.target="_blank";iGo.rel="noopener"}else{iGo.removeAttribute("target");iGo.removeAttribute("rel")}
+      cnt.textContent="0"+(k+1)+" / 0"+N;
+      if(!reduce&&info.animate){
+        if(infoAnimation)infoAnimation.cancel();
+        infoAnimation=info.querySelector(".sw").animate(
+          [{opacity:.45,transform:"translateY(6px)"},{opacity:1,transform:"translateY(0)"}],
+          {duration:220,easing:"ease-out"}
+        );
+      }
     }
     function loop(){
       raf=0;pos+=(target-pos)*(reduce?1:.075);
       if(Math.abs(target-pos)<.0005)pos=target;
       paint();if(pos!==target)raf=requestAnimationFrame(loop);
     }
-    function go(t){target=t;if(!raf)raf=requestAnimationFrame(loop)}
-
-    function lock(){
-      if(locked||entering||released||reduce||!is3d())return;
-      var from=scrollY,to=works.getBoundingClientRect().top+scrollY-navH(),t0=performance.now(),dur=750;
-      entering=true;
-      (function step(now){
-        if(!entering)return;
-        var k=Math.min(1,(now-t0)/dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-        scrollTo({top:from+(to-from)*e,behavior:"instant"});
-        if(k<1)requestAnimationFrame(step);
-        else{entering=false;root.style.overflow="hidden";locked=true;mill.focus({preventScroll:true})}
-      })(t0);
+    function go(t){
+      target=t;if(!raf)raf=requestAnimationFrame(loop);
     }
-    function unlock(){entering=false;root.style.overflow="";locked=false}
-    function leave(){
-      unlock();released=true;
-      document.getElementById("order").scrollIntoView({behavior:reduce?"auto":"smooth"});
+    function stepCard(dir){
+      go(Math.round(target)+dir);
     }
-    document.getElementById("exUp").onclick=leave;
-    var io=new IntersectionObserver(function(es){
-      var r=es[0].intersectionRatio;
-      if(r>=.6)lock();
-      if(r<.25)released=false;
-    },{threshold:[0,.25,.4,.5,.6,.75,1]});
-    io.observe(works);
 
-    window.addEventListener("wheel",function(e){
-      if(!locked&&!entering)return;
-      e.preventDefault();
-      if(entering)return;
-      var u=e.deltaMode===1?16:1,dy=Math.max(-120,Math.min(120,(e.deltaY+e.deltaX)*u));
-      go(target+dy*.0013);
-    },{passive:false});
-    window.addEventListener("keydown",function(e){
-      if(!is3d())return;
-      if(e.key==="Escape"&&locked){leave();return}
-      if(!locked&&!mill.contains(document.activeElement))return;
-      if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();go(Math.round(target)-1)}
-      if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();go(Math.round(target)+1)}
+    document.getElementById("exPrev").onclick=function(e){e.preventDefault();if(is3d())stepCard(-1)};
+    document.getElementById("exNext").onclick=function(e){e.preventDefault();if(is3d())stepCard(1)};
+
+    mill.addEventListener("keydown",function(e){
+      if(!is3d()||dlg.open)return;
+      if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();stepCard(-1)}
+      else if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();stepCard(1)}
     });
 
-    mill.addEventListener("pointerdown",function(e){
-      if(!is3d()||e.button>0||e.target.closest(".exit,.go"))return;
-      down=true;moved=false;sx=lx=e.clientX;st=target;lt=performance.now();tv=0;
-    });
-    window.addEventListener("pointermove",function(e){
-      if(!down)return;var dx=e.clientX-sx,now=performance.now();
-      if(Math.abs(dx)>7){moved=true;mill.classList.add("drag")}
-      if(moved){
-        go(st-dx/gap);
-        var dt=Math.max(8,now-lt);tv=tv*.7+(-(e.clientX-lx)/gap/dt)*.3;lx=e.clientX;lt=now;
+    function release(e){
+      if(!down)return;
+      if(e&&pointerId!=null&&mill.releasePointerCapture){
+        try{mill.releasePointerCapture(pointerId)}catch(_){}
       }
-    },{passive:true});
-    function up(){
-      if(!down)return;down=false;mill.classList.remove("drag");
-      if(moved){go(target+Math.max(-1.2,Math.min(1.2,tv*220)));setTimeout(function(){moved=false},60)}
+      down=false;axis=null;pointerId=null;mill.classList.remove("drag");
+      if(moved){go(Math.round(target));setTimeout(function(){moved=false},60)}
     }
-    window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
+    mill.addEventListener("pointerdown",function(e){
+      if(!is3d()||e.button>0||e.target.closest(".exit,.go,.up"))return;
+      down=true;moved=false;axis=null;pointerId=e.pointerId;dragFrom=e.clientX;
+      sx=e.clientX;sy=e.clientY;
+    });
+    mill.addEventListener("pointermove",function(e){
+      if(!down||e.pointerId!==pointerId)return;
+      var dx=e.clientX-sx,dy=e.clientY-sy;
+      if(!axis&&(Math.abs(dx)>9||Math.abs(dy)>9)){
+        axis=Math.abs(dx)>Math.abs(dy)?"x":"y";
+        if(axis==="x"&&mill.setPointerCapture){
+          try{mill.setPointerCapture(pointerId)}catch(_){}
+        }
+      }
+      if(axis!=="x")return;
+      moved=true;mill.classList.add("drag");
+      var shift=dragFrom-e.clientX;
+      if(shift>gap*0.32){stepCard(1);dragFrom=e.clientX}
+      else if(shift<-gap*0.32){stepCard(-1);dragFrom=e.clientX}
+    });
+    mill.addEventListener("pointerup",release);
+    mill.addEventListener("pointercancel",release);
+    mill.addEventListener("lostpointercapture",function(){if(down)release()});
+    window.addEventListener("pointerup",function(e){if(down&&e.pointerId===pointerId)release(e)},{passive:true});
+    window.addEventListener("pointercancel",function(e){if(down&&e.pointerId===pointerId)release(e)},{passive:true});
 
     cards.forEach(function(c){
       c.addEventListener("click",function(e){if(moved)e.preventDefault()});
     });
 
-    addEventListener("resize",layout,{passive:true});
-    document.addEventListener("sitemode",function(){
-      if(!is3d())unlock();else{released=false;io.unobserve(works);io.observe(works)}
-      shown=-1;layout();
+    /* The mill is the last screen. At the very end of the page, further DOWN scrolling
+       (wheel, trackpad, touch swipe up) turns the mill one card per gesture and loops 05 -> 01.
+       Scrolling UP is never touched, so the page leaves the mill normally. */
+    var toTop=document.getElementById("toTop"),works=document.getElementById("works"),
+        root=document.documentElement;
+    function atBottom(){
+      return window.scrollY+window.innerHeight>=Math.max(root.scrollHeight,document.body.scrollHeight)-2;
+    }
+    /* real height of the sticky nav (wraps on phones); measured on resize only, never on scroll */
+    var navEl=document.querySelector(".pf-switch");
+    function measureNav(){root.style.setProperty("--nav-live",Math.ceil(navEl.getBoundingClientRect().height)+"px")}
+    measureNav();addEventListener("resize",measureNav,{passive:true});addEventListener("load",measureNav);
+    if(window.ResizeObserver)new ResizeObserver(measureNav).observe(navEl);
+    function canTrap(){return is3d()&&!dlg.open&&atBottom()}
+
+    var wLast=0,wStart=false,wStepAt=-1e9;
+    addEventListener("wheel",function(e){
+      if(e.ctrlKey||e.deltaY===0||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+      var now=performance.now(),fresh=now-wLast>140;
+      wLast=now;
+      if(fresh)wStart=canTrap(); /* a gesture only counts if it began at the bottom */
+      if(e.deltaY<0||!wStart||!canTrap())return;
+      if(e.cancelable)e.preventDefault();
+      if(fresh&&now-wStepAt>350){
+        wStepAt=now;stepCard(1);
+      }
+    },{passive:false});
+
+    var tY=0,tX=0,tOn=false,tDone=false;
+    addEventListener("touchstart",function(e){
+      if(e.touches.length!==1){tOn=false;return}
+      tY=e.touches[0].clientY;tX=e.touches[0].clientX;tDone=false;
+      tOn=canTrap()&&!e.target.closest(".exit,.go,.up,dialog");
+    },{passive:true});
+    addEventListener("touchmove",function(e){
+      if(!tOn||e.touches.length!==1)return;
+      var dy=tY-e.touches[0].clientY,dx=tX-e.touches[0].clientX;
+      if(dy<0&&Math.abs(dy)>8){tOn=false;return} /* swipe down = leave, never trap */
+      if(dy>0&&e.cancelable)e.preventDefault();
+      if(!tDone&&dy>28&&dy>Math.abs(dx)*1.2){tDone=true;stepCard(1)}
+    },{passive:false});
+    addEventListener("touchend",function(){tOn=false},{passive:true});
+    addEventListener("touchcancel",function(){tOn=false},{passive:true});
+
+    /* Up arrow: shown only while the mill screen is in view (IntersectionObserver, no scroll listener). */
+    function setUp(on){
+      toTop.classList.toggle("on",on);
+      if(on)toTop.removeAttribute("tabindex");else toTop.setAttribute("tabindex","-1");
+    }
+    if("IntersectionObserver" in window){
+      new IntersectionObserver(function(en){
+        setUp(en[en.length-1].intersectionRatio>=.6);
+      },{threshold:[0,.3,.6,.9,1]}).observe(works);
+    }else setUp(true);
+    toTop.addEventListener("click",function(e){
+      e.preventDefault();
+      window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
     });
+
+    addEventListener("resize",layout,{passive:true});
+    document.addEventListener("sitemode",function(){shown=-1;layout()});
     layout();
   })();
+
 })();
 </script>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
-  }
-}
-</script>
-<script type="module" src="home3d.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="home3d.js"></script>
 </body>
 </html>
