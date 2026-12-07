@@ -75,7 +75,7 @@
 </section>
 
 <section class="works" id="works" aria-label="Проекты">
-  <div class="mill" id="mill" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Проекты: стрелки или свайп вращают карусель">
+  <div class="mill" id="mill" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Проекты: стрелки, свайп или прокрутка вниз вращают карусель">
     <div class="wrap mill__head"><h2>Проекты</h2><span id="cnt">01 / 05</span></div>
     <div class="ring" id="ring">
       <a class="card" href="https://teremok38.ru" target="_blank" rel="noopener" draggable="false">
@@ -110,17 +110,16 @@
     </div>
     <button type="button" class="exit exit--prev" id="exPrev" aria-label="Предыдущий проект"><b>←</b> <span>Назад</span></button>
     <button type="button" class="exit exit--next" id="exNext" aria-label="Следующий проект"><b>→</b> <span>Далее</span></button>
+    <button type="button" class="up" id="toTop" aria-label="Наверх, к началу страницы" tabindex="-1"><b aria-hidden="true">↑</b> <span>Наверх</span></button>
   </div>
+  <footer class="foot" id="contacts">
+    <div class="wrap foot__inner">
+      <span class="logo__name">Lev</span>
+      <span>Иркутск</span>
+      <a href="https://github.com/lewontiocyber" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
 </section>
-
-<footer class="foot" id="contacts">
-  <div class="wrap foot__inner">
-    <span class="logo__name">Lev</span>
-    <span>Иркутск</span>
-    <a href="https://github.com/lewontiocyber" target="_blank" rel="noopener">GitHub</a>
-    <a class="foot__back" href="#works" id="backToWorks"><span aria-hidden="true">↑</span> К проектам</a>
-  </div>
-</footer>
 
 <dialog id="dlg" aria-labelledby="dt">
   <h2 id="dt">Обсудить сайт</h2>
@@ -227,7 +226,7 @@
       if(moved){go(Math.round(target));setTimeout(function(){moved=false},60)}
     }
     mill.addEventListener("pointerdown",function(e){
-      if(!is3d()||e.button>0||e.target.closest(".exit,.go"))return;
+      if(!is3d()||e.button>0||e.target.closest(".exit,.go,.up"))return;
       down=true;moved=false;axis=null;pointerId=e.pointerId;dragFrom=e.clientX;
       sx=e.clientX;sy=e.clientY;
     });
@@ -254,6 +253,65 @@
 
     cards.forEach(function(c){
       c.addEventListener("click",function(e){if(moved)e.preventDefault()});
+    });
+
+    /* The mill is the last screen. At the very end of the page, further DOWN scrolling
+       (wheel, trackpad, touch swipe up) turns the mill one card per gesture and loops 05 -> 01.
+       Scrolling UP is never touched, so the page leaves the mill normally. */
+    var toTop=document.getElementById("toTop"),works=document.getElementById("works"),
+        root=document.documentElement;
+    function atBottom(){
+      return window.scrollY+window.innerHeight>=Math.max(root.scrollHeight,document.body.scrollHeight)-2;
+    }
+    /* real height of the sticky nav (wraps on phones); measured on resize only, never on scroll */
+    var navEl=document.querySelector(".pf-switch");
+    function measureNav(){root.style.setProperty("--nav-live",Math.ceil(navEl.getBoundingClientRect().height)+"px")}
+    measureNav();addEventListener("resize",measureNav,{passive:true});addEventListener("load",measureNav);
+    if(window.ResizeObserver)new ResizeObserver(measureNav).observe(navEl);
+    function canTrap(){return is3d()&&!dlg.open&&atBottom()}
+
+    var wLast=0,wStart=false,wStepAt=-1e9;
+    addEventListener("wheel",function(e){
+      if(e.ctrlKey||e.deltaY===0||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+      var now=performance.now(),fresh=now-wLast>140;
+      wLast=now;
+      if(fresh)wStart=canTrap(); /* a gesture only counts if it began at the bottom */
+      if(e.deltaY<0||!wStart||!canTrap())return;
+      if(e.cancelable)e.preventDefault();
+      if(fresh&&now-wStepAt>350){
+        wStepAt=now;stepCard(1);
+      }
+    },{passive:false});
+
+    var tY=0,tX=0,tOn=false,tDone=false;
+    addEventListener("touchstart",function(e){
+      if(e.touches.length!==1){tOn=false;return}
+      tY=e.touches[0].clientY;tX=e.touches[0].clientX;tDone=false;
+      tOn=canTrap()&&!e.target.closest(".exit,.go,.up,dialog");
+    },{passive:true});
+    addEventListener("touchmove",function(e){
+      if(!tOn||e.touches.length!==1)return;
+      var dy=tY-e.touches[0].clientY,dx=tX-e.touches[0].clientX;
+      if(dy<0&&Math.abs(dy)>8){tOn=false;return} /* swipe down = leave, never trap */
+      if(dy>0&&e.cancelable)e.preventDefault();
+      if(!tDone&&dy>28&&dy>Math.abs(dx)*1.2){tDone=true;stepCard(1)}
+    },{passive:false});
+    addEventListener("touchend",function(){tOn=false},{passive:true});
+    addEventListener("touchcancel",function(){tOn=false},{passive:true});
+
+    /* Up arrow: shown only while the mill screen is in view (IntersectionObserver, no scroll listener). */
+    function setUp(on){
+      toTop.classList.toggle("on",on);
+      if(on)toTop.removeAttribute("tabindex");else toTop.setAttribute("tabindex","-1");
+    }
+    if("IntersectionObserver" in window){
+      new IntersectionObserver(function(en){
+        setUp(en[en.length-1].intersectionRatio>=.6);
+      },{threshold:[0,.3,.6,.9,1]}).observe(works);
+    }else setUp(true);
+    toTop.addEventListener("click",function(e){
+      e.preventDefault();
+      window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
     });
 
     addEventListener("resize",layout,{passive:true});

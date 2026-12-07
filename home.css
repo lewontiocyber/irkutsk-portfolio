@@ -381,7 +381,7 @@ dialog h2 {
 .mill__head h2 { font-size: clamp(32px, 4vw, 52px); line-height: 1.05; }
 .mill__head span { color: var(--mute); font-variant-numeric: tabular-nums; }
 .mill__info small { display: block; color: #ff5a6a; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
-.mill__info, .exit { display: none; }
+.mill__info, .exit, .up { display: none; }
 
 html.mode-2d .works { padding: 56px 0 96px; }
 html.mode-2d .mill__head { margin-bottom: 32px; }
@@ -391,8 +391,11 @@ html.mode-2d .card { height: min(70vh, 560px); }
 html.mode-2d .card:hover img { transform: scale(1.04); }
 
 html.mode-3d .works {
-  height: calc(100svh - var(--nav));
-  min-height: 580px;
+  /* The mill is the very last screen: it plus the footer fill the viewport under the sticky nav. */
+  display: flex;
+  flex-direction: column;
+  min-height: max(calc(100svh - var(--nav-live, var(--nav))), 620px);
+  scroll-margin-top: var(--nav-live, var(--nav));
   /* Opaque still backdrop so the scroll-driven ribbon does not show through. */
   background:
     radial-gradient(80% 70% at 50% 42%, #1c1014 0%, #0b0b0d 72%);
@@ -401,7 +404,8 @@ html.mode-3d .mill {
   perspective: 1500px;
   perspective-origin: 50% 30%;
   position: relative;
-  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: hidden;
   touch-action: pan-y;
   cursor: grab;
@@ -419,10 +423,10 @@ html.mode-3d .mill__head {
 }
 html.mode-3d .ring {
   transform-style: preserve-3d;
-  --cw: clamp(180px, 21vw, 280px);
+  --cw: min(clamp(180px, 21vw, 280px), 30svh);
   position: absolute;
   left: 50%;
-  top: 17%;
+  top: 13%;
   width: 0;
   height: 0;
 }
@@ -506,6 +510,32 @@ html.mode-3d .exit:hover { border-color: var(--red); }
 html.mode-3d .exit b { font-size: 18px; line-height: 1; }
 html.mode-3d .exit--prev { left: max(20px, calc((100% - 1180px) / 2)); bottom: 34px; }
 html.mode-3d .exit--next { right: max(20px, calc((100% - 1180px) / 2)); bottom: 34px; }
+/* Up arrow: fades in only while the mill screen is reached (opacity/transform only). */
+html.mode-3d .up {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  position: absolute;
+  z-index: 45;
+  top: 70px;
+  right: max(20px, calc((100% - 1180px) / 2));
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid rgba(211, 18, 42, 0.7);
+  border-radius: 2px;
+  background: rgba(11, 11, 13, 0.82);
+  font-weight: 700;
+  font-size: 13px;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s var(--ease), border-color 0.2s;
+}
+html.mode-3d .up.on { opacity: 1; transform: none; pointer-events: auto; }
+html.mode-3d .up:hover { border-color: var(--red-hot); background: var(--red); }
+html.mode-3d .up b { font-size: 18px; line-height: 1; }
 
 dialog {
   margin: auto;
@@ -534,6 +564,8 @@ dialog p { color: var(--mute); }
   color: var(--mute);
 }
 
+html.mode-3d .foot { flex: 0 0 auto; padding: 14px 0 max(16px, env(safe-area-inset-bottom)); }
+html.mode-3d .foot .logo__name { font-size: 28px; }
 .foot { padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--mute); font-size: 14px; }
 .foot__inner { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
 .foot .logo__name { font-size: 34px; color: var(--ink); }
@@ -572,6 +604,8 @@ dialog p { color: var(--mute); }
     padding: 0 max(16px, calc((100% - 1180px) / 2));
     box-sizing: border-box;
   }
+  html.mode-3d .up { top: 52px; right: max(16px, calc((100% - 1180px) / 2)); padding: 0 14px; }
+  html.mode-3d .up span { display: none; }
   html.mode-3d .mill__head {
     position: relative;
     top: auto;
@@ -611,5 +645,5 @@ dialog p { color: var(--mute); }
   .hero__copy { animation: none; }
   .signature__pin canvas { display: none; }
   .live::before { animation: none; }
-  .btn, .msgs a, .term .more, .card img, .mill__info .go, .mill__info .sw { transition: none; }
+  .btn, .msgs a, .term .more, .card img, .mill__info .go, .mill__info .sw, .up { transition: none; }
 }
