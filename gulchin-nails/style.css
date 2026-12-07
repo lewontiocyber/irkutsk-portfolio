@@ -87,10 +87,12 @@ img { display: block; max-width: 100%; }
 
 .pf-back {
   position: fixed;
-  top: 12px;
-  right: 12px;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
   z-index: 70;
   display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 7px 12px;
   border-radius: 999px;
   font-size: 12px;

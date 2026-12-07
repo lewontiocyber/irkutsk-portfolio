@@ -66,9 +66,12 @@ h2, h3, .b-serif { font-family: Georgia, "Times New Roman", serif; }
 /* ---------- Шапка ---------- */
 .back {
   position: fixed;
-  top: 12px;
-  right: 12px;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
   z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 7px 12px;
   border-radius: 999px;
   background: rgba(255,253,251,.92);
@@ -461,6 +464,7 @@ h2, h3, .b-serif { font-family: Georgia, "Times New Roman", serif; }
 }
 .pf-switch a.pf-switch__cta:hover { background: #fcd34d; color: #1c1404; }
 @media (max-width: 720px) {
+  .b-hero { padding-top: clamp(54px, 16vw, 72px); }
   .pf-switch { height: 91px; }
   .pf-switch__inner { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 40px 42px; gap: 2px 8px; padding: 3px 0; }
   .pf-switch__links { grid-column: 1 / -1; }
