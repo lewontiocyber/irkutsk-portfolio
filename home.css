@@ -443,22 +443,35 @@ html.mode-3d .card::before {
   z-index: 2;
   pointer-events: none;
 }
-html.mode-3d .card__meta small,
-html.mode-3d .card__meta p,
-html.mode-3d .card__meta em { display: none; }
-html.mode-3d .card__meta h3 { font-size: 18px; }
+html.mode-3d .card__meta { display: none; }
 html.mode-3d .mill__info {
   display: block;
   position: absolute;
   left: 50%;
   bottom: 34px;
-  transform: translateX(-50%);
+  transform: translate(-50%, 10px);
   width: min(460px, calc(100% - 40px));
   text-align: center;
   z-index: 30;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  pointer-events: none;
 }
-.mill__info h3 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.15; }
-.mill__info p { color: var(--mute); font-size: 14.5px; margin-top: 6px; }
+html.mode-3d .mill.mill--live .mill__info,
+html.mode-3d[data-mill="locked"] .mill__info,
+html.mode-3d[data-mill="arming"] .mill__info {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+html.mode-3d .mill__info .sw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.mill__info h3 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.2; text-wrap: balance; }
+.mill__info p { color: var(--mute); font-size: 14.5px; margin-top: 0; max-width: 38ch; line-height: 1.45; }
 .mill__info .go {
   display: inline-flex;
   align-items: center;
@@ -486,6 +499,32 @@ html.mode-3d .exit {
   background: rgba(11, 11, 13, 0.72);
   font-weight: 700;
   font-size: 13px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease), border-color 0.2s;
+  pointer-events: none;
+}
+html.mode-3d .mill.mill--live .exit,
+html.mode-3d[data-mill="locked"] .exit,
+html.mode-3d[data-mill="arming"] .exit {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+html.mode-3d[data-mill="arming"] .foot,
+html.mode-3d[data-mill="locked"] .foot {
+  opacity: 0;
+  transform: translateY(12px);
+  visibility: hidden;
+  pointer-events: none;
+}
+html.mode-3d .foot {
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), visibility 0s linear 0.5s;
+}
+html.mode-3d[data-mill="unlocking"] .foot,
+html.mode-3d:not([data-mill]) .foot {
+  visibility: visible;
+  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
 }
 html.mode-3d .exit:hover { border-color: var(--red); }
 html.mode-3d .exit b { font-size: 18px; line-height: 1; }
@@ -551,9 +590,17 @@ dialog p { color: var(--mute); }
   .hero h1 { font-size: clamp(39px,10.8vw,68px); }
   .terms { padding: 48px 0 56px; }
   .terms__grid { grid-template-columns: 1fr; gap: 22px; }
-  html.mode-3d .ring { --cw: clamp(150px, 50vw, 230px); top: 20%; }
+  html.mode-3d .ring { --cw: clamp(148px, 48vw, 220px); top: 12%; }
+  html.mode-3d .mill__info {
+    bottom: max(18px, env(safe-area-inset-bottom));
+    width: min(420px, calc(100% - 28px));
+  }
+  html.mode-3d .mill__info h3 { font-size: clamp(19px, 5.2vw, 24px); }
+  html.mode-3d .mill__info p { font-size: clamp(14px, 3.7vw, 15px); }
+  html.mode-3d .mill__info small { font-size: 12.5px; margin-bottom: 0; }
   html.mode-3d .exit span { display: none; }
-  html.mode-3d .exit { padding: 0 14px; }
+  html.mode-3d .exit { padding: 0 14px; bottom: max(18px, env(safe-area-inset-bottom)); }
+  html.mode-3d .exit--down { bottom: max(18px, env(safe-area-inset-bottom)); }
   .logo__name { font-size: 36px; }
   .pf-switch a { font-size: 12.5px; padding: 8px 10px; min-height: 44px; display: inline-flex; align-items: center; }
   .pf-switch__cta { min-height: 44px; }

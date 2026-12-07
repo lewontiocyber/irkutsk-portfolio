@@ -43,9 +43,10 @@
     return [s, .19 * Math.cos(s * 3.1) + .018 * Math.cos(s * 19),
       -.589 * Math.sin(s * 3.1) - .342 * Math.sin(s * 19)];
   });
-  let frame = 0, lastTime = 0, lastPaint = -Infinity, lastScroll = -Infinity;
-  let total = 0.22, velocity = 0, aim = 0.22, start = 0, distance = 1, visible = false;
-  let pageScroll = 0, morph = 0, heroFadeUniform = null;
+  let frame = 0, lastTime = 0, lastPaint = -Infinity;
+  let visible = false;
+  let ribbonTime = 0, morph = 0.42, heroFadeUniform = null;
+  const ribbonSpeed = reduced.matches ? 0 : 0.28;
   let width = 0, height = 0, dpr = 1;
   let gl, program, buffer, viewportUniform, lightingUniform, scrollUniform, ctx, initialized = false;
   const mix = (a, b, t) => a + (b - a) * t;
@@ -212,7 +213,7 @@
       centers[k + 1] = mix(centers[join + 1], pageBottom, u) + Math.sin(time * 0.85 + u * 8) * 8;
       centers[k + 2] = depth * Math.sin(u * Math.PI * 5 + time * 0.45 + morph * 2);
     }
-    for (let i = 0; i <= steps; i++) centers[i * 3 + 1] -= pageScroll;
+    /* Ribbon stays a fixed fullscreen backdrop; scroll must not jerk it. */
     for (let i = 0; i <= steps; i++) {
       const center=i*3, t=i<=heroSteps ? i/heroSteps : (i - heroSteps) / tailSteps;
       const before=Math.max(0,i-1)*3, after=Math.min(steps,i+1)*3;
@@ -284,16 +285,12 @@
     gl.uniform2f(viewportUniform, width, height);
     gl.uniform1f(lightingUniform, time + morph * 4.0);
     gl.uniform1f(scrollUniform, morph);
-    gl.uniform1f(heroFadeUniform, clamp(1 - pageScroll / Math.max(1, height * 0.9)));
+    gl.uniform1f(heroFadeUniform, 1);
     gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
   }
 
   function enabled() {
     return root.classList.contains("mode-3d") && !reduced.matches;
-  }
-
-  function millHeld() {
-    return document.documentElement.dataset.mill === "locked";
   }
 
   function tick(now) {
@@ -302,24 +299,15 @@
       lastTime = 0;
       return;
     }
-    if (millHeld()) {
-      canvas.style.opacity = "0";
-      frame = requestAnimationFrame(tick);
-      return;
-    }
-    pageScroll = window.scrollY || 0;
     const dt = lastTime ? Math.min(.05, (now - lastTime) / 1000) : 1 / 60;
     lastTime = now;
-    // Critically damped spring with a time-based solution for variable frame rates.
-    const drag = 5.2, gap = total - aim, carried = velocity + drag * gap;
-    const damping = Math.exp(-drag * dt);
-    total = clamp(aim + (gap + carried * dt) * damping);
-    velocity = (velocity - drag * carried * dt) * damping;
-    const active = now - lastScroll < 220 || Math.abs(aim-total) > .001;
-    if (now - lastPaint >= (gl ? (active ? 12 : 28) : 32)) {
-      const opacity = ease((total - .008) / .16);
-      canvas.style.opacity = String(opacity);
-      if (opacity > .001) paint(now / 1000);
+    if (ribbonSpeed) ribbonTime += dt * ribbonSpeed;
+    morph = 0.38
+      + 0.09 * Math.sin(ribbonTime * 1.05)
+      + 0.05 * Math.sin(ribbonTime * 0.41 + 1.2);
+    if (now - lastPaint >= (gl ? 16 : 32)) {
+      canvas.style.opacity = reduced.matches ? "0.55" : "0.9";
+      paint(now / 1000);
       lastPaint = now;
     }
     frame = requestAnimationFrame(tick);
@@ -329,20 +317,11 @@
     if (!frame && enabled() && visible && !document.hidden) frame = requestAnimationFrame(tick);
   }
 
-  function updateScroll() {
-    if (millHeld()) return;
-    lastScroll = performance.now();
-    const travel = clamp((scrollY - start) / distance);
-    aim = 0.22 + 0.78 * travel;
-    schedule();
-  }
-
   function resize() {
     scene.style.setProperty("--signature-nav", nav.offsetHeight + "px");
     if (!enabled()) {
       scene.removeAttribute("data-renderer");
       scene.removeAttribute("data-motion");
-      total = velocity = 0;
       canvas.style.opacity = "0";
       return;
     }
@@ -360,8 +339,6 @@
     }
     width = canvas.clientWidth;
     height = canvas.clientHeight;
-    start = scene.getBoundingClientRect().top + scrollY - nav.offsetHeight;
-    distance = Math.max(1, scene.offsetHeight - pin.offsetHeight);
     if (!width || !height) return;
     dpr = Math.min(devicePixelRatio || 1, 2);
     const pixelWidth = Math.round(width * dpr), pixelHeight = Math.round(height * dpr);
@@ -371,7 +348,7 @@
     }
     gl?.viewport(0, 0, canvas.width, canvas.height);
     lastPaint = -Infinity;
-    updateScroll();
+    schedule();
   }
 
   canvas.addEventListener("webglcontextlost", event => {
@@ -393,18 +370,8 @@
   const sizes = new ResizeObserver(resize);
   [nav, pin, intro].forEach(element => sizes.observe(element));
   document.addEventListener("sitemode", resize);
-  addEventListener("scroll", updateScroll, { passive:true });
   document.addEventListener("visibilitychange", schedule);
   reduced.addEventListener("change", resize);
-  if (window.gsap && window.ScrollTrigger) {
-    gsap.registerPlugin(ScrollTrigger);
-    ScrollTrigger.config({ autoRefreshEvents: "visibilitychange,DOMContentLoaded,load" });
-    ScrollTrigger.create({
-      start: 0,
-      end: "max",
-      scrub: 0.4,
-      onUpdate: (self) => { if (!millHeld()) morph = self.progress; }
-    });
-  }
   resize();
+  schedule();
 })();
