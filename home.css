@@ -459,7 +459,8 @@ html.mode-3d .mill__info {
 }
 html.mode-3d .mill.mill--live .mill__info,
 html.mode-3d[data-mill="locked"] .mill__info,
-html.mode-3d[data-mill="arming"] .mill__info {
+html.mode-3d[data-mill="arming"] .mill__info,
+html.mode-3d[data-mill="unlocking"] .mill__info {
   opacity: 1;
   transform: translate(-50%, 0);
   pointer-events: auto;
@@ -506,10 +507,15 @@ html.mode-3d .exit {
 }
 html.mode-3d .mill.mill--live .exit,
 html.mode-3d[data-mill="locked"] .exit,
-html.mode-3d[data-mill="arming"] .exit {
+html.mode-3d[data-mill="arming"] .exit,
+html.mode-3d[data-mill="unlocking"] .exit {
   opacity: 1;
   transform: none;
   pointer-events: auto;
+}
+html.mode-3d[data-mill="unlocking"] .exit,
+html.mode-3d[data-mill="unlocking"] .mill__info .go {
+  pointer-events: none;
 }
 html.mode-3d[data-mill="arming"] .foot,
 html.mode-3d[data-mill="locked"] .foot {
@@ -590,7 +596,31 @@ dialog p { color: var(--mute); }
   .hero h1 { font-size: clamp(39px,10.8vw,68px); }
   .terms { padding: 48px 0 56px; }
   .terms__grid { grid-template-columns: 1fr; gap: 22px; }
-  html.mode-3d .ring { --cw: clamp(148px, 48vw, 220px); top: 12%; }
+  html.mode-3d .mill {
+    display: flex;
+    flex-direction: column;
+    padding: 0 max(16px, calc((100% - 1180px) / 2));
+    box-sizing: border-box;
+  }
+  html.mode-3d .mill__head {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    flex: 0 0 auto;
+    width: 100%;
+    padding: 6px 0 10px;
+    z-index: 50;
+  }
+  html.mode-3d .ring {
+    --cw: clamp(148px, 44vw, 210px);
+    position: relative;
+    left: 50%;
+    top: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-top: 2%;
+  }
   html.mode-3d .mill__info {
     bottom: max(18px, env(safe-area-inset-bottom));
     width: min(420px, calc(100% - 28px));

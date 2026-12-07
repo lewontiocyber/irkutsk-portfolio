@@ -44,11 +44,11 @@
       -.589 * Math.sin(s * 3.1) - .342 * Math.sin(s * 19)];
   });
   let frame = 0, lastTime = 0, lastPaint = -Infinity;
-  let visible = false;
+  let visible = false, running = false;
   let ribbonTime = 0, morph = 0.42, heroFadeUniform = null;
   const ribbonSpeed = reduced.matches ? 0 : 0.28;
-  let width = 0, height = 0, dpr = 1;
-  let gl, program, buffer, viewportUniform, lightingUniform, scrollUniform, ctx, initialized = false;
+  let width = 0, height = 0, dpr = 1, frameBudget = 16, liteRibbon = false;
+  let gl, program, buffer, viewportUniform, lightingUniform, scrollUniform, ctx, initialized = false, navHeight = 0;
   const mix = (a, b, t) => a + (b - a) * t;
   const clamp = value => Math.max(0, Math.min(1, value));
   const ease = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
@@ -71,9 +71,15 @@
   }
 
   function init() {
+    liteRibbon = width <= 860;
+    if (liteRibbon) {
+      ctx = canvas.getContext("2d", { alpha:true });
+      gl = null;
+      return;
+    }
     gl = canvas.getContext("webgl", { alpha:true, antialias:false, premultipliedAlpha:false });
     if (!gl) {
-      ctx = canvas.getContext("2d");
+      ctx = canvas.getContext("2d", { alpha:true });
       return;
     }
     const vertexShader = shader(gl.VERTEX_SHADER, `
@@ -253,8 +259,9 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
     const faces = [];
-    for (let i = 0; i < steps; i += 2) {
-      for (let j = 0; j < channels; j += 2) {
+    const skip = liteRibbon ? 4 : 2;
+    for (let i = 0; i < steps; i += skip) {
+      for (let j = 0; j < channels; j += skip) {
         const a = (i * columns + j) * 8, b = a + columns * 16;
         faces.push([a, b, b + 16, a + 16, vertices[a + 2] + vertices[b + 2]]);
       }
@@ -293,8 +300,16 @@
     return root.classList.contains("mode-3d") && !reduced.matches;
   }
 
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    running = false;
+    lastTime = 0;
+  }
+
   function tick(now) {
     frame = 0;
+    running = false;
     if (!enabled() || !visible || document.hidden || !width || !height || !(gl || ctx)) {
       lastTime = 0;
       return;
@@ -305,30 +320,50 @@
     morph = 0.38
       + 0.09 * Math.sin(ribbonTime * 1.05)
       + 0.05 * Math.sin(ribbonTime * 0.41 + 1.2);
-    if (now - lastPaint >= (gl ? 16 : 32)) {
-      canvas.style.opacity = reduced.matches ? "0.55" : "0.9";
+    if (now - lastPaint >= frameBudget) {
+      canvas.style.opacity = reduced.matches ? "0.55" : liteRibbon ? "0.82" : "0.9";
       paint(now / 1000);
       lastPaint = now;
     }
+    running = true;
     frame = requestAnimationFrame(tick);
   }
 
   function schedule() {
-    if (!frame && enabled() && visible && !document.hidden) frame = requestAnimationFrame(tick);
+    if (!running && enabled() && visible && !document.hidden && (gl || ctx)) frame = requestAnimationFrame(tick);
   }
 
   function resize() {
-    scene.style.setProperty("--signature-nav", nav.offsetHeight + "px");
+    if (nav.offsetHeight !== navHeight) {
+      navHeight = nav.offsetHeight;
+      scene.style.setProperty("--signature-nav", navHeight + "px");
+    }
     if (!enabled()) {
       scene.removeAttribute("data-renderer");
       scene.removeAttribute("data-motion");
       canvas.style.opacity = "0";
+      stop();
       return;
+    }
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    if (!width || !height) return;
+    liteRibbon = width <= 860;
+    frameBudget = liteRibbon ? 34 : 16;
+    dpr = Math.min(devicePixelRatio || 1, liteRibbon ? 1.25 : 2);
+    const wantLite = liteRibbon;
+    if (initialized && (!gl && !!ctx) !== wantLite) {
+      initialized = false;
+      gl = null;
+      ctx = null;
+      stop();
     }
     if (!initialized && visible) {
       initialized = true;
       try { init(); } catch (error) {
         gl = null;
+        ctx = canvas.getContext("2d", { alpha:true });
+        liteRibbon = true;
         console.warn("Не удалось запустить 3D-ленту", error);
       }
     }
@@ -337,10 +372,6 @@
       scene.dataset.motion = "";
       scene.style.setProperty("--intro-height", intro.offsetHeight + "px");
     }
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    if (!width || !height) return;
-    dpr = Math.min(devicePixelRatio || 1, 2);
     const pixelWidth = Math.round(width * dpr), pixelHeight = Math.round(height * dpr);
     if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
       canvas.width = pixelWidth;
@@ -365,12 +396,18 @@
   });
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible) resize();
+    if (visible) {
+      resize();
+      schedule();
+    } else stop();
   }, { rootMargin:"80px 0px" }).observe(pin);
   const sizes = new ResizeObserver(resize);
   [nav, pin, intro].forEach(element => sizes.observe(element));
   document.addEventListener("sitemode", resize);
-  document.addEventListener("visibilitychange", schedule);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+    else schedule();
+  });
   reduced.addEventListener("change", resize);
   resize();
   schedule();

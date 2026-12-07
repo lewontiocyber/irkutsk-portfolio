@@ -108,8 +108,8 @@
       </div>
       <a class="go" id="iGo" href="https://teremok38.ru" target="_blank" rel="noopener">Открыть сайт</a>
     </div>
-    <button type="button" class="exit exit--up" id="exUp" aria-label="Выйти из карусели вверх, к условиям"><b>↑</b> <span>К условиям</span></button>
-    <button type="button" class="exit exit--down" id="exDown" aria-label="Выйти из карусели вниз, к контактам"><b>↓</b> <span>К контактам</span></button>
+    <button type="button" class="exit exit--up" id="exUp" aria-label="Предыдущий проект"><b>↑</b> <span>Назад</span></button>
+    <button type="button" class="exit exit--down" id="exDown" aria-label="Следующий проект"><b>↓</b> <span>Далее</span></button>
   </div>
 </section>
 
@@ -257,12 +257,18 @@
     function hold(){
       if((mode==="locked"||mode==="arming")&&Math.abs(scrollY-pinY)>1)scrollTo({top:pinY,behavior:"instant"});
     }
+    function stepCard(dir){
+      if(mode!=="locked")return;
+      markWheelEngaged();
+      var i=cardIndex(target);
+      if(dir<0){if(i===0)leave("order");else go(i-1)}
+      else{if(i===N-1)leave("contacts");else go(i+1)}
+    }
     function leave(to){
       if(mode==="idle"||mode==="unlocking")return;
       cardMemory=cardIndex(target);
       mode="unlocking";
       root.dataset.mill="unlocking";
-      mill.classList.remove("mill--live");
       haltMotion();
       setLocked(false);
       wheelDrainUntil=performance.now()+WHEEL_DRAIN_MS+400;
@@ -297,8 +303,8 @@
         }
       })(t0);
     }
-    document.getElementById("exUp").onclick=function(){leave("order")};
-    document.getElementById("exDown").onclick=function(){leave("contacts")};
+    document.getElementById("exUp").onclick=function(e){e.preventDefault();stepCard(-1)};
+    document.getElementById("exDown").onclick=function(e){e.preventDefault();stepCard(1)};
     document.getElementById("backToWorks").addEventListener("click",function(e){
       if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
       e.preventDefault();
