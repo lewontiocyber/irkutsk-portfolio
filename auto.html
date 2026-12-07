@@ -7,6 +7,14 @@
 <link rel="stylesheet" href="site-mode.css" />
 <title>Автосервис «АвтоПрактик» — Иркутск, ул. Примерная, 12</title>
 <meta name="description" content="Автосервис «АвтоПрактик» в Иркутске: диагностика, ремонт подвески, шиномонтаж, заправка кондиционеров. Честная смета, гарантия 6 месяцев, эвакуатор 24/7." />
+<link rel="canonical" href="https://lewontiocyber.github.io/irkutsk-portfolio/auto.html" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="ru_RU" />
+<meta property="og:title" content="Автосервис «АвтоПрактик» — Иркутск" />
+<meta property="og:description" content="Демо автосервиса в Иркутске: честная смета, гарантия 6 месяцев, запись в WhatsApp." />
+<meta property="og:url" content="https://lewontiocyber.github.io/irkutsk-portfolio/auto.html" />
+<meta property="og:image" content="https://lewontiocyber.github.io/irkutsk-portfolio/images/avtoservice1.jpg" />
+<meta property="og:image:alt" content="Бокс автосервиса «АвтоПрактик», Иркутск" />
 <style>
 /* ============================================================
    АВТОСЕРВИС «АвтоПрактик» — индустриальный дашборд
@@ -15,7 +23,9 @@
 html { scroll-behavior: smooth; }
 body {
   font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif;
+  font-size: 16px;
   line-height: 1.6;
+  overflow-x: hidden;
 }
 a { text-decoration: none; color: inherit; }
 ul { list-style: none; }
@@ -217,7 +227,7 @@ body.mode-3d .a-hero__giant {
   gap: 28px 40px;
   align-items: center;
 }
-.a-hero__status, .a-hero h2, .a-hero__lead, .a-hero__cta { grid-column: 1; }
+.a-hero__status, .a-hero h1, .a-hero__lead, .a-hero__cta { grid-column: 1; }
 .a-lift {
   position: relative;
   height: 420px;
@@ -262,15 +272,15 @@ body.mode-3d .a-lift { perspective: 1000px; }
 .a-bays button.is-on { background: #1D63ED; border-color: #1D63ED; }
 .a-hero__status { display: none; }
 .a-lift { grid-column: 2; grid-row: 1 / 5; }
-.a-hero h2 {
+.a-hero h1 {
   font-size: clamp(34px, 7.5vw, 66px);
   font-weight: 560;
   letter-spacing: -.045em;
   text-transform: none;
   margin-bottom: 18px;
 }
-.a-hero h2 .outline { color: transparent; -webkit-text-stroke: 1.5px #fff; }
-.a-hero h2 .fill { color: var(--accent); }
+.a-hero h1 .outline { color: transparent; -webkit-text-stroke: 1.5px #fff; }
+.a-hero h1 .fill { color: var(--accent); }
 .a-hero__lead { color: var(--soft); font-size: 17px; max-width: 52ch; margin-bottom: 30px; }
 .a-hero__lead strong { color: var(--ink); }
 .a-hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 44px; }
@@ -588,7 +598,7 @@ body.mode-2d .a-why article:hover { transform: none; }
   <section class="a-hero">
     <p class="a-hero__giant" aria-hidden="true">Свободные<br>посты</p>
     <div class="wrap a-hero__inner">
-      <h2><span class="outline">Честный</span> ремонт.<br><span class="fill">Точная</span> смета.</h2>
+      <h1><span class="outline">Честный</span> ремонт.<br><span class="fill">Точная</span> смета.</h1>
       <p class="a-hero__lead">Автосервис «АвтоПрактик»: диагностика в день обращения, <strong>фотоотчет о каждом этапе</strong> и письменная гарантия 6 месяцев на все работы.</p>
       <div class="a-hero__cta">
         <a class="btn btn--wa" href="https://wa.me/73952000000" target="_blank" rel="noopener">
@@ -603,9 +613,9 @@ body.mode-2d .a-why article:hover { transform: none; }
         <img src="images/engine.jpg" alt="Диагностика двигателя" />
       </div>
       <div class="a-gallery">
-        <figure><img src="images/avtoservice1.jpg" alt="Бокс автосервиса" /><figcaption>Подъёмник</figcaption></figure>
-        <figure><img src="images/avtoserviceworker.jpg" alt="Мастер за работой" /><figcaption>Мастер</figcaption></figure>
-        <figure><img src="images/engine.jpg" alt="Двигатель" /><figcaption>Диагностика</figcaption></figure>
+        <figure><img src="images/avtoservice1.jpg" alt="Бокс автосервиса" loading="lazy" /><figcaption>Подъёмник</figcaption></figure>
+        <figure><img src="images/avtoserviceworker.jpg" alt="Мастер за работой" loading="lazy" /><figcaption>Мастер</figcaption></figure>
+        <figure><img src="images/engine.jpg" alt="Двигатель" loading="lazy" /><figcaption>Диагностика</figcaption></figure>
       </div>
       <div class="a-bays" id="aBays">
         <p>Свободный пост</p>

@@ -22,6 +22,7 @@ html {
 }
 body {
   font-family: var(--sans);
+  font-size: 16px;
   line-height: 1.5;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -554,7 +555,8 @@ dialog p { color: var(--mute); }
   html.mode-3d .exit span { display: none; }
   html.mode-3d .exit { padding: 0 14px; }
   .logo__name { font-size: 36px; }
-  .pf-switch a { font-size: 12.5px; padding: 8px 8px; }
+  .pf-switch a { font-size: 12.5px; padding: 8px 10px; min-height: 44px; display: inline-flex; align-items: center; }
+  .pf-switch__cta { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

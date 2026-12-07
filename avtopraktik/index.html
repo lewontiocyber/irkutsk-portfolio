@@ -6,6 +6,14 @@
 <title>АвтоПрактик — смета до ремонта, Иркутск</title>
 <meta name="description" content="АвтоПрактик — автосервис в Иркутске на Лермонтова, 120. Смета до ремонта, запись в WhatsApp, 6 месяцев письменной гарантии." />
 <meta name="theme-color" content="#07080a" />
+<link rel="canonical" href="https://lewontiocyber.github.io/irkutsk-portfolio/avtopraktik/" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="ru_RU" />
+<meta property="og:title" content="АвтоПрактик — смета до ремонта, Иркутск" />
+<meta property="og:description" content="Автосервис в Иркутске на Лермонтова, 120: смета до ремонта, запись в WhatsApp, 6 месяцев письменной гарантии." />
+<meta property="og:url" content="https://lewontiocyber.github.io/irkutsk-portfolio/avtopraktik/" />
+<meta property="og:image" content="https://lewontiocyber.github.io/irkutsk-portfolio/avtopraktik/night-poster.jpg" />
+<meta property="og:image:alt" content="Автосервис «АвтоПрактик» в Иркутске — ночной бокс" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Syne:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -21,7 +29,8 @@ img, video { display:block; max-width:100%; }
 .skip:focus { transform:none; }
 .back {
   position:fixed; top:18px; left:18px; z-index:8;
-  padding:8px 12px; border-radius:999px;
+  display:inline-flex; align-items:center; min-height:44px;
+  padding:8px 14px; border-radius:999px;
   background:rgba(7,8,10,.45); color:#fff;
   border:1px solid rgba(255,255,255,.28);
   font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
@@ -112,10 +121,36 @@ img, video { display:block; max-width:100%; }
 .book iframe { width:100%; height:100%; min-height:420px; border:0; filter:grayscale(1) contrast(1.05); }
 .foot { padding:28px 8vw 40px; color:var(--steel); font-size:14px; border-top:1px solid var(--line); }
 @media (max-width: 800px) {
-  .night__copy { left:24px; right:24px; bottom:168px; width:auto; }
-  .night h1 { font-size:56px; }
-  .specs { grid-template-columns:1fr; }
+  .night {
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    min-height:100svh;
+    height:auto;
+    overflow:visible;
+  }
+  .night__copy {
+    position:relative;
+    z-index:2;
+    flex:0 0 auto;
+    margin-top:auto;
+    left:auto;
+    right:auto;
+    bottom:auto;
+    width:auto;
+    padding:clamp(132px,36vh,260px) 24px 28px;
+  }
+  .night h1 { font-size:clamp(40px,11vw,56px); }
+  .night .lead { margin-top:20px; font-size:17px; max-width:none; }
+  .go { margin-top:24px; width:100%; justify-content:center; }
+  .specs {
+    position:relative;
+    z-index:2;
+    flex:0 0 auto;
+    grid-template-columns:1fr;
+  }
   .specs li { border-right:0; border-bottom:1px solid var(--line); padding:20px 24px; }
+  .specs span { font-size:16px; }
   .work, .quote, .still { padding:96px 24px; }
   .services { grid-template-columns:1fr; margin-top:40px; }
   .book { grid-template-columns:1fr; }
@@ -136,7 +171,7 @@ img, video { display:block; max-width:100%; }
 <div class="grain" aria-hidden="true"></div>
 <main>
   <section class="night" aria-labelledby="headline">
-    <img class="night__still" src="night-poster.jpg" alt="" />
+    <img class="night__still" src="night-poster.jpg" alt="Автосервис «АвтоПрактик» в Иркутске — ночной бокс" />
     <video id="drive" autoplay muted loop playsinline poster="night-poster.jpg" aria-hidden="true">
       <source src="night.mp4" type="video/mp4" />
       <source src="night.webm" type="video/webm" />
