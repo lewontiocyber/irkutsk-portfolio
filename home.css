@@ -390,17 +390,23 @@ html.mode-2d .ring { display: grid; grid-template-columns: repeat(2, 1fr); gap: 
 html.mode-2d .card { height: min(70vh, 560px); }
 html.mode-2d .card:hover img { transform: scale(1.04); }
 
-html.mode-3d .works { height: calc(100svh - var(--nav)); min-height: 580px; }
+html.mode-3d .works {
+  height: calc(100svh - var(--nav));
+  min-height: 580px;
+  /* Opaque still backdrop so the scroll-driven ribbon does not show through. */
+  background:
+    radial-gradient(80% 70% at 50% 42%, #1c1014 0%, #0b0b0d 72%);
+}
 html.mode-3d .mill {
   perspective: 1500px;
   perspective-origin: 50% 30%;
   position: relative;
   height: 100%;
   overflow: hidden;
-  touch-action: none;
+  touch-action: pan-y;
   cursor: grab;
   user-select: none;
-  background: radial-gradient(70% 55% at 50% 38%, rgba(211, 18, 42, 0.18), transparent 70%);
+  background: radial-gradient(70% 55% at 50% 38%, rgba(211, 18, 42, 0.22), transparent 70%);
 }
 html.mode-3d .mill.drag { cursor: grabbing; }
 html.mode-3d .mill__head {
@@ -483,7 +489,6 @@ html.mode-3d .exit {
   align-items: center;
   gap: 10px;
   position: absolute;
-  right: max(20px, calc((100% - 1180px) / 2));
   z-index: 40;
   min-height: 44px;
   padding: 0 16px;
@@ -492,42 +497,15 @@ html.mode-3d .exit {
   background: rgba(11, 11, 13, 0.72);
   font-weight: 700;
   font-size: 13px;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease), border-color 0.2s;
-  pointer-events: none;
-}
-html.mode-3d .mill.mill--live .exit,
-html.mode-3d[data-mill="locked"] .exit,
-html.mode-3d[data-mill="arming"] .exit,
-html.mode-3d[data-mill="unlocking"] .exit {
   opacity: 1;
   transform: none;
+  transition: border-color 0.2s;
   pointer-events: auto;
-}
-html.mode-3d[data-mill="unlocking"] .exit,
-html.mode-3d[data-mill="unlocking"] .mill__info .go {
-  pointer-events: none;
-}
-html.mode-3d[data-mill="arming"] .foot,
-html.mode-3d[data-mill="locked"] .foot {
-  opacity: 0;
-  transform: translateY(12px);
-  visibility: hidden;
-  pointer-events: none;
-}
-html.mode-3d .foot {
-  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), visibility 0s linear 0.5s;
-}
-html.mode-3d[data-mill="unlocking"] .foot,
-html.mode-3d:not([data-mill]) .foot {
-  visibility: visible;
-  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
 }
 html.mode-3d .exit:hover { border-color: var(--red); }
 html.mode-3d .exit b { font-size: 18px; line-height: 1; }
-html.mode-3d .exit--up { bottom: 34px; }
-html.mode-3d .exit--down { bottom: 34px; right:auto; left:max(20px, calc((100% - 1180px) / 2)); }
+html.mode-3d .exit--prev { left: max(20px, calc((100% - 1180px) / 2)); bottom: 34px; }
+html.mode-3d .exit--next { right: max(20px, calc((100% - 1180px) / 2)); bottom: 34px; }
 
 dialog {
   margin: auto;
@@ -622,7 +600,8 @@ dialog p { color: var(--mute); }
   html.mode-3d .mill__info small { font-size: 12.5px; margin-bottom: 0; }
   html.mode-3d .exit span { display: none; }
   html.mode-3d .exit { padding: 0 14px; bottom: max(18px, env(safe-area-inset-bottom)); }
-  html.mode-3d .exit--down { bottom: max(18px, env(safe-area-inset-bottom)); }
+  html.mode-3d .exit--prev,
+  html.mode-3d .exit--next { bottom: max(18px, env(safe-area-inset-bottom)); }
   .logo__name { font-size: 36px; }
   .pf-switch a { font-size: 12.5px; padding: 8px 10px; min-height: 44px; display: inline-flex; align-items: center; }
   .pf-switch__cta { min-height: 44px; }
