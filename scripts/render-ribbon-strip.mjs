@@ -8,7 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outPng = path.join(root, "images", "ribbon-silk.png");
 const outJpg = path.join(root, "images", "ribbon-silk.jpg");
 const outWebp = path.join(root, "images", "ribbon-silk.webp");
-const slices = 10;
+const slices = 18;
 const W = 1200;
 const H = 900;
 
@@ -22,13 +22,16 @@ await page.waitForFunction(
   { timeout: 60000 }
 );
 const bufs = [];
+const panStep = await page.evaluate(() => innerHeight * 0.82);
 for (let i = 0; i < slices; i++) {
-  const t = i * 0.95;
-  const m = 0.36 + 0.14 * Math.sin(i * 0.85 + 0.4);
+  const t = i * 0.72;
+  const m = 0.34 + 0.18 * Math.sin(i * 0.62 + 0.2) + i * 0.012;
+  const panY = i * panStep;
   await page.evaluate(
-    (timeSeconds, morphValue) => window.__ribbonRenderFrame(timeSeconds, morphValue),
+    (timeSeconds, morphValue, py) => window.__ribbonRenderFrame(timeSeconds, morphValue, py),
     t,
-    m
+    m,
+    panY
   );
   await new Promise((r) => setTimeout(r, 80));
   const data = await page.$eval("#figureCanvas", (c) => c.toDataURL("image/png"));

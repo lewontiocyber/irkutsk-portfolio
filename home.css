@@ -245,6 +245,38 @@ img { display: block; max-width: 100%; }
 }
 .hero { min-height: calc(100svh - var(--nav)); display: flex; align-items: center; }
 .signature[data-motion] .hero { width:100%; }
+body { position: relative; }
+.page-ribbon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.page-ribbon__strip {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 124%;
+  height: 100%;
+  transform: translate3d(-50%, 0, 0);
+  background:
+    url("images/ribbon-silk.webp") center top / 100% 100% no-repeat,
+    url("images/ribbon-silk.jpg") center top / 100% 100% no-repeat;
+  opacity: 0.82;
+  filter: saturate(1.12) contrast(1.06);
+  animation: ribbonUndulate 36s ease-in-out infinite alternate;
+  will-change: transform;
+}
+html.mode-3d:has(.signature[data-renderer="strip"]) .page-ribbon__strip { display: block; }
+@keyframes ribbonUndulate {
+  0% { transform: translate3d(-50%, 0, 0) scale(1.02) rotate(-0.4deg); }
+  100% { transform: translate3d(-50%, 0, 0) scale(1.04) rotate(0.45deg); }
+}
 #figureCanvas {
   position: fixed;
   inset: 0;
@@ -254,41 +286,19 @@ img { display: block; max-width: 100%; }
   pointer-events: none;
   display: block;
 }
-.ribbon-strip {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-  display: none;
-}
-html.mode-3d:has(.signature[data-renderer="strip"]) .ribbon-strip { display: block; }
-.ribbon-strip__layer {
-  position: absolute;
-  left: -8%;
-  right: -8%;
-  top: -6%;
-  bottom: -6%;
-  background:
-    url("images/ribbon-silk.webp") 50% var(--ribbon-shift, 0%) / 104% auto repeat-y,
-    url("images/ribbon-silk.jpg") 50% var(--ribbon-shift, 0%) / 104% auto repeat-y;
-  opacity: 0.46;
-  transform: translate3d(0, 0, 0);
-  animation: ribbonUndulate 32s ease-in-out infinite alternate;
-  will-change: transform, background-position;
-}
-@keyframes ribbonUndulate {
-  0% { transform: translate3d(-1.5%, 0, 0) scale(1.03); }
-  100% { transform: translate3d(1.5%, -1.2%, 0) scale(1.05); }
-}
-@media (max-width: 860px) {
-  html.mode-3d:has(.signature[data-renderer="strip"]) .terms .wrap,
-  html.mode-3d:has(.signature[data-renderer="strip"]) .works .mill__head {
-    background: linear-gradient(180deg, rgba(11, 11, 13, 0.5), rgba(11, 11, 13, 0.22));
-    border-radius: 12px;
-  }
-}
+html.mode-3d:has(.signature[data-renderer="strip"]) #figureCanvas { display: none; }
 .signature, .terms, .works, .foot { position: relative; z-index: 2; }
+html.mode-3d:has(.signature[data-renderer="strip"]) .hero__copy,
+html.mode-3d:has(.signature[data-renderer="strip"]) .terms .wrap,
+html.mode-3d:has(.signature[data-renderer="strip"]) .works .mill__head,
+html.mode-3d:has(.signature[data-renderer="strip"]) .works .mill__info,
+html.mode-3d:has(.signature[data-renderer="strip"]) .foot .wrap {
+  background: rgba(11, 11, 13, 0.52);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 14px;
+}
+html.mode-3d:has(.signature[data-renderer="strip"]) .hero__copy { padding: clamp(12px, 3vw, 20px); }
 .signature[data-motion] canvas { visibility:visible; }
 .hero__copy { text-shadow:0 2px 18px #100a10; }
 html.mode-2d .hero { min-height: 0; padding: clamp(72px, 14vh, 140px) 0 48px; }

@@ -16,6 +16,11 @@ for i, raw in enumerate(bufs):
 png = root / "images" / "ribbon-silk.png"
 jpg = root / "images" / "ribbon-silk.jpg"
 webp = root / "images" / "ribbon-silk.webp"
+from PIL import ImageEnhance
+
+strip = ImageEnhance.Brightness(strip).enhance(1.28)
+strip = ImageEnhance.Contrast(strip).enhance(1.12)
+strip = ImageEnhance.Color(strip).enhance(1.15)
 strip.save(png, optimize=True)
 strip.convert("RGB").save(jpg, quality=86, optimize=True, progressive=True)
 strip.convert("RGB").save(webp, "WEBP", quality=82, method=6)

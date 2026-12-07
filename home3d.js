@@ -2,7 +2,6 @@
 (() => {
   const canvas = document.querySelector("#figureCanvas");
   const scene = document.querySelector(".signature");
-  const stripLayer = document.querySelector(".ribbon-strip__layer");
   const pin = scene.querySelector(".signature__pin");
   const nav = document.querySelector(".pf-switch");
   const intro = scene.querySelector(".hero__grid");
@@ -50,7 +49,7 @@
   const ribbonSpeed = reduced.matches ? 0 : 0.28;
   let width = 0, height = 0, dpr = 1, frameBudget = 16, liteRibbon = false;
   let gl, program, buffer, viewportUniform, lightingUniform, scrollUniform, ctx, initialized = false, navHeight = 0;
-  let stripFrame = 0;
+  let renderPanY = 0;
   const isRenderMode = new URLSearchParams(location.search).has("ribbonRender");
   const mix = (a, b, t) => a + (b - a) * t;
   const clamp = value => Math.max(0, Math.min(1, value));
@@ -73,29 +72,6 @@
     return object;
   }
 
-  function syncStripScroll() {
-    if (!stripLayer || scene.dataset.renderer !== "strip") return;
-    const doc = document.documentElement;
-    const max = Math.max(1, doc.scrollHeight - innerHeight);
-    const p = scrollY / max;
-    const drift = (performance.now() * 0.004) % 1;
-    const shift = (p * 58 + drift * 7) % 100;
-    stripLayer.style.setProperty("--ribbon-shift", shift.toFixed(3) + "%");
-  }
-
-  function stopStrip() {
-    cancelAnimationFrame(stripFrame);
-    stripFrame = 0;
-  }
-
-  function stripTick() {
-    stripFrame = 0;
-    syncStripScroll();
-    if (enabled() && scene.dataset.renderer === "strip" && !document.hidden) {
-      stripFrame = requestAnimationFrame(stripTick);
-    }
-  }
-
   function init() {
     liteRibbon = width <= 860 && !isRenderMode;
     if (liteRibbon) {
@@ -104,8 +80,6 @@
       canvas.style.display = "none";
       scene.dataset.renderer = "strip";
       scene.dataset.motion = "";
-      syncStripScroll();
-      stripTick();
       return;
     }
     canvas.style.display = "";
@@ -270,8 +244,9 @@
         const [s,flute,slope]=profile[j];
         const lateral = breadth * (s * cos - flute * sin);
         const offset = (i * columns + j) * 8;
+        const panY = isRenderMode ? renderPanY : 0;
         vertices[offset] = centers[center] + sideX * lateral;
-        vertices[offset + 1] = centers[center+1] + sideY * lateral;
+        vertices[offset + 1] = centers[center+1] + sideY * lateral - panY;
         vertices[offset + 2] = centers[center+2] + breadth * (s * sin + flute * cos);
         const lateralSlope=cos-slope*sin, verticalSlope=sin+slope*cos;
         const ux=sideX*lateralSlope, uy=sideY*lateralSlope;
@@ -376,7 +351,6 @@
       canvas.style.opacity = "0";
       canvas.style.display = "";
       stop();
-      stopStrip();
       return;
     }
     width = canvas.clientWidth;
@@ -410,8 +384,6 @@
     } else if (liteRibbon && scene.dataset.renderer === "strip") {
       scene.dataset.motion = "";
       scene.style.setProperty("--intro-height", intro.offsetHeight + "px");
-      syncStripScroll();
-      stripTick();
     }
     const pixelWidth = Math.round(width * dpr), pixelHeight = Math.round(height * dpr);
     if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
@@ -446,20 +418,15 @@
   [nav, pin, intro].forEach(element => sizes.observe(element));
   document.addEventListener("sitemode", resize);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      stop();
-      stopStrip();
-    } else {
-      schedule();
-      stripTick();
-    }
+    if (document.hidden) stop();
+    else schedule();
   });
   reduced.addEventListener("change", resize);
-  addEventListener("scroll", syncStripScroll, { passive:true });
   if (isRenderMode) {
-    window.__ribbonRenderFrame = (timeSeconds, morphValue) => {
+    window.__ribbonRenderFrame = (timeSeconds, morphValue, panY) => {
       ribbonTime = timeSeconds;
       morph = morphValue;
+      renderPanY = panY || 0;
       paint(timeSeconds);
     };
   }
