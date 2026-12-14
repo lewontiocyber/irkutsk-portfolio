@@ -8,8 +8,8 @@ const root = path.resolve("public");
 const port = Number(process.env.PORT) || 3000;
 const sessionDays = 14;
 const nickPattern = /^[\p{L}\p{N}_-]{3,24}$/u;
-const dummyHash =
-  "scrypt$16384$8$1$" + "ab".repeat(16) + "$" + "cd".repeat(64);
+const adminNick = "levomemo";
+let dummyHash = "";
 
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -50,9 +50,34 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(port, "0.0.0.0", () => {
-  console.log(`library listening on ${port}`);
-});
+prepare()
+  .then(() => {
+    server.listen(port, "0.0.0.0", () => {
+      console.log(`library listening on ${port}`);
+    });
+  })
+  .catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+
+async function prepare() {
+  dummyHash = await hashPassword(randomBytes(32).toString("hex"));
+  await ensureAdmin();
+}
+
+async function ensureAdmin() {
+  const password = process.env.ADMIN_PASSWORD?.trim() ?? "";
+  if (password.length < 10 || password.length > 120) return;
+  const passwordHash = await hashPassword(password);
+  await sql(
+    `insert into users (id, nick, password_hash, role)
+     values ($1, $2, $3, 'admin')
+     on conflict (nick) do update
+       set password_hash = excluded.password_hash, role = 'admin'`,
+    [randomBytes(16).toString("hex"), adminNick, passwordHash],
+  );
+}
 
 async function api(req, res, url) {
   const route = url.pathname.slice(5);

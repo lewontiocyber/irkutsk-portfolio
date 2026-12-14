@@ -34,11 +34,3 @@ create table if not exists login_attempts (
 );
 
 create index if not exists login_attempts_recent on login_attempts (created_at);
-
-insert into users (id, nick, password_hash, role)
-values (
-  'levomemo000000000000000000000001',
-  'levomemo',
-  'scrypt$16384$8$1$38ded82e6257c66d5e389b93917b3f17$73482f6593f08da90d5e4c82664d871a13c87b36b53d3df2cd26804881cbe5b7dd39789548ecc649d102be4fc30f338f3a9ef91d8d24507f95927875da040bd7',
-  'admin'
-);
