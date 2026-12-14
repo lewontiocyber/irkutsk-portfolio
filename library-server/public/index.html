@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software"><meta name="site-kind" content="software">
+  <meta name="theme-color" content="#111315">
+  <meta name="description" content="Orbiz Library — библиотека спрайтов, фонов, предметов и 3D-моделей для игровых проектов.">
+  <title>Orbiz Library — ассеты для игр</title>
+  <script src="/appearance.js"></script>
+  <link rel="stylesheet" href="/style.css?v=launcher-1">
+  <script src="/art.js?v=focus-1" defer></script><script src="/models.js?v=people" defer></script><script src="/examples.js?v=focus-1" defer></script><script src="/app.js?v=admin-codes" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="/" aria-label="Orbiz Library"><span class="logo" data-icon="logo"></span><strong>orbiz<span>.</span></strong></a>
+      <nav aria-label="Экосистема Orbiz"><button id="navCatalog" class="nav-active" data-icon="library">Библиотека</button><a id="engineLink" href="https://orbiz-engine.surge.sh/" target="_blank" rel="noopener" data-icon="code">Engine</a></nav>
+      <div class="search" role="search" aria-label="Поиск по каталогу" data-icon="search"><input id="search" type="search" maxlength="160" placeholder="Название, автор или подборка" aria-label="Название, автор или подборка"><button type="button" class="icon-button" id="clearSearch" title="Очистить запрос" aria-label="Очистить запрос" data-icon="close" hidden></button></div><div class="account"><button class="button primary" id="uploadHero" data-icon="upload">Загрузить</button><button id="register" class="top-button">Есть код?</button><button hidden id="moderate" class="top-button" data-icon="shield" aria-label="Админка"><span class="moderate-text">Управление</span><span id="pendingBadge" class="alert-badge" hidden></span></button><button hidden id="messageButton" class="top-button" data-icon="mail" aria-label="Сообщения"><span class="messages-text">Сообщения</span><span id="messageBadge" class="alert-badge" hidden></span></button><button id="account" class="top-button" data-icon="user">Войти</button><button id="appearanceButton" class="top-button" data-icon="settings" aria-label="Настройки оформления" title="Настройки оформления"></button></div>
+      <a id="launcherDownload" href="/downloads/OrbizLauncher-win-Portable.zip" download data-icon="download" aria-label="Скачать лаунчер Orbiz для Windows x64, ZIP" title="Скачать лаунчер Orbiz для Windows x64 (ZIP)"><span>Скачать лаунчер</span></a>
+    </div>
+  </header>
+  <main><div class="hero-art" hidden></div>
+    <section id="welcome" aria-labelledby="welcomeTitle" hidden>
+      <img id="station" src="/horizon-v1.webp" width="2172" height="724" alt="" fetchpriority="high">
+      <div class="stardust" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="intro">
+        <h1 id="welcomeTitle">Orbiz <span>Library</span></h1>
+        <p>Открывай игры сообщества и создавай свои в Orbiz Engine. Персонажи, спрайты и фоны уже здесь.</p>
+        <div class="start-links">
+          <button class="button primary" id="discoverGames" data-icon="play">Выбрать игру</button>
+          <a class="button" href="#catalog" data-icon="library">Каталог ассетов</a>
+        </div>
+      </div>
+    </section>
+    <section id="picks" hidden aria-labelledby="pickTitle"><div class="section-title"><h2 id="pickTitle">Рекомендуем</h2><button id="pickAll">Все игры →</button></div><div id="featured"></div></section>
+    <section id="latest" hidden><div class="section-title"><h2><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" d="M12 3h3v6h3v3h5v3h-5v3h-3v7h-3v-7H9v-3H3v-3h6V9h3zM23 1h2v3h3v2h-3v3h-2V6h-3V4h3zM23 20h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg>Новинки</h2><button id="allGames">Все игры</button>
+      <button class="reel" id="prevGame" aria-label="Предыдущие игры" data-icon="chevron"></button>
+      <button class="reel" id="nextGame" aria-label="Следующие игры" data-icon="chevron"></button></div><div id="games"></div></section>
+    <section class="collection" id="catalog" aria-labelledby="catalogTitle">
+      
+      <div class="results">
+        <div class="catalog-head"><h2 id="catalogTitle">Каталог</h2><span id="resultsCount" aria-live="polite"></span><button class="button outline guide-button" id="modelGuide" data-icon="model">Как сделать модель</button><button class="button outline guide-button" id="uploadProject" data-icon="upload" hidden>Загрузить проект</button></div>
+        <div class="toolbar"><div id="filters" aria-label="Категории"></div><label class="sort"><span class="sr-only">Сортировка</span><select id="sort"><option value="relevance">По совпадению</option><option value="recent">Сначала новые</option><option value="name">По названию</option><option value="downloads">По скачиваниям</option><option value="stars">По звёздам</option></select></label></div>
+        <p id="catalogNotice" class="notice" hidden></p>
+        <div id="modelCollections" class="model-collections" hidden aria-label="Подборки моделей"></div>
+        <div id="catalogModeration" class="catalog-moderation" hidden></div>
+        <div id="cards" class="cards"></div><p id="catalogPageCount" class="catalog-page-count" hidden></p>
+        <button id="more" class="button outline more" hidden>Показать ещё</button>
+      </div>
+    </section>
+    <footer><span class="footer-mark">orbiz.</span><button id="privacy">Конфиденциальность</button><button id="rules">Правила публикации</button><button id="appearanceFooter">Оформление</button></footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="icon-button" id="close" aria-label="Закрыть" data-icon="close"></button></div><div id="dialogBody"></div></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
+
