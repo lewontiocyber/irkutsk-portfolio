@@ -186,6 +186,24 @@ function dialog(title){
 }
 function paragraph(text,className='form-help'){const p=document.createElement('p');p.className=className;p.textContent=text;return p}
 function actionRow(...children){const el=document.createElement('div');el.className='dialog-actions';el.append(...children);return el}
+function codeCard(code,note){
+ const card=document.createElement('div');card.className='code-card';
+ const line=paragraph(code,'invite-code');
+ const copy=button('Скопировать',async()=>{
+  let ok=false;
+  try{await navigator.clipboard.writeText(code);ok=true}
+  catch{
+   const area=document.createElement('textarea');area.value=code;area.readOnly=true;area.style.position='fixed';area.style.left='-9999px';
+   document.body.append(area);area.select();
+   try{ok=document.execCommand('copy')}catch{ok=false}
+   area.remove();
+  }
+  if(!ok){const range=document.createRange();range.selectNodeContents(line);const sel=getSelection();sel.removeAllRanges();sel.addRange(range)}
+  copy.textContent=ok?'Скопировано':'Выделите код';
+  setTimeout(()=>{copy.textContent='Скопировать'},1600);
+ },'button');
+ card.append(paragraph(note),line,copy);return card
+}
 function anchor(label,href,symbol,style='button outline'){const el=document.createElement('a');el.className=style;el.href=href;
  const target=new URL(el.href);
  if(target.origin===new URL($('engineLink').href).origin&&['example-hornli','example-matterhorn'].includes(target.searchParams.get('library'))){
@@ -644,9 +662,7 @@ async function openQueue(){
     const trigger=e.currentTarget;trigger.disabled=true;
     try{
      const {code}=await request('invite',{role});
-     const line=paragraph(code,'invite-code');
-     line.title='Код показывается один раз';
-     codes.append(paragraph(role==='admin'?'Код администратора. Открывает админку и срабатывает один раз.':'Код автора. Открывает загрузку работ и срабатывает один раз.'),line);
+     codes.append(codeCard(code,role==='admin'?'Код администратора. Открывает админку и срабатывает один раз.':'Код автора. Открывает загрузку работ и срабатывает один раз.'));
     }catch(error){codes.append(paragraph(error.message,'form-error'))}
     trigger.disabled=false;
    },'button outline',role==='admin'?'shield':'user');
@@ -853,7 +869,7 @@ function account(){
    const made=document.createElement('div');
    body.append(button('Проверка публикаций',openQueue,'button outline','shield'),button('Создать код администратора',async e=>{
     const trigger=e.currentTarget;trigger.disabled=true;
-    try{const {code}=await request('invite',{role:'admin'});made.append(paragraph('Код администратора. Срабатывает один раз.'),paragraph(code,'invite-code'))}
+    try{const {code}=await request('invite',{role:'admin'});made.append(codeCard(code,'Код администратора. Срабатывает один раз.'))}
     catch(error){made.append(paragraph(error.message,'form-error'))}
     trigger.disabled=false;
    },'button outline','shield'),made);
@@ -942,6 +958,7 @@ function openEntryLink(){
  if(profile!==null){openProfile(profile);return}
  if(['#models','#projects'].includes(location.hash)){readCatalogLocation();renderCatalog();$('catalog').scrollIntoView();return}
  if(location.hash==='#rules'){rules();return}
+ if(location.hash==='#login'){if(user)account();else signForm();return}
  if(location.hash!=='#register')return;
  if(user?.role==='admin')openQueue();
  else if(user)toast('Выйдите из текущего аккаунта, чтобы использовать новый код.');

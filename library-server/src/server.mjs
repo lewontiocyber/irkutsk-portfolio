@@ -1,12 +1,12 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, realpathSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 import { hasDatabase, migrate, sql, tx } from "./db.mjs";
 
 const root = path.resolve("public");
 const port = Number(process.env.PORT) || 3000;
-const sessionDays = 14;
+const sessionDays = 30;
 const nickPattern = /^[\p{L}\p{N}_-]{3,24}$/u;
 let dummyHash = "";
 
@@ -43,7 +43,7 @@ const server = createServer(async (req, res) => {
     await file(req, res, url.pathname);
   } catch (error) {
     const status = Number(error.status) || 500;
-    if (status >= 500) console.error(error);
+    if (status >= 500) console.error(error.code || "request failed");
     const fallback = status === 413 ? "Слишком большой запрос." : "Сервер не смог выполнить запрос.";
     json(res, status, { error: status < 500 && error.message ? error.message : fallback });
   }
@@ -125,10 +125,20 @@ async function api(req, res, url) {
 }
 
 async function login(req, res, body) {
-  const nick = cleanNick(body.nick);
-  const password = cleanPassword(body.password);
-  const nickHash = sha("login:" + nick.toLowerCase());
+  const nickHash = sha("login:" + String(body.nick ?? "").trim().toLowerCase().slice(0, 24));
   await assertAttemptBudget(nickHash, 8);
+  let nick;
+  let password;
+  try {
+    nick = cleanNick(body.nick);
+    password = cleanPassword(body.password);
+  } catch (error) {
+    await sql(
+      "insert into login_attempts (nick_hash, ip_hash) values ($1, $2)",
+      [nickHash, connectionHash(req)],
+    );
+    throw error;
+  }
   const rows = await sql(
     "select id, nick, role, password_hash from users where lower(nick) = lower($1)",
     [nick],
@@ -150,17 +160,17 @@ async function login(req, res, body) {
 async function register(req, res, body) {
   const nick = cleanNick(body.nick);
   const password = cleanPassword(body.password);
-  const code = String(body.code ?? "").trim();
-  if (!/^[A-Za-z0-9_-]{20,80}$/.test(code)) {
-    json(res, 400, { error: "Код приглашения недействителен." });
-    return;
-  }
   const registerBucket = sha("register");
   await assertAttemptBudget(registerBucket, 20);
   await sql(
     "insert into login_attempts (nick_hash, ip_hash) values ($1, $2)",
     [registerBucket, connectionHash(req)],
   );
+  const code = String(body.code ?? "").trim();
+  if (!/^[A-Za-z0-9_-]{20,80}$/.test(code)) {
+    json(res, 400, { error: "Код приглашения недействителен." });
+    return;
+  }
   const passwordHash = await hashPassword(password);
   const codeHash = sha(code);
   let created;
@@ -304,7 +314,7 @@ async function startSession(res, req, user) {
   const token = randomBytes(32).toString("base64url");
   await sql(
     `insert into sessions (token_hash, user_id, expires_at)
-     values ($1, $2, now() + interval '14 days')`,
+     values ($1, $2, now() + interval '30 days')`,
     [sha(token), user.id],
   );
   res.setHeader("set-cookie", sessionCookie(token, req, sessionDays * 24 * 60 * 60));
@@ -503,11 +513,17 @@ function file(req, res, pathname) {
     return;
   }
   const target = path.resolve(root, `.${name}`);
+  const realRoot = realpathSync(root);
   if (target !== root && !target.startsWith(root + path.sep)) {
     send(res, 404, "Нет такой страницы.", "text/plain; charset=utf-8");
     return;
   }
   if (!existsSync(target) || !statSync(target).isFile()) {
+    send(res, 404, "Нет такой страницы.", "text/plain; charset=utf-8");
+    return;
+  }
+  const real = realpathSync(target);
+  if (real !== realRoot && !real.startsWith(realRoot + path.sep)) {
     send(res, 404, "Нет такой страницы.", "text/plain; charset=utf-8");
     return;
   }
@@ -543,5 +559,5 @@ function headers(type) {
 }
 
 process.on("unhandledRejection", (error) => {
-  console.error(error);
+  console.error(error?.code || "unhandled");
 });

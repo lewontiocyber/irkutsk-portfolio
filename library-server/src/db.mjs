@@ -4,6 +4,7 @@ import pg from "pg";
 
 const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
 const cache = globalThis;
+let remoteFailed = false;
 
 function databaseUrl() {
   const supabase = process.env.SUPABASE_DB_URL?.trim() ?? "";
@@ -18,20 +19,36 @@ function withSsl(url) {
 }
 
 export function hasDatabase() {
+  if (remoteFailed) return false;
   return databaseUrl() !== "" || !published;
 }
 
+function pgOptions(connectionString) {
+  const supabase = /supabase\.(co|com)/i.test(connectionString);
+  return {
+    connectionString,
+    connectionTimeoutMillis: 8000,
+    max: 5,
+    ssl: supabase ? { rejectUnauthorized: true } : undefined,
+  };
+}
+
 function pool() {
-  cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl(), max: 5 });
+  cache.dbPool ??= new pg.Pool(pgOptions(databaseUrl()));
   return cache.dbPool;
 }
 
 export async function migrate() {
   const url = databaseUrl();
   if (url === "") return;
-  const client = new pg.Client({ connectionString: url });
-  await client.connect();
+  if (!/^postgres(ql)?:\/\//i.test(url)) {
+    remoteFailed = true;
+    console.error("database url must use the postgres protocol");
+    return;
+  }
+  const client = new pg.Client(pgOptions(url));
   try {
+    await client.connect();
     await client.query("set lock_timeout = '60s'");
     await client.query("select pg_advisory_lock(7272741)");
     await client.query(
@@ -46,7 +63,9 @@ export async function migrate() {
     for (const file of files.filter((name) => !done.has(name))) {
       await client.query("begin");
       try {
-        await client.query(await readFile(`migrations/${file}`, "utf8"));
+        for (const statement of statements(await readFile(`migrations/${file}`, "utf8"))) {
+          await client.query(statement);
+        }
         await client.query("insert into schema_migrations (name) values ($1)", [file]);
         await client.query("commit");
       } catch (error) {
@@ -54,9 +73,19 @@ export async function migrate() {
         throw error;
       }
     }
+  } catch (error) {
+    remoteFailed = true;
+    console.error("database migrate failed", error.code || "error");
   } finally {
-    await client.end();
+    await client.end().catch(() => undefined);
   }
+}
+
+function statements(sqlText) {
+  return sqlText
+    .split(";")
+    .map((part) => part.trim())
+    .filter((part) => part && !part.split("\n").every((line) => /^--/.test(line.trim()) || line.trim() === ""));
 }
 
 export async function sql(text, params = []) {

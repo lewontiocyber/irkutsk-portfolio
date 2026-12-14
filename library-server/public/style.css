@@ -665,6 +665,26 @@ html[data-theme] body dialog#dialog{
 @media(max-width:700px){html[data-theme] body dialog#dialog{border-radius:22px 22px 0 0}}
 
 #welcome{min-height:0;margin-top:16px}
+
+@media(max-width:720px){
+ dialog,#dialogBody,.dialog-actions,.code-card,.member-summary,.member-list,.row{max-width:100%;min-width:0}
+ .dialog-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .dialog-actions .button{width:100%}
+ .code-card{display:grid;gap:8px}
+ .code-card .button{width:100%;min-height:48px}
+ .invite-code{font-size:16px;line-height:1.4;padding:12px}
+ .member-summary{grid-template-columns:1fr}
+ #dialogBody .row,.member-list .row{
+  flex-direction:column;
+  align-items:stretch;
+  gap:8px;
+  border:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  border-radius:10px;
+  padding:12px;
+ }
+ .member-list .row .tag{align-self:flex-start}
+}
 #welcome .intro{padding:21px 34px}
 #welcomeTitle{font-size:clamp(35px,3.8vw,52px)}
 #welcome .intro p{font-size:15px;line-height:1.35;margin:10px 0 15px}
