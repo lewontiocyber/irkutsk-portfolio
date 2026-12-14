@@ -2,13 +2,12 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
-import { sql, tx } from "./db.mjs";
+import { hasDatabase, migrate, sql, tx } from "./db.mjs";
 
 const root = path.resolve("public");
 const port = Number(process.env.PORT) || 3000;
 const sessionDays = 14;
 const nickPattern = /^[\p{L}\p{N}_-]{3,24}$/u;
-const adminNick = "levomemo";
 let dummyHash = "";
 
 const types = {
@@ -63,24 +62,32 @@ prepare()
 
 async function prepare() {
   dummyHash = await hashPassword(randomBytes(32).toString("hex"));
+  if (hasDatabase() && (process.env.SUPABASE_DB_URL?.trim() || process.env.DATABASE_URL?.trim())) {
+    await migrate();
+  }
   await ensureAdmin();
 }
 
 async function ensureAdmin() {
+  const nick = process.env.ADMIN_NICK?.trim() ?? "";
   const password = process.env.ADMIN_PASSWORD?.trim() ?? "";
-  if (password.length < 10 || password.length > 120) return;
+  if (!nickPattern.test(nick) || password.length < 10 || password.length > 120) return;
   const passwordHash = await hashPassword(password);
   await sql(
     `insert into users (id, nick, password_hash, role)
      values ($1, $2, $3, 'admin')
      on conflict (nick) do update
        set password_hash = excluded.password_hash, role = 'admin'`,
-    [randomBytes(16).toString("hex"), adminNick, passwordHash],
+    [randomBytes(16).toString("hex"), nick, passwordHash],
   );
 }
 
 async function api(req, res, url) {
   const route = url.pathname.slice(5);
+  if (!hasDatabase() && route !== "catalog") {
+    json(res, 503, { error: "База Supabase ещё не подключена." });
+    return;
+  }
   if (req.method === "GET" && route === "catalog") {
     json(res, 200, { items: [], hidden: [], starred: [] });
     return;
