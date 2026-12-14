@@ -87,7 +87,7 @@ async function api(req, res, url) {
       return;
     }
     if (route === "admin-members") return members(res, user, url);
-    if (route === "profile") return profile(res, url);
+    if (route === "profile") return profile(res, url, user);
   }
   json(res, 404, { error: "Такого запроса нет." });
 }
@@ -95,9 +95,8 @@ async function api(req, res, url) {
 async function login(req, res, body) {
   const nick = cleanNick(body.nick);
   const password = cleanPassword(body.password);
-  const nickHash = sha(nick.toLowerCase());
-  const ipHash = sha(clientIp(req));
-  await assertAttemptBudget(nickHash, ipHash, 8);
+  const nickHash = sha("login:" + nick.toLowerCase());
+  await assertAttemptBudget(nickHash, 8);
   const rows = await sql(
     "select id, nick, role, password_hash from users where lower(nick) = lower($1)",
     [nick],
@@ -107,7 +106,7 @@ async function login(req, res, body) {
   if (!user || !ok) {
     await sql(
       "insert into login_attempts (nick_hash, ip_hash) values ($1, $2)",
-      [nickHash, ipHash],
+      [nickHash, connectionHash(req)],
     );
     json(res, 401, { error: "Неверный ник или пароль." });
     return;
@@ -124,11 +123,11 @@ async function register(req, res, body) {
     json(res, 400, { error: "Код приглашения недействителен." });
     return;
   }
-  const registerIp = sha(clientIp(req));
-  await assertAttemptBudget(sha("register:" + clientIp(req)), registerIp, 10);
+  const registerBucket = sha("register");
+  await assertAttemptBudget(registerBucket, 20);
   await sql(
     "insert into login_attempts (nick_hash, ip_hash) values ($1, $2)",
-    [sha("register:" + clientIp(req)), registerIp],
+    [registerBucket, connectionHash(req)],
   );
   const passwordHash = await hashPassword(password);
   const codeHash = sha(code);
@@ -251,7 +250,8 @@ async function members(res, user, url) {
   });
 }
 
-async function profile(res, url) {
+async function profile(res, url, user) {
+  requireUser(user);
   const nick = url.searchParams.get("nick")?.trim() ?? "";
   if (!nickPattern.test(nick)) {
     json(res, 404, { error: "Такого аккаунта нет." });
@@ -355,24 +355,14 @@ function verifyPassword(password, stored) {
   });
 }
 
-async function assertAttemptBudget(nickHash, ipHash, nickLimit) {
+async function assertAttemptBudget(bucket, limit) {
   await sql("delete from login_attempts where created_at < now() - interval '1 day'");
-  const recent = await sql(
+  const rows = await sql(
     `select count(*)::int as n from login_attempts
-     where created_at > now() - interval '15 minutes'
-       and (nick_hash = $1 or ip_hash = $2)`,
-    [nickHash, ipHash],
+     where nick_hash = $1 and created_at > now() - interval '15 minutes'`,
+    [bucket],
   );
-  const nickAttempts = Number(
-    (
-      await sql(
-        `select count(*)::int as n from login_attempts
-         where nick_hash = $1 and created_at > now() - interval '15 minutes'`,
-        [nickHash],
-      )
-    )[0]?.n ?? 0,
-  );
-  if (nickAttempts >= nickLimit || Number(recent[0]?.n ?? 0) >= 20) {
+  if (Number(rows[0]?.n ?? 0) >= limit) {
     const error = new Error("Слишком много попыток. Подождите четверть часа.");
     error.status = 429;
     throw error;
@@ -383,10 +373,8 @@ function sha(value) {
   return createHash("sha256").update(value).digest("hex");
 }
 
-function clientIp(req) {
-  const forwarded = req.headers["x-forwarded-for"];
-  if (typeof forwarded === "string" && forwarded.trim()) return forwarded.split(",")[0].trim();
-  return req.socket.remoteAddress || "local";
+function connectionHash(req) {
+  return sha(req.socket.remoteAddress || "local");
 }
 
 function assertWrite(req) {
