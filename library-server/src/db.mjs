@@ -1,6 +1,10 @@
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
-import { PGlite } from "@electric-sql/pglite";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import pg from "pg";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
 
 const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
 const cache = globalThis;
@@ -57,13 +61,13 @@ export async function migrate() {
     const done = new Set(
       (await client.query("select name from schema_migrations")).rows.map((row) => row.name),
     );
-    const files = (await readdir("migrations").catch(() => []))
+    const files = (await readdir(migrationsDir()).catch(() => []))
       .filter((file) => file.endsWith(".sql"))
       .sort();
     for (const file of files.filter((name) => !done.has(name))) {
       await client.query("begin");
       try {
-        for (const statement of statements(await readFile(`migrations/${file}`, "utf8"))) {
+        for (const statement of statements(await readFile(path.join(migrationsDir(), file), "utf8"))) {
           await client.query(statement);
         }
         await client.query("insert into schema_migrations (name) values ($1)", [file]);
@@ -133,7 +137,13 @@ async function openLocal() {
   return cache.dbLocal;
 }
 
+function migrationsDir() {
+  const candidates = [path.resolve(here, "../migrations"), path.resolve("migrations")];
+  return candidates.find((dir) => existsSync(dir)) || candidates[0];
+}
+
 async function startLocal() {
+  const { PGlite } = await import("@electric-sql/pglite");
   const db = new PGlite(process.env.NODE_ENV === "production" ? undefined : ".pglite");
   try {
     await db.exec(
@@ -142,11 +152,11 @@ async function startLocal() {
     const done = new Set(
       (await db.query("select name from schema_migrations")).rows.map((row) => row.name),
     );
-    const files = (await readdir("migrations").catch(() => []))
+    const files = (await readdir(migrationsDir()).catch(() => []))
       .filter((file) => file.endsWith(".sql"))
       .sort();
     for (const file of files.filter((name) => !done.has(name))) {
-      const migration = await readFile(`migrations/${file}`, "utf8");
+      const migration = await readFile(path.join(migrationsDir(), file), "utf8");
       await db.exec("begin");
       try {
         await db.exec(migration);

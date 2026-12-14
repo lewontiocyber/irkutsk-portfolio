@@ -2,9 +2,11 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { createReadStream, existsSync, realpathSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { hasDatabase, migrate, sql, tx } from "./db.mjs";
 
-const root = path.resolve("public");
+const here = path.dirname(fileURLToPath(import.meta.url));
+const hosted = process.env.VERCEL === "1" || Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
 const port = Number(process.env.PORT) || 3000;
 const sessionDays = 30;
 const nickPattern = /^[\p{L}\p{N}_-]{3,24}$/u;
@@ -29,8 +31,22 @@ const types = {
   ".txt": "text/plain; charset=utf-8",
 };
 
-const server = createServer(async (req, res) => {
+let starting;
+
+function startup() {
+  starting ??= prepare().catch((error) => {
+    console.error(error?.code || "prepare failed");
+  });
+  return starting;
+}
+
+export default function handler(req, res) {
+  return onRequest(req, res);
+}
+
+async function onRequest(req, res) {
   try {
+    await startup();
     const url = new URL(req.url || "/", "http://library.local");
     if (url.pathname.startsWith("/api/")) {
       await api(req, res, url);
@@ -40,38 +56,37 @@ const server = createServer(async (req, res) => {
       send(res, 405, "Method not allowed", "text/plain; charset=utf-8");
       return;
     }
-    await file(req, res, url.pathname);
+    file(req, res, url.pathname);
   } catch (error) {
     const status = Number(error.status) || 500;
     if (status >= 500) console.error(error.code || "request failed");
     const fallback = status === 413 ? "Слишком большой запрос." : "Сервер не смог выполнить запрос.";
-    json(res, status, { error: status < 500 && error.message ? error.message : fallback });
+    if (!res.headersSent) json(res, status, { error: status < 500 && error.message ? error.message : fallback });
   }
-});
+}
 
-prepare()
-  .then(() => {
-    server.listen(port, "0.0.0.0", () => {
+if (!hosted) {
+  startup().then(() => {
+    createServer(onRequest).listen(port, "0.0.0.0", () => {
       console.log(`library listening on ${port}`);
     });
-  })
-  .catch((error) => {
-    console.error(error);
-    process.exit(1);
   });
+}
 
 async function prepare() {
   dummyHash = await hashPassword(randomBytes(32).toString("hex"));
-  if (hasDatabase() && (process.env.SUPABASE_DB_URL?.trim() || process.env.DATABASE_URL?.trim())) {
+  if (process.env.SUPABASE_DB_URL?.trim() || process.env.DATABASE_URL?.trim()) {
     await migrate();
   }
   await ensureAdmin();
 }
 
 async function ensureAdmin() {
+  if (!hasDatabase()) return;
   const nick = process.env.ADMIN_NICK?.trim() ?? "";
   const password = process.env.ADMIN_PASSWORD?.trim() ?? "";
   if (!nickPattern.test(nick) || password.length < 10 || password.length > 120) return;
+  try {
   const passwordHash = await hashPassword(password);
   await sql(
     `insert into users (id, nick, password_hash, role)
@@ -80,6 +95,9 @@ async function ensureAdmin() {
        set password_hash = excluded.password_hash, role = 'admin'`,
     [randomBytes(16).toString("hex"), nick, passwordHash],
   );
+  } catch (error) {
+    console.error(error.code || "admin setup failed");
+  }
 }
 
 async function api(req, res, url) {
@@ -506,14 +524,30 @@ function readBody(req) {
   });
 }
 
+function siteRoot() {
+  const candidates = [path.resolve(here, "../public"), path.resolve("public")];
+  return candidates.find((dir) => existsSync(path.join(dir, "index.html"))) || candidates[0];
+}
+
 function file(req, res, pathname) {
   let name = pathname === "/" ? "/index.html" : pathname;
   if (name.includes("\0")) {
     send(res, 404, "Нет такой страницы.", "text/plain; charset=utf-8");
     return;
   }
+  const root = siteRoot();
+  if (!existsSync(root)) {
+    send(res, 404, "Нет такой страницы.", "text/plain; charset=utf-8");
+    return;
+  }
   const target = path.resolve(root, `.${name}`);
-  const realRoot = realpathSync(root);
+  let realRoot;
+  try {
+    realRoot = realpathSync(root);
+  } catch {
+    send(res, 404, "Нет такой страницы.", "text/plain; charset=utf-8");
+    return;
+  }
   if (target !== root && !target.startsWith(root + path.sep)) {
     send(res, 404, "Нет такой страницы.", "text/plain; charset=utf-8");
     return;
@@ -522,7 +556,13 @@ function file(req, res, pathname) {
     send(res, 404, "Нет такой страницы.", "text/plain; charset=utf-8");
     return;
   }
-  const real = realpathSync(target);
+  let real;
+  try {
+    real = realpathSync(target);
+  } catch {
+    send(res, 404, "Нет такой страницы.", "text/plain; charset=utf-8");
+    return;
+  }
   if (real !== realRoot && !real.startsWith(realRoot + path.sep)) {
     send(res, 404, "Нет такой страницы.", "text/plain; charset=utf-8");
     return;
