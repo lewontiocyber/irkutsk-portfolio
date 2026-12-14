@@ -291,17 +291,19 @@ function codeCard(code,note){
  },'button');
  card.append(paragraph(note),line,copy);return card
 }
+const engineBase=new URL('./engine/',location.href);
+const isEngineUrl=u=>new URL(u,location.href).href.startsWith(engineBase.href);
 function anchor(label,href,symbol,style='button outline'){const el=document.createElement('a');el.className=style;el.href=href;
  const target=new URL(el.href);
- if(target.origin===new URL($('engineLink').href).origin&&['example-hornli','example-matterhorn'].includes(target.searchParams.get('library'))){
-  el.href='https://orbiz-engine.surge.sh/'+(target.searchParams.get('play')==='1'?'alpine/':'?example=matterhorn');
+ if(isEngineUrl(target.href)&&['example-hornli','example-matterhorn'].includes(target.searchParams.get('library'))){
+  el.href=engineBase.href+(target.searchParams.get('play')==='1'?'alpine/':'?example=matterhorn');
   el.target='_blank';el.rel='noopener';
  }
  if(new URL(el.href).searchParams.get('play')==='1'){
   const syncTheme=()=>{const u=new URL(el.href);u.searchParams.set('theme',document.documentElement.dataset.theme==='dark'?'dark':'light');el.href=u.href};
   syncTheme();el.onpointerdown=syncTheme;el.onfocus=syncTheme;el.onclick=syncTheme;
  }
- if(el.origin===new URL($('engineLink').href).origin&&el.origin!==location.origin){el.target='_blank';el.rel='noopener'}
+ if(isEngineUrl(el.href)){el.target='_blank';el.rel='noopener'}
  el.textContent=label;if(symbol)el.insertAdjacentHTML('afterbegin',icon(symbol));return el}
 function profileLink(nick,label,style){
  return anchor(label,'./?'+new URLSearchParams({profile:nick}),undefined,style);
@@ -415,16 +417,16 @@ function flightAction(item,label,href,symbol,style='button outline'){
   return anchor(label,href,symbol,style)
  }
  if(item.id==='example-below'){
-  const url=new URL('https://orbiz-engine.surge.sh/?example=below');
+  const url=new URL(engineBase.href+'?example=below');
   if(symbol==='play')url.searchParams.set('play','1');
   const link=anchor(label,url.href,symbol,style);link.target='_blank';link.rel='noopener';return link
  }
  if(item.kind==='project'&&!['example-district','example-hornli','example-matterhorn'].includes(item.id)){
-  const link=anchor(label,'/fpv/editor/'+new URL(href).search,symbol,style);
+  const link=anchor(label,engineBase.href+'fpv/editor/'+new URL(href).search,symbol,style);
   link.target='_blank';link.rel='noopener';return link
  }
  if(item.id!=='example-district')return anchor(label,href,symbol,style);
- const link=anchor(label,symbol==='play'?'/fpv/':'/fpv/editor/?original',symbol,style);
+ const link=anchor(label,symbol==='play'?engineBase.href+'fpv/':engineBase.href+'fpv/editor/?original',symbol,style);
  link.target='_blank';link.rel='noopener';return link
 }
 function detail(item,mode='catalog',back){
