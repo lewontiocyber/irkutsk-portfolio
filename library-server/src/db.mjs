@@ -61,16 +61,13 @@ export async function migrate() {
     const done = new Set(
       (await client.query("select name from schema_migrations")).rows.map((row) => row.name),
     );
-    const files = (await readdir(migrationsDir()).catch(() => []))
-      .filter((file) => file.endsWith(".sql"))
-      .sort();
-    for (const file of files.filter((name) => !done.has(name))) {
+    for (const file of (await migrationSources()).filter((item) => !done.has(item.name))) {
       await client.query("begin");
       try {
-        for (const statement of statements(await readFile(path.join(migrationsDir(), file), "utf8"))) {
+        for (const statement of statements(file.text)) {
           await client.query(statement);
         }
-        await client.query("insert into schema_migrations (name) values ($1)", [file]);
+        await client.query("insert into schema_migrations (name) values ($1)", [file.name]);
         await client.query("commit");
       } catch (error) {
         await client.query("rollback");
@@ -142,6 +139,24 @@ function migrationsDir() {
   return candidates.find((dir) => existsSync(dir)) || candidates[0];
 }
 
+async function migrationSources() {
+  const dir = migrationsDir();
+  const listed = existsSync(dir)
+    ? (await readdir(dir).catch(() => [])).filter((file) => file.endsWith(".sql")).sort()
+    : [];
+  if (listed.length > 0) {
+    const sources = [];
+    for (const name of listed) sources.push({ name, text: await readFile(path.join(dir, name), "utf8") });
+    return sources;
+  }
+  try {
+    const bundled = new URL("../migrations/001_auth.sql", import.meta.url);
+    return [{ name: "001_auth.sql", text: await readFile(bundled, "utf8") }];
+  } catch {
+    return [];
+  }
+}
+
 async function startLocal() {
   const { PGlite } = await import("@electric-sql/pglite");
   const db = new PGlite(process.env.NODE_ENV === "production" ? undefined : ".pglite");
@@ -152,15 +167,11 @@ async function startLocal() {
     const done = new Set(
       (await db.query("select name from schema_migrations")).rows.map((row) => row.name),
     );
-    const files = (await readdir(migrationsDir()).catch(() => []))
-      .filter((file) => file.endsWith(".sql"))
-      .sort();
-    for (const file of files.filter((name) => !done.has(name))) {
-      const migration = await readFile(path.join(migrationsDir(), file), "utf8");
+    for (const file of (await migrationSources()).filter((item) => !done.has(item.name))) {
       await db.exec("begin");
       try {
-        await db.exec(migration);
-        await db.query("insert into schema_migrations (name) values ($1)", [file]);
+        await db.exec(file.text);
+        await db.query("insert into schema_migrations (name) values ($1)", [file.name]);
         await db.exec("commit");
       } catch (error) {
         await db.exec("rollback");

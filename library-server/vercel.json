@@ -1,8 +1,4 @@
 {
   "framework": null,
-  "functions": {
-    "src/server.mjs": {
-      "includeFiles": "{public,migrations}/**"
-    }
-  }
+  "outputDirectory": "public"
 }
