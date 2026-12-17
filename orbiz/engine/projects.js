@@ -23,7 +23,14 @@ function templatesDialog(){
   const grid=document.createElement('div');grid.className='template-grid';
   for(const [title,description,glyph,build] of templateProjects){
     if(['Последний маяк','Прогулка на орбите','Созвездие','Сигнал со станции'].includes(title))continue;
-    const card=actionButton('',()=>{$('dialog').close();openProject(build())},'template-card',glyph);
+    const card=actionButton('',async()=>{
+      card.disabled=true;
+      try{
+        const next=await build();
+        if(!card.isConnected||!$('dialog').open)return;
+        $('dialog').close();openProject(next)
+      }catch(error){toast(error.message)}finally{card.disabled=false}
+    },'template-card',glyph);
     const name=document.createElement('b');name.textContent=title;
     const desc=document.createElement('span');desc.textContent=description;
     if(title===alpineExample.title){const cover=document.createElement('img');cover.src=alpineExample.cover;cover.style.cssText='width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:8px';card.replaceChildren(cover)}

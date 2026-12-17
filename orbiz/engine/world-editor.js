@@ -146,15 +146,15 @@ function stageInfo(view){
   return;
  }
  const flying=view?.flight;
- info.hidden=!flying;
+ info.hidden=!flying||flying.signal?.panel.hidden===false;
  if(flying){const text=flying.status;if(info.textContent!==text)info.textContent=text}
- help.hidden=!flying;
+ help.hidden=!flying||flying.signal?.panel.hidden===false;
  const summary=help.querySelector('summary');
  const label=flying?.active?'G · '+(flying.byLook?'Лететь по взгляду':'Аркадный режим')+' · Управление':'Управление';
  if(summary.textContent!==label)summary.textContent=label;
  if(flying){
   const hint='E — пульт / пилот · G — сменить режим · '+(flying.byLook?'W / S — вперёд и назад по взгляду':'W / S — вперёд и назад по горизонтали')+
-   ' · A / D — вбок · мышь — обзор · пробел — вверх · Shift — вниз · V — вид · R — сброс'+(flying.mission?' · Летите через кольца':' · T — гонка');
+   ' · A / D — вбок · мышь — обзор · пробел — вверх · Shift — вниз · V — вид · R — сброс'+(flying.signal?' · Q — точный полёт · F — к последней точке':flying.mission?' · Летите через кольца':' · T — гонка');
   if(help.querySelector('p').textContent!==hint)help.querySelector('p').textContent=hint;
  }
 }

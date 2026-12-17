@@ -20,6 +20,7 @@ foreach ($pair in @(@('arcade-example.js','district'),@('alpine-example.js','hor
         throw "Editor mismatch: $pair"
     }
 }
+Copy-Item -LiteralPath "$root/examples/signal.orbiz" -Destination "$root/engine/signal.orbiz" -Force
 Copy-Item -LiteralPath $zip -Destination $temp -Force
 $pack = [IO.Compression.ZipFile]::Open($temp,'Update')
 function Write-OrbizEntry($name,[byte[]]$bytes) {

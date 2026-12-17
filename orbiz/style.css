@@ -748,3 +748,23 @@ html[data-theme] body dialog#dialog{
  .top #launcherDownload{grid-column:3;grid-row:2;justify-self:end;width:40px;padding:0}
  .top #launcherDownload span{display:none}
 }
+
+#shelfCount{font-size:13px;font-weight:500;color:var(--muted);margin-left:4px}
+#spotlight{position:absolute;right:22px;bottom:19px;z-index:2}
+.on-air{display:flex;align-items:center;gap:12px;padding:11px 18px 11px 12px;border:1px solid #ffffff50;border-radius:14px;background:#0e1028dd;color:#fff;text-decoration:none;box-shadow:0 6px 20px #0003}
+.on-air svg{border-radius:50%;background:#a1f2cf;color:#132531;width:36px;height:36px;padding:9px}
+.on-air small,.on-air strong{display:block;max-width:23ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
+.on-air small{font-size:12px;letter-spacing:.04em;color:#a1f2cf}
+.on-air strong{font-size:16px}
+.on-air:hover{border-color:#a1f2cf;color:white}
+@media(min-width:861px) and (prefers-reduced-motion:no-preference){
+ .sky-trail{pointer-events:none;position:absolute;top:3%;left:74%;width:115px;height:2px;background:linear-gradient(90deg,white,transparent);transform-origin:left;opacity:0;animation:passMeteor 11s linear infinite}
+ @keyframes passMeteor{0%,79%{opacity:0;transform:translate(0,0) rotate(-24deg)}81%{opacity:.9}87%,100%{opacity:0;transform:translate(-220px,98px) rotate(-24deg)}}
+ #station{animation:passSky 30s ease-in-out infinite alternate}
+ @keyframes passSky{to{transform:scale(1.055)}}
+ .on-air svg{animation:passPing 3s ease-out infinite}
+ @keyframes passPing{0%,40%{box-shadow:0 0 0 0 #91f9d060}85%,100%{box-shadow:0 0 0 10px #91f9d000}}
+ #featured .card,#games .card,.on-air{transition:transform .19s,border-color .2s}
+ #featured .card:hover,#games .card:hover,.on-air:hover{transform:translateY(-3px)}
+}
+@media(max-width:860px){#spotlight{position:static;margin:0 14px 14px;width:fit-content;max-width:calc(100% - 28px)}.on-air{padding:7px 12px}.on-air svg{width:29px;height:29px;padding:6px}.on-air strong{font-size:14px}#shelfCount{display:none}}

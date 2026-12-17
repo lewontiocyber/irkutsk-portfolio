@@ -9,8 +9,8 @@
   <title>Orbiz Library — ассеты для игр</title>
   <script src="config.js"></script>
   <script src="appearance.js"></script>
-  <link rel="stylesheet" href="style.css?v=sync-1">
-  <script src="art.js?v=focus-1" defer></script><script src="models.js?v=people" defer></script><script src="examples.js?v=focus-1" defer></script><script src="app.js?v=sync-1" defer></script>
+  <link rel="stylesheet" href="style.css?v=pass-1">
+  <script src="art.js?v=focus-1" defer></script><script src="models.js?v=people" defer></script><script src="examples.js?v=pass-1" defer></script><script src="app.js?v=pass-1" defer></script>
 </head>
 <body>
   <header class="top">
@@ -18,14 +18,14 @@
       <a class="brand" href="./" aria-label="Orbiz Library"><span class="logo" data-icon="logo"></span><strong>orbiz<span>.</span></strong></a>
       <nav aria-label="Экосистема Orbiz"><button id="navCatalog" class="nav-active" data-icon="library">Библиотека</button><a id="engineLink" href="./engine/" target="_blank" rel="noopener" data-icon="code">Engine</a></nav>
       <div class="search" role="search" aria-label="Поиск по каталогу" data-icon="search"><input id="search" type="search" maxlength="160" placeholder="Название, автор или подборка" aria-label="Название, автор или подборка"><button type="button" class="icon-button" id="clearSearch" title="Очистить запрос" aria-label="Очистить запрос" data-icon="close" hidden></button></div><div class="account"><button class="button primary" id="uploadHero" data-icon="upload">Загрузить</button><button id="register" class="top-button">Есть код?</button><button hidden id="moderate" class="top-button" data-icon="shield" aria-label="Админка"><span class="moderate-text">Управление</span><span id="pendingBadge" class="alert-badge" hidden></span></button><button hidden id="messageButton" class="top-button" data-icon="mail" aria-label="Сообщения"><span class="messages-text">Сообщения</span><span id="messageBadge" class="alert-badge" hidden></span></button><button id="account" class="top-button" data-icon="user">Войти</button><button id="appearanceButton" class="top-button" data-icon="settings" aria-label="Настройки оформления" title="Настройки оформления"></button></div>
-      <a id="launcherDownload" href="./downloads/OrbizLauncher-win-Portable.zip?v=sync-1" data-icon="download" aria-label="Скачать лаунчер Orbiz для Windows x64, ZIP" title="Скачать лаунчер Orbiz для Windows x64 (ZIP)"><span>Скачать лаунчер</span></a>
+      <a id="launcherDownload" href="./downloads/OrbizLauncher-win-Portable.zip?v=pass-1" data-icon="download" aria-label="Скачать лаунчер Orbiz для Windows x64, ZIP" title="Скачать лаунчер Orbiz для Windows x64 (ZIP)"><span>Скачать лаунчер</span></a>
     </div>
   </header>
   <main><div class="hero-art" hidden></div>
     <section id="welcome" aria-labelledby="welcomeTitle" hidden>
       <img id="station" src="horizon-v1.webp" width="2172" height="724" alt="" fetchpriority="high">
       <div class="stardust" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="intro">
+      <div class="sky-trail" aria-hidden="true"></div><div class="intro">
         <h1 id="welcomeTitle">Orbiz <span>Library</span></h1>
         <p>Открывай игры сообщества и создавай свои в Orbiz Engine. Персонажи, спрайты и фоны уже здесь.</p>
         <div class="start-links">
@@ -33,8 +33,9 @@
           <a class="button" href="#catalog" data-icon="library">Каталог ассетов</a>
         </div>
       </div>
+      <div id="spotlight" hidden></div>
     </section>
-    <section id="picks" hidden aria-labelledby="pickTitle"><div class="section-title"><h2 id="pickTitle">Рекомендуем</h2><button id="pickAll">Все игры →</button></div><div id="featured"></div></section>
+    <section id="picks" hidden aria-labelledby="pickTitle"><div class="section-title"><h2 id="pickTitle">Рекомендуем</h2><span id="shelfCount"></span><button id="pickAll">Все игры →</button></div><div id="featured"></div></section>
     <section id="latest" hidden><div class="section-title"><h2><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" d="M12 3h3v6h3v3h5v3h-5v3h-3v7h-3v-7H9v-3H3v-3h6V9h3zM23 1h2v3h3v2h-3v3h-2V6h-3V4h3zM23 20h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg>Новинки</h2><button id="allGames">Все игры</button>
       <button class="reel" id="prevGame" aria-label="Предыдущие игры" data-icon="chevron"></button>
       <button class="reel" id="nextGame" aria-label="Следующие игры" data-icon="chevron"></button></div><div id="games"></div></section>

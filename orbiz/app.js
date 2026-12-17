@@ -415,6 +415,15 @@ function downloadLink(item,label,style){
  return link;
 }
 function flightAction(item,label,href,symbol,style='button outline'){
+ const link=projectLink(item,label,href,symbol,style);
+ if(symbol==='play'){
+  const remember=()=>{try{localStorage.setItem('orbiz-last-play',item.id)}catch{}};
+  link.addEventListener('click',remember);
+  link.addEventListener('auxclick',e=>{if(e.button===1)remember()})
+ }
+ return link
+}
+function projectLink(item,label,href,symbol,style){
  if(symbol!=='play'&&item.kind==='project'){
   const example=({'example-district':'district','example-hornli':'matterhorn','example-matterhorn':'matterhorn','example-below':'below'})[item.id]
   if(example){const u=new URL($('engineLink').href);u.searchParams.set('example',example);href=u.href}
@@ -426,7 +435,7 @@ function flightAction(item,label,href,symbol,style='button outline'){
   const link=anchor(label,url.href,symbol,style);link.target='_blank';link.rel='noopener';return link
  }
  if(item.id!=='example-district')return anchor(label,href,symbol,style);
- const link=anchor(label,symbol==='play'?engineBase.href+'fpv/':engineBase.href+'?example=district',symbol,style);
+ const link=anchor(label,engineBase.href+'fpv/',symbol,style);
  link.target='_blank';link.rel='noopener';return link
 }
 function detail(item,mode='catalog',back){
@@ -522,6 +531,22 @@ function card(item){
  return el
 }
 const archivedExamples=new Set(['example-night-beacon','example-park']);
+function showcase(projects,total){
+ const spot=$('spotlight'),count=projects.length;
+ $('shelfCount').textContent=count+' '+(count%10===1&&count%100!==11?'игра':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'игры':'игр')+'  ·  '+(total-count)+' ассетов';
+ let last;
+ try{last=localStorage.getItem('orbiz-last-play')}catch{}
+ const recent=projects.find(i=>i.id===last);
+ const game=recent||projects.find(i=>i.id==='example-signal');
+ spot.hidden=!game;
+ if(!game||spot.dataset.item===game.id)return;
+ spot.dataset.item=game.id;
+ const url=new URL(engineBase);url.searchParams.set('library',game.id);url.searchParams.set('play','1');
+ const link=flightAction(game,'',url.href,'play','on-air');
+ const text=document.createElement('span'),tag=document.createElement('small'),title=document.createElement('strong');
+ tag.textContent=recent?'Вы запускали':'Обновление';
+ title.textContent=game.title;text.append(tag,title);link.append(text);spot.replaceChildren(link)
+}
 function renderCatalog(){
  const phrase=normalizeCatalog($('search').value),words=[...new Set(phrase.split(' ').filter(Boolean))];
  const ranked=items.filter(item=>managing||!archivedExamples.has(item.id)).map(item=>({item,rank:searchRank(item,words,phrase)})).filter(row=>row.rank>=0);
@@ -553,6 +578,7 @@ function renderCatalog(){
  const home=kind==='all'&&!phrase&&!managing&&sort==='relevance';
  const projects=home?list.filter(i=>i.kind==='project').sort(recent):[];
  const picks=['example-hornli','example-district','example-below'].map(id=>projects.find(p=>p.id===id)).filter(Boolean);
+ if(home)showcase(projects,list.length);
  const selectedIds=new Set(picks.map(item=>item.id));
  const games=projects.filter(item=>!selectedIds.has(item.id));
  $('picks').hidden=!picks.length;
@@ -1039,6 +1065,13 @@ $('modelGuide').onclick=()=>{
 
 
 readCatalogLocation();renderCatalog();refreshCatalog();
+window.addEventListener('pageshow',e=>{if(e.persisted&&!$('welcome').hidden)renderCatalog()});
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&!$('welcome').hidden){
+  const shown=items.filter(i=>!archivedExamples.has(i.id));
+  showcase(shown.filter(i=>i.kind==='project'),shown.length);
+ }
+});
 function openEntryLink(){
  if(location.hash==='#fpv'){const game=items.find(a=>a.id==='example-district');if(game)detail(game);return}
  if(location.hash==='#below'){const game=items.find(a=>a.id==='example-below');if(game)detail(game);return}
