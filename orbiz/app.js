@@ -539,7 +539,8 @@ function showcase(projects,total){
  const recent=projects.find(i=>i.id===last);
  const game=recent||projects.find(i=>i.id==='example-signal');
  spot.hidden=!game;
- if(!game||spot.dataset.item===game.id)return;
+ if(!game)return;
+ if(spot.dataset.item===game.id){spot.querySelector('small').textContent=recent?'Вы запускали':'Обновление';return}
  spot.dataset.item=game.id;
  const url=new URL(engineBase);url.searchParams.set('library',game.id);url.searchParams.set('play','1');
  const link=flightAction(game,'',url.href,'play','on-air');
