@@ -46,6 +46,10 @@ async function projectImage(ctx,asset,box){
  try{await image.decode();ctx.drawImage(image,...box(image));return true}catch{return false}
 }
 function projectPreview(host,item){
+ if(item.id==='example-below'){
+  host.classList.add('preview','background','project-3d-cover');
+  const cover=new Image();cover.alt='';cover.src='./engine/Below.jpg?v=pump-2';host.replaceChildren(cover);return
+ }
  host.classList.add('preview','background');host.innerHTML=icon('code');
  queuePreview(host,async()=>{
   const project=await projectFile(item),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
@@ -421,12 +425,8 @@ function flightAction(item,label,href,symbol,style='button outline'){
   if(symbol==='play')url.searchParams.set('play','1');
   const link=anchor(label,url.href,symbol,style);link.target='_blank';link.rel='noopener';return link
  }
- if(item.kind==='project'&&!['example-district','example-hornli','example-matterhorn'].includes(item.id)){
-  const link=anchor(label,engineBase.href+'fpv/editor/'+new URL(href).search,symbol,style);
-  link.target='_blank';link.rel='noopener';return link
- }
  if(item.id!=='example-district')return anchor(label,href,symbol,style);
- const link=anchor(label,symbol==='play'?engineBase.href+'fpv/':engineBase.href+'fpv/editor/?original',symbol,style);
+ const link=anchor(label,symbol==='play'?engineBase.href+'fpv/':engineBase.href+'?example=district',symbol,style);
  link.target='_blank';link.rel='noopener';return link
 }
 function detail(item,mode='catalog',back){
@@ -521,9 +521,10 @@ function card(item){
  }
  return el
 }
+const archivedExamples=new Set(['example-night-beacon','example-park']);
 function renderCatalog(){
  const phrase=normalizeCatalog($('search').value),words=[...new Set(phrase.split(' ').filter(Boolean))];
- const ranked=items.map(item=>({item,rank:searchRank(item,words,phrase)})).filter(row=>row.rank>=0);
+ const ranked=items.filter(item=>managing||!archivedExamples.has(item.id)).map(item=>({item,rank:searchRank(item,words,phrase)})).filter(row=>row.rank>=0);
  const counts={all:ranked.length};
  for(const {item} of ranked)counts[item.kind]=(counts[item.kind]||0)+1;
  const filter=$('filters');filter.replaceChildren();
@@ -551,7 +552,7 @@ function renderCatalog(){
  $('catalogNotice').textContent='Серверный каталог временно недоступен. Показана коллекция Orbiz.';
  const home=kind==='all'&&!phrase&&!managing&&sort==='relevance';
  const projects=home?list.filter(i=>i.kind==='project').sort(recent):[];
- const picks=['example-hornli','example-district','example-night-beacon'].map(id=>projects.find(p=>p.id===id)).filter(Boolean);
+ const picks=['example-hornli','example-district','example-below'].map(id=>projects.find(p=>p.id===id)).filter(Boolean);
  const selectedIds=new Set(picks.map(item=>item.id));
  const games=projects.filter(item=>!selectedIds.has(item.id));
  $('picks').hidden=!picks.length;

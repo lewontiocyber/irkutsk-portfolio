@@ -65,8 +65,8 @@ async function bootStudio(){
   }catch{projectDB?.close();projectDB=undefined}
   const url=new URL(location.href)
   if(!playingFile&&url.searchParams.get('example')==='district'&&!url.searchParams.has('library')){
-    const id=orbizVehicleExample.id
-    p=validated(saved?.[id]||orbizVehicleExample)
+    // Library opens a fresh copy. Existing edits remain in My Projects.
+    p=validated(orbizVehicleExample);p.id=uid();selected=p.sprites[0]?.id
     url.searchParams.delete('example')
     window.history.replaceState(null,'',url)
   }
@@ -89,7 +89,7 @@ async function bootStudio(){
   if(!playingFile)importFromLibrary();
 }
 
-const orbizLibraryRoot=new URL(location.pathname.slice(0,location.pathname.lastIndexOf('/engine/')+1),location.href);
+const orbizLibraryRoot=location.hostname==='orbiz.local'?new URL('https://lewontiocyber.github.io/irkutsk-portfolio/orbiz/'):new URL(location.pathname.slice(0,location.pathname.lastIndexOf('/engine/')+1),location.href);
 function orbizLoadConfig(){
  if(window.ORBIZ_CONFIG)return Promise.resolve(window.ORBIZ_CONFIG);
  return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL('config.js',orbizLibraryRoot).href;s.onload=()=>resolve(window.ORBIZ_CONFIG||{});s.onerror=()=>reject(Error('Не удалось загрузить настройки библиотеки.'));document.head.append(s)});

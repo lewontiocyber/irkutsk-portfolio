@@ -22,6 +22,7 @@ function templatesDialog(){
   const body=dialog('Примеры '+ORBIZ);
   const grid=document.createElement('div');grid.className='template-grid';
   for(const [title,description,glyph,build] of templateProjects){
+    if(['Последний маяк','Прогулка на орбите','Созвездие','Сигнал со станции'].includes(title))continue;
     const card=actionButton('',()=>{$('dialog').close();openProject(build())},'template-card',glyph);
     const name=document.createElement('b');name.textContent=title;
     const desc=document.createElement('span');desc.textContent=description;

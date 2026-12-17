@@ -685,8 +685,8 @@ html[data-theme] body dialog#dialog{
  }
  .member-list .row .tag{align-self:flex-start}
 }
-#welcome .intro{padding:21px 34px}
-#welcomeTitle{font-size:clamp(35px,3.8vw,52px)}
+#welcome .intro{padding:21px 24px;text-align:left}
+#welcomeTitle{font-size:clamp(35px,3.8vw,52px);letter-spacing:-.035em}
 #welcome .intro p{font-size:15px;line-height:1.35;margin:10px 0 15px}
 #welcome .start-links .button{height:38px;font-size:14px}
 #station{object-position:68% 58%}
