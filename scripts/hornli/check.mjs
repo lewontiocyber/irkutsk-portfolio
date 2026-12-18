@@ -35,8 +35,16 @@ let last=-1,steps=0
 while(!s.done&&s.time<2800){
  const yaw=s.down?Math.PI:0
  if(s.down&&s.d<.38){go(s,{KeyD:true},.04,yaw);continue}
- if((s.atFoot||s.surface.face)&&s.reach<.04&&!s.strike){s.hit(1-s.hand);steps++}
- go(s,walk,.05,yaw)
+ if(!s.down&&(s.atFoot||s.surface.face)&&s.reach<.04&&!s.strike){s.hit(1-s.hand);steps++}
+ if(s.down&&s.surface.face&&!s.pausedOnce){
+  const pos=s.d
+  go(s,{},3,yaw)
+  assert.equal(pos,s.d);assert(!s.sliding)
+  go(s,{KeyE:true},2,yaw)
+  assert(s.safe&&s.caught)
+  s.pausedOnce=true
+ }
+ go(s,s.down?w:walk,.05,yaw)
  if(s.falls||s.time-last>35&&Math.abs(s.d-(s.lastD||0))<.2)break
  if(s.time-last>35){last=s.time;s.lastD=s.d}
 }

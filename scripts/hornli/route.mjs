@@ -71,7 +71,7 @@ export function route(project){
  updateRope()
  function clear(){
   s.picks.fill(null);s.vx=s.vd=s.reach=s.plant=s.drill=s.strike=0;s.collect=null
-  s.sliding=s.caught=s.atFoot=false;s.edge=null;s.stall=0;s.idleWind=0
+  s.sliding=s.caught=s.atFoot=false;s.edge=null;s.braking=false;s.stall=0;s.idleWind=0
  }
  function fall(){
   const anchor=s.rope
@@ -113,7 +113,7 @@ export function route(project){
  }
  s.release=()=>{
   if(s.drop||s.edge||s.drill||s.caught)return
-  s.picks.fill(null);s.reach=s.plant=0
+  s.picks.fill(null);s.reach=s.plant=0;s.braking=false
  }
  s.hit=hand=>{
   if(s.done||s.drop||s.drill||s.strike>0)return
@@ -158,7 +158,11 @@ export function route(project){
   const f=s.surface,slow=k.ShiftLeft||k.ShiftRight
 
   if(s.edge){edgeStep(dt,k,yaw);return}
-  const descend=up*Math.cos(yaw)+side*Math.sin(yaw)<-.45&&!k.KeyE
+  const travel=up*Math.cos(yaw)+side*Math.sin(yaw)
+  const descend=travel<-.45&&!k.KeyE&&!s.sliding
+  // Braking on a controlled descent is distinct from catching a fall.
+  if(descend)s.braking=true
+  else if(!f.face||travel>.1||side||s.sliding||s.plant||s.caught)s.braking=false
   if(descend){
    s.sliding=s.caught=false;s.stall=0;s.atFoot=false
    s.picks.fill(null);s.plant=s.reach=0
@@ -169,7 +173,7 @@ export function route(project){
     s.collect=s.near
     if(s.collect&&s.caught&&f.face){say('Сначала возьми хват');s.latched=true}
     else if(!s.collect&&!s.free){say('Нет карабинов · забери установленный');s.latched=true}
-    else if(f.face&&!s.plant&&!s.caught){say('Сначала поставь ледоруб');s.latched=true}
+    else if(f.face&&!s.braking&&!s.plant&&!s.caught){say('Сначала поставь ледоруб');s.latched=true}
     else if(f.face&&!s.caught&&s.hp<=4*(s.collect?.68:install)+.1){say('Не хватает сил для карабина');s.latched=true}
     else{
      const d=clamp(s.d+.42/Math.max(1,f.slope),nodes[0].d,end)
@@ -202,14 +206,14 @@ export function route(project){
   s.plant=Math.max(0,s.plant-dt);if(!s.plant)s.reach=0
   for(const [i,p] of s.picks.entries())if(p&&(!s.plant||distance(s,p)>2.58))s.picks[i]=null
   if(!f.face){s.sliding=false;s.caught=false;if(!s.atFoot&&s.plant){s.picks.fill(null);s.plant=s.reach=0}}
-  if(f.face&&!descend&&!s.plant&&!s.caught){
+  if(f.face&&!descend&&!s.braking&&!s.plant&&!s.caught){
    if(s.safe&&distance(s,s.rope)<.14){s.caught=true;s.vd=0}
    else s.sliding=true
    s.drill=0
   }
   const steep=f.face||f.slope>.74,braced=slow||s.plant>0
   const effort=Math.hypot(s.vd,s.vx)
-  s.hp=clamp(s.hp+dt*(s.caught?16:descend?4:f.face?-.66:effort<.08?12:5),0,max)
+  s.hp=clamp(s.hp+dt*(s.caught?16:s.braking?4:f.face?-.66:effort<.08?12:5),0,max)
   if(!descend&&!s.hp&&!s.caught&&f.face){s.plant=0;s.sliding=true}
   const stride=slow?(f.face?.88:1.04):steep?(s.plant?motion.ascent:s.hp<8?.5:.91):f.ice?motion.ice:f.r<1.25?.94:f.snow?motion.snow:pace
   const speed=stride/Math.max(1,Math.hypot(side,up))
@@ -224,7 +228,7 @@ export function route(project){
   s.vx+=(speed*(side*Math.cos(yaw)-up*Math.sin(yaw))+shove-s.vx)*(1-Math.exp(-dt*damping));
   if(!s.sliding)s.vd+=(speed*(side*Math.sin(yaw)+up*Math.cos(yaw))-slip-s.vd)*(1-Math.exp(-dt*damping));
 
-  if(s.drill||s.caught)s.vd=s.vx=0
+  if(s.drill||s.caught||(s.braking&&!descend))s.vd=s.vx=0
   if(descend){
    s.vd=-(slow?.94:f.face?1.38:2.25)
   }else if(f.face){
