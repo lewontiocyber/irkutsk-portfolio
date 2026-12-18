@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"test":"node check.mjs","build":"esbuild play.mjs --bundle --format=iife --minify --outfile=../../orbiz/engine/alpine/play.js"},"dependencies":{"three":"0.180.0"},"devDependencies":{"esbuild":"0.25.12"}}

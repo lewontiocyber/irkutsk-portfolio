@@ -1,0 +1,72 @@
+import {route} from './route.mjs'
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const project=JSON.parse(readFileSync(new URL('../../orbiz/engine/alpine/matterhorn.orbiz',import.meta.url)))
+const go=(s,k,t,yaw=0)=>{for(let i=0;i<Math.round(t*120);i++)s.step(1/120,k,yaw)}
+const w={KeyW:true}, walk={...w,ShiftLeft:true}
+function foot(){
+ const s=route(project)
+ go(s,w,8);assert(s.atFoot)
+ return s
+}
+const a=foot()
+a.hit(0);go(a,w,.52)
+const remaining=a.reach
+for(let i=0;i<40;i++)a.hit(i%2)
+assert.equal(a.reach,remaining)
+go(a,w,.6)
+const d=a.d
+for(let i=0;i<50;i++){a.hit(0);go(a,w,.01)}
+assert(Math.abs(a.d-d)<.01)
+const b=foot()
+go(b,{KeyE:true},2);assert.equal(b.free,9)
+go(b,{},.1);b.hit(0);go(b,w,1);b.release();go(b,{},1.8)
+assert(b.falls===1&&b.safe&&b.d<11)
+go(b,{KeyE:true},1);assert.equal(b.free,10)
+for(let side of [-1,1]){
+ const c=foot()
+ while(!c.edge&&c.time<16)go(c,{[side===1?'KeyD':'KeyA']:true},.05)
+ assert(c.edge);go(c,{},.23);c.hit(+(side<0))
+ go(c,{[side===1?'KeyA':'KeyD']:true},1.06)
+ assert(!c.edge&&c.falls===0)
+}
+const s=route(project)
+let last=-1,steps=0
+while(!s.done&&s.time<2800){
+ const yaw=s.down?Math.PI:0
+ if(s.down&&s.d<.38){go(s,{KeyD:true},.04,yaw);continue}
+ if((s.atFoot||s.surface.face)&&s.reach<.04&&!s.strike){s.hit(1-s.hand);steps++}
+ go(s,walk,.05,yaw)
+ if(s.falls||s.time-last>35&&Math.abs(s.d-(s.lastD||0))<.2)break
+ if(s.time-last>35){last=s.time;s.lastD=s.d}
+}
+console.log({d:s.d,x:s.x,down:s.down,done:s.done,falls:s.falls,time:s.time,steps,hp:s.hp,msg:s.message})
+assert(s.done&&!s.falls)
+
+
+const gear=route(project)
+go(gear,{KeyS:true},2.4)
+go(gear,{},.6)
+for(let i=0;i<10;i++){
+ go(gear,{KeyE:true},3.8)
+ assert.equal(gear.free,9-i)
+ go(gear,walk,1.31)
+ go(gear,{},.45)
+}
+go(gear,{KeyE:true},2)
+assert.equal(gear.anchors.length,10)
+assert.equal(gear.free,0)
+go(gear,{ShiftLeft:true,KeyS:true},1.31)
+go(gear,{},.5)
+assert(gear.near)
+go(gear,{KeyE:true},.28)
+go(gear,{},.1)
+assert.equal(gear.free,0)
+go(gear,{KeyE:true},3.3)
+assert.equal(gear.free,1)
+assert.equal(gear.anchors.length,9)
+const miss=foot()
+while(!miss.edge&&miss.time<14)go(miss,{KeyD:true},.05)
+go(miss,{},.24);miss.hit(1);miss.hit(0)
+go(miss,{},1.8);assert.equal(miss.falls,1)
+console.log('Clip limit, cancellation, recovery and missed catch OK')
