@@ -35,7 +35,7 @@ function templatesDialog(){
     const desc=document.createElement('span');desc.textContent=description;
     if(title===alpineExample.title){const cover=document.createElement('img');cover.src=alpineExample.cover;cover.style.cssText='width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:8px';card.replaceChildren(cover)}
     if(['Последний маяк','Последний сигнал','Полярный курьер','FPV · Квартал'].includes(title)){
-       const cover=document.createElement('img');cover.src=title==='Полярный курьер'?polarArt('cover'):title==='FPV · Квартал'?polarArt('race'):coastalArt(title==='Последний маяк'?'cover':'signal');cover.alt='';cover.style.cssText='width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:8px';
+       const cover=document.createElement('img');cover.src=title==='Последний сигнал'?'signal-cover.jpg?v=pass-cover':title==='Полярный курьер'?polarArt('cover'):title==='FPV · Квартал'?polarArt('race'):coastalArt(title==='Последний маяк'?'cover':'signal');cover.alt='';cover.style.cssText='width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:8px';
        card.replaceChildren(cover);
      }
     card.append(name,desc);grid.append(card);

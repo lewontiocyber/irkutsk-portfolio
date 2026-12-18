@@ -32,7 +32,7 @@ function district(){
 }
 templateProjects.unshift(['FPV · Квартал','Транспорт, магазин и награды. Выбери пилота или квадрокоптер на вкладке «Блоки».','monitor',()=>{const project=validated(orbizVehicleExample);project.id=uid();return project}]);
 async function lastSignal(){
- const res=await fetch('signal.orbiz?v=pass-1');
+ const res=await fetch('signal.orbiz?v=pass-cover');
  if(!res.ok)throw Error('Не удалось открыть «Последний сигнал»');
  const game=validated(await res.json());game.id=uid();return game
 }
