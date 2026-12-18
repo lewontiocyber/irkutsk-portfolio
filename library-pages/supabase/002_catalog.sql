@@ -174,5 +174,47 @@ begin
 end $$;
 revoke all on function public.library_action(text,text,jsonb) from public;
 grant execute on function public.library_action(text,text,jsonb) to anon,authenticated;
+-- Public profile fields only. Account permissions stay on the server.
+alter table orbiz.users
+  add column if not exists display_name text not null default '',
+  add column if not exists bio text not null default '',
+  add column if not exists banner text not null default 'orbit',
+  add column if not exists avatar text not null default '';
+
+create or replace function public.profile(p_nick text) returns jsonb
+language plpgsql stable security definer set search_path = pg_catalog, orbiz, pg_temp as $$
+declare
+  u orbiz.users;
+begin
+  select * into u from orbiz.users
+    where lower(nick)=lower(btrim(p_nick)) and not blocked;
+  if u.id is null then
+    raise exception 'Профиль недоступен.' using errcode='PT404';
+  end if;
+  return jsonb_build_object('profile',orbiz.public_user(u)||jsonb_build_object(
+    'display_name',u.display_name,'bio',u.bio,'banner',u.banner,
+    'avatar',u.avatar,'joined',to_char(u.created_at,'YYYY-MM')));
+end $$;
+
+create or replace function public.save_orbiz_profile(
+  p_token text, p_display_name text, p_bio text, p_banner text, p_avatar text
+) returns jsonb
+language plpgsql security definer set search_path = pg_catalog, orbiz, pg_temp as $$
+declare
+  u orbiz.users := orbiz.require_user(p_token);
+begin
+  if p_display_name is null or length(p_display_name)>32 or p_display_name ~ '[[:cntrl:]]'
+     or p_bio is null or length(p_bio)>190
+     or p_banner is null or p_banner not in ('orbit','lagoon','dusk','glacier')
+     or p_avatar is null or length(p_avatar)>85000
+     or (p_avatar<>'' and p_avatar !~ '^data:image/jpeg;base64,/9j/[A-Za-z0-9+/]+={0,2}$') then
+    raise exception 'Проверьте поля профиля и формат аватара.' using errcode='PT400';
+  end if;
+  update orbiz.users set display_name=btrim(p_display_name), bio=btrim(p_bio),
+    avatar=p_avatar,banner=p_banner where id=u.id and not blocked;
+  return public.profile(u.nick);
+end $$;
+revoke all on function public.save_orbiz_profile(text,text,text,text,text) from public;
+grant execute on function public.save_orbiz_profile(text,text,text,text,text) to anon,authenticated;
 notify pgrst,'reload schema';
 commit;

@@ -191,6 +191,9 @@ async function rpc(name,args={}){
  catch{throw Error('Сервер пока недоступен.')}
  let data;try{data=await res.json()}catch{throw Error('Сервер пока недоступен.')}
  if(!res.ok&&data?.code==='PGRST202'&&name==='library_action')throw Error('Обновление library_action ещё не установлено. Нужен скрипт 002_catalog.sql в Supabase.');
+ if(res.status===401&&data?.code==='PT401'&&args.p_token&&args.p_token===sessionToken()){
+  saveToken('');user=null;renderAccount();$('dialog').close();toast('Сеанс завершён. Войдите снова.')
+ }
  if(!res.ok)throw Error(data?.message||'Запрос не выполнен.');
  if(data&&typeof data==='object'&&data.error&&!data.token){if(data.status===401&&name!=='login')saveToken('');throw Error(data.error)}
  return data
@@ -256,7 +259,7 @@ async function request(path,body) {
  if(route==='logout'){try{if(token)await rpc('logout',{p_token:token})}finally{saveToken('')}return {ok:true}}
  if(route==='invite')return rpc('admin_create_invite',{p_token:token,p_role:body?.role||'author'});
  if(route==='admin-members')return rpc('admin_list_users',{p_token:token,p_q:params.get('q')||'',p_role:params.get('role')||'',p_offset:Number(params.get('offset'))||0});
- if(route==='profile'){const res=await rpc('profile',{p_nick:params.get('nick')||''});return {...res,items:items.filter(i=>i.uploaded&&i.author===res.profile.nick),more:false}}
+
  if(route==='mine'){
   const res=await rpc('my_assets',{p_token:token});
   return {items:(res.items||[]).map(a=>({...fromAsset(a),author:user?.nick||'',removed:!!a.removed,state:a.status==='ready'?'published':'pending'}))}
@@ -365,7 +368,7 @@ function badge(id,count,label,target){
 async function refreshSummary(){
  if(!user){badge('pendingBadge',0,'Админка','moderate');badge('messageBadge',0,'Сообщения','messageButton');return}
  const nick=user.nick;
- try{const counts=await request('summary');if(user?.nick!==nick)return;
+ try{if(legacyCatalog){const res=await request('me');if(!res.user&&user?.nick===nick){user=null;renderAccount();$('dialog').close()}return}const counts=await request('summary');if(user?.nick!==nick)return;
   badge('pendingBadge',counts.pending+(counts.reports||0),'Админка','moderate');badge('messageBadge',counts.messages,'Сообщения','messageButton');
  }catch{}
 }
@@ -666,7 +669,9 @@ function bulkDialog(ids){
  body.append(form)
 }
 let refreshId=0,legacyCatalog=false;
-async function refreshCatalog(){
+let currentCatalog;
+function refreshCatalog(){return currentCatalog=loadCatalog()}
+async function loadCatalog(){
  const seq=++refreshId;
  catalogLoading=true;
  try{const result=await request('catalog');if(seq!==refreshId)return;legacyCatalog=!!result.legacy;const hidden=new Set(result.hidden||[]);starred=new Set(result.starred||[]);items=[...result.items,...seed.filter(item=>!hidden.has(item.id))];serverReady=true}
@@ -863,11 +868,11 @@ async function openAdminAssets(removedOnly=false){
  }
  await loadPage();
 }
-function openAdminMembers(){
+function openAdminMembers(queryNick=''){
  const body=dialog('Аккаунты Orbiz');
  const summary=document.createElement('div');summary.className='member-summary';
  const controls=document.createElement('div');controls.className='member-controls';
- const search=document.createElement('input');search.type='search';search.maxLength=24;search.placeholder='Поиск по нику';search.setAttribute('aria-label','Поиск по нику');
+ const search=document.createElement('input');search.type='search';search.maxLength=24;search.placeholder='Поиск по нику';search.value=typeof queryNick==='string'?queryNick:'';search.setAttribute('aria-label','Поиск по нику');
  const role=document.createElement('select');role.setAttribute('aria-label','Роль аккаунта');
  for(const [id,title] of [['','Все роли'],['author','Авторы'],['admin','Администраторы']])role.add(new Option(title,id));
  const list=document.createElement('div');list.className='member-list';
@@ -898,7 +903,10 @@ function openAdminMembers(){
     account.target='_blank';account.rel='noopener';
     account.setAttribute('aria-label','Открыть профиль '+entry.nick+' в новой вкладке');
     const badge=document.createElement('span');badge.className='tag';badge.textContent=entry.role==='admin'?'Администратор':'Автор';
-    row.append(account,badge);list.append(row);
+    if(entry.blocked){badge.textContent='Заблокирован';badge.classList.add('blocked-status');account.removeAttribute('href');account.removeAttribute('aria-label')}
+    row.append(account,badge);
+    if(entry.role==='author')row.append(blockControl(entry,()=>openAdminMembers(search.value)));
+    list.append(row);
    }
    status.textContent=offset?'Показано: '+offset:'Подходящих аккаунтов нет.';
    more.hidden=!data.more;
@@ -909,38 +917,119 @@ function openAdminMembers(){
  role.onchange=()=>{clearTimeout(timer);load(true)};
  load(true);
 }
-function openProfile(nick){
- const body=dialog('Профиль Orbiz');
- const header=document.createElement('div');header.className='profile-header';
- const list=document.createElement('div');list.className='profile-list';
- const status=paragraph('');status.setAttribute('role','status');
- const more=button('Показать ещё',load);more.hidden=true;
- body.append(header,list,status,more);
- let offset=0;
- async function load(){
-  more.disabled=true;status.textContent='Загрузка…';
-  try{
-   const data=await request('profile?'+new URLSearchParams({nick,offset:String(offset)}));
-   if(!list.isConnected||!$('dialog').open)return;
-   $('dialogTitle').textContent=data.profile.nick;
-   if(!offset){
-    const title=document.createElement('h3');title.textContent='Публикации';
-    header.append(title);
-    if(data.profile.role)header.append(paragraph(data.profile.role==='admin'?'Администратор':'Автор','tag'));
-   }
-   for(const item of data.items){
-    const row=document.createElement('div');row.className='row';
-    const type=document.createElement('span');type.className='tag';type.textContent=names[item.kind];
-    row.append(button(item.title,()=>detail(item,'catalog',()=>openProfile(nick)),'text-link'),type);
-    list.append(row);
-   }
-   offset+=data.items.length;
-   status.textContent=offset?'':'Опубликованных работ пока нет.';
-   more.hidden=!data.more;
-  }catch(error){if(list.isConnected)status.textContent=error.message}
-  finally{more.disabled=false}
+const banners={orbit:'Орбита',lagoon:'Лагуна',dusk:'Закат',glacier:'Ледник'};
+function profileHero(profile){
+ const hero=document.createElement('section');
+ hero.className='identity';
+ hero.dataset.banner=Object.hasOwn(banners,profile.banner)?profile.banner:'orbit';
+ const cover=document.createElement('div');cover.className='identity-cover';
+ const avatar=document.createElement('div');avatar.className='identity-avatar';
+ avatar.textContent=profile.nick.slice(0,2).toUpperCase();
+ if(profile.avatar?.startsWith('data:image/jpeg;base64,')){
+  const image=new Image();image.alt='Аватар '+profile.nick;image.src=profile.avatar;
+  image.onerror=()=>image.remove();avatar.append(image);
  }
- load();
+ const role=paragraph(profile.role==='admin'?'Администратор':'Автор','identity-role');
+ const name=document.createElement('h3');name.textContent=profile.display_name||profile.nick;
+ hero.append(cover,avatar,role,name,paragraph('@'+profile.nick,'identity-handle'));
+ if(profile.bio)hero.append(paragraph(profile.bio,'identity-bio'));
+ return hero
+}
+function editProfile(profile){
+ const body=dialog('Настроить профиль'),draft={...profile};
+ const preview=document.createElement('div'),form=document.createElement('form');form.className='form profile-form';
+ const redraw=()=>preview.replaceChildren(profileHero(draft));
+ form.innerHTML='<label>Имя в профиле<input name="display" maxlength="32" placeholder="Как тебя называть?"></label><label>О себе<textarea name="bio" rows="3" maxlength="190" placeholder="В какие игры играешь? Что создаёшь?"></textarea></label><label>Аватар<input type="file" name="photo" accept="image/png,image/jpeg,image/webp"></label>';
+ const {display,bio,photo}=form.elements;
+ display.value=draft.display_name;bio.value=draft.bio;
+ display.oninput=()=>{draft.display_name=display.value;redraw()};
+ bio.oninput=()=>{draft.bio=bio.value;redraw()};
+ const remove=button('Убрать фото',()=>{photo.value='';draft.avatar='';redraw();remove.hidden=true},'text-link');
+ remove.hidden=!draft.avatar;
+ const warning=paragraph('','form-error');
+ photo.onchange=async()=>{
+  const file=photo.files[0];if(!file)return;
+  warning.textContent='';
+  const submit=form.querySelector('[type=submit]');submit.disabled=true;
+  photo.disabled=true;remove.disabled=true;
+  try{
+   if(file.size>8*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error();
+   const bitmap=await createImageBitmap(file),size=Math.min(bitmap.width,bitmap.height);
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=224;
+   const ctx=canvas.getContext('2d');ctx.fillStyle='#26253b';ctx.fillRect(0,0,224,224);
+   ctx.drawImage(bitmap,(bitmap.width-size)/2,(bitmap.height-size)/2,size,size,0,0,224,224);
+   bitmap.close();draft.avatar=canvas.toDataURL('image/jpeg',.84);remove.hidden=false;redraw()
+  }catch{warning.textContent='Выбери PNG, JPEG или WebP до 8 МБ.'}
+  finally{submit.disabled=false;photo.disabled=false;remove.disabled=false;photo.value=''}
+ };
+ const colors=document.createElement('div');colors.className='profile-colors';
+ for(const [key,label] of Object.entries(banners)){
+  const option=button(label,()=>{
+   draft.banner=key;
+   for(const node of colors.children)node.setAttribute('aria-pressed',String(node===option));
+   redraw()
+  },'banner-option');
+  option.dataset.banner=key;option.setAttribute('aria-pressed',String(key===draft.banner));colors.append(option)
+ }
+ form.append(remove,warning,paragraph('Обложка'),colors,paragraph('Профиль виден всем. Не указывай телефон, адрес или другие личные данные.'));
+ submitForm(form,async()=>{
+  await rpc('save_orbiz_profile',{p_token:sessionToken(),p_display_name:draft.display_name.trim(),p_bio:draft.bio.trim(),p_banner:draft.banner,p_avatar:draft.avatar});
+  if(form.isConnected){toast('Профиль обновлён');openProfile(profile.nick)}
+ },'Сохранить профиль');
+ form.append(button('Отмена',()=>openProfile(profile.nick),'text-link'));
+ body.append(preview,form);redraw()
+}
+function blockControl(entry,back){
+ const block=!entry.blocked;
+ return button(block?'Заблокировать':'Разблокировать',()=>{
+  const body=dialog((block?'Заблокировать':'Разблокировать')+' @'+entry.nick+'?');
+  const form=document.createElement('form');form.className='form';
+  form.append(paragraph(block?'Все сеансы завершатся. Автор не сможет войти и публиковать. Уже опубликованные работы останутся в каталоге.':'Автор снова сможет войти с прежним паролем. Потребуется новый вход.'));
+  submitForm(form,async()=>{
+   await rpc('admin_set_blocked',{p_token:sessionToken(),p_nick:entry.nick,p_blocked:block});
+   toast(block?'Аккаунт заблокирован':'Блокировка снята');
+   if(form.isConnected)openAdminMembers(entry.nick)
+  },block?'Подтвердить блокировку':'Снять блокировку');
+  form.append(button('Отмена',back,'button outline'));body.append(form)
+ },block?'button danger':'button outline')
+}
+function findProfile(){
+ const body=dialog('Найти профиль'),form=document.createElement('form');form.className='form';
+ form.innerHTML='<label>Ник Orbiz<input name="nick" placeholder="@ник" maxlength="25" required></label>';
+ submitForm(form,data=>openProfile(data.get('nick').trim().replace(/^@/,'')),'Открыть профиль');
+ body.append(form)
+}
+async function openProfile(nick){
+ const body=dialog('Профиль Orbiz'),loading=paragraph('Загрузка профиля…');
+ body.append(loading);
+ try{
+  const {profile}=await rpc('profile',{p_nick:nick});
+  if(!loading.isConnected)return;
+  const url=new URL('./',location.href);url.searchParams.set('profile',profile.nick);
+  const copy=button('Скопировать ссылку',async()=>{
+   try{await navigator.clipboard.writeText(url.href);toast('Ссылка скопирована')}
+   catch{const input=document.createElement('input');input.value=url.href;input.readOnly=true;copy.after(input);input.select()}
+  });
+  const actions=actionRow(copy);
+  if(user?.nick===profile.nick&&Object.hasOwn(profile,'banner'))actions.prepend(button('Изменить профиль',()=>editProfile(profile),'button primary'));
+  if(user?.role==='admin'&&profile.role==='author')actions.append(blockControl(profile,()=>openProfile(profile.nick)));
+  const list=document.createElement('div');list.className='profile-list';
+  body.replaceChildren(profileHero(profile),actions,list);
+  if(user?.nick===profile.nick&&!Object.hasOwn(profile,'banner'))actions.after(paragraph('Настройка аватара и описания откроется после обновления базы Orbiz.'));
+  while(catalogLoading)await currentCatalog;
+  if(!list.isConnected)return;
+  const works=items.filter(i=>i.uploaded&&i.author===profile.nick);
+  const stats=document.createElement('div');stats.className='identity-stats';
+  stats.append(paragraph('Работы · '+works.length),paragraph('★ '+works.reduce((sum,w)=>sum+(w.stars||0),0)));
+  if(profile.joined)stats.append(paragraph('В Orbiz с '+profile.joined.split('-').reverse().join('.')));
+  list.append(stats);
+  if(!works.length)list.append(paragraph(serverReady?'Публикаций пока нет.':'Не удалось загрузить публикации.'));
+  for(const item of works){
+   const row=button('',()=>detail(item,'catalog',()=>openProfile(nick)),'identity-work');
+   const thumb=document.createElement('div');artView(thumb,item);
+   row.append(thumb,paragraph(item.title,'work-title'),paragraph(names[item.kind],'tag'));list.append(row)
+  }
+ }catch(error){if(loading.isConnected)loading.textContent=error.message}
 }
 const dateTime=new Intl.DateTimeFormat('ru',{dateStyle:'medium',timeStyle:'short'});
 function eventRows(body,events,staff){
@@ -1029,7 +1118,7 @@ async function openReports(){
 function account(){
  if(!user){nextAfterAuth=null;signForm();return}
  const body=dialog(user.nick);
- body.append(profileLink(user.nick,'Мой профиль'),button('Мои публикации',openMine,'button outline','library'),button('Сообщения',openMessages,'button outline','mail'),button('Загрузить ассет',uploadForm,'button primary','upload'));
+ body.append(button('Мой профиль',()=>openProfile(user.nick),'button outline','user'),button('Мои публикации',openMine,'button outline','library'),button('Сообщения',openMessages,'button outline','mail'),button('Загрузить ассет',uploadForm,'button primary','upload'));
   if(user.role==='admin'){
    const made=document.createElement('div');
    body.append(button('Панель администратора',openQueue,'button outline','shield'),button('Создать код администратора',async e=>{
@@ -1079,7 +1168,7 @@ $('clearSearch').onclick=()=>{$('search').value='';catalogChanged();$('search').
 $('more').onclick=()=>{const previous=shown;shown+=pageSize;renderCatalog();$('cards').children[previous]?.querySelector('.preview')?.focus()};
 window.addEventListener('popstate',()=>{readCatalogLocation();renderCatalog()});
 $('privacy').onclick=()=>{const body=dialog('Конфиденциальность');
- body.append(paragraph('Для аккаунта библиотека хранит ник, защищённый хеш пароля и роль. Ключ входа хранится в браузере до выхода или истечения сессии. Сервер ограничивает число неудачных попыток входа.'),paragraph('Публикации и ник автора видны всем. При снятии работы с публикации автор увидит причину в сообщениях.'),paragraph('Настройки оформления сохраняются в браузере.'),paragraph('Для удаления тестового аккаунта или работы обратитесь к администратору.'))};
+ body.append(paragraph('Для аккаунта библиотека хранит ник, защищённый хеш пароля и роль. Ключ входа хранится в браузере до выхода или истечения сессии. Сервер ограничивает число неудачных попыток входа.'),paragraph('Ник, имя, аватар, описание профиля и публикации видны всем. При снятии работы с публикации автор увидит причину в сообщениях.'),paragraph('Настройки оформления сохраняются в браузере.'),paragraph('Для удаления тестового аккаунта или работы обратитесь к администратору.'))};
 function rules(back){
  const body=dialog('Правила публикации'),list=document.createElement('ol');list.className='rules-list';
  for(const [text,links] of [
@@ -1106,6 +1195,7 @@ $('modelGuide').onclick=()=>{
 
 
 
+$('findProfile').onclick=findProfile;
 readCatalogLocation();renderCatalog();refreshCatalog();
 window.addEventListener('pageshow',e=>{if(e.persisted&&!$('welcome').hidden)renderCatalog()});
 document.addEventListener('visibilitychange',()=>{
