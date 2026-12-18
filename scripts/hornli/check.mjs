@@ -70,3 +70,23 @@ while(!miss.edge&&miss.time<14)go(miss,{KeyD:true},.05)
 go(miss,{},.24);miss.hit(1);miss.hit(0)
 go(miss,{},1.8);assert.equal(miss.falls,1)
 console.log('Clip limit, cancellation, recovery and missed catch OK')
+for(const delay of [1.1,2.25]){
+ const wall=foot()
+ wall.hit(0);go(wall,w,delay)
+ const at=wall.d
+ assert(wall.surface.face&&wall.plant>0)
+ go(wall,{KeyE:true,KeyW:true},3.5)
+ assert.equal(wall.free,9)
+ assert(wall.safe&&wall.caught&&wall.d===at&&!wall.falls)
+ go(wall,{},.1)
+ wall.hit(1);go(wall,w,.7)
+ assert(wall.d>at+.4)
+ wall.release();go(wall,{},1.8)
+ assert(wall.caught&&wall.falls===1&&wall.d===at)
+}
+const cancelled=foot()
+cancelled.hit(0);go(cancelled,w,1.1)
+const gripTime=cancelled.plant,energy=cancelled.hp
+go(cancelled,{KeyE:true},1.6);go(cancelled,{},.1)
+assert(cancelled.free===10&&!cancelled.safe&&!cancelled.drill&&cancelled.plant<gripTime&&cancelled.hp<energy)
+console.log('First wall: late clip, holding W+E, next grip, protected slip, cancellation OK')

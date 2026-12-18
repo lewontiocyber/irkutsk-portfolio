@@ -164,7 +164,8 @@ export function route(project){
     s.collect=s.near
     if(s.collect&&s.caught&&f.face){say('Сначала возьми хват');s.latched=true}
     else if(!s.collect&&!s.free){say('Нет карабинов · забери установленный');s.latched=true}
-    else if(f.face&&!s.plant&&!s.caught){s.latched=true}
+    else if(f.face&&!s.plant&&!s.caught){say('Сначала поставь ледоруб');s.latched=true}
+    else if(f.face&&!s.caught&&s.hp<=4*(s.collect?.68:install)+.1){say('Не хватает сил для карабина');s.latched=true}
     else{
      const d=clamp(s.d+.42/Math.max(1,f.slope),nodes[0].d,end)
      const edge=floor(d,s.x),x=clamp(s.x+.27,edge.x-edge.r+.13,edge.x+edge.r-.13)
@@ -179,12 +180,18 @@ export function route(project){
     if(Math.floor(prev*6)!==Math.floor(s.drill*6))s.sound?.(s.drill>.7?'hit':'ice')
     if(s.drill>=1){
      if(s.collect)s.anchors.splice(s.anchors.indexOf(s.collect),1)
-     else s.anchors.push({d:s.d,x:s.x,y:s.y,point:s.installPoint})
+     else {
+      s.anchors.push({d:s.d,x:s.x,y:s.y,point:s.installPoint})
+      if(f.face){
+       s.caught=true;s.sliding=false;s.picks.fill(null)
+       s.reach=s.plant=s.strike=0
+      }
+     }
      say(s.collect?'Карабин в рюкзаке':'Карабин защёлкнут · '+range+' м')
      s.latched=true;s.drill=0;updateRope()
     }
-    if(!f.face||s.caught)return
-    // Installing hardware cannot freeze the grip timer.
+    // Bracing costs stamina. Cancelling never replenishes time or reach.
+    return
    }
   }
   s.plant=Math.max(0,s.plant-dt);if(!s.plant)s.reach=0
