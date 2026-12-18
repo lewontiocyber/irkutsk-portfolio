@@ -46,9 +46,10 @@ async function projectImage(ctx,asset,box){
  try{await image.decode();ctx.drawImage(image,...box(image));return true}catch{return false}
 }
 function projectPreview(host,item){
- if(item.id==='example-below'){
+ const poster=({'example-neon-run':'neon-run.jpg','example-sun-vault':'sun-vault.jpg','example-signal':'signal-cover.jpg','example-below':'Below.jpg?v=pump-2'})[item.id];
+ if(poster){
   host.classList.add('preview','background','project-3d-cover');
-  const cover=new Image();cover.alt='';cover.src='./engine/Below.jpg?v=pump-2';host.replaceChildren(cover);return
+  const cover=new Image();cover.alt='';cover.alt=item.title;cover.loading='lazy';cover.src='./engine/'+poster;host.replaceChildren(cover);return
  }
  host.classList.add('preview','background');host.innerHTML=icon('code');
  queuePreview(host,async()=>{
@@ -116,7 +117,7 @@ for(const [i,model] of window.OrbizModels.entries()){
    download:'./models/'+model.id.slice(6)+'.glb',mime:'model/gltf-binary',description:'Низкополигональная модель из подборки «'+model.collection+'».'});
 }
 for(const [i,entry] of window.OrbizExamples.entries()){
- seed.push({...entry,license:'Пример Orbiz',downloads:0,stars:0,created:({'example-below':1797177861,'example-hornli':1797155429,'example-matterhorn':1797087174,'example-park':1797069600,'example-signal':1797051372,'example-district':1797051371})[entry.id]??10-i});
+ seed.push({...entry,license:'Пример Orbiz',downloads:0,stars:0,created:({'example-neon-run':1797552010,'example-sun-vault':1797552000,'example-below':1797177861,'example-hornli':1797155429,'example-matterhorn':1797087174,'example-park':1797069600,'example-signal':1797051372,'example-district':1797051371})[entry.id]??10-i});
 }
 seed.push(...window.OrbizPeople);
 let managing=false;
@@ -129,7 +130,7 @@ function searchRank(item,words,phrase){
  if(!words.length)return 0;
  let parts=searchIndex.get(item);
  if(!parts){
-  parts=[item.title,item.author,item.id==='example-district'?'дрон квартира симулятор разрушения монеты':item.collection,item.kind==='model'?'3D GLB модель модели':names[item.kind],item.kind==='project'?'orbiz игра':''].map(normalizeCatalog);
+  parts=[item.title,item.author,item.id==='example-district'?'дрон квартира симулятор разрушения монеты':item.collection,item.kind==='model'?'3D GLB модель модели':names[item.kind],item.kind==='project'?'orbiz игра '+(item.mode||''):'',item.description||''].map(normalizeCatalog);
   searchIndex.set(item,parts);
  }
  const [title]=parts;
@@ -137,7 +138,7 @@ function searchRank(item,words,phrase){
  for(const word of words){
   const field=parts.findIndex(text=>text.startsWith(word)||text.includes(' '+word));
   if(field<0)return -1;
-  score+=[6,4,3,2,1][field];
+  score+=[6,4,3,2,1][field]||1;
  }
  return score;
 }
@@ -189,6 +190,7 @@ async function rpc(name,args={}){
  try{res=await fetch(supabaseUrl+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:supabaseKey,authorization:'Bearer '+supabaseKey,'content-type':'application/json'},body:JSON.stringify(args)})}
  catch{throw Error('Сервер пока недоступен.')}
  let data;try{data=await res.json()}catch{throw Error('Сервер пока недоступен.')}
+ if(!res.ok&&data?.code==='PGRST202'&&name==='library_action')throw Error('Обновление library_action ещё не установлено. Нужен скрипт 002_catalog.sql в Supabase.');
  if(!res.ok)throw Error(data?.message||'Запрос не выполнен.');
  if(data&&typeof data==='object'&&data.error&&!data.token){if(data.status===401&&name!=='login')saveToken('');throw Error(data.error)}
  return data
@@ -205,9 +207,10 @@ async function edge(action,payload){
 function uploadKind(ext){return ['glb','gltf'].includes(ext)?'model':ext==='orbiz'?'project':'sprite'}
 function fromAsset(a){
  const ext=String(a.ext||'').toLowerCase();
- return {id:a.id,title:a.title,description:a.description||'',kind:a.kind==='sprite'?'sprite':uploadKind(ext),author:a.author||'',
-  mime:a.mime||'application/octet-stream',size:a.size,uploaded:true,ext,license:'Загружено пользователем',
-  download:storageBase+a.path,created:Math.floor(new Date(a.created_at||Date.now()).getTime()/1000),downloads:0,stars:0}
+ const info=/^\[(CC0|CC BY 4\.0|CC BY-SA 4\.0)(?: (background|prop))?\]\n/.exec(a.description||'');
+ return {id:a.id,title:a.title,description:info?a.description.slice(info[0].length):a.description||'',kind:a.kind==='sprite'?(info?.[2]||'sprite'):uploadKind(ext),author:a.author||'',
+  mime:a.mime||'application/octet-stream',size:a.size,uploaded:true,ext,license:info?.[1]||'Загружено пользователем',
+  downloadOnly:ext==='gltf'||(ext!=='orbiz'&&a.size>15000000),download:storageBase+a.path,created:Math.floor(new Date(a.created_at||Date.now()).getTime()/1000),downloads:0,stars:0}
 }
 async function uploadedAssets(){
  if(!supabaseReady())return [];
@@ -221,9 +224,10 @@ async function uploadAsset(form){
  const file=form.get('file');
  if(!(file instanceof File)||!file.size)throw Error('Выберите файл.');
  const ext=(file.name.split('.').pop()||'').toLowerCase();
+ if(uploadKind(ext)!==({prop:'sprite',background:'sprite'}[form.get('kind')]||form.get('kind')))throw Error('Тип файла не соответствует категории.');
  if(!Object.hasOwn(uploadMimes,ext))throw Error('Можно загружать PNG, GIF, WebP, JPEG, GLB, GLTF и ORBIZ.');
  if(file.size>52428800)throw Error('Файл должен быть не больше 50 МБ.');
- const prep=await edge('prepare',{title:String(form.get('title')||'').trim(),description:String(form.get('description')||'').trim(),filename:file.name,mime:uploadMimes[ext],size:file.size});
+ const prep=await edge('prepare',{title:String(form.get('title')||'').trim(),description:'['+form.get('license')+(['background','prop'].includes(form.get('kind'))?' '+form.get('kind'):'')+']\n'+String(form.get('description')||'').trim(),filename:file.name,mime:uploadMimes[ext],size:file.size});
  let put;
  try{put=await fetch(prep.upload_url,{method:'PUT',headers:{'content-type':uploadMimes[ext],'x-upsert':'false'},body:file})}
  catch{throw Error('Не удалось загрузить файл в хранилище.')}
@@ -235,33 +239,46 @@ async function request(path,body) {
  const [route,query='']=path.split('?');
  const params=new URLSearchParams(query);
  const token=sessionToken();
- if(route==='catalog')return {items:await uploadedAssets(),hidden:[],starred:[]};
+ const act=(action,data={})=>rpc('library_action',{p_token:token,p_action:action,p_data:data});
+ if(route==='catalog'){
+  const [assets,meta]=await Promise.all([uploadedAssets(),act('catalog').catch(e=>{
+    if(!e.message.includes('library_action'))throw e;
+    return {legacy:true}
+  })]);
+  return {...meta,items:assets.map(a=>({...a,stars:meta.counts?.[a.id]||0}))}
+ }
  if(route==='me'){if(!token)return {user:null};const res=await rpc('me',{p_token:token});if(!res.user)saveToken('');return res}
  if(route==='login'||route==='register'){
-  const res=route==='login'?await rpc('login',{p_nick:body.nick,p_password:body.password}):await rpc('register_with_invite',{p_nick:body.nick,p_password:body.password,p_code:body.code});
+  const res=route==='login'?await rpc('login',{p_nick:body.nick,p_password:body.password}):await rpc('register_with_invite',{p_nick:body.nick,p_password:body.password,p_code:body.code?.trim()||''});
   if(res.token)saveToken(res.token);
   return res
  }
  if(route==='logout'){try{if(token)await rpc('logout',{p_token:token})}finally{saveToken('')}return {ok:true}}
  if(route==='invite')return rpc('admin_create_invite',{p_token:token,p_role:body?.role||'author'});
  if(route==='admin-members')return rpc('admin_list_users',{p_token:token,p_q:params.get('q')||'',p_role:params.get('role')||'',p_offset:Number(params.get('offset'))||0});
- if(route==='profile'){const res=await rpc('profile',{p_nick:params.get('nick')||''});return {...res,items:[],more:false}}
- if(route==='mine'){const res=await rpc('my_assets',{p_token:token});return {items:(res.items||[]).map(a=>({...fromAsset(a),author:user?.nick||'',state:a.status==='ready'?'published':'pending'}))}}
- if(route==='admin-assets'){const items=await uploadedAssets();return {items,removed:[],more:false}}
- if(route==='summary')return {pending:0,reports:0,messages:0};
- if(['queue','messages','history','reports'].includes(route))return {items:[],events:[],more:false};
- if(route==='assets'&&body instanceof FormData)return uploadAsset(body);
- if(route==='moderation/remove-many'){
-  if(user?.role!=='admin')throw Error('Этот раздел доступен администраторам.');
-  for(const id of body?.ids||[])await edge('delete',{id});
-  return {ok:true}
+ if(route==='profile'){const res=await rpc('profile',{p_nick:params.get('nick')||''});return {...res,items:items.filter(i=>i.uploaded&&i.author===res.profile.nick),more:false}}
+ if(route==='mine'){
+  const res=await rpc('my_assets',{p_token:token});
+  return {items:(res.items||[]).map(a=>({...fromAsset(a),author:user?.nick||'',removed:!!a.removed,state:a.status==='ready'?'published':'pending'}))}
  }
- if(route.startsWith('review/')){
-  const [,id,action]=route.split('/');
-  if(user?.role!=='admin')throw Error('Этот раздел доступен администраторам.');
-  if(action!=='removed')throw Error('Это действие пока недоступно в этой версии библиотеки.');
-  if(!/^[0-9a-f-]{36}$/i.test(id))throw Error('Встроенные работы коллекции Orbiz удалить нельзя.');
-  await edge('delete',{id});return {ok:true}
+ if(route==='admin-assets'){
+  if(legacyCatalog)return {items:await uploadedAssets(),removed:[],more:false};
+  const [live,trash]=await Promise.all([uploadedAssets(),act('trash')]);
+  return {items:[...live,...trash.items.map(a=>({...fromAsset(a),removed:true}))],removed:trash.removed,more:false}
+ }
+ if(['summary','messages','history','reports'].includes(route))return act(route);
+ if(route==='assets'&&body instanceof FormData)return uploadAsset(body);
+ const [group,id,verb]=route.split('/');
+ if(route==='messages/read')return act('read');
+ if(route==='history/clear')return act('clear',body);
+ if(group==='messages'&&verb==='dismiss')return act('dismiss',{id});
+ if(group==='reports'&&verb==='resolve')return act('resolve',{id});
+ if(group==='report')return act('report',{...body,id});
+ if(group==='projects'&&verb==='star')return act('star',{...body,id});
+ if(route==='moderation/remove-many'||group==='review'){
+  if(user?.role!=='admin')throw Error('Только для администраторов.');
+  const entries=[...new Set(body.ids||[id])].map(key=>({id:key,title:items.find(a=>a.id===key)?.title||seed.find(a=>a.id===key)?.title||body.title||key}));
+  return act(verb||'removed',{entries,reason:body.reason.trim()})
  }
  throw Error('Это действие пока недоступно в этой версии библиотеки.')
 }
@@ -335,6 +352,7 @@ function renderAccount(){
  $('register').hidden=!!user;
  $('messageButton').hidden=!user;
  if(user?.role!=='admin'){managing=false;catalogSelection.clear()}
+ document.body.classList.toggle('is-admin',user?.role==='admin');
  if(!user)starred.clear();
  renderCatalog();
  refreshSummary();
@@ -410,6 +428,21 @@ function downloadLink(item,label,style){
  const route=item.download||'';
  const link=anchor(label,route,'download',style);
  link.download='';
+ if(!route&&item.artId){
+  link.download=item.title+'.png';
+  link.onclick=()=>{link.href=(item.kind==='background'?raster(item,960,540):raster(item,672,432)).toDataURL('image/png')};
+ }else if(item.uploaded){
+  link.onclick=async event=>{
+   event.preventDefault();
+   if(link.dataset.busy)return;
+   link.dataset.busy='1';
+   try{
+    const blob=await (await fetchFile(item)).blob(),url=URL.createObjectURL(blob);
+    const save=document.createElement('a');save.href=url;save.download=item.title+'.'+item.ext;
+    save.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+   }catch(error){toast(error.message)}finally{delete link.dataset.busy}
+  }
+ }
  if(!label)link.setAttribute('aria-label','Скачать файл · '+item.title);
  link.title='Скачать только «'+item.title+'»';
  return link;
@@ -454,13 +487,14 @@ function detail(item,mode='catalog',back){
   const url=new URL($('engineLink').href);
   url.searchParams.set('library',item.id);
 
-  actions.prepend(flightAction(item,item.kind==='project'?'Открыть в Engine':'Добавить в движок',url.href,'external',item.kind==='project'?'button outline':'button primary'));
+  if(!item.downloadOnly)actions.prepend(flightAction(item,item.kind==='project'?'Открыть в Engine':'Добавить в движок',url.href,'external',item.kind==='project'?'button outline':'button primary'));
   if(item.kind==='project'){url.searchParams.set('play','1');actions.prepend(flightAction(item,'Играть',url.href,'play','button primary'))}
-  actions.append(button('Пожаловаться',()=>reportForm(item),'text-link'));
-  if(item.kind==='project'&&!item.example)actions.append(starControl(item,()=>detail(item,mode,back)));
+  if(item.uploaded)actions.append(button('Пожаловаться',()=>reportForm(item),'text-link'));
+  if(item.kind==='project'&&item.uploaded)actions.append(starControl(item,()=>detail(item,mode,back)));
  }
  body.append(actions);
- if(item.kind==='model')body.append(paragraph('Перетащите модель в открытую 3D-сцену или нажмите «Добавить в движок».'));
+ if(item.downloadOnly)body.append(paragraph('Доступно для скачивания. Для импорта нужен GLB или изображение до 15 МБ.'));
+ else if(item.kind==='model')body.append(paragraph('Перетащите модель в открытую 3D-сцену или нажмите «Добавить в движок».'));
  if(item.kind==='project'&&(!item.state||item.state==='published')&&!item.removed)body.append(paragraph('«Играть» открывает игру без редактора. «Открыть в Engine» создаёт отдельную копию для редактирования.'));
 }
 function starControl(item,rerender){
@@ -498,7 +532,7 @@ function card(item){
  if(item.kind==='project'){tag.className='dimension';el.append(tag)}
  else{dimension.textContent=item.kind==='model'?'3D':'2D';el.append(dimension)}
  el.dataset.kind=item.kind;
- if(item.kind==='project'&&!item.example)meta.append(starControl(item));
+ if(item.kind==='project'&&item.uploaded)meta.append(starControl(item));
  dl.title='Скачать · '+item.title;meta.append(dl);main.append(title);if(item.kind==='project'&&item.description)main.append(paragraph(item.description,'catalog-summary'));main.append(meta);el.append(preview,main);
  if(item.kind==='project'){
   const url=new URL($('engineLink').href);url.searchParams.set('library',item.id);
@@ -507,12 +541,12 @@ function card(item){
   const links=document.createElement('div');links.className='game-actions';
   links.append(flightAction(item,'Играть',url.href,'play','button primary'),edit);main.append(links)
  }
- if(item.kind!=='project'){
+ if(item.kind!=='project'&&!item.downloadOnly){
   const url=new URL($('engineLink').href);url.searchParams.set('library',item.id);
   const quick=anchor('В Engine',url.href,'external','quick-engine');quick.setAttribute('aria-label','Добавить в Engine · '+item.title);
   meta.insertBefore(quick,dl);
  }
- if(managing&&user?.role==='admin'){
+ if(user?.role==='admin'){
   const controls=document.createElement('div');controls.className='catalog-card-controls';
   const label=document.createElement('label');label.className='catalog-check';
   const check=document.createElement('input');check.type='checkbox';check.checked=catalogSelection.has(item.id);
@@ -530,7 +564,7 @@ function card(item){
  }
  return el
 }
-const archivedExamples=new Set(['example-night-beacon','example-park']);
+const archivedExamples=new Set(['example-park']);
 function showcase(projects,total){
  const spot=$('spotlight'),count=projects.length;
  $('shelfCount').textContent=count+' '+(count%10===1&&count%100!==11?'игра':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'игры':'игр')+'  ·  '+(total-count)+' ассетов';
@@ -608,13 +642,13 @@ function renderCatalog(){
  filtered=list;renderCatalogModeration();
 }
 function renderCatalogModeration(){
- const host=$('catalogModeration');host.hidden=!managing||user?.role!=='admin';host.replaceChildren();
+ const host=$('catalogModeration');host.hidden=user?.role!=='admin'||(!managing&&!catalogSelection.size);host.replaceChildren();
  if(host.hidden)return;
  const count=catalogSelection.size;
  host.append(paragraph('Выбрано: '+count),button('Выбрать все результаты',()=>{
   filtered.forEach(item=>catalogSelection.add(item.id));renderCatalog();
  },'button outline'),button('Снять из каталога',()=>bulkDialog([...catalogSelection]),'button danger'),button('Сбросить',()=>{catalogSelection.clear();renderCatalog()},'button outline'));
- host.append(button('Проверка публикаций',openQueue,'button primary'),button('Завершить управление',toggleManagement));
+ host.append(button('Панель администратора',openQueue,'button primary'),button('Закрыть выбор',()=>{managing=false;catalogSelection.clear();renderCatalog()}));
  host.children[2].disabled=!count;host.children[3].disabled=!count;host.children[1].disabled=!filtered.length;
 }
 function bulkDialog(ids){
@@ -622,6 +656,7 @@ function bulkDialog(ids){
  const body=dialog('Снять с публикации · '+ids.length);
  body.append(paragraph('Работы исчезнут из каталога. Загружавшие их авторы получат объяснение. Восстановление доступно в админке.'));
  const form=document.createElement('form');form.className='form';
+ body.append(paragraph(ids.slice(0,6).map(id=>items.find(a=>a.id===id)?.title||id).join(' · ')+(ids.length>6?' …':'')));
  form.innerHTML='<label>Общая причина<textarea name="reason" required maxlength="500" rows="3"></textarea></label>';
  submitForm(form,async data=>{
   const result=await request('moderation/remove-many',{ids,reason:data.get('reason')});
@@ -630,10 +665,12 @@ function bulkDialog(ids){
  },'Подтвердить снятие');
  body.append(form)
 }
+let refreshId=0,legacyCatalog=false;
 async function refreshCatalog(){
+ const seq=++refreshId;
  catalogLoading=true;
- try{const result=await request('catalog');const hidden=new Set(result.hidden||[]);starred=new Set(result.starred||[]);items=[...result.items,...seed.filter(item=>!hidden.has(item.id))];serverReady=true}
- catch{serverReady=false}
+ try{const result=await request('catalog');if(seq!==refreshId)return;legacyCatalog=!!result.legacy;const hidden=new Set(result.hidden||[]);starred=new Set(result.starred||[]);items=[...result.items,...seed.filter(item=>!hidden.has(item.id))];serverReady=true}
+ catch{if(seq!==refreshId)return;serverReady=false}
  catalogLoading=false;renderCatalog()
 }
 function submitForm(form,action,label){
@@ -647,8 +684,9 @@ function signForm(register=false){
  const body=dialog(register?'Создать аккаунт':'Войти в Orbiz Library');
  const form=document.createElement('form');form.className='form';
  form.innerHTML='<label>Ник<input name="nick" autocomplete="username" minlength="3" maxlength="24" required></label><label>Пароль<input name="password" type="password" autocomplete="'+(register?'new-password':'current-password')+'" minlength="10" maxlength="120" required></label>'+
- (register?'<label>Код приглашения<input name="code" autocomplete="off" required></label>':'');
- if(register)body.append(paragraph('Введите одноразовый код и придумайте свои ник и пароль. Приглашение автора открывает загрузку работ. Админку открывает только отдельный код администратора.'));
+ (register?'<details><summary>Есть код администратора?</summary><label>Одноразовый код<input name="code" autocomplete="off"></label></details>':'');
+ if(register&&legacyCatalog){form.querySelector('summary').textContent='Код приглашения';form.querySelector('details').open=true;form.elements.code.required=true;body.append(paragraph('На сервере пока действуют приглашения.'))}
+ else if(register)body.append(paragraph('Для публикации нужен только ник и пароль от 10 символов. Код нужен для создания аккаунта администратора.'));
  submitForm(form,async data=>{
   const result=await request(register?'register':'login',Object.fromEntries(data));
   user=result.user;renderAccount();await refreshCatalog();cancelAuth=null;$('dialog').close();toast('Вы вошли как '+user.nick);
@@ -657,14 +695,14 @@ function signForm(register=false){
   if(continuation)continuation();
   else if(register&&user.role==='admin')openQueue();
  },register?'Создать аккаунт':'Войти');
- body.append(form,button(register?'У меня уже есть аккаунт':'Создать аккаунт по приглашению',()=>signForm(!register),'text-link'))
+ body.append(form,button(register?'У меня уже есть аккаунт':'Создать аккаунт',()=>signForm(!register),'text-link'))
 }
 function uploadForm(category){
  if(!user){nextAfterAuth=()=>uploadForm(category);signForm();return}
  const body=dialog('Загрузить ассет');
  body.append(paragraph('Файл появится в каталоге сразу после загрузки. Удалить его может администратор.'));
  const form=document.createElement('form');form.className='form';
- form.innerHTML='<label>Название<input name="title" maxlength="64" required></label><label>Описание<textarea name="description" rows="4" maxlength="2000" placeholder="Что это за работа и как её использовать"></textarea></label><label>Категория<select name="kind">'+Object.entries(names).map(([v,n])=>'<option value="'+v+'">'+(v==='model'?'3D-модель':n)+'</option>').join('')+'</select></label>'+
+ form.innerHTML='<label>Название<input name="title" maxlength="64" required></label><label>Описание<textarea name="description" rows="4" maxlength="480" placeholder="Что это за работа и как её использовать"></textarea></label><label>Категория<select name="kind">'+Object.entries(names).map(([v,n])=>'<option value="'+v+'">'+(v==='model'?'3D-модель':n)+'</option>').join('')+'</select></label>'+
  '<label>Лицензия<select name="license"><option>CC0</option><option>CC BY 4.0</option><option>CC BY-SA 4.0</option></select></label><label><span class="file-label">Файл</span><input name="file" type="file" required></label><label class="check"><input type="checkbox" name="rights" value="yes" required> У меня есть право публиковать этот файл с выбранной лицензией.</label>';
  if(Object.hasOwn(names,category))form.elements.kind.value=category;
  const cover=document.createElement('label');
@@ -676,23 +714,27 @@ function uploadForm(category){
   if(cover.hidden)cover.firstElementChild.value='';
   const file=form.elements.file;
   file.accept=value==='project'?'.orbiz':value==='model'?'.glb,.gltf':'.png,.gif,.webp,.jpg,.jpeg';
-  form.querySelector('.file-label').textContent=value==='project'?'Проект .orbiz до 50 МБ · Engine → Файл → Скачать проект':value==='model'?'Модель GLB или GLTF до 50 МБ':'PNG, GIF, WebP или JPEG до 50 МБ';
+  form.querySelector('.file-label').textContent=value==='project'?'Проект .orbiz до 50 МБ · Engine → Файл → Скачать проект':value==='model'?'GLB или GLTF до 50 МБ · для Engine нужен GLB до 15 МБ':'PNG, GIF, WebP или JPEG до 50 МБ · для Engine до 15 МБ';
  };
  form.elements.kind.onchange=()=>{form.elements.file.value='';updateFile()};
  updateFile();
  submitForm(form,async data=>{
   const image=cover.firstElementChild.files[0];
+  if(data.get('kind')==='project'){
+   const f=data.get('file');let project;try{project=JSON.parse(await f.text())}catch{}
+   if(project?.version!==1||!Array.isArray(project.sprites))throw Error('Выберите проект Orbiz версии 1.');
+  }
   if(image&&data.get('kind')==='project'){
    if(image.size>500000||!['image/jpeg','image/webp','image/png'].includes(image.type))throw Error('Нужна обложка JPEG, PNG или WebP до 500 КБ.');
    const file=data.get('file');
-   if(file.size>8388608)throw Error('Слишком большой проект');
+   if(file.size>52428800)throw Error('Слишком большой проект');
    const project=JSON.parse(await file.text());
    project.cover=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('Не удалось открыть обложку'));reader.onload=()=>resolve(reader.result);reader.readAsDataURL(image)});
    const packed=new File([JSON.stringify(project)],file.name,{type:'application/json'});
-   if(packed.size>8388608)throw Error('Проект вместе с обложкой должен быть до 8 МБ.');
+   if(packed.size>52428800)throw Error('Проект вместе с обложкой должен быть до 50 МБ.');
    data.set('file',packed);
   }
-  await request('assets',data);refreshSummary();toast('Файл загружен в каталог');await openMine()},'Отправить на проверку');
+  await request('assets',data);await refreshCatalog();refreshSummary();toast('Файл загружен в каталог');await openMine()},'Опубликовать');
  const rulesButton=button('Правила публикации',()=>{const draft=[...body.childNodes];const restore=()=>{returnFromRules=null;dialog('Загрузить ассет').append(...draft);rulesButton.focus()};returnFromRules=restore;rules(restore);},'text-link');
  body.append(form,rulesButton);
 }
@@ -708,7 +750,7 @@ function itemRows(body,list,mode){
   if(mode==='queue'||mode==='admin'){
    const more=button('Действия',e=>showModerationMenu(e,item,mode),'icon-button row-actions','more');
    more.setAttribute('aria-label','Действия · '+item.title);
-   row.append(more);
+   row.append(...moderationButtons(item,mode),more);
    row.oncontextmenu=e=>{e.preventDefault();showModerationMenu(e,item,mode,more)};
   }
   body.append(row);
@@ -750,11 +792,11 @@ function moderate(item,action,mode){
  if(needsReason){
   const label=document.createElement('label');label.textContent='Причина';const area=document.createElement('textarea');
   area.name='reason';area.rows=4;area.maxLength=500;area.required=true;label.append(area);form.append(label);
-  body.append(paragraph(item.artId||item.geometry?'Причина сохранится в истории админки.':'Автор увидит причину в «Сообщениях».'));
+  body.append(paragraph(!item.uploaded?'Причина сохранится в истории админки.':'Автор увидит причину в «Сообщениях».'));
  }
  if(action==='removed')body.append(paragraph('Работа исчезнет из каталога. Её можно восстановить через раздел «Все работы».'));
  submitForm(form,async data=>{
-  await request('review/'+item.id+'/'+action,{reason:data.get('reason')||''});
+  await request('review/'+item.id+'/'+action,{reason:data.get('reason')||'',title:item.title});
   await Promise.all([refreshCatalog(),refreshSummary()]);
   toast(stateLabel[action]);
   if(mode==='catalog'){$('dialog').close();catalogSelection.delete(item.id);renderCatalog()}
@@ -770,10 +812,11 @@ async function openMine(){
  catch(error){if($('dialogTitle').textContent==='Мои публикации')body.replaceChildren(paragraph(error.message,'form-error'))}
 }
 async function openQueue(){
- const body=dialog('Проверка публикаций');body.append(paragraph('Загрузка…'));
+ if(user?.role!=='admin')return;
+ const body=dialog('Панель администратора');body.append(paragraph('Загрузка…'));
  try{
-  const result=await request('queue');if($('dialogTitle').textContent!=='Проверка публикаций')return;
-  const codes=document.createElement('div');
+  if($('dialogTitle').textContent!=='Панель администратора')return;
+  const codes=document.createElement('div');codes.className='admin-codes';
   function mint(role,label){
    return button(label,async e=>{
     const trigger=e.currentTarget;trigger.disabled=true;
@@ -784,25 +827,29 @@ async function openQueue(){
     trigger.disabled=false;
    },'button outline',role==='admin'?'shield':'user');
   }
-  const invite=mint('author','Создать код автора');
+
   const inviteAdmin=mint('admin','Создать код администратора');
-  body.replaceChildren(actionRow(button('Все работы',openAdminAssets,'button outline','library'),button('Жалобы',openReports,'button outline'),button('История',openHistory,'button outline'),button('Аккаунты',openAdminMembers,'button outline','user')),actionRow(invite,inviteAdmin),codes);
-  itemRows(body,result.items,'queue');
- }catch(error){if($('dialogTitle').textContent==='Проверка публикаций')body.replaceChildren(paragraph(error.message,'form-error'))}
+  body.replaceChildren(actionRow(button('Все работы',openAdminAssets,'button outline','library'),button('Жалобы',openReports,'button outline'),button('История',openHistory,'button outline'),button('Аккаунты',openAdminMembers,'button outline','user')),actionRow(button('Снятые',()=>openAdminAssets(true)),button('Выбрать в каталоге',()=>{$('dialog').close();managing=true;renderCatalog();$('catalogModeration').scrollIntoView({block:'center'})},'button primary'),inviteAdmin),codes);
+  body.firstElementChild.classList.add('admin-links');body.children[1].classList.add('admin-links');
+  if(legacyCatalog)body.append(mint('author','Создать код автора'),paragraph('Для открытой регистрации и снятия публикаций нужен 002_catalog.sql в Supabase.'));
+  else body.append(paragraph('Работы публикуются сразу. Для снятия нажмите правой кнопкой на карточку или отметьте несколько работ галочками.'));
+ }catch(error){if($('dialogTitle').textContent==='Панель администратора')body.replaceChildren(paragraph(error.message,'form-error'))}
 }
-async function openAdminAssets(){
+async function openAdminAssets(removedOnly=false){
+ removedOnly=removedOnly===true;
  const body=dialog('Все работы');
- const controls=actionRow(button('На проверку',openQueue),button('История',openHistory));
+ const controls=actionRow(button('Админка',openQueue),button('История',openHistory));
  const filter=document.createElement('input');filter.type='search';filter.placeholder='Найти по названию или автору';filter.setAttribute('aria-label','Поиск по работам');
  const list=document.createElement('div');
  const status=paragraph('');
  const more=button('Загрузить ещё работы',loadPage);
  const entries=[];let offset=0;
- body.append(controls,filter,list,status,more);
+ const tab=button('',()=>{removedOnly=!removedOnly;render()});controls.append(tab);body.append(controls,filter,list,status,more);
  filter.oninput=render;
  function render(){
   const query=filter.value.trim().toLocaleLowerCase('ru');
-  list.replaceChildren();itemRows(list,entries.filter(item=>[item.title,item.author].some(v=>v.toLocaleLowerCase('ru').includes(query))),'admin');
+  tab.textContent=removedOnly?'Показать все':'Снятые ('+entries.filter(v=>v.removed).length+')';
+  list.replaceChildren();itemRows(list,entries.filter(item=>(!removedOnly||item.removed)&&[item.title,item.author].some(v=>String(v||'').toLocaleLowerCase('ru').includes(query))),'admin');
  }
  async function loadPage(){
   more.disabled=true;status.textContent='Загрузка…';
@@ -927,7 +974,7 @@ async function openMessages(){
 }
 async function openHistory(){
  const body=dialog('История модерации');body.append(paragraph('Загрузка…'));
- try{const {items}=await request('history');if($('dialogTitle').textContent!=='История модерации')return;body.replaceChildren(actionRow(button('На проверку',openQueue),button('Все работы',openAdminAssets)));eventRows(body,items,true);if(items.length)body.append(button('Очистить историю навсегда',clearHistory,'button danger'))}
+ try{const {items}=await request('history');if($('dialogTitle').textContent!=='История модерации')return;body.replaceChildren(actionRow(button('Админка',openQueue),button('Все работы',openAdminAssets)));eventRows(body,items,true);if(items.length)body.append(button('Очистить историю навсегда',clearHistory,'button danger'))}
  catch(error){if($('dialogTitle').textContent==='История модерации')body.replaceChildren(paragraph(error.message,'form-error'))}
 }
 function clearHistory(){
@@ -943,6 +990,7 @@ function clearHistory(){
 }
 const reportKinds={copyright:'Авторские права',privacy:'Чужие данные или изображение',school:'Неподходящий контент',other:'Другое'};
 function reportForm(item){
+ if(!user){nextAfterAuth=()=>reportForm(item);signForm();return}
  const body=dialog('Жалоба · '+item.title);
  body.append(paragraph('Опишите, что именно нарушает правила. Если речь о чужой работе, укажите ссылку на оригинал. Не добавляйте паспортные данные, телефоны или пароли.'));
  const form=document.createElement('form');form.className='form';
@@ -958,7 +1006,7 @@ async function openReports(){
  try{
   const {items:reports}=await request('reports');
   if($('dialogTitle').textContent!=='Жалобы на каталог')return;
-  body.replaceChildren(actionRow(button('На проверку',openQueue),button('Все работы',openAdminAssets)));
+  body.replaceChildren(actionRow(button('Админка',openQueue),button('Все работы',openAdminAssets)));
   if(!reports.length)body.append(paragraph('Жалоб пока нет.'));
   for(const entry of reports){
    const row=document.createElement('article');row.className='event-row';
@@ -984,23 +1032,16 @@ function account(){
  body.append(profileLink(user.nick,'Мой профиль'),button('Мои публикации',openMine,'button outline','library'),button('Сообщения',openMessages,'button outline','mail'),button('Загрузить ассет',uploadForm,'button primary','upload'));
   if(user.role==='admin'){
    const made=document.createElement('div');
-   body.append(button('Проверка публикаций',openQueue,'button outline','shield'),button('Создать код администратора',async e=>{
+   body.append(button('Панель администратора',openQueue,'button outline','shield'),button('Создать код администратора',async e=>{
     const trigger=e.currentTarget;trigger.disabled=true;
     try{const {code}=await request('invite',{role:'admin'});made.append(codeCard(code,'Код администратора. Срабатывает один раз.'))}
     catch(error){made.append(paragraph(error.message,'form-error'))}
     trigger.disabled=false;
    },'button outline','shield'),made);
   }
- body.append(button('Выйти',async()=>{try{await request('logout',{});user=null;renderAccount();$('dialog').close()}catch(error){body.append(paragraph(error.message,'form-error'))}}))
+ body.append(button('Выйти',async()=>{try{await request('logout',{});user=null;renderAccount();refreshCatalog();$('dialog').close()}catch(error){body.append(paragraph(error.message,'form-error'))}}))
 }
-$('account').onclick=account;$('uploadHero').onclick=uploadForm;$('moderate').onclick=toggleManagement;
-function toggleManagement(){
- if(user?.role!=='admin')return;
- managing=!managing;catalogSelection.clear();
- $('moderate').setAttribute('aria-pressed',String(managing));
- renderCatalog();
- if(managing)$('catalogModeration').scrollIntoView({block:'nearest'});
-}
+$('account').onclick=account;$('uploadHero').onclick=uploadForm;$('moderate').onclick=openQueue;
 $('appearanceButton').onclick=openAppearance;$('appearanceFooter').onclick=openAppearance;
 $('uploadProject').onclick=()=>uploadForm('project');
 $('messageButton').onclick=openMessages;
@@ -1038,7 +1079,7 @@ $('clearSearch').onclick=()=>{$('search').value='';catalogChanged();$('search').
 $('more').onclick=()=>{const previous=shown;shown+=pageSize;renderCatalog();$('cards').children[previous]?.querySelector('.preview')?.focus()};
 window.addEventListener('popstate',()=>{readCatalogLocation();renderCatalog()});
 $('privacy').onclick=()=>{const body=dialog('Конфиденциальность');
- body.append(paragraph('Для аккаунта библиотека хранит ник, защищённый хеш пароля и роль. Для входа используется cookie сессии. Для защиты от перебора сервер считает попытки входа по хешированному сетевому идентификатору.'),paragraph('При публикации сохраняются файл, описание, лицензия и результат проверки. В каталоге рядом с одобренной работой показывается ник автора. Публичный профиль показывает ник и опубликованные работы. Профиль без опубликованных работ доступен владельцу и администраторам.'),paragraph('Настройки оформления сохраняются в браузере.'),paragraph('Для удаления тестового аккаунта или работы обратитесь к администратору, который выдал приглашение.'))};
+ body.append(paragraph('Для аккаунта библиотека хранит ник, защищённый хеш пароля и роль. Ключ входа хранится в браузере до выхода или истечения сессии. Сервер ограничивает число неудачных попыток входа.'),paragraph('Публикации и ник автора видны всем. При снятии работы с публикации автор увидит причину в сообщениях.'),paragraph('Настройки оформления сохраняются в браузере.'),paragraph('Для удаления тестового аккаунта или работы обратитесь к администратору.'))};
 function rules(back){
  const body=dialog('Правила публикации'),list=document.createElement('ol');list.className='rules-list';
  for(const [text,links] of [

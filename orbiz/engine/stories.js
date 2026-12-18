@@ -77,7 +77,7 @@ function storyGame(id,title){
  data.sceneOrder.push(...data.scenes.map(s=>s.sceneKey));
  return game.puzzle?styleBeacon(data):data;
 }
-for(const [id,title,description,glyph] of storyEntries)templateProjects.push([title,description,glyph,()=>storyGame(id,title)]);
+// Legacy scenes remain readable in saved projects.
 
 // Artwork is embedded in the editable project, including the two ending screens.
 function coastalArt(phase){

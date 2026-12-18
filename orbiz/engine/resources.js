@@ -116,7 +116,8 @@ async function libraryInfo(id){
   const a=page.find(x=>x.id===id);
   if(a){
    const ext=String(a.ext||'').toLowerCase();
-   const kind=a.kind==='sprite'?'sprite':['glb','gltf'].includes(ext)?'model':ext==='orbiz'?'project':'sprite';
+   const category=/^\[(?:CC0|CC BY 4\.0|CC BY-SA 4\.0) (background|prop)\]\n/.exec(a.description||'')?.[1];
+   const kind=a.kind==='sprite'?(category||'sprite'):['glb','gltf'].includes(ext)?'model':ext==='orbiz'?'project':'sprite';
    return {item:{kind,title:a.title,id},file:new URL(base+'/storage/v1/object/public/'+(cfg.bucket||'orbiz-library')+'/'+a.path)};
   }
   if(page.length<500)break;
@@ -166,7 +167,7 @@ async function importFromLibrary(dropId,point){
       if(item.kind==='model'){
         imported=await readModel(blob,title);
       }else{
-        if(!['image/png','image/jpeg','image/webp'].includes(blob.type))throw Error('Неподдерживаемый тип изображения');
+        if(!['image/png','image/jpeg','image/webp','image/gif'].includes(blob.type))throw Error('Неподдерживаемый тип изображения');
         imported=await readAsset(new File([blob],'asset.png',{type:blob.type}),kind);
         imported.name=title;
       }
