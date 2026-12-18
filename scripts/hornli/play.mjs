@@ -215,7 +215,7 @@ function frame(now){
   const helpKey=Math.abs(Math.cos(yaw))<.7?'Повернись вдоль гребня':'Shift + '+forward+' · вдоль гребня'
   const action=edge?(edge.miss?'Срыв':edge.grip?'Тянись к скале · '+(Math.abs(Math.cos(yaw))>.7?(edge.sign*Math.cos(yaw)>0?'A':'D'):(edge.sign*Math.sin(yaw)>0?'W':'S')):'За край! '+(edge.sign>0?'ЛКМ':'ПКМ')):
    progress||(s.sliding?'Скольжение · '+grip+' сейчас':s.caught?(s.notice>0?s.message:'На верёвке · отдохни, затем '+grip):
-   s.notice>0?s.message:s.near&&s.down&&!s.plant&&!s.surface.face?'Зажми E · забери карабин':climb?(s.plant&&s.reach>.06?forward+' · перенеси вес  '+s.plant.toFixed(1)+' с':grip+' · '+(s.surface.ice?'лёд':s.surface.snow?'снег':'скала')+' · '+helpKey):
+   s.notice>0?s.message:s.down?'Держи '+forward+' · спуск без ледорубов':s.near&&s.down&&!s.plant&&!s.surface.face?'Зажми E · забери карабин':climb?(s.plant&&s.reach>.06?forward+' · перенеси вес  '+s.plant.toFixed(1)+' с':grip+' · '+(s.surface.ice?'лёд':s.surface.snow?'снег':'скала')+' · '+helpKey):
    s.near?'Удерживай E · забрать карабин':s.down&&s.d<6?'К освещённой двери хижины':traverse||s.down?helpKey:
    s.scene.zone(s.scene.hints,s.d)?.text||(s.wind>.13?'За скалой ветер слабее':''))
   document.querySelector('.dot').textContent=s.drill?'⚙':s.strike?'✓':s.sliding?'↓':'·'

@@ -158,6 +158,11 @@ export function route(project){
   const f=s.surface,slow=k.ShiftLeft||k.ShiftRight
 
   if(s.edge){edgeStep(dt,k,yaw);return}
+  const descend=up*Math.cos(yaw)+side*Math.sin(yaw)<-.45&&!k.KeyE
+  if(descend){
+   s.sliding=s.caught=false;s.stall=0;s.atFoot=false
+   s.picks.fill(null);s.plant=s.reach=0
+  }
   if(!k.KeyE){s.drill=0;s.latched=false}
   if(k.KeyE&&!s.latched&&!s.sliding){
    if(!s.drill){
@@ -197,15 +202,15 @@ export function route(project){
   s.plant=Math.max(0,s.plant-dt);if(!s.plant)s.reach=0
   for(const [i,p] of s.picks.entries())if(p&&(!s.plant||distance(s,p)>2.58))s.picks[i]=null
   if(!f.face){s.sliding=false;s.caught=false;if(!s.atFoot&&s.plant){s.picks.fill(null);s.plant=s.reach=0}}
-  if(f.face&&!s.plant&&!s.caught){
+  if(f.face&&!descend&&!s.plant&&!s.caught){
    if(s.safe&&distance(s,s.rope)<.14){s.caught=true;s.vd=0}
    else s.sliding=true
    s.drill=0
   }
   const steep=f.face||f.slope>.74,braced=slow||s.plant>0
   const effort=Math.hypot(s.vd,s.vx)
-  s.hp=clamp(s.hp+dt*(s.caught?16:f.face?-.66:effort<.08?12:5),0,max)
-  if(!s.hp&&!s.caught&&f.face){s.plant=0;s.sliding=true}
+  s.hp=clamp(s.hp+dt*(s.caught?16:descend?4:f.face?-.66:effort<.08?12:5),0,max)
+  if(!descend&&!s.hp&&!s.caught&&f.face){s.plant=0;s.sliding=true}
   const stride=slow?(f.face?.88:1.04):steep?(s.plant?motion.ascent:s.hp<8?.5:.91):f.ice?motion.ice:f.r<1.25?.94:f.snow?motion.snow:pace
   const speed=stride/Math.max(1,Math.hypot(side,up))
   const exposed=!s.safe&&!s.shelter&&!up&&!side&&!s.plant&&!s.drill&&s.wind>.56
@@ -220,7 +225,9 @@ export function route(project){
   if(!s.sliding)s.vd+=(speed*(side*Math.sin(yaw)+up*Math.cos(yaw))-slip-s.vd)*(1-Math.exp(-dt*damping));
 
   if(s.drill||s.caught)s.vd=s.vx=0
-  if(f.face){
+  if(descend){
+   s.vd=-(slow?.94:f.face?1.38:2.25)
+  }else if(f.face){
    if(s.sliding){
     s.vd=-Math.min(slide,Math.max(.22,-s.vd)+dt*7)
     s.stall=(s.stall||0)+dt
@@ -235,15 +242,19 @@ export function route(project){
   }else s.stall=0
   let d=clamp(s.d+s.vd*dt,Math.max(nodes[0].d,-5),end),x=s.x+s.vx*dt;
   // Shift follows the bend, including on the way back. A/D sets a lateral offset.
-  if(!s.drill&&!s.caught&&slow&&up&&!side&&!s.sliding&&Math.abs(Math.cos(yaw))>.78){
+  if((descend&&!side)||(!s.drill&&!s.caught&&slow&&up&&!side&&!s.sliding&&Math.abs(Math.cos(yaw))>.78)){
    const bend=floor(d,s.x)
    x=s.x+bend.x-f.x+clamp(f.x-s.x,-.43*dt,.43*dt)
    s.vx=0
   }
+  if(descend&&s.down&&home&&d<home.d+2&&!side){
+   d=Math.max(home.d,d)
+   x=s.x+clamp(home.x+home.w/2+.5-s.x,-dt*2,dt*2)
+  }
   for(let h of huts)if(Math.abs(d-h.d)<h.l/2+.24&&Math.abs(x-h.x)<h.w/2+.24){if(Math.abs(s.x-h.x)>=h.w/2+.24)x=s.x;else d=s.d}
   if(s.sliding&&s.safe&&s.d>=s.rope.d&&d<=s.rope.d+.035){fall();return}
   let next=floor(d,x)
-  if(!f.face&&next.face&&!s.plant){
+  if(!descend&&!f.face&&next.face&&!s.plant){
    s.vd=0;d=s.d;next=floor(d,x);s.atFoot=true
   }else if(next.face||Math.abs(s.vd)>.05)s.atFoot=false
   // Block the uphill bank. The opposite edge is an actual drop.
