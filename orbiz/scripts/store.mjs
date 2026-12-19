@@ -129,6 +129,7 @@ export function store(f,inside,hud,sheet){
   g.s.big=p.v>=3;g.s.bottle=p.v>0;selected=0
  }
  const equipped=()=>selected>0&&selected!==5?state().bag[idx(selected)]:null
+ f.heldItem=()=>selected===5?'hammer':selected?equipped()?.id||'':g.s.cup&&!state().noVessel?'v'+state().v:''
  const cap=()=>Math.max(g.s.carry,vessel().liters)
  Object.defineProperties(g,{capacity:{get:cap},vessel:{get:()=>vessel().title},nextSize:{get:()=>{const r=items['v'+Math.min(9,state().v+1)];return {name:r.title,litres:r.liters,cost:r.cost*10}}}})
  const gear=()=>state().gear

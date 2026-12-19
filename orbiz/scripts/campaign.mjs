@@ -1,3 +1,4 @@
+import {worker,roster} from './crew.mjs'
 import {shared} from './shared.mjs'
 import {DeepLink} from './transport.mjs'
 import * as T from 'three'
@@ -34,7 +35,7 @@ export function campaign(f,hud){
   if(g.s.won&&!g.s.flood){flood();return 'Открылись шлюзы! Воды в 100 раз больше'}
   return msg
  }
- const party=f.party=connect(f,guest,flood,capacity)
+ const party=f.party=connect(f,guest,flood,capacity,hud)
  const bar=document.createElement('div')
  bar.style.cssText='position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#081f30e8;color:#f5fcff;padding:8px 14px;border:1px solid #78e1ed44;border-radius:12px;font:700 clamp(11px,1.3vw,15px)/1.4 Segoe UI,sans-serif;text-align:center;pointer-events:none;max-width:49%;font-variant-numeric:tabular-nums'
  bar.innerHTML='<div></div><div style="background:#365265;border-radius:4px;margin:5px 0;overflow:hidden"><div style="background:#54dcff;height:4px"></div></div><div style="font-size:.83em;color:#9beede"></div>'
@@ -52,26 +53,14 @@ export function campaign(f,hud){
   bar.children[1].firstChild.style.width=(100*g.ratio(1)).toFixed(2)+'%'
  }
 }
-function connect(f,guest,flood,capacity){
+function connect(f,guest,flood,capacity,hud){
  const g=f.net,id=crypto.randomUUID(),room=guest?location.hash.slice(1):'pit-'+crypto.randomUUID()
  const url=new URL('./',location.href);url.search='?example=below&play=1&v=33';url.hash=room
  const peers=new Map()
  let link,timer,timeout,live=false,busy=false,error='',refresh=()=>{},lastHost=0,host,seq=0,lastSeq=0
  const world=shared(f,guest,flood,capacity)
- function avatar(){
-  const o=new T.Group();o.visible=false
-  function box(x,y,z,h,color){
-   const m=new T.Mesh(new T.BoxGeometry(x,y,z),new T.MeshStandardMaterial({color}))
-   m.position.y=h;o.add(m);return m
-  }
-  box(.52,.65,.38,.98,0xf4762c);box(.54,.09,.4,1,0xfcf1c0)
-  box(.4,.36,.38,1.48,0x263953);box(.33,.11,.08,1.47,0x59d9f9).position.z=-.2;for(const x of [-.34,.34])box(.15,.55,.18,.99,0xf4762c).position.x=x;box(.51,.15,.51,1.7,0xffcb43)
-  for(const x of [-.14,.14])box(.21,.64,.26,.33,0x243b52).position.x=x
-  f.root.add(o);return o
- }
- function remove(key,p){
-  f.root.remove(p.o);p.o.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});peers.delete(key)
- }
+ const updateList=roster(f,hud,id,guest,peers)
+ function remove(key,p){p.dispose();peers.delete(key)}
  function close(msg=''){
   clearInterval(timer);clearTimeout(timeout);link?.close();link=null;live=busy=false;error=msg
   peers.forEach((p,k)=>remove(k,p));refresh()
@@ -85,16 +74,19 @@ function connect(f,guest,flood,capacity){
    if(m.world)world.accept(m.world,m.ack?.[id])
   }else if(!guest&&!m.host&&m.to===id&&m.job)world.submit(m.id,m.job)
   if(!peers.has(m.id)&&peers.size<12){
-   const o=avatar();o.name='crew';o.position.fromArray(m.pos);peers.set(m.id,{o,target:new T.Vector3()})
+   const rig=worker(f);rig.o.position.fromArray(m.pos);peers.set(m.id,{...rig,id:m.id,host:!!m.host,target:new T.Vector3(),yaw:0})
   }
   const p=peers.get(m.id)
-  if(p){p.time=Date.now();p.target.fromArray(m.pos);if(Number.isFinite(m.angle))p.o.rotation.y=m.angle}
+  if(p){p.time=Date.now();p.target.fromArray(m.pos);if(Number.isFinite(m.angle))p.yaw=m.angle
+   p.pitch=Number.isFinite(m.pitch)?T.MathUtils.clamp(m.pitch,-1.4,1.4):0
+   p.tool=typeof m.tool==='string'&&(Object.hasOwn(f.catalog,m.tool)||m.tool==='hammer')?m.tool:''
+   p.level=Number.isFinite(m.fill)?T.MathUtils.clamp(m.fill,0,1):0;p.clean=!!m.clean}
  }
  function send(){
   if(guest&&Date.now()-lastHost>18000)return close('Ведущий недоступен. Открой приглашение заново.')
   if(guest&&!host)return
   const pos=f.w.player.root.position.toArray()
-  const msg={id,pos,version:33,angle:f.w.yaw}
+  const msg={id,pos,version:33,angle:f.w.yaw,pitch:f.w.pitch,tool:f.heldItem(),fill:g.s.carry/g.capacity,clean:g.s.pack?.clean}
   if(guest)Object.assign(msg,{to:host,job:world.job()})
   else{
    Object.assign(msg,{host:true,seq:++seq})
@@ -122,9 +114,12 @@ function connect(f,guest,flood,capacity){
  return {
   get active(){return live||guest||busy},
   move(dt){
+   updateList()
    const me=f.w.player.root.position
    for(const p of peers.values()){
-    const at=p.o.position.lerp(p.target,1-Math.exp(-14*dt))
+    const alpha=1-Math.exp(-14*dt),d=p.o.position.distanceTo(p.target)
+    const at=p.o.position.lerp(p.target,alpha)
+    p.pose(p,dt,d*alpha)
     p.o.visible=Math.hypot(me.x-at.x,me.z-at.z)>.95||Math.abs(me.y-at.y)>2
    }
   },
