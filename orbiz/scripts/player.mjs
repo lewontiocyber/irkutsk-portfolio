@@ -68,6 +68,7 @@ export function playerUI(f,hud,sheet,money,state,clear){
  const content=sheet.querySelector('.content'),resume=f.ui.resume
  function plain(){custom=false;mode='';sheet.classList.remove('q21')}
  f.ui.resume=()=>{plain();resume()}
+ f.openOnline=()=>menu('coop')
  function menu(help){
   f.pause(true);f.ui.show('pause');custom=true;mode=help?'help':'pause'
   sheet.classList.add('q21')
@@ -109,7 +110,7 @@ export function playerUI(f,hud,sheet,money,state,clear){
    if(count)entry('Резерв',count+' шт. · займут свободные слоты')
    btn('Продолжить',f.ui.resume,true)
    btn('Прокачка персонажа',()=>menu('skills'))
-   btn('Играть с другом',()=>menu('coop'))
+   btn('Играть онлайн',()=>menu('coop'))
    btn('Возродиться на берегу',home)
    btn('Управление · H',()=>menu(true))
    for(const b of sheet.querySelectorAll('nav button'))if(!b.dataset.act&&b.style.display!=='none')btn(b.textContent,()=>{plain();b.click()})

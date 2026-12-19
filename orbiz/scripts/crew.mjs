@@ -17,8 +17,17 @@ function free(root){
  root?.removeFromParent()
  root?.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose()}})
 }
-export function worker(f){
+export function worker(f,nick){
  const root=group(f.root),body=group(root,0,-.897),head=group(body,0,1.455)
+ const tag=document.createElement('canvas');tag.width=512;tag.height=88
+ const c=tag.getContext('2d')
+ c.font='700 44px system-ui';c.textAlign='center'
+ const w=Math.min(510,c.measureText(nick).width+44)
+ c.fillStyle='#061d2be0';c.beginPath();c.roundRect(256-w/2,6,w,76,24);c.fill()
+ c.fillStyle='#efffff';c.fillText(nick,256,59,465)
+ const map=new T.CanvasTexture(tag);map.colorSpace=T.SRGBColorSpace
+ const label=new T.Sprite(new T.SpriteMaterial({map,depthWrite:false,transparent:true}))
+ label.position.y=1.19;label.scale.set(2.4,.4125,1);root.add(label)
  root.name='crew';root.visible=false
  box(body,ink,0,.81,0,.42,.21,.33,.07)
  box(body,orange,0,1.093,0,.49,.59,.344,.085)
@@ -102,7 +111,7 @@ export function worker(f){
   grip.rotation.x=-arms[1].arm.rotation.x-arms[1].elbow.rotation.x
   root.rotation.y+=Math.atan2(Math.sin(p.yaw-root.rotation.y),Math.cos(p.yaw-root.rotation.y))*(1-Math.exp(-16*dt))
  }
- return {o:root,pose,dispose(){replace('');free(root)}}
+ return {o:root,pose,dispose(){replace('');map.dispose();label.material.dispose();free(root)}}
 }
 export function roster(f,hud,id,guest,peers){
  const el=document.createElement('section')
@@ -111,8 +120,8 @@ export function roster(f,hud,id,guest,peers){
  let last=''
  const update=()=>{
   if(el.hidden)return
-  const rows=[{id,host:!guest,tool:f.heldItem()},...peers.values()].sort((a,b)=>+b.host-+a.host||a.id.localeCompare(b.id))
-  const key=rows.map(p=>p.id+p.tool).join()
+  const rows=[{id,nick:f.myNick||'Я',host:!guest,tool:f.heldItem()},...peers.values()].sort((a,b)=>+b.host-+a.host||a.id.localeCompare(b.id))
+  const key=rows.map(p=>p.id+p.nick+p.tool).join()
   if(key===last)return
   last=key;el.replaceChildren()
   const title=document.createElement('strong');title.style.cssText='display:block;font-size:19px;padding-bottom:10px'
@@ -121,7 +130,7 @@ export function roster(f,hud,id,guest,peers){
    const line=document.createElement('div'),label=document.createElement('span'),item=document.createElement('span')
    line.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #ffffff24'
    label.style.color=p.id===id?'#74ebbd':'#f6fbff'
-   label.textContent=(p.host?'★ Ведущий':'Игрок '+p.id.slice(0,4).toUpperCase())+(p.id===id?' · ты':'')
+   label.textContent=(p.host?'★ ':'')+p.nick+(p.id===id?' · ты':'')
    item.style.cssText='color:#b0cddd;font-size:13px;text-align:right'
    item.textContent=p.tool==='hammer'?'Молоток':f.catalog[p.tool]?.title||'—'
    line.append(label,item);el.append(line)
