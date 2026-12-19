@@ -21,6 +21,7 @@ items.ice_block={title:'Блок льда',icon:items.ice_station.icon,cost:0}
 items.bottle_crate={title:'Упаковка',icon:'icon_bp_bottling',cost:0}
 import thumbs from './icons31.json'
 expand(items)
+for(const [id,cost] of Object.entries({conveyor:2000,pipe:3,wire:3,pipe_junction:5,wire_junction:5}))items[id].cost=cost
 for(const [id,url] of Object.entries(thumbs)){items[id].icon=id;icons[id]=url}
 const price=v=>v<1?Math.round(v*100)+'¢':'$'+v.toLocaleString('en-US',{maximumFractionDigits:2})
 const img=key=>'<img alt="" src="'+icons[key]+'">'
@@ -379,6 +380,14 @@ export function store(f,inside,hud,sheet){
   else f.msg(vessel().title+' · '+litresText(g.s.carry))
   f.save()
  }
+ // Only the stream at the water buyer changes colour. Tank transfers keep their original tint.
+ const stream=f.root.children.find(m=>m.renderOrder===3&&m.geometry?.type==='CylinderGeometry'&&m.geometry.parameters.height===9)
+ const originalTint=stream?.material.color.clone()
+ const action=f.action.bind(f)
+ f.action=(kind,...args)=>{
+  if(stream&&kind==='pour')stream.material.color.copy(originalTint)
+  return action(kind,...args)
+ }
  function sellAll(){
   const s=g.s
   const containers=state().bag.filter(slot=>items[slot?.id]?.liters)
@@ -392,7 +401,7 @@ export function store(f,inside,hud,sheet){
   const bottles=packs.reduce((n,x)=>n+(x.id==='bottle_crate'?Math.round(x.litres/10):0),0)
   for(const x of packs){packed+=x.litres;s.money+=x.value;s.sold+=x.litres;state().bag[state().bag.indexOf(x)]=null}
   if(packs.length){f.cancel();selected=0}
-  g.sell('carry');recentSale=s.money-before;f.action('pour');f.save()
+  g.sell('carry');recentSale=s.money-before;f.action('pour');stream?.material.color.setHex(0x35de78);f.save()
   f.msg('Продано '+[bottles?bottles+' бут.':'',total+packed-bottles*10>1e-7?litresText(total+packed-bottles*10):''].filter(Boolean).join(' + ')+' · +'+price((s.money-before)/10))
  }
  f.use=r=>{

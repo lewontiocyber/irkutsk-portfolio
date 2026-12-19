@@ -98,7 +98,7 @@ export function social(f,hud,peers,guest,start){
     })
    }else{
     entry('Код комнаты',room.code)
-    const url=field('');url.readOnly=true;url.value=new URL('./?example=below&play=1&v=35#pit-'+room.room,location.href).href
+    const url=field('');url.readOnly=true;url.value=new URL('./?example=below&play=1&v=36#pit-'+room.room,location.href).href
     url.onclick=()=>url.select()
     btn('Скопировать ссылку',async()=>{try{await navigator.clipboard.writeText(url.value);url.select()}catch{url.select()}})
    }
