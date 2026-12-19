@@ -29,7 +29,7 @@ function worldCommit(id,position,angles,scale){
 }
 function ensureWorld(){
  if(!nativeWorld()||worldError)return null;
- try{if(!worldView)worldView=new OrbizWorld($('worldCanvas'),{before,flowKey:()=>p.sceneKey,pauseFlow:v=>runtime.setPaused(v),paused:()=>runtime.paused,chime:(n,end)=>{
+ try{if(!worldView)worldView=new OrbizWorld($('worldCanvas'),{before,flowKey:()=>p.sceneKey+(/^#pit-[a-f0-9-]{36}$/.test(location.hash)?location.hash:""),pauseFlow:v=>runtime.setPaused(v),paused:()=>runtime.paused,chime:(n,end)=>{
   const a=runtime.actors.find(a=>a.world?.role==='drone');
   if(a&&runtime.audio)runtime.tone(a,[392,494,587,784][n-1]||523,end ? .42 : .16,'sine',new AbortController().signal).catch(()=>{})
  },round:()=>runtime.variables?.get('Раунд'),clock:()=>runtime.timerSeconds(),savePose:(eye,look)=>{if(nativeWorld()&&!runtime.active){Object.assign(p.space,{eye,look});persist()}},commit:worldCommit,select:worldSelect,selectMany:ids=>{pickedWorld.clear();for(const id of ids.slice(1))pickedWorld.add(id);worldSelect(ids[0],false,true)},defaults:shape=>worldObject({shape}),error:msg=>toast(msg,4500)});

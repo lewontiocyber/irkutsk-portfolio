@@ -1,6 +1,8 @@
 import * as T from 'three'
+import {skills,train} from './expansion.mjs'
 export function playerUI(f,hud,sheet,money,state,clear){
  const g=f.net,w=f.w,[info,goal,hint]=hud.children,body=w.player.body
+ f.shortHint=msg=>{hint.textContent=msg;hint.style.display='block'}
  // Keep the decorative forest and boulder belt beyond the expanded buildable banks.
  const matrix=new T.Matrix4(),wide=f.ground.some(o=>o.n.a.name==='Стройплощадка'&&o.n.root.scale.x>=44)
  if(wide)for(const m of f.root.children){
@@ -25,14 +27,16 @@ export function playerUI(f,hud,sheet,money,state,clear){
  f.afterStep=()=>{
   const p=body.translation(),v=body.linvel(),h=g.height,space=w.keys.has('Space')
   const inLake=g.s.level[1]>0&&Math.abs(p.x)<48.1&&Math.abs(p.z)<36.1
-  if(inLake&&p.y<=h+.18&&v.y<=.1){
+  if(inLake&&h> -11.25&&p.y<=h+.18&&v.y<=.1){
    swim(true)
    body.setTranslation({...p,y:h+.18},true)
    body.setLinvel({...v,y:space&&!jump?5.65:0},true)
   }else{
    if(swimming)swim(false)
-   if(!inLake&&p.y<-12.7)original()
+   if(p.y<-12.7)original()
   }
+  const k=swimming?1+.2*(g.s.skills?.swim||0):1+.12*(g.s.skills?.speed||0)
+  walk.speed=(swimming?3.5:speed)*k;walk.sprint=(swimming?4.7:sprint)*k
   jump=space
  }
  const home=()=>{
@@ -60,14 +64,14 @@ export function playerUI(f,hud,sheet,money,state,clear){
  cash.innerHTML='<svg viewBox="0 0 36 28" fill="none" aria-hidden="true"><rect x="1" y="6" width="31" height="19" rx="3" fill="#269563" transform="rotate(-8 16 15)"/><rect x="4" y="3" width="31" height="19" rx="3" fill="#75f7a9"/><rect x="7" y="6" width="25" height="13" rx="2" stroke="#1b754e" stroke-width="1.5"/><circle cx="19.5" cy="12.5" r="5" fill="#197048"/><path d="M10 12.5h2m15 0h2" stroke="#197048" stroke-width="2"/></svg><span></span>'
  hud.append(cash);info.style.display=goal.style.display='none'
  let mode='',last='',custom=false
- const rows=[['WASD','Движение и плавание'],['Shift','Ускориться'],['Пробел','Прыгнуть или выбраться из воды'],['E','Действие · на приёмке сдать всю воду'],['Зажать E','У воды наполнить всю тару'],['1–5 · Колесо','Выбрать предмет'],['0 · ЛКМ','Молоток · разобрать'],['ЛКМ','Удерживай, чтобы тянуть линию'],['R','Повернуть при установке'],['P / Esc','Пауза'],['H','Управление']]
+ const rows=[['WASD','Движение и плавание'],['Shift','Ускориться'],['Пробел','Прыгнуть или выбраться из воды'],['E','Действие · на приёмке сдать всю воду'],['Зажать E','У воды наполнить всю тару'],['1–5 · Колесо','Выбрать предмет'],['Shift + 1–5','Перенести слот или объединить стопки'],['0 · ЛКМ','Молоток · разобрать'],['ЛКМ','Поставить · удерживай для линии'],['R','Повернуть технику, трубу или провод'],['Shift + E','Закрыть или открыть ручной насос'],['E у трубы / мотора','Переключить кран'],['E у бака','Взять / вылить · Shift+E слить остаток'],['E у ящика','Хранение вещей'],['E у лестницы','Подъём или спуск'],['P / Esc','Пауза'],['H','Управление']]
  const content=sheet.querySelector('.content'),resume=f.ui.resume
  function plain(){custom=false;mode='';sheet.classList.remove('q21')}
  f.ui.resume=()=>{plain();resume()}
  function menu(help){
   f.pause(true);f.ui.show('pause');custom=true;mode=help?'help':'pause'
   sheet.classList.add('q21')
-  sheet.querySelector('header strong').textContent=help?'Управление':'Пауза'
+  sheet.querySelector('header strong').textContent=help==='skills'?'Прокачка':help==='coop'?'Вместе':help?'Управление':'Пауза'
   sheet.querySelector('header span').textContent=money()
   content.replaceChildren()
   function btn(label,action,main){
@@ -78,17 +82,38 @@ export function playerUI(f,hud,sheet,money,state,clear){
    const el=document.createElement('div');el.className='entry21'
    const l=document.createElement('b');l.textContent=a;el.append(l,document.createTextNode(b));content.append(el)
   }
-  if(help)for(const row of rows)entry(...row)
+  if(help==='skills'){
+   entry('За каждый уровень','Улучшения сохраняются после прорыва плотины')
+   for(const [id,title] of Object.entries(skills)){
+    const n=g.s.skills?.[id]||0,cost=[25,120,600,3000,15000][n]
+    btn(title+' · '+n+'/5 · '+(cost?'$'+cost:'Максимум'),()=>{if(train(f,id))menu('skills')})
+    content.lastElementChild.disabled=!cost||g.s.money<cost*10
+   }
+  }else if(help==='coop'){
+   f.party.panel(entry,btn,content,()=>{if(custom&&mode==='help'&&sheet.querySelector('header strong').textContent==='Вместе')menu('coop')})
+  }else if(help){
+   for(const row of rows)entry(...row)
+   entry('Труба','Между насосом и баком оставь 1 клетку. Между баками веди от источника.')
+   entry('Гидрант','Соедини с баком для автопродажи')
+   entry('Тариф','После 80 / 500 / 2400 л проданной воды цена вырастет до 22 / 35 / 50¢')
+   entry('Производство','Розлив и лёд подключай к насосу. Транспортёр веди до окна приёмки.')
+  }
   else{
    entry('Котлован',Math.ceil(g.s.level[1]).toLocaleString('ru')+' л · '+Math.round(g.speed)+' л/с')
-   if(g.s.cup)entry(g.vessel,Number(g.s.carry.toFixed(2))+' / '+g.capacity+' л')
+   if(f.sim)entry('Цена за литр', '$'+(f.sim.price()/10).toFixed(2))
+   entry('Продано',Math.floor(g.s.sold)+' л')
+   entry('Утечки',Math.round(g.s.spilled||0)+' л')
+   entry('Погода',f.rain>.1?'Дождь':'Ясно')
+   if(g.s.cup&&!state().noVessel)entry(g.vessel,g.capacity<1?Math.floor(g.s.carry*1000+1e-7)+' / '+Math.round(g.capacity*1000)+' мл':Math.floor(g.s.carry+1e-8)+' / '+g.capacity+' л')
    const count=state().pending.reduce((v,x)=>v+x.count,0)
    if(count)entry('Резерв',count+' шт. · займут свободные слоты')
    btn('Продолжить',f.ui.resume,true)
+   btn('Прокачка персонажа',()=>menu('skills'))
+   btn('Играть с другом',()=>menu('coop'))
    btn('Возродиться на берегу',home)
    btn('Управление · H',()=>menu(true))
    for(const b of sheet.querySelectorAll('nav button'))if(!b.dataset.act&&b.style.display!=='none')btn(b.textContent,()=>{plain();b.click()})
-   btn('Начать заново…',()=>{if(f.resetShift())home()})
+   if(!f.party?.active)btn('Начать заново…',()=>{if(f.resetShift())home()})
   }
   if(help){btn('Назад',()=>menu(false));btn('Продолжить',f.ui.resume,true)}
  }

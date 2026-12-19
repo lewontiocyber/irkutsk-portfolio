@@ -65,7 +65,7 @@
      {
       "type": "flowBuild",
       "params": {
-       "reach": 16,
+       "reach": 19,
        "length": 36,
        "power": 36
       }
@@ -217,12 +217,12 @@
    "asset": "mira",
    "name": "Берег",
    "x": 0,
-   "y": -18,
+   "y": -72,
    "modelDepth": -588,
    "world": {
     "scale": [
      150,
-     3,
+     12,
      26
     ],
     "color": "#96b74e",
@@ -249,12 +249,12 @@
    "asset": "mira",
    "name": "Стройплощадка",
    "x": -840,
-   "y": -18,
+   "y": -72,
    "modelDepth": 0,
    "world": {
     "scale": [
      44,
-     3,
+     12,
      72
     ],
     "color": "#98b454",
@@ -379,340 +379,16 @@
    "scripts": []
   },
   {
-   "id": "dock-8",
-   "asset": "mira",
-   "name": "Терраса 1",
-   "x": 0,
-   "y": -54,
-   "modelDepth": -384,
-   "world": {
-    "scale": [
-     96,
-     3,
-     8
-    ],
-    "color": "#a6afa8",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "step"
-      }
-     }
-    ]
-   ]
-  },
-  {
-   "id": "dock-9",
-   "asset": "mira",
-   "name": "Скальный уступ",
-   "x": -522,
-   "y": -54,
-   "modelDepth": 0,
-   "world": {
-    "scale": [
-     9,
-     3,
-     56
-    ],
-    "color": "#a6afa8",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "step"
-      }
-     }
-    ]
-   ]
-  },
-  {
-   "id": "dock-10",
-   "asset": "mira",
-   "name": "Терраса 2",
-   "x": 0,
-   "y": -90,
-   "modelDepth": -288,
-   "world": {
-    "scale": [
-     78,
-     3,
-     8
-    ],
-    "color": "#a6afa8",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "step"
-      }
-     }
-    ]
-   ]
-  },
-  {
-   "id": "dock-11",
-   "asset": "mira",
-   "name": "Скальный уступ",
-   "x": -414,
-   "y": -90,
-   "modelDepth": 0,
-   "world": {
-    "scale": [
-     9,
-     3,
-     40
-    ],
-    "color": "#a6afa8",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "step"
-      }
-     }
-    ]
-   ]
-  },
-  {
-   "id": "dock-12",
-   "asset": "mira",
-   "name": "Терраса 3",
-   "x": 0,
-   "y": -126,
-   "modelDepth": -192,
-   "world": {
-    "scale": [
-     60,
-     3,
-     8
-    ],
-    "color": "#a6afa8",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "step"
-      }
-     }
-    ]
-   ]
-  },
-  {
-   "id": "dock-13",
-   "asset": "mira",
-   "name": "Скальный уступ",
-   "x": -306,
-   "y": -126,
-   "modelDepth": 0,
-   "world": {
-    "scale": [
-     9,
-     3,
-     24
-    ],
-    "color": "#a6afa8",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "step"
-      }
-     }
-    ]
-   ]
-  },
-  {
-   "id": "dock-14",
-   "asset": "mira",
-   "name": "Спуск",
-   "x": 144,
-   "y": -19.512,
-   "modelDepth": -396,
-   "world": {
-    "scale": [
-     6,
-     0.24,
-     6.708203932499369
-    ],
-    "color": "#b0aba0",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "ramp"
-      }
-     }
-    ]
-   ],
-   "modelPitch": 26.56505117707799
-  },
-  {
-   "id": "dock-15",
-   "asset": "mira",
-   "name": "Спуск",
-   "x": 144,
-   "y": -55.512,
-   "modelDepth": -300,
-   "world": {
-    "scale": [
-     6,
-     0.24,
-     6.708203932499369
-    ],
-    "color": "#b0aba0",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "ramp"
-      }
-     }
-    ]
-   ],
-   "modelPitch": 26.56505117707799
-  },
-  {
-   "id": "dock-16",
-   "asset": "mira",
-   "name": "Спуск",
-   "x": 144,
-   "y": -91.512,
-   "modelDepth": -204,
-   "world": {
-    "scale": [
-     6,
-     0.24,
-     6.708203932499369
-    ],
-    "color": "#b0aba0",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "ramp"
-      }
-     }
-    ]
-   ],
-   "modelPitch": 26.56505117707799
-  },
-  {
-   "id": "dock-17",
-   "asset": "mira",
-   "name": "Спуск",
-   "x": 144,
-   "y": -127.512,
-   "modelDepth": -108,
-   "world": {
-    "scale": [
-     6,
-     0.24,
-     6.708203932499369
-    ],
-    "color": "#b0aba0",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "ramp"
-      }
-     }
-    ]
-   ],
-   "modelPitch": 26.56505117707799
-  },
-  {
    "id": "dock-18",
    "asset": "mira",
    "name": "Берег",
    "x": 0,
-   "y": -18,
+   "y": -72,
    "modelDepth": 588,
    "world": {
     "scale": [
      150,
-     3,
+     12,
      26
     ],
     "color": "#96b74e",
@@ -739,12 +415,12 @@
    "asset": "mira",
    "name": "Стройплощадка",
    "x": 840,
-   "y": -18,
+   "y": -72,
    "modelDepth": 0,
    "world": {
     "scale": [
      44,
-     3,
+     12,
      72
     ],
     "color": "#98b454",
@@ -869,330 +545,6 @@
    "scripts": []
   },
   {
-   "id": "dock-24",
-   "asset": "mira",
-   "name": "Терраса 1",
-   "x": 0,
-   "y": -54,
-   "modelDepth": 384,
-   "world": {
-    "scale": [
-     96,
-     3,
-     8
-    ],
-    "color": "#a6afa8",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "step"
-      }
-     }
-    ]
-   ]
-  },
-  {
-   "id": "dock-25",
-   "asset": "mira",
-   "name": "Скальный уступ",
-   "x": 522,
-   "y": -54,
-   "modelDepth": 0,
-   "world": {
-    "scale": [
-     9,
-     3,
-     56
-    ],
-    "color": "#a6afa8",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "step"
-      }
-     }
-    ]
-   ]
-  },
-  {
-   "id": "dock-26",
-   "asset": "mira",
-   "name": "Терраса 2",
-   "x": 0,
-   "y": -90,
-   "modelDepth": 288,
-   "world": {
-    "scale": [
-     78,
-     3,
-     8
-    ],
-    "color": "#a6afa8",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "step"
-      }
-     }
-    ]
-   ]
-  },
-  {
-   "id": "dock-27",
-   "asset": "mira",
-   "name": "Скальный уступ",
-   "x": 414,
-   "y": -90,
-   "modelDepth": 0,
-   "world": {
-    "scale": [
-     9,
-     3,
-     40
-    ],
-    "color": "#a6afa8",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "step"
-      }
-     }
-    ]
-   ]
-  },
-  {
-   "id": "dock-28",
-   "asset": "mira",
-   "name": "Терраса 3",
-   "x": 0,
-   "y": -126,
-   "modelDepth": 192,
-   "world": {
-    "scale": [
-     60,
-     3,
-     8
-    ],
-    "color": "#a6afa8",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "step"
-      }
-     }
-    ]
-   ]
-  },
-  {
-   "id": "dock-29",
-   "asset": "mira",
-   "name": "Скальный уступ",
-   "x": 306,
-   "y": -126,
-   "modelDepth": 0,
-   "world": {
-    "scale": [
-     9,
-     3,
-     24
-    ],
-    "color": "#a6afa8",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "step"
-      }
-     }
-    ]
-   ]
-  },
-  {
-   "id": "dock-30",
-   "asset": "mira",
-   "name": "Спуск",
-   "x": 0,
-   "y": -19.512,
-   "modelDepth": 396,
-   "world": {
-    "scale": [
-     6,
-     0.24,
-     6.708203932499369
-    ],
-    "color": "#b0aba0",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "ramp"
-      }
-     }
-    ]
-   ],
-   "modelPitch": -26.56505117707799
-  },
-  {
-   "id": "dock-31",
-   "asset": "mira",
-   "name": "Спуск",
-   "x": 0,
-   "y": -55.512,
-   "modelDepth": 300,
-   "world": {
-    "scale": [
-     6,
-     0.24,
-     6.708203932499369
-    ],
-    "color": "#b0aba0",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "ramp"
-      }
-     }
-    ]
-   ],
-   "modelPitch": -26.56505117707799
-  },
-  {
-   "id": "dock-32",
-   "asset": "mira",
-   "name": "Спуск",
-   "x": 0,
-   "y": -91.512,
-   "modelDepth": 204,
-   "world": {
-    "scale": [
-     6,
-     0.24,
-     6.708203932499369
-    ],
-    "color": "#b0aba0",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "ramp"
-      }
-     }
-    ]
-   ],
-   "modelPitch": -26.56505117707799
-  },
-  {
-   "id": "dock-33",
-   "asset": "mira",
-   "name": "Спуск",
-   "x": 0,
-   "y": -127.512,
-   "modelDepth": 108,
-   "world": {
-    "scale": [
-     6,
-     0.24,
-     6.708203932499369
-    ],
-    "color": "#b0aba0",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowLand",
-      "params": {
-       "kind": "ramp"
-      }
-     }
-    ]
-   ],
-   "modelPitch": -26.56505117707799
-  },
-  {
    "id": "dock-34",
    "asset": "mira",
    "name": "Дно",
@@ -1201,9 +553,9 @@
    "modelDepth": 0,
    "world": {
     "scale": [
-     42,
+     96,
      3,
-     24
+     72
     ],
     "color": "#a6afa8",
     "shape": "box",
@@ -1297,39 +649,6 @@
    "x": -48,
    "y": 12,
    "modelDepth": 576,
-   "world": {
-    "scale": [
-     1.6,
-     2,
-     1.35
-    ],
-    "color": "#e79435",
-    "shape": "box",
-    "body": "fixed"
-   },
-   "scripts": [
-    [
-     {
-      "type": "start",
-      "params": {}
-     },
-     {
-      "type": "flowProp",
-      "params": {
-       "kind": "market",
-       "percent": 100
-      }
-     }
-    ]
-   ]
-  },
-  {
-   "id": "dock-38",
-   "asset": "mira",
-   "name": "Западный пост",
-   "x": -1056,
-   "y": 12,
-   "modelDepth": 96,
    "world": {
     "scale": [
      1.6,
@@ -1667,18 +986,18 @@
    "id": "dock-54",
    "asset": "mira",
    "name": "Лестница",
-   "x": -570,
-   "y": -15,
-   "modelDepth": 24,
+   "x": -573.84,
+   "y": -70.5,
+   "modelDepth": -288,
    "world": {
     "scale": [
-     0.5,
-     3.5,
-     1.6
+     0.25,
+     12.25,
+     1.3
     ],
     "color": "#e79435",
     "shape": "box",
-    "body": "off"
+    "body": "fixed"
    },
    "scripts": [
     [
@@ -1700,18 +1019,18 @@
    "id": "dock-55",
    "asset": "mira",
    "name": "Лестница",
-   "x": -462,
-   "y": -51,
-   "modelDepth": 24,
+   "x": -573.84,
+   "y": -70.5,
+   "modelDepth": -96,
    "world": {
     "scale": [
-     0.5,
-     3.5,
-     1.6
+     0.25,
+     12.25,
+     1.3
     ],
     "color": "#e79435",
     "shape": "box",
-    "body": "off"
+    "body": "fixed"
    },
    "scripts": [
     [
@@ -1733,18 +1052,18 @@
    "id": "dock-56",
    "asset": "mira",
    "name": "Лестница",
-   "x": -354,
-   "y": -87,
-   "modelDepth": 24,
+   "x": -573.84,
+   "y": -70.5,
+   "modelDepth": 96,
    "world": {
     "scale": [
-     0.5,
-     3.5,
-     1.6
+     0.25,
+     12.25,
+     1.3
     ],
     "color": "#e79435",
     "shape": "box",
-    "body": "off"
+    "body": "fixed"
    },
    "scripts": [
     [
@@ -1766,18 +1085,18 @@
    "id": "dock-57",
    "asset": "mira",
    "name": "Лестница",
-   "x": -246,
-   "y": -123,
-   "modelDepth": 24,
+   "x": -573.84,
+   "y": -70.5,
+   "modelDepth": 288,
    "world": {
     "scale": [
-     0.5,
-     3.5,
-     1.6
+     0.25,
+     12.25,
+     1.3
     ],
     "color": "#e79435",
     "shape": "box",
-    "body": "off"
+    "body": "fixed"
    },
    "scripts": [
     [
@@ -2063,18 +1382,18 @@
    "id": "dock-70",
    "asset": "mira",
    "name": "Лестница",
-   "x": 570,
-   "y": -15,
-   "modelDepth": 24,
+   "x": 573.84,
+   "y": -70.5,
+   "modelDepth": -288,
    "world": {
     "scale": [
-     0.5,
-     3.5,
-     1.6
+     0.25,
+     12.25,
+     1.3
     ],
     "color": "#e79435",
     "shape": "box",
-    "body": "off"
+    "body": "fixed"
    },
    "scripts": [
     [
@@ -2096,18 +1415,18 @@
    "id": "dock-71",
    "asset": "mira",
    "name": "Лестница",
-   "x": 462,
-   "y": -51,
-   "modelDepth": 24,
+   "x": 573.84,
+   "y": -70.5,
+   "modelDepth": -96,
    "world": {
     "scale": [
-     0.5,
-     3.5,
-     1.6
+     0.25,
+     12.25,
+     1.3
     ],
     "color": "#e79435",
     "shape": "box",
-    "body": "off"
+    "body": "fixed"
    },
    "scripts": [
     [
@@ -2129,18 +1448,18 @@
    "id": "dock-72",
    "asset": "mira",
    "name": "Лестница",
-   "x": 354,
-   "y": -87,
-   "modelDepth": 24,
+   "x": 573.84,
+   "y": -70.5,
+   "modelDepth": 96,
    "world": {
     "scale": [
-     0.5,
-     3.5,
-     1.6
+     0.25,
+     12.25,
+     1.3
     ],
     "color": "#e79435",
     "shape": "box",
-    "body": "off"
+    "body": "fixed"
    },
    "scripts": [
     [
@@ -2162,18 +1481,18 @@
    "id": "dock-73",
    "asset": "mira",
    "name": "Лестница",
-   "x": 246,
-   "y": -123,
-   "modelDepth": 24,
+   "x": 573.84,
+   "y": -70.5,
+   "modelDepth": 288,
    "world": {
     "scale": [
-     0.5,
-     3.5,
-     1.6
+     0.25,
+     12.25,
+     1.3
     ],
     "color": "#e79435",
     "shape": "box",
-    "body": "off"
+    "body": "fixed"
    },
    "scripts": [
     [
@@ -2614,12 +1933,12 @@
    "asset": "mira",
    "name": "Берег",
    "x": -1002.0,
-   "y": -18,
+   "y": -72,
    "modelDepth": -588,
    "world": {
     "scale": [
      17,
-     3,
+     12,
      26
     ],
     "color": "#96b74e",
@@ -2646,12 +1965,12 @@
    "asset": "mira",
    "name": "Берег",
    "x": 1002.0,
-   "y": -18,
+   "y": -72,
    "modelDepth": -588,
    "world": {
     "scale": [
      17,
-     3,
+     12,
      26
     ],
     "color": "#96b74e",
@@ -2780,12 +2099,12 @@
    "asset": "mira",
    "name": "Берег",
    "x": -1002.0,
-   "y": -18,
+   "y": -72,
    "modelDepth": 588,
    "world": {
     "scale": [
      17,
-     3,
+     12,
      26
     ],
     "color": "#96b74e",
@@ -2812,12 +2131,12 @@
    "asset": "mira",
    "name": "Берег",
    "x": 1002.0,
-   "y": -18,
+   "y": -72,
    "modelDepth": 588,
    "world": {
     "scale": [
      17,
-     3,
+     12,
      26
     ],
     "color": "#96b74e",
@@ -2936,6 +2255,195 @@
      1
     ],
     "color": "#354752",
+    "shape": "box",
+    "body": "fixed"
+   },
+   "scripts": []
+  },
+  {
+   "id": "bay-bin",
+   "asset": "mira",
+   "name": "Контейнер",
+   "x": 108,
+   "y": 5.28,
+   "modelDepth": 540,
+   "world": {
+    "scale": [
+     1.9,
+     0.88,
+     1.06
+    ],
+    "color": "#2c5a41",
+    "shape": "box",
+    "body": "fixed"
+   },
+   "scripts": []
+  },
+  {
+   "id": "bay-75",
+   "asset": "mira",
+   "name": "Лестница",
+   "x": -84,
+   "y": -70.5,
+   "modelDepth": 429.84000000000003,
+   "world": {
+    "scale": [
+     1.3,
+     12.25,
+     0.25
+    ],
+    "color": "#2c5a41",
+    "shape": "box",
+    "body": "fixed"
+   },
+   "scripts": [
+    [
+     {
+      "type": "start",
+      "params": {}
+     },
+     {
+      "type": "flowProp",
+      "params": {
+       "kind": "ladder",
+       "percent": 100
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "id": "bay-76",
+   "asset": "mira",
+   "name": "Лестница",
+   "x": 132,
+   "y": -70.5,
+   "modelDepth": 429.84000000000003,
+   "world": {
+    "scale": [
+     1.3,
+     12.25,
+     0.25
+    ],
+    "color": "#2c5a41",
+    "shape": "box",
+    "body": "fixed"
+   },
+   "scripts": [
+    [
+     {
+      "type": "start",
+      "params": {}
+     },
+     {
+      "type": "flowProp",
+      "params": {
+       "kind": "ladder",
+       "percent": 100
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "id": "bay-77",
+   "asset": "mira",
+   "name": "Лестница",
+   "x": 0,
+   "y": -70.5,
+   "modelDepth": -429.84000000000003,
+   "world": {
+    "scale": [
+     1.3,
+     12.25,
+     0.25
+    ],
+    "color": "#2c5a41",
+    "shape": "box",
+    "body": "fixed"
+   },
+   "scripts": [
+    [
+     {
+      "type": "start",
+      "params": {}
+     },
+     {
+      "type": "flowProp",
+      "params": {
+       "kind": "ladder",
+       "percent": 100
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "id": "bay-78",
+   "asset": "mira",
+   "name": "Лестница",
+   "x": 336,
+   "y": -70.5,
+   "modelDepth": -429.84000000000003,
+   "world": {
+    "scale": [
+     1.3,
+     12.25,
+     0.25
+    ],
+    "color": "#2c5a41",
+    "shape": "box",
+    "body": "fixed"
+   },
+   "scripts": [
+    [
+     {
+      "type": "start",
+      "params": {}
+     },
+     {
+      "type": "flowProp",
+      "params": {
+       "kind": "ladder",
+       "percent": 100
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "id": "bay-79",
+   "asset": "mira",
+   "name": "Выход трубы",
+   "x": -48,
+   "y": 14.399999999999999,
+   "modelDepth": 594.0,
+   "world": {
+    "scale": [
+     1.4,
+     2.4,
+     1.6
+    ],
+    "color": "#2c5a41",
+    "shape": "box",
+    "body": "fixed"
+   },
+   "scripts": []
+  },
+  {
+   "id": "bay-80",
+   "asset": "mira",
+   "name": "Приём конвейера",
+   "x": -65.16,
+   "y": 6.0,
+   "modelDepth": 574.8,
+   "world": {
+    "scale": [
+     1.18,
+     1,
+     1.65
+    ],
+    "color": "#2c5a41",
     "shape": "box",
     "body": "fixed"
    },

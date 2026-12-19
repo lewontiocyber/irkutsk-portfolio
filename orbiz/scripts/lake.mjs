@@ -32,13 +32,8 @@ function lineBasin(f){
       float bolt=length((outline-vec2(.044,.109))*vec2(4.,1.5));
       concrete*=.63+.37*smoothstep(.021,.043,bolt);
      }else{
-      float rim=1e3;
-      if(pit.y> -10.0){
-       float stage=floor((-pit.y+1.)/3.);
-       rim=max(abs(pit.x)-48.+9.*stage,abs(pit.z)-36.+8.*stage);
-      }
-      if(rim>0. && rim<.11)concrete=vec3(.96,.63,.11);
-      if(rim>.11 && rim<.25)concrete=vec3(.065,.098,.11);
+      if(mod(abs(pit.x),12.)<.08)concrete=vec3(.21,.30,.31);
+      if(abs(abs(pit.x)-3.5)<.065 && pit.z> -3.)concrete=vec3(.96,.63,.11);
      }
      concrete*=1.-.33*max(join.x,join.y);
      float wetness=1.-smoothstep(level-.02,level+.76+.17*grit,pit.y);
@@ -71,12 +66,12 @@ function gate(f){
  // Flush cast-iron outlets on the inner walls, away from both ramps and ladders.
  const walls=make((s,ball,box)=>{
   for(let j=0;j<4;j++)for(const side of [-1,1]){
-   const w=48-j*9,z=36-j*8,y=-1.52-3*j
+   const w=48,z=36,y=-1.52-3*j
    for(const a of [-1,1]){
     const x=side*(w-7),v=a*(z-.014)
-    s(new T.CylinderGeometry(.81,.81,.026,24),0x111f28,x,y,v,Math.PI/2)
-    s(new T.TorusGeometry(.78,.069,8,28),steel,x,y,v-a*.025)
-    s(new T.TorusGeometry(.63,.024,6,24),0x8c9b9f,x,y,v-a*.028)
+    s(new T.CylinderGeometry(.81,.81,.026,18),0x111f28,x,y,v,Math.PI/2)
+    s(new T.TorusGeometry(.78,.069,5,18),steel,x,y,v-a*.025)
+    s(new T.TorusGeometry(.63,.024,4,18),0x8c9b9f,x,y,v-a*.028)
     for(let i=-3;i<=3;i++)box(x+i*.17,y,v-a*.06,.047,2*Math.sqrt(.42-.0289*i*i),.038,0x4c6066)
     for(let i=0;i<8;i++){const t=i*Math.PI/4;box(x+.78*Math.sin(t),y+.78*Math.cos(t),v-a*.09,.065,.065,.045,0x9caaa8)}
    }
@@ -98,8 +93,33 @@ function gate(f){
  walls.name='Водосбросы и отметки';f.root.add(walls)
 }
 export function lake(f){
+ const surface=f.pool.n.mesh.material
+ if(surface.fragmentShader?.includes('gl_FragColor=vec4(col,opacity);')){
+  surface.fragmentShader=surface.fragmentShader.replace('gl_FragColor=vec4(col,opacity);','gl_FragColor=vec4(mix(col,vec3(.39,.43,.27),.23*(1.-white)),min(.98,opacity+.08));')
+  surface.needsUpdate=true
+ }
  lineBasin(f)
  gate(f)
+ // Keep only nearby grass in the instance buffer. Rebuild after a few metres of travel.
+ const grass=f.root.children.find(m=>m.isInstancedMesh&&m.geometry.type==='ConeGeometry'&&m.instanceColor&&m.count>1000)
+ let updateGrass
+ if(grass){
+  const transforms=grass.instanceMatrix.array.slice(),colors=grass.instanceColor.array.slice()
+  let x=Infinity,z=Infinity
+  updateGrass=p=>{
+   if((p.x-x)**2+(p.z-z)**2<16)return
+   x=p.x;z=p.z
+   let count=0
+   for(let i=0,j=0;i<transforms.length;i+=16,j+=3){
+    if((transforms[i+12]-x)**2+(transforms[i+14]-z)**2>36**2)continue
+    for(let k=0;k<16;k++)grass.instanceMatrix.array[count*16+k]=transforms[i+k]
+    for(let k=0;k<3;k++)grass.instanceColor.array[count*3+k]=colors[j+k]
+    count++
+   }
+   grass.count=count;grass.boundingSphere=null
+   grass.instanceMatrix.needsUpdate=grass.instanceColor.needsUpdate=true
+  }
+ }
  const ring=make(s=>{
   for(let i=0;i<8;i++){
    const arc=Math.PI/4
@@ -135,6 +155,7 @@ export function lake(f){
   if(paused)return
   t+=dt
   const p=f.w.player.root.position,h=f.net.height
+  updateGrass?.(p)
   for(const obj of objects){
    const {m,r,i}=obj,a=m.position
    if(Math.hypot(obj.x-a.x,obj.z-a.z)>.08){
@@ -153,7 +174,7 @@ export function lake(f){
    }
    obj.dx*=Math.exp(-2.2*dt);obj.dz*=Math.exp(-2.2*dt)
    a.y=afloat?h+.014+.035*Math.sin(t*1.6+i):obj.bed+(r>.4?.142:.063)
-   m.rotation.set(afloat?.061*Math.cos(t*1.1+i):0,i*1.19+.23*Math.sin(t*.38+i),afloat?.072*Math.sin(t*1.55+i):0)
+   m.rotation.set(afloat?.061*Math.cos(t*1.1+i):0,i*1.19+(afloat?.23*Math.sin(t*.38+i):0),afloat?.072*Math.sin(t*1.55+i):0)
   }
  }
 }

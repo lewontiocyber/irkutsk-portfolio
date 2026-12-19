@@ -45,12 +45,13 @@ function board(f,d){
   box(face,.978,.018,.022,side*.23,0,steel)
   box(face,.018,.46,.022,0,0,steel,side*.48)
  }
- const [ctx,map]=plane(face,.96,.46,0,0,.012,1920,920)
+ const [ctx,map]=plane(face,.96,.46,0,0,.012,960,460)
+ ctx.scale(.5,.5)
  if(!loaded){
   const ff=new FontFace('TomorrowGauge','url('+font+')')
   document.fonts.add(ff);loaded=ff.load().catch(()=>null)
  }
- let last='',sampleTime=0,samples=[],rate=0
+ let last='',nextPaint=0,sampleTime=0,samples=[],rate=0
  const line=(str,y,size,color,stroke=false)=>{
   ctx.font=size*2.3+'px TomorrowGauge, Arial, sans-serif'
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color
@@ -65,14 +66,17 @@ function board(f,d){
    const [start,initial]=samples[0]
    rate=Math.round(Math.max(0,initial-liters)/Math.max(1,time-start))
   }
-  const key=liters+':'+rate
+  if(last&&time<nextPaint&&time>=nextPaint-.25&&liters>0)return
+  nextPaint=time+.25
+  const whole=Math.floor(liters+1e-8)
+  const key=whole+':'+rate
   if(key===last)return
   last=key
   ctx.fillStyle='#0d141f';ctx.fillRect(0,0,1920,920)
   ctx.fillStyle='#242e38';ctx.fillRect(90,130,1740,260)
   ctx.fillStyle='#5cb8f2';ctx.fillRect(90,130,1740*ratio,260)
-  line((100*ratio).toFixed(5)+'%',268,104,'#f5faff',true)
-  line('Осталось: '+(liters/1000).toFixed(2)+' т',550,52,'#d9e0e6')
+  line((100*ratio).toFixed(2)+'%',268,104,'#f5faff',true)
+  line('Осталось: '+whole.toLocaleString('ru-RU')+' л',550,52,'#d9e0e6')
   line('Скорость: '+rate+' л/с',760,48,'#73d9ff')
   map.needsUpdate=true
  }

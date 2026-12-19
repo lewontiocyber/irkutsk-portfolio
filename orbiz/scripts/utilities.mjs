@@ -1,161 +1,165 @@
 import {routing} from './routing.mjs'
 import * as T from 'three'
 import {equipment} from './equipment.mjs'
-const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
-const vec=u=>new T.Vector3(u.x,u.y,u.z)
+import {box,placement} from './grid.mjs'
+import {hydraulics} from './hydraulics.mjs'
 export function utilities(f,items,equipped,hint,target,inv){
- const g=f.net,w=f.w,spec=u=>items[u?.sku]||{},gear=()=>g.s.pack?.gear||{}
- const charged=u=>u.sku?.startsWith('power_bank')
- const watts=u=>spec(u).watts??(u.kind==='motor'?150:u.kind==='gen'?400:0)
- const limit=t=>spec(t).cap||g.max
- const wires=()=>g.s.cables??=[]
- const by=id=>g.units.find(u=>u.id===id)
- const outlets=u=>[u.out,...(u.branches||[])].map(by).filter(Boolean)
- const consumers=u=>u.sku==='bottling_line'||u.kind==='motor'||u.kind==='filter'&&watts(u)
- const incoming=u=>g.units.filter(v=>outlets(v).includes(u))
- const paths=u=>outlets(u).flatMap(n=>n.kind==='filter'?outlets(n).map(t=>[n,t]):[[null,n]])
- let network=new Map(),powered=new Set(),flow=new Set(),current=null
- f.plantPower=powered
- const preview=f.preview.bind(f),refresh=f.refresh.bind(f),disconnect=g.disconnect.bind(g)
+ const g=f.net,w=f.w,spec=u=>items[u?.sku]||{}
+ const network=new Map(),flow=new Set(),footprint=placement(f,inv)
+ const preview=f.preview.bind(f),refresh=f.refresh.bind(f)
  const model=u=>u?.sku&&items[u.sku]?.kind?equipment(u.sku):null
  f.preview=(k,u)=>{
   preview(k,u)
   const m=model(u||{sku:equipped()?.id})
   if(m){f.ghost.removeFromParent();f.ghost=m;m.traverse(c=>{if(c.isMesh)c.material=f.previewMaterial});f.root.add(m)}
  }
+ const line=f.line=routing(f,items,inv,hint,network,flow,footprint)
+ const sim=f.sim=hydraulics(f,items,network,flow)
+ const Cuboid=f.ground.find(d=>d.p.kind==='bank').n.collider.shape.constructor
  f.refresh=()=>{
-  
   refresh()
   for(const [u,v] of f.units){
+   v.tag.removeFromParent()
+   v.tag.update=()=>{} // The reticle is the only equipment label.
    const m=model(u);if(!m)continue
    const size=new T.Box3().setFromObject(m).getSize(new T.Vector3())
-   const h=Math.min(size.y,2.4),r=Math.max(.16,Math.min(.95,Math.max(size.x,size.z)*.46))
+   const h=Math.min(size.y,2.4),r=box(u),side=u.sku?.startsWith('wind_')?.22:null
    v.body.setTranslation({x:u.x,y:u.y+h/2,z:u.z},true)
-   const collider=v.body.collider(0);collider.setHalfHeight(h/2);collider.setRadius(r)
+   const rotated=Math.round((u.r||0)/(Math.PI/2))%2
+   v.body.collider(0).setShape(new Cuboid(side||Math.min(r.x,(rotated?size.z:size.x)*.5),h/2,side||Math.min(r.z,(rotated?size.x:size.z)*.5)))
    v.group.removeFromParent();m.position.copy(u);m.rotation.y=u.r||0;v.group=m;f.root.add(m)
-   v.tag.position.y=u.y+h+.33
   }
   line.rebuild()
  }
- g.disconnect=u=>{
-  disconnect(u);delete u.branches
-  for(const v of g.units)if(v!==u){
-   v.branches=(v.branches||[]).filter(id=>id!==u.id)
-   if(!v.out&&v.branches.length)v.out=v.branches.shift()
-  }
-  g.s.cables=wires().filter(pair=>!pair.includes(u.id))
- }
- const line=routing(f,items,inv,hint,network,flow)
- f.line=line
- function power(dt){
-  network.clear();powered.clear();flow.clear()
-  const members=g.units.filter(u=>u.kind==='gen'||consumers(u))
-  const seen=new Set()
-  for(const u of members){
-   if(seen.has(u))continue
-   const group=[u];seen.add(u)
-   for(const a of group)for(const b of members){
-    if(seen.has(b))continue
-    if(((a.kind==='gen'||b.kind==='gen')&&dist(a,b)<=3.35)||wires().some(pair=>pair.includes(a.id)&&pair.includes(b.id))){
-     seen.add(b);group.push(b)
-    }
-   }
-   const banks=group.filter(charged)
-   const supply=group.filter(a=>a.kind==='gen'&&!charged(a)).reduce((n,a)=>n+(a.sku==='hand_crank'&&!(a.spin>0)?0:watts(a)),0)
-   for(const a of banks)a.energy??=72000
-   const capacity=supply+banks.reduce((v,a)=>v+Math.min(1200,a.energy/Math.max(.001,dt)),0)
-   const grid={supply,capacity,load:0,banks}
-   for(const a of group)network.set(a,grid)
-  }
-  for(const u of g.units)if(u.kind==='motor'||u.kind==='hand'&&f.lever===u&&(f.stroke>0||dt===0)){
-   if(g.waterDistance(u)>g.range.reach||!g.s.level[1])continue
-   for(const [filter,tank] of paths(u)){
-    if(tank.litres>=limit(tank)-1e-8)continue
-    const needs=[u,filter].filter(a=>a&&consumers(a)&&!powered.has(a)),loads=new Map()
-    for(const a of needs){const grid=network.get(a);loads.set(grid,(loads.get(grid)||0)+watts(a))}
-    if([...loads].some(([grid,q])=>grid.load+q>grid.capacity+.001))continue
-    for(const a of needs){powered.add(a);network.get(a).load+=watts(a)}
-   }
-  }
-  for(const u of members)if(u.sku==='bottling_line'&&u.litres>=10-1e-7&&(u.tray?.count||0)<12){
-   const grid=network.get(u)
-   if(grid.load+watts(u)<=grid.capacity+.001){grid.load+=watts(u);powered.add(u)}
-  }
-  for(const grid of new Set(network.values())){
-   let need=grid.load-grid.supply
-   for(const b of grid.banks){
-    const v=need>=0?Math.min(need,1200):b.sku==='power_bank_charge'?Math.max(need,-1200,(b.energy-72000)/Math.max(.001,dt)):0
-    b.energy=Math.max(0,Math.min(72000,b.energy-v*dt));need-=v
-   }
-  }
- }
- const can=u=>!consumers(u)||powered.has(u)
- const status=g.status.bind(g),tick=g.tick.bind(g),pump=g.pump.bind(g),next=g.next.bind(g)
- g.next=u=>current&&u===current.source?current.filter||current.tank:current&&u&&u===current.filter?current.tank:next(u)
- g.status=u=>{
-  const grid=network.get(u)
-  if(u.kind==='gen')return (charged(u)?Math.ceil((u.energy??72000)/720)+'% · ':u.sku==='hand_crank'?'E · ':'')+Math.round(grid?.load||0)+' / '+Math.round(grid?.capacity||0)+' Вт'
-  if(['hand','motor'].includes(u.kind)){
-   if(g.waterDistance(u)>g.range.reach)return 'Далеко от воды'
-   if(!g.s.level[1])return 'Сухо'
-   if(!u.out)return u.kind==='hand'?'E · качать вручную':'Проложи трубу'
-   const open=paths(u).filter(([,t])=>t.litres<limit(t)-1e-8)
-   if(!open.length)return paths(u).length?'Бак полон':'Нужен бак'
-   if(!can(u))return 'Питание '+Math.round((grid?.capacity||0)-(grid?.load||0))+' / '+watts(u)+' Вт'
-   if(!open.some(([a])=>!a||can(a)))return 'Нет питания фильтра'
-   return u.kind==='hand'?'E · качать в бак':'Работает'
-  }
-  if(u.kind==='filter'&&watts(u)&&!can(u))return 'Нужно '+watts(u)+' Вт'
-  return status(u)
- }
- g.pump=(u,amount)=>{
-  if(u.kind==='hand'&&u.out){f.lever=u;power(0)}
-  if(!u.out)return pump(u,amount)
-  if(!can(u))return 0
-  const destinations=paths(u).filter(([a,t])=>(!a||can(a))&&t.litres<limit(t)-1e-8)
-  let total=0
-  for(const [filter,tank] of destinations){
-   current={source:u,filter,tank}
-   try{
-    const v=pump(u,amount/destinations.length)
-    if(v){total+=v;flow.add(u.id+':'+(filter||tank).id);if(filter){flow.add(filter.id+':'+tank.id);filter.active=true}}
-   }finally{current=null}
-  }
-  return total
- }
- g.tick=dt=>{
-  if(dt&&!g.s.won){
-   power(dt)
-   for(const u of g.units)if(u.spin)u.spin=Math.max(0,u.spin-dt)
-  }
-  tick(dt)
- }
- const remove=g.remove.bind(g)
- g.remove=u=>{
-  if(u.sku==='power_bank')u.cost=Math.floor(u.cost*Math.min(1,(u.energy??72000)/72000))
-  remove(u)
+ const closest=f.closest.bind(f)
+ f.closest=(r=3.1,unitsOnly=false)=>{
+  const u=target()
+  if(u&&Math.hypot(u.x-w.player.root.position.x,u.z-w.player.root.position.z)<r+.85)return u
+  if(unitsOnly)return
+  const p=closest(r)
+  return p?.p?p:undefined
  }
  const use=f.use
  f.use=r=>{
+  if(f.ghost||g.s.won||inv.hammer()||f.transferJob||line.selected()||equipped())return use(r)
+  const jet=catchable()
+  if(jet){f.catchOutlet=jet;return f.msg('Держи E под струёй')}
   const u=f.closest(r)
-  if(!inv.slot()&&!f.ghost&&u?.sku==='hand_crank'){u.spin=5;return f.msg('Генератор · 5 с')}
-  use(r)
+  if(u?.sku==='bottling_line'&&u.litres>0&&g.s.cup&&!g.s.pack.noVessel&&g.s.carry<g.capacity-1e-8){
+   sim.exchange(u,false);f.action('scoop');f.save();return f.msg('Остаток собран')
+  }
+  if(u?.sku==='hand_crank'){u.spin=5;return f.msg('Генератор · 5 с')}
+  if(u?.kind){
+   if(sim.chest(u))return inv.open(u)
+   if(u.kind==='motor'||u.kind==='hand'&&(w.keys.has('ShiftLeft')||w.keys.has('ShiftRight'))){
+    u.closed=!u.closed;u.strokeLeft=0;f.cranking=null;f.save();return f.msg(u.closed?'Кран закрыт':'Кран открыт')
+   }
+   if(u.kind==='hand'){
+    f.cranking=u
+    if(!sim.crank(u)&&!(u.handle>0))f.msg(g.status(u))
+    return
+   }
+   if(sim.tank(u)){
+    if(g.s.pack.noVessel)return f.msg('Нужна тара')
+    if(!g.s.cup)return f.msg('Возьми стакан')
+    const pour=g.s.carry>0&&(g.s.carry>=g.capacity-1e-8||w.keys.has('ShiftLeft')||w.keys.has('ShiftRight'))
+    const q=sim.exchange(u,pour)
+    if(!q)return f.msg(pour?'Бак полон':'Бак пуст')
+    f.action(pour?'pour':'scoop');f.save()
+    return f.msg((pour?'Перелито в бак ':'Набрано ')+(q<1-1e-8?Math.floor(q*1000+1e-7)+' мл':Math.floor(q+1e-8)+' л'))
+   }
+   return f.msg(g.status(u))
+  }
+  const c=line.target()
+  if(c&&items[c.id].sub==='pipe'){
+   c.closed=!c.closed;line.rebuild();f.save();return f.msg(c.closed?'Кран закрыт':'Кран открыт')
+  }
+  return use(r)
+ }
+ const dial=document.createElement('div')
+ dial.style.cssText='position:absolute;left:50%;top:58%;transform:translateX(-50%);align-items:center;gap:8px;color:white;background:#091921e6;padding:5px 11px;border-radius:10px;font:600 14px/1.35 "Segoe UI",sans-serif;pointer-events:none;display:none;max-width:90%'
+ dial.innerHTML='<i style="border-radius:50%;width:56px;height:56px;box-sizing:border-box;aspect-ratio:1;place-items:center;flex:0 0 56px;padding:0"><b style="background:#132431;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;white-space:nowrap;font:700 11px/1 Arial;letter-spacing:-.3px"></b></i><span style="white-space:pre-line"></span>'
+ hint.parentElement.append(dial)
+ const meter=dial.firstChild,label=dial.lastChild
+ function inspect(u,c){
+  if(!u&&!c){dial.style.display='none';return}
+  dial.style.display='flex'
+  const n=sim.meter(u),pump=u?.kind==='motor'
+  meter.style.display=n?'grid':'none'
+  if(n){
+   const q=Math.round(n.value),pct=Math.round(100*n.ratio)
+   if(meter.dataset.pct!==String(pct)){
+    meter.dataset.pct=String(pct)
+    meter.style.background='conic-gradient(#ffc34e '+pct+'%,#40525d 0)'
+   }
+   if(meter.firstChild.textContent!==q+' Вт')meter.firstChild.textContent=q+' Вт'
+  }
+  const action=u?.kind==='hand'?' · Shift+E кран':pump?' · E кран':''
+  const text=u?(spec(u).title||'Станция')+'\n'+g.status(u)+action:items[c.id].title+(items[c.id].sub==='pipe'?(c.closed?' · E открыть':' · E закрыть'):'')
+  const note=n?.idle?'Доступно '+Math.round(n.value)+' Вт':n&&n.ratio<1&&u.kind!=='gen'?'Питание '+Math.round(n.ratio*100)+'%':''
+  const caption=note?text+'\n'+note:text
+  if(label.textContent!==caption)label.textContent=caption
+ }
+ const drops=new T.InstancedMesh(new T.SphereGeometry(1,6,5),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8}),48*14)
+ drops.frustumCulled=false;f.root.add(drops)
+ const q=new T.Object3D(),clear=new T.Color(0x49cfff),mud=new T.Color(0x9c9b64)
+ const sight=new T.Ray(),test=new T.Vector3()
+ f.canCatch=leak=>{
+  if(!leak.end||!g.s.cup||g.s.pack.noVessel||inv.active()||f.ghost||g.s.carry>=g.capacity-1e-8)return false
+  w.camera.getWorldPosition(sight.origin);w.camera.getWorldDirection(sight.direction)
+  if(sight.origin.distanceTo(leak.end)>3.4)return false
+  for(let i=0;i<8;i++){
+   const t=i*.05
+   test.copy(leak.end).addScaledVector(leak.v,t*1.5);test.y+=t*.5-5*t*t
+   if(test.y<leak.floor)break
+   if(sight.distanceSqToPoint(test)<.0196)return true
+  }
+  return false
+ }
+ function catchable(){
+  for(const leak of sim.sprays.values())if(f.canCatch(leak))return leak
+ }
+
+ function spill(){
+  let count=0
+  for(const [a,leak] of sim.sprays){
+   const v=leak.v??=new T.Vector3(Math.sin(a.r),0,Math.cos(a.r))
+   const end=leak.end??=f.units.get(a)?.group.getObjectByName('outlet')?.getWorldPosition(new T.Vector3())||new T.Vector3(a.x,a.y+.2,a.z).addScaledVector(v,.36)
+   leak.floor=a.y
+   for(let j=0;j<14;j++){
+    const t=((g.s.elapsed*2.6+j/14)%1)*.43
+    q.position.copy(end).addScaledVector(v,t*1.5);q.position.y+=t*.5-5*t*t
+    if(q.position.y<a.y)continue
+    q.position.x+=Math.sin(j*4)*t*.045;q.scale.setScalar(.034+t*.03);q.updateMatrix();drops.setColorAt(count,leak.clean?clear:mud);drops.setMatrixAt(count++,q.matrix)
+   }
+  }
+  if(count)drops.instanceColor.needsUpdate=true
+  drops.count=count;drops.instanceMatrix.needsUpdate=true
  }
  const draw=f.draw
  f.draw=(dt,paused)=>{
   draw(dt,paused)
-  for(const child of f.root.children)if(child!==line.layer&&child.children[0]?.geometry?.type==='TubeGeometry'&&child.children[0].geometry.parameters.radius===.075)child.visible=false
-  for(const [u,{group,tag}] of f.units){
-   const rotor=group.getObjectByName('rotor'),bar=group.getObjectByName('charge')
-   if(rotor)rotor.rotation.z+=dt*(u.sku==='wind_turbine'?2.4:1.55)
-   if(bar)bar.scale.x=Math.max(.001,(u.energy??72000)/72000)
-   if(!tag.custom&&spec(u).title){const update=tag.update;tag.update=(_,value)=>update(spec(u).title,value);tag.custom=true}
+  for(const child of f.root.children){
+   if(child!==line.layer&&child.children[0]?.geometry?.type==='TubeGeometry'&&child.children[0].geometry.parameters.radius===.075)child.visible=false
+   if(child.geometry?.parameters?.radius===.095&&child.scale.x===.46)child.visible=false
   }
+  for(const [u,{group}] of f.units){
+   const rotor=group.getObjectByName('rotor'),bar=group.getObjectByName('charge'),lever=group.getObjectByName('lever')
+   if(rotor)rotor.rotation.z+=dt*(u.sku==='wind_turbine'?2.4:1.55)*(1+.85*(f.rain||0))
+   if(bar)bar.scale.x=Math.max(.001,(u.energy??72000)/72000)
+   if(lever)lever.rotation.z=.36-(u.handle>0?Math.sin(u.handle*Math.PI/.44)*.94:u.spin>0?.55*Math.sin(g.s.elapsed*12):0)
+  }
+  if(paused||g.s.won||line.selected()||f.ghost)dial.style.display='none'
   if(paused||g.s.won)return
-  if(f.ghost)hint.textContent=(items[equipped()?.id]?.title||'Установка')+' · '+(f.spot().error||'E поставить')+' · R поворот'
-  else if(performance.now()>f.until&&f.closest(3.2,true)&&!hint.textContent.includes('ЛКМ'))hint.textContent='E действие · 0 молоток'
-  line.draw()
-  inv.prompt()
+  spill()
+  if(f.ghost)hint.textContent=(items[equipped()?.id]?.title||'Установка')+' · '+(f.spot().error||'ЛКМ поставить')+' · R поворот'
+  else if(!line.selected()){
+   const u=target();inspect(u,u?null:line.target())
+  }
+  line.draw();inv.prompt()
+  if(!f.holding)f.catchOutlet=null
+  else if(f.cranking&&sim.sprays.has(f.cranking)&&f.canCatch(sim.sprays.get(f.cranking)))f.catchOutlet=sim.sprays.get(f.cranking)
+  if(catchable())f.shortHint('Держи E · набрать из струи')
  }
  f.refresh()
 }

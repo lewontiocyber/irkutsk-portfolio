@@ -2,7 +2,8 @@ import {plaque} from './signage.mjs'
 import * as T from 'three'
 export function recycling(f,inv){
  const w=f.w,root=new T.Group()
- root.position.set(9,0,45);f.root.add(root)
+ root.position.set(9,0,45);root.scale.y=.695;f.root.add(root)
+ for(const n of w.nodes.values())if(n.a.name==='Контейнер')n.mesh.visible=false
  function box(x,y,z,a,b,c,color){
   const m=new T.Mesh(new T.BoxGeometry(a,b,c),new T.MeshStandardMaterial({color}))
   root.add(m);m.position.set(x,y,z);return m
@@ -20,8 +21,8 @@ export function recycling(f,inv){
    wheel.rotation.z=Math.PI/2;wheel.position.set(x,.13,z);root.add(wheel)
   }
  }
- plaque(root,'УТИЛИЗАЦИЯ',1.38,.22,0,.97,-.518,true,'#214831','#f1f8d8')
- plaque(root,'ВОЗВРАТ 50%',.98,.17,0,.53,-.518,true,'#214831','#b7f2ce')
+ plaque(root,'УТИЛИЗАЦИЯ',1.38,.22,0,1.012,-.554,true,'#214831','#f1f8d8')
+ plaque(root,'ВОЗВРАТ 50%',.98,.17,0,.48,-.554,true,'#214831','#b7f2ce')
  const near=()=>{
   const a=w.player.root.position,dx=9-a.x,dz=45-a.z,l=Math.hypot(dx,dz)
   return l<2.8&&Math.abs(a.y-1)<1.5&&(-dx*Math.sin(w.yaw)-dz*Math.cos(w.yaw))>.42*l
