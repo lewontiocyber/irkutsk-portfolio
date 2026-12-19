@@ -13,7 +13,7 @@ const tabs={container:'Тара',station:'Насосы',tank:'Баки',filter:'
 const sections={containers:'Ёмкости',relay:'Гидранты · автопродажа',pump:'Насосы',tank:'Баки',station:'Станции очистки',cartridge:'Картриджи',gen:'Генераторы',overdrive:'Двигатели',line:'Розлив · 10 л на бутылку · до 12 в лотке',ice:'Лёд',pipe:'Трубы',wire:'Проводка',logistics:'Конвейеры',storage:'Хранение'}
 const names='Линия розлива|Минеральный пакетик|Минеральная смесь|Дозатор минералов|Ледогенератор|Конвейер|Транспортный канал|Стакан|Бутылка|Кувшин|Ведро|Бочка|Гидрант I|Гидрант II|Гидрант III|Гидрант IV|Простой фильтр|Автофильтр|Продвинутый фильтр|Тканевый фильтр|Песочный фильтр|Угольный фильтр|Мембрана|Вечная мембрана|Лабораторный картридж|Вечный картридж|Электропровод|Разветвитель проводов|Солнечная панель|Ручной генератор|Малая ветротурбина|Большая ветротурбина|Аккумулятор|Заряжаемый аккумулятор|Усилитель|Форсаж|Ручной насос|Улучшенный насос|Тяжёлый ручной насос|Автонасос|Погружной насос|Дренажный насос|Промышленный насос|Сифонная система|Малый ящик|Большой ящик|Труба|Разветвитель труб|Малый бак|Бочка-накопитель|Еврокуб|Бак-башня'.split('|')
 Object.entries(items).forEach(([id,r],i)=>{r.title=names[i];r.kind=({pump:r.crank?'hand':'motor',tank:'tank',station:'filter',gen:'gen',relay:'sale',logistics:'sale',storage:'tank'})[r.sub]})
-for(const [id,cost] of Object.entries({bottling_line:395,mineral_lite:42,mineral_filter:94,mineral_perm:450}))Object.assign(items[id],{tab:'line',cost})
+for(const [id,cost] of Object.entries({bottling_line:2000,mineral_lite:42,mineral_filter:94,mineral_perm:450}))Object.assign(items[id],{tab:'line',cost})
 Object.assign(items.bottling_line,{kind:'tank',cap:120,watts:1000})
 items.tank_mini={...items.tank_small,cap:30,cost:5,title:'Походный бак'}
 Object.assign(items.ice_station,{kind:'tank',cap:320,cost:2200})
@@ -21,7 +21,7 @@ items.ice_block={title:'Блок льда',icon:items.ice_station.icon,cost:0}
 items.bottle_crate={title:'Упаковка',icon:'icon_bp_bottling',cost:0}
 import thumbs from './icons31.json'
 expand(items)
-for(const [id,cost] of Object.entries({conveyor:2000,pipe:3,wire:3,pipe_junction:5,wire_junction:5}))items[id].cost=cost
+for(const [id,cost] of Object.entries({conveyor:25,pipe:3,wire:3,pipe_junction:5,wire_junction:5}))items[id].cost=cost
 for(const [id,url] of Object.entries(thumbs)){items[id].icon=id;icons[id]=url}
 const price=v=>v<1?Math.round(v*100)+'¢':'$'+v.toLocaleString('en-US',{maximumFractionDigits:2})
 const img=key=>'<img alt="" src="'+icons[key]+'">'
