@@ -6,6 +6,7 @@ const worldStorage={
  setItem(k,v){if(data[k]===v)return;data[k]=v;bridge('save',{key:k,value:v})},
  removeItem(k){delete data[k];bridge('save',{key:k,value:null})}
 }
+addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();bridge('diagnostics')}},true)
 function bridge(kind,fields={}){port.postMessage({kind,...fields})}
 port.onmessage=({data:{id,result,error,warning,transient}})=>{
  if(warning)return showMsg(warning)
@@ -310,7 +311,7 @@ async function syncCrew(){
  }
  for(const id of n.smooth?.keys()||[])if(!peers.some(p=>p.id===id))n.smooth.delete(id)
  for(const [id,nick,text] of result.chat){n.after=id;message(nick+' · '+text)}
- $el('exList').textContent=['ЭКСПЕДИЦИЯ   /   '+(peers.length+1),n.session.nick+' · ты · '+n.ping+' мс',...peers.map(p=>p.nick+(p.host?' ★':'')+'   ·   '+(p.dead?'возрождается':p.hp+' HP')+'   ·   '+(p.ping==null?'…':p.ping+' мс'))].join('\n')
+ $el('exList').textContent=['ЭКСПЕДИЦИЯ   /   '+(peers.length+1),n.session.nick+' · ты · '+n.ping+' мс · F8 сеть',...peers.map(p=>p.nick+(p.host?' ★':'')+'   ·   '+(p.dead?'возрождается':p.hp+' HP')+'   ·   '+(p.ping==null?'…':p.ping+' мс'))].join('\n')
  $el('exStatus').textContent='Код '+n.session.code+'   ·   '+(peers.length+1)+' в сети   ·   '+(result.fast?'LAN':result.local?'Сервер · поиск LAN':'Интернет')+'   ·   '+n.ping+' мс'
 }
 async function poll(){

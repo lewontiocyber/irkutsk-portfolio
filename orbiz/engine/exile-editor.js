@@ -8,7 +8,7 @@ function exileOptions(source){
 }
 async function exilePack(){
  if(!window.exileScene)await new Promise((ok,fail)=>{
-  const s=document.createElement('script');s.src='exile-pack.js?v=7';s.onload=ok;s.onerror=()=>{s.remove();fail(Error('Не удалось загрузить ресурсы мира'))};document.head.append(s)
+  const s=document.createElement('script');s.src='exile-pack.js?v=8';s.onload=ok;s.onerror=()=>{s.remove();fail(Error('Не удалось загрузить ресурсы мира'))};document.head.append(s)
  })
  return window.exileScene
 }
@@ -48,6 +48,7 @@ async function previewExile(source){
    const later=orbizClock(controller.signal)
    frame.onload=()=>{frame.contentWindow.postMessage({options,data,code:location.hash.match(/^#exile-([A-F0-9]{8})$/)?.[1]},'*',[channel.port2]);frame.focus()}
    port.onmessage=async({data:{kind,key,value,id,action,args}})=>{
+    if(kind==='diagnostics')return window.orbizHealth.toggle()
     if(kind==='delay'){
      const dest=port
      return later(()=>dest.postMessage({id,result:true}),Math.min(5000,Math.max(20,value)))

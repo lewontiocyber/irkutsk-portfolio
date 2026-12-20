@@ -125,7 +125,7 @@ export function roster(f,hud,id,guest,peers){
   if(key===last)return
   last=key;el.replaceChildren()
   const title=document.createElement('strong');title.style.cssText='display:block;font-size:19px;padding-bottom:10px'
-  title.textContent='Игроки  ·  '+rows.length+(f.ping!=null?'   ·   '+f.ping+' мс':'');el.append(title)
+  title.textContent='F8 · Сеть   /   Игроки  ·  '+rows.length+(f.ping!=null?'   ·   '+f.ping+' мс':'');el.append(title)
   for(const p of rows){
    const line=document.createElement('div'),label=document.createElement('span'),item=document.createElement('span')
    line.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #ffffff24'
