@@ -120,8 +120,8 @@ export function roster(f,hud,id,guest,peers){
  let last=''
  const update=()=>{
   if(el.hidden)return
-  const rows=[{id,nick:f.myNick||'Я',host:!guest,tool:f.heldItem()},...peers.values()].sort((a,b)=>+b.host-+a.host||a.id.localeCompare(b.id))
-  const key=rows.map(p=>p.id+p.nick+p.tool).join()+f.ping
+  const rows=[{id,nick:f.myNick||'Я',host:!guest,ping:f.ping,tool:f.heldItem()},...peers.values()].sort((a,b)=>+b.host-+a.host||a.id.localeCompare(b.id))
+  const key=rows.map(p=>p.id+p.nick+p.tool+p.ping).join()+f.ping
   if(key===last)return
   last=key;el.replaceChildren()
   const title=document.createElement('strong');title.style.cssText='display:block;font-size:19px;padding-bottom:10px'
@@ -133,7 +133,7 @@ export function roster(f,hud,id,guest,peers){
    label.textContent=(p.host?'★ ':'')+p.nick+(p.id===id?' · ты':'')
    item.style.cssText='color:#b0cddd;font-size:13px;text-align:right'
    item.textContent=p.tool==='hammer'?'Молоток':f.catalog[p.tool]?.title||'—'
-   line.append(label,item);el.append(line)
+   const latency=document.createElement('span');latency.textContent=Number.isFinite(p.ping)?p.ping+' мс':'—';latency.style.cssText='font-variant-numeric:tabular-nums;min-width:60px;text-align:right;color:'+(p.ping>200?'#ff9b80':p.ping>95?'#ffda84':'#76edc2');item.style.marginLeft='auto';line.append(label,item,latency);el.append(line)
   }
  }
  const opts={capture:true,signal:f.events.signal}

@@ -2177,14 +2177,17 @@ function spawnPlayer() {
       const x = sx, y = sy + dy;
       if (x >= 0 && x < WORLD_W && y >= 0 && y < WORLD_H) {
         const b = world[x][y];
-        if (BLOCKS[b]?.solid && !BLOCKS[b].playerPassable) world[x][y] = 0;
+        if (BLOCKS[b]?.solid && !BLOCKS[b].playerPassable&&!network.session) world[x][y] = 0;
       }
     }
   }
 }
 
 function giveStarter() {
-  // Первые инструменты игрок делает из дерева.
+  if(network.session){
+    addToInventory('wsword',1);addToInventory('wpick',1)
+    addToInventory('torch',4);addToInventory('bread',2)
+  }
 }
 
 // ===== v7: HD-ТЕКСТУРЫ ТАЙЛОВ, СВЕТ, ФОН =====
@@ -3335,7 +3338,7 @@ function updateAmbient(dt) {
   if (ambientTime < 3.5) return;
   ambientTime = 0;
   // мягкий спавн животных у краёв экрана на поверхности
-  if (animals.length < 26 && Math.random() < 0.5) {
+  if ((!network.session||network.host)&&animals.length < 26 && Math.random() < 0.5) {
     const side = Math.random() < 0.5 ? -1 : 1;
     const wx = player.x + side * (VW * 0.62 + 60);
     const tx = Math.floor(wx / TILE);
@@ -3361,16 +3364,17 @@ function updateAmbient(dt) {
 function updateAnimals(dt) {
   for (let i = animals.length - 1; i >= 0; i--) {
     const a = animals[i];
+    if(network.session&&!network.host){interpolateActor(a,dt);a.anim+=dt*(2+Math.abs(a.vx)*3);continue}
     if (a.dead) {
       addParticle(a.x + a.w / 2, a.y + a.h / 2, '#d8c8a8', 8, 3);
-      for (const [lid, n] of a.loot) spawnDrop(lid, n, a.x + a.w / 2, a.y + a.h / 2);
+      if(!a.claimed)for (const [lid, n] of a.loot) spawnDrop(lid, n, a.x + a.w / 2, a.y + a.h / 2);
       animals.splice(i, 1);
       continue;
     }
     if (a.hurtTimer > 0) a.hurtTimer -= dt;
     a.anim += dt * (2 + Math.abs(a.vx) * 3);
-    const dx = a.x - player.x, dist = Math.abs(dx);
-    if (dist < 150 && Math.abs(a.y - player.y) < 120) a.flee = 1.6;
+    const hunter=nearestHero(a),dx = a.x - hunter.x, dist = Math.abs(dx);
+    if (dist < 150 && Math.abs(a.y - hunter.y) < 120) a.flee = 1.6;
     if (a.flee > 0) a.flee -= dt;
     a.timer -= dt;
     if (a.timer <= 0) { a.timer = 1.6 + Math.random() * 3.2; if (Math.random() < 0.5) { a.dir = Math.random() < 0.5 ? -1 : 1; a.grazing = false; } else a.grazing = true; }
@@ -3454,7 +3458,7 @@ let showMinimap = true;
 const RU_MAP = { ф: 'a', ы: 's', в: 'd', ц: 'w', й: 'q', у: 'e', а: 'f', п: 'g', ь: 'm', р: 'h' };
 let escGuard = 0;
 addEventListener('keydown', e => {
-  if (cutsceneActive) return;
+  if (cutsceneActive||network.catching) return;
   if ((e.key || '').toLowerCase() === 'escape') { if (performance.now() < escGuard) return; escGuard = performance.now() + 220; }
   initAudio();
   let k = (e.key || '').toLowerCase();
@@ -3470,14 +3474,18 @@ addEventListener('keydown', e => {
     if ([' ', 'arrowup', 'arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();
   }
   if (creatorOpen) { if (k === 'escape') finishCreator(); return; }
-  if (settingsOpen) { if (k === 'escape') closeSettings(); return; }
+  if (settingsOpen) { if (k === 'escape'||e.code==='KeyP') closeSettings(); return; }
   if (shopOpen) { if (k === 'escape' || k === 'e' || RU_MAP[k] === 'e') closeMerchant(); return; }
-  if (k === 'escape') {
+  if (k === 'escape'||e.code==='KeyP') {
     if (chestOpen) closeChest();
     else if (benchOpen) closeBench();
     else if (invOpen) toggleInventory();
     else openSettings();
     return;
+  }
+  if(chestOpen||benchOpen||invOpen){
+    if(k==='e'){if(chestOpen)closeChest();else if(benchOpen)closeBench();else toggleInventory()}
+    return
   }
   if (k >= '1' && k <= '9') player.hotbar = parseInt(k) - 1;
   if (k === 'e' || k === 'у') { if (chestOpen) closeChest(); else if (benchOpen) closeBench(); else if (!creatorOpen) toggleInventory(); }
@@ -3500,8 +3508,8 @@ canvas.addEventListener('mousemove', e => {
   mouse.y = (e.clientY - r.top) / ZOOM;
 });
 canvas.addEventListener('mousedown', e => {
+  if(cutsceneActive||settingsOpen||creatorOpen||shopOpen||chestOpen||benchOpen||invOpen||!$el('exChat').hidden)return
   canvas.focus({preventScroll:true});
-  if (cutsceneActive) return;
   initAudio();
   e.preventDefault();
   if (e.button === 0) { mouse.left = true; mouse.lp = true; }
@@ -3658,6 +3666,7 @@ function toggleDoor(x, y) {
   for (const [cx, cy] of cells) {
     const k = cx + ',' + cy;
     if (willOpen) doorOpen.add(k); else doorOpen.delete(k);
+    journal(['door',cx,cy,willOpen])
   }
   SFX.place();
   showMsg(willOpen ? '🚪 Дверь открыта' : '🚪 Дверь закрыта');
@@ -3757,10 +3766,10 @@ function getBlock(x, y) {
 }
 function collide(entity, dx, dy) {
   entity.x += dx;
-  const left = Math.floor(entity.x / TILE);
-  const right = Math.floor((entity.x + entity.w - 1) / TILE);
+  const left = Math.floor((entity.x+1e-5) / TILE);
+  const right = Math.floor((entity.x + entity.w - 1e-5) / TILE);
   const top = Math.floor(entity.y / TILE);
-  const bottom = Math.floor((entity.y + entity.h - 1) / TILE);
+  const bottom = Math.floor((entity.y + entity.h - 1e-5) / TILE);
   for (let x = left; x <= right; x++) {
     for (let y = top; y <= bottom; y++) {
       if (isSolidFor(x, y, entity)) {
@@ -3771,7 +3780,7 @@ function collide(entity, dx, dy) {
   }
   entity.y += dy;
   const left2 = Math.floor(entity.x / TILE);
-  const right2 = Math.floor((entity.x + entity.w - 1) / TILE);
+  const right2 = Math.floor((entity.x + entity.w - 1e-5) / TILE);
   const top2 = Math.floor(entity.y / TILE);
   const bottom2 = Math.floor((entity.y + entity.h - 0.00001) / TILE);
   let onGround = false;
@@ -4075,13 +4084,13 @@ function physicsStep(sdt) {
   if (gameTime >= 1) { gameTime -= 1; dayCount++; showMsg('🌅 Наступил день ' + dayCount + '!'); }
 
   weatherTimer -= dt;
-  if (weatherTimer <= 0) {
+  if (weatherTimer <= 0 && (!network.session||network.host)) {
     const r = Math.random();
     if (r < 0.53) weather = 'clear';
-    else if (r < 0.50) weather = 'rain';
-    else if (r < 0.58) weather = 'storm';
-    else if (r < 0.71) weather = 'snow';
-    else if (r < 0.83) weather = 'fog';
+    else if (r < 0.67) weather = 'rain';
+    else if (r < 0.74) weather = 'storm';
+    else if (r < 0.82) weather = 'snow';
+    else if (r < 0.92) weather = 'fog';
     else weather = 'leaves';
     weatherTimer = 160 + Math.random() * 180;
     if (weather !== 'clear') showMsg(WEATHER_DEFS[weather].icon + ' Погода меняется: ' + WEATHER_DEFS[weather].name);
@@ -4327,7 +4336,7 @@ function physicsStep(sdt) {
     }
   }
 
-  player.food -= dt * (player.sprinting ? 0.16 : 0.085);
+  if(currentWorld?.diff!=='peace')player.food -= dt * (player.sprinting ? 0.16 : 0.085);
   if (player.food <= 0) {
     player.food = 0;
     player.hp -= dt * 2;
@@ -4495,6 +4504,9 @@ function physicsStep(sdt) {
         addParticle(tileX * TILE + 4 + Math.random() * 24, tileY * TILE + 4 + Math.random() * 24, BLOCKS[block].color || '#888', 1, 3);
       }
       if (player.mineProgress >= needed) {
+        if(block===21&&network.session&&(leases.has(tileX*WORLD_H+tileY)||network.peers.some(p=>p.box===tileX*WORLD_H+tileY)||chests.some(c=>c.x===tileX&&c.y===tileY&&c.items.length))){
+          player.mineProgress=0;mouse.left=false;showMsg('Закрой и опустоши сундук перед разбором');return
+        }
         const drops = getBlockDrops(block);
         if (block === 4) {
           // ствол срублен: дерево заваливается, остаётся пенёк
@@ -4556,6 +4568,7 @@ function physicsStep(sdt) {
         const nx3 = n.x + n.w / 2, ny3 = n.y + n.h / 2;
         if (Math.hypot(nx3 - worldMX, ny3 - worldMY) < reach2 + (n.type === 'agarthan' ? 20 : 0)) {
           const hitD = (heldItem.dmg + (player.buffs.strength > 0 ? player.buffs.strength : 0)) * comboMult;
+          if(network.session&&!network.host){if(n.netId)enqueue(['hit',n.netId,hitD,'npc']);hit=true;continue}
           n.hp -= hitD;
           n.hurtTimer = 0.3; n.angry = true;
           addDamageNumber(nx3, n.y, Math.round(hitD), '#ffe9a0');
@@ -4581,6 +4594,7 @@ function physicsStep(sdt) {
         if (a.dead) continue;
         const ax2 = a.x + a.w / 2, ay2 = a.y + a.h / 2;
         if (Math.hypot(ax2 - worldMX, ay2 - worldMY) < reach2) {
+          if(network.session&&!network.host){if(a.netId)enqueue(['hit',a.netId,(heldItem.dmg+(player.buffs.strength||0))*comboMult,'animal']);hit=true;continue}
           a.hp -= (heldItem.dmg + (player.buffs.strength > 0 ? player.buffs.strength : 0)) * comboMult;
           a.hurtTimer = 0.25; a.flee = 2.5; a.vx = Math.sign(a.x - player.x) * 3; a.vy = -3;
           addDamageNumber(ax2, a.y, heldItem.dmg, '#ffe9a0');
@@ -4709,13 +4723,12 @@ function updateBossExtras(e, dt, pdx, pdy, dist) {
     if (e.hurtTimer > 0) e.hurtTimer -= dt;
     if (e.slowTimer > 0) e.slowTimer -= dt;
     e.animTimer += dt;
-    let prey=player
-    if(network.host)for(const peer of network.peers)if(Math.hypot(peer.x-e.x,peer.y-e.y)<Math.hypot(prey.x-e.x,prey.y-e.y))prey=peer
+    const prey=nearestHero(e)
     const dx = prey.x - e.x;
     const dy = prey.y - e.y;
     const dist = Math.hypot(dx, dy);
     const speedMult = e.slowTimer > 0 ? 0.4 : 1;
-    e.facing = dx > 0 ? 1 : -1;
+    if(!network.session||network.host)e.facing = dx > 0 ? 1 : -1;
     if (network.session && !network.host) {
       e.x+=(e.goalX-e.x)*(1-Math.exp(-dt*13));e.y+=(e.goalY-e.y)*(1-Math.exp(-dt*13))
     } else {
@@ -4812,7 +4825,7 @@ function updateBossExtras(e, dt, pdx, pdy, dist) {
     if (player.hurtCooldown <= 0 && !player.dead) {
       if (e.x < player.x + player.w && e.x + e.w > player.x && e.y < player.y + player.h && e.y + e.h > player.y) {
         const dmg = Math.max(1, e.dmg - player.defense);
-        player.hp -= dmg;
+        player.hp -= currentWorld?.diff==='hard'?dmg*1.5:dmg;
         player.hurtCooldown = 1;
         player.vy = -5;
         player.vx = Math.sign(player.x - e.x) * 5;
@@ -4841,6 +4854,11 @@ function updateBossExtras(e, dt, pdx, pdy, dist) {
       projectiles.splice(i, 1);
       continue;
     }
+    if(p.replica)continue
+    if(network.host&&p.owner==='enemy'){
+      const hitPeer=network.peers.find(a=>!a.dead&&p.x>a.x&&p.x<a.x+player.w&&p.y>a.y&&p.y<a.y+player.h)
+      if(hitPeer){journal(['wound',hitPeer.id,p.dmg]);projectiles.splice(i,1);continue}
+    }
     if (p.owner === 'player') {
       let hit = false;
       for (const e of enemies) {
@@ -4866,6 +4884,7 @@ function updateBossExtras(e, dt, pdx, pdy, dist) {
       if (!hit) for (const n of npcs) {
         if (n.dead || (n.type !== 'villager' && n.type !== 'agarthan')) continue;
         if (p.x > n.x && p.x < n.x + n.w && p.y > n.y && p.y < n.y + n.h) {
+          if(network.session&&!network.host){if(n.netId)enqueue(['hit',n.netId,p.dmg,'npc']);hit=true;break}
           n.hp -= p.dmg; n.hurtTimer = 0.3; n.angry = true;
           addDamageNumber(n.x + n.w / 2, n.y, p.dmg, '#ffe9a0');
           if (n.type === 'agarthan') {
@@ -4886,7 +4905,7 @@ function updateBossExtras(e, dt, pdx, pdy, dist) {
     } else {
       if (p.x > player.x && p.x < player.x + player.w && p.y > player.y && p.y < player.y + player.h && player.hurtCooldown <= 0 && !player.dead) {
         const dmg = Math.max(1, p.dmg - player.defense);
-        player.hp -= dmg;
+        player.hp -= currentWorld?.diff==='hard'?dmg*1.5:dmg;
         player.hurtCooldown = 1;
         addDamageNumber(player.x + player.w / 2, player.y, dmg, '#ff4444');
         addParticle(player.x + player.w / 2, player.y + player.h / 2, '#ff0000', 6);
@@ -4898,6 +4917,7 @@ function updateBossExtras(e, dt, pdx, pdy, dist) {
 
   for (const n of npcs) {
     if (n.dead) continue;
+    if(network.session&&!network.host){interpolateActor(n,dt);continue}
     n.vy += GRAVITY;
     if (n.vy > 14) n.vy = 14;
     if (n.hurtTimer > 0) n.hurtTimer -= dt * 2;
@@ -4915,19 +4935,19 @@ function updateBossExtras(e, dt, pdx, pdy, dist) {
       const dHome = Math.abs(n.x - n.homeX);
       if (n.angry) {
         // житель мстит: догоняет и бьёт
-        const dxv = player.x - n.x;
+        const victim=nearestHero(n),dxv = victim.x - n.x;
         n.facing = dxv > 0 ? 1 : -1;
         if (Math.abs(dxv) > 26) n.vx = Math.sign(dxv) * 1.9;
         else {
           n.vx *= 0.7;
-          if (n.attackCd <= 0 && Math.abs(player.y - n.y) < 60) {
+          if (n.attackCd <= 0 && Math.abs(victim.y - n.y) < 60) {
             n.attackCd = 1.1;
-            damagePlayer(n.dmg || 6);
+            if(victim===player)damagePlayer(n.dmg || 6);else journal(["wound",victim.id,n.dmg||6]);
             addParticle(player.x + player.w / 2, player.y + player.h * 0.4, '#ffd0a0', 6, 3);
             SFX.sword();
           }
         }
-        if (Math.abs(n.x - player.x) > 700) n.angry = false;
+        if (Math.abs(n.x - victim.x) > 700) n.angry = false;
       } else {
         // бродяжничество вокруг дома
         n.wanderTimer -= dt;
@@ -5059,10 +5079,12 @@ let worldLifeAcc = 0;
 function updateWorldTick(dt) {
   const isNight = gameTime < 0.25 || gameTime > 0.75;
   const ptx = Math.floor(player.x / TILE),pty = Math.floor(player.y / TILE);
-  if (!network.session || network.host) {
+  if ((!network.session || network.host)&&currentWorld?.diff!=='peace') {
   if (enemies.length < (isNight ? 4 : 2) && Math.random() < dt * 0.72) {
     const side = Math.random() < 0.5 ? -1 : 1;
-    const sx = player.x + side * (VW / 2 + 100);
+    const party=[player,...network.peers].filter(p=>!p.dead)
+    const anchor=party[Math.floor(Math.random()*party.length)]||player
+    const sx = anchor.x + side * (VW / 2 + 100);
     const txx = Math.floor(sx / TILE);
     if (txx > 0 && txx < WORLD_W) {
       const sy = heightmap[txx];
@@ -5146,7 +5168,6 @@ function updateWorldTick(dt) {
       }
     }
   }
-  }
   merchantSpawnCooldown -= dt;
   if (npcs.length < 1 && merchantSpawnCooldown <= 0 && Math.random() < 0.001) {
     const side = Math.random() < 0.5 ? -1 : 1;
@@ -5164,6 +5185,7 @@ function updateWorldTick(dt) {
     if (nearA < 1) {
       const spot = findClearSpawn(11, 20, 4);
       if (spot) npcs.push(new NPC(spot.x, spot.y, 'agarthan'));
+  }
     }
   }
 
@@ -5221,6 +5243,10 @@ function updateAfterPhysics(rdt) {
   const dt = Math.min(0.05, rdt);          // реальные секунды для логики/вероятностей
   // ИСПРАВЛЕНО: смерть от лавы и голода тоже срабатывает
   if (player.hp <= 0 && !player.dead) {
+    if(chestOpen)closeChest()
+    if(benchOpen)closeBench()
+    if(invOpen)toggleInventory()
+    releaseControls()
     player.dead = true; player.hp = 0; fishing.active = false; player.hook = null;
     showMsg('💀 Вы погибли!');
     addParticle(player.x + player.w / 2, player.y + player.h / 2, '#ff3030', 30, 7);
@@ -5233,7 +5259,7 @@ function updateAfterPhysics(rdt) {
 function damagePlayer(dmg) {
   if (player.dead || player.hurtCooldown > 0) return;
   const d = Math.max(1, Math.round(dmg - player.defense * 0.5));
-  player.hp -= d;
+  player.hp -= currentWorld?.diff==='hard'?d*1.5:d;
   player.hurtCooldown = 0.85;
   player.vy = -4.2; player.vx = (player.facing > 0 ? -1 : 1) * 3.2;
   addDamageNumber(player.x + player.w / 2, player.y, d, '#ff4444');
@@ -5242,7 +5268,7 @@ function damagePlayer(dmg) {
   SFX.hurt();
   if (player.hp <= 0) player.hp = 0; // the physics tick schedules respawn
 }
-function damageEnemy(e, dmg) {
+function damageEnemy(e, dmg,attacker=null) {
   if(e.dead)return
   if(network.session&&!network.host){
     if(e.netId)network.pending.push([++network.seq,['hit',e.netId,dmg]])
@@ -5253,13 +5279,18 @@ function damageEnemy(e, dmg) {
   e.hurtTimer = 0.2;
   for (const o of enemies) if (!o.dead && o !== e && Math.hypot(o.x - e.x, o.y - e.y) < 420) { o.memory = 6; o.sees = true; }   // сородичи слышат бой
   e.memory = 6;
-  e.vx = (e.x > player.x ? 1 : -1) * 5;
+  e.vx = (e.x > (attacker||player).x ? 1 : -1) * 5;
   e.vy = -4;
   addParticle(e.x + e.w / 2, e.y + e.h / 2, '#ff0000', 6);
   addDamageNumber(e.x + e.w / 2, e.y, dmg, '#ffcc00');
   if (e.hp <= 0) {
     e.dead = true;
     addParticle(e.x + e.w / 2, e.y + e.h / 2, e.color, 15);
+    if(attacker){
+      const bonus=e.boss?(/КОРОЛЬ|СЕРДЦЕ/.test(e.bossName)?3:1):0
+      journal(['loot',attacker.id,e.loot,e.xp+Math.round(e.xp*bonus*.4),!!e.boss])
+      return
+    }
     for (const [lid, n] of e.loot) {
       if (freeSpaceFor(lid) >= n) addToInventory(lid, n);
       else spawnDrop(lid, n, e.x + e.w / 2, e.y + e.h / 2);
@@ -5294,6 +5325,8 @@ function gainXP(amount) {
 
 function respawn() {
   player.hp = player.maxHp;
+  player.fallDistance=0;player.wasGround=false;player.onGround=false;player.hurtCooldown=2.5
+  player.hook=null;player.onCrust=false;player.mineTarget=null;player.mineProgress=0
   player.food = player.maxFood;
   player.mana = player.maxMana;
   spawnPlayer();
@@ -5654,6 +5687,7 @@ function renderChestUI() {
 }
 function syncChest() {
   if (!openChestRef) return;
+  const before=JSON.stringify(openChestRef.items)
   openChestRef.items = [];
   for (const s of chestSlots) {
     if (!s) continue;
@@ -5661,9 +5695,18 @@ function syncChest() {
       ? { id: s.id, count: s.count, dura: s.dura }
       : { id: s.id, count: s.count });
   }
+  if(network.session&&JSON.stringify(openChestRef.items)!==before){
+    journal(['store',openChestRef.x,openChestRef.y,structuredClone(openChestRef.items)])
+  }
 }
-function openChestUI(entry) {
-  if(network.peers.some(p=>p.box===entry.x*WORLD_H+entry.y))return showMsg('Сундук занят другим игроком')
+function openChestUI(entry,confirmed=false) {
+  if(network.session&&!confirmed){
+    if(leases.has(entry.x*WORLD_H+entry.y))return showMsg('Сундук уже открыт другим игроком')
+    if(!network.host){
+      if(!network.claim)network.claim=enqueue(['claim',entry.x,entry.y])
+      return
+    }
+  }
   releaseControls();
   openChestRef = entry;
   chestSlots = new Array(CHEST_CAP).fill(null);
@@ -5782,10 +5825,13 @@ function dropItem() {
   const n = (keys['shift'] ? slot.count : 1);
   const dropped = { id: slot.id, count: n };
   if (slot.dura !== undefined) dropped.dura = slot.dura;
+  if(itemDrops.length>=120)return showMsg('Подбери предметы с земли')
   slot.count -= n;
   if (slot.count <= 0) player.inv[player.hotbar] = null;
   updateHotbar();
-  if (itemDrops.length < 120) {
+  if(network.session){
+    if(network.host)tossStack(player,dropped);else enqueue(['toss',dropped])
+  }else{
     itemDrops.push({
       x: player.x + player.w / 2 + player.facing * 18 - 8,
       y: player.y + player.h * 0.35,
@@ -6356,7 +6402,7 @@ function drawPlayer(px, py) {
   const arm2 = (x, y, a, k, col, colD) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); seg(8, 5, col, colD); ctx.translate(0, 7); ctx.rotate(k); seg(8, 5, col, colD); box(-2.5, 7, 5, 3, skin); ctx.restore(); };
   const legCol = legs || pants, legColD = legs ? shade(legs, -0.4) : pantsD;
   // дальние конечности
-  leg2(-2.5, 39 + by * 0.2, tB, kB, shade(legCol, -0.25), shade(legColD, -0.2), boots);
+  leg2(-2.5, h - 23 + (moving ? by * 0.15 : 0), tB, kB, shade(legCol, -0.25), shade(legColD, -0.2), boots);
   UP();
   arm2(-4, 23 + by, aB, eB, shade(body || shirt, -0.3), shade(body || shirtD, -0.35));
   // туловище
@@ -6367,7 +6413,7 @@ function drawPlayer(px, py) {
   box(-7, 36 + by, 14, 3, '#4a2e18'); box(-1.5, 36 + by, 3, 3, '#e8c050');
   ctx.restore();
   // ближняя нога
-  leg2(1.5, 39 + by * 0.2, tA, kA, legCol, legColD, boots);
+  leg2(1.5, h - 23 + (moving ? by * 0.15 : 0), tA, kA, legCol, legColD, boots);
   UP();
   // голова
   const hy0 = 1 + by;
@@ -7117,7 +7163,7 @@ function render_orig() {
   const px = player.x - camX;
   const py = player.y - camY;
   drawItemDrops(camX, camY);
-  drawCrew();
+  drawCrew(camX,camY);
   drawPlayer(px, py);
   const held = player.inv[player.hotbar];
   if (held && !player.dead) drawHeldItem(held, px, py);
@@ -7458,7 +7504,7 @@ function loop(now) {
   const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
   lastTime = now;
   const paused = invOpen || benchOpen || chestOpen || shopOpen || settingsOpen || creatorOpen;
-  if (!paused) { update(dt); }
+  if (!network.catching&&(!paused || network.session)) { update(dt); }
   updateCamera(dt);
   mouse.lp = mouse.rp = false;
   render();
@@ -8198,7 +8244,7 @@ document.getElementById('mmOut').onclick = () => { mmZoom = Math.max(1, mmZoom -
 // ============================================================
 const SETTINGS = {
   shake: true, part: true, bloom: false, autosave: true, saveInv: true,
-  ruKeys: true, autopickup: 'auto', showHint: true, musicSfx: true,
+  ruKeys: true, autopickup: 'auto', showHint: false, musicSfx: true,
 };
 const SAVE_KEYS = ['rubup_slots', 'rubup_settings', 'rubup_run'];
 function loadSettings() {
@@ -8222,7 +8268,7 @@ function deserializeInv(arr) {
   }
 }
 function autosaveSlots() {
-  if (!SETTINGS.autosave) return;
+  if (network.session||!SETTINGS.autosave) return;
   try {
     worldStorage.setItem('rubup_slots', JSON.stringify({ inv: player.inv.slice(9).map(s => s ? { id: s.id, count: s.count, dura: s.dura } : null), hotbar: player.inv.slice(0, 9).map(s => s ? { id: s.id, count: s.count, dura: s.dura } : null) }));
   } catch (e) {}
@@ -8232,7 +8278,7 @@ function saveRun() {
   if (currentWorld) {
     try {
       worldStorage.setItem(worldKey(currentWorld.id, 'save'), JSON.stringify({
-        changes:Array.from(changes.values()),hp:player.hp,food:player.food,time:gameTime,
+        doors:[...doorOpen],changes:Array.from(changes.values()),hp:player.hp,food:player.food,time:gameTime,
         x: player.x, y: player.y, level: player.level, xp: player.xp, day: dayCount,
         custom: player.customize, inv: SETTINGS.saveInv ? serializeInv() : null,
         equip: { head: player.equipment.head, body: player.equipment.body, legs: player.equipment.legs, back: player.equipment.back },
@@ -8384,13 +8430,13 @@ function drawCreatorPreview() {
   const O = '#160c18';
   const t = performance.now() * 0.003, bob = Math.sin(t) * 0.6;
   const by = bob;
-  box(-2.5 * 1, 39 + by * 0.2, 6, 19, O);
+  box(-2.5 * 1, 39, 6, 19, O);
   box(-4, 23 + by, 5, 15, O);
   box(-8, 20 + by, 16, 21, O); box(-7, 21 + by, 14, 19, shirt); box(3, 21 + by, 4, 19, shirtD); box(-7, 21 + by, 3, 19, shirtL);
   box(-3, 21 + by, 6, 3, skin); box(-2, 24 + by, 1, 6, shirtD); box(-0.5, 27 + by, 1, 1, '#ffd86a'); box(-0.5, 31 + by, 1, 1, '#ffd86a');
   box(-7, 36 + by, 14, 3, '#4a2e18'); box(-1.5, 36 + by, 3, 3, '#e8c050');
   // ноги
-  box(-5.5, 39 + by * 0.2, 6, 19, O); box(-4.5, 39, 4, 19, pants); box(1.5, 39, 6, 19, O); box(2.5, 39, 4, 19, pants); box(2.5, 39, 1.5, 19, pantsD);
+  box(-5.5, 39, 6, 19, O); box(-4.5, 39, 4, 19, pants); box(1.5, 39, 6, 19, O); box(2.5, 39, 4, 19, pants); box(2.5, 39, 1.5, 19, pantsD);
   box(-5, 55, 7, 4, '#3a2212'); box(1.5, 55, 7, 4, '#3a2212');
   // голова
   const hy0 = 1 + by;
@@ -8450,6 +8496,13 @@ document.getElementById('crRandom').onclick = () => {
 function updateItemsPhysics(dt) {
   for (let i = itemDrops.length - 1; i >= 0; i--) {
     const d = itemDrops[i];
+    if(d.sharedId&&!network.host){
+      if(!player.dead&&d.age>.45&&Math.abs(d.x-player.x)<34&&Math.abs(d.y-player.y-20)<44&&
+          (SETTINGS.autopickup!=='off'||d.gather)&&freeSpaceFor(d.id)>=d.count&&performance.now()>(d.retryAt||0)){
+        enqueue(['pickup',d.sharedId]);d.retryAt=performance.now()+800
+      }
+      continue
+    }
     d.age += dt;
     d.vy += 0.35;
     if (d.vy > 14) d.vy = 14;
@@ -8464,7 +8517,7 @@ function updateItemsPhysics(dt) {
     if (d.age > 240 || d.y > WORLD_H * TILE + 200) { itemDrops.splice(i, 1); continue; }
     const autoOk = SETTINGS.autopickup !== 'off';
     const near = Math.abs(d.x + d.w / 2 - (player.x + player.w / 2)) < TILE * 1.1 && Math.abs(d.y + d.h / 2 - (player.y + player.h / 2)) < TILE * 1.5;
-    if (d.age > 0.45 && near && (autoOk || d.gather)) {
+    if (!player.dead&&d.age > 0.45 && near && (autoOk || d.gather)) {
       if (freeSpaceFor(d.id) >= d.count && addToInventory(d.id, d.count, d.dura)) {
         addParticle(d.x + 8, d.y + 8, '#ffffff', 4, 2);
         SFX.pickup();
@@ -8589,7 +8642,7 @@ async function start(freshWorld) {
   spawnPlayer();
   player.hp=player.maxHp=options.health;
   player.name = nickname || currentWorld?.hero || 'Кай';
-  giveStarter();
+  giveStarter();restoreBag();
   if (currentWorld && !freshWorld) {
     // восстановление прогресса мира
     try {
@@ -8610,6 +8663,7 @@ async function start(freshWorld) {
         }
         dayCount = sv.day || 1;
         if (SETTINGS.saveInv && sv.inv) deserializeInv(sv.inv);
+        if(Array.isArray(sv.doors))for(const k of sv.doors)doorOpen.add(k)
         if (sv.chests) for (const c of sv.chests) { const ex = chests.find(ch => ch.x === c.x && ch.y === c.y); if (ex) ex.items = c.items; else chests.push(c); }
         camInit = false;
       }
@@ -8637,16 +8691,14 @@ async function start(freshWorld) {
   updateHotbar();
   updateEquipmentUI();
   if (freshWorld && options.intro && !network.session) { await playIntro2(); }
-  network.ready=true;
+  network.ready=true;document.getElementById('exGuide').style.right=network.session?'176px':'100px'
   lastTime = performance.now();
   // ===== v8: кастомизация персонажа сразу после касс-сцены =====
   if (!network.session && !worldStorage.getItem('rubup_custom'))
     await new Promise(res => { creatorResolve = res; openCreator(true); });
   showMsg((player.name||'Кай') + ', твой путь начинается!');
-  setTimeout(() => showMsg('⚒ Поставь верстак и кликни по нему ПКМ — там куётся оружие'), 4500);
-  setTimeout(() => showMsg('🌿 Ищи лиановые пещеры глубже под землёй (лианы: W/S)'), 9000);
-  setTimeout(() => showMsg('🌲 Сквозь стволы можно проходить, а уложенные брёвна — стена!'), 2500);
-  setTimeout(() => showMsg('⛏ Шахты: ищи деревянные копры с колесом — спускайся по лестнице (S)'), 6500);
+  document.body.classList.add('playing')
+  if(network.session)showMsg('Экспедиция началась · вы в одной команде')
   requestAnimationFrame(loop);
 }
 

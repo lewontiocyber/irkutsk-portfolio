@@ -484,9 +484,9 @@ canvas#game{display:block;image-rendering:auto;cursor:crosshair;}
   <div class="bg"><div class="stars"></div><div class="horizon"></div></div>
   <div class="wrap">
     <div class="brand">
-      <div class="kicker">2D-песочница о выживании</div>
-      <h1>PIXELCRAFT</h1>
-      <div class="rule">ИЗГНАННИК</div>
+      <div class="kicker">ORBIZ   /   ВЫЖИВАНИЕ</div>
+      <h1>Изгнанник</h1>
+      <div class="rule">ОДИНОЧНАЯ ИГРА</div>
     </div>
     <div class="cols">
       <div class="mc mc-new">
@@ -503,9 +503,9 @@ canvas#game{display:block;image-rendering:auto;cursor:crosshair;}
         <div class="mrow" style="margin-bottom:4px">
           <label>Сложность</label>
           <div id="menuDiff">
-            <div class="md" data-md="peace">Мирный<small>без угроз</small></div>
+            <div class="md" data-md="peace">Мирный<small>без врагов</small></div>
             <div class="md on" data-md="normal">Обычный<small>как задумано</small></div>
-            <div class="md" data-md="hard">Сложный<small>для смелых</small></div>
+            <div class="md" data-md="hard">Сложный<small>урон ×1,5</small></div>
           </div>
         </div>
         <button class="btn-play" id="btnCreateWorld">Создать мир</button>
@@ -520,7 +520,7 @@ canvas#game{display:block;image-rendering:auto;cursor:crosshair;}
   </div>
 </div>
 <div id="loading">
-  <h1>PixelCraft: Изгнанник</h1>
+  <h1>Изгнанник</h1>
   <div class="bar"><div class="bar-fill" id="loadbar" style="background:linear-gradient(90deg,#ffcc00,#ff8800);width:0%"></div><div class="bar-text" id="loadtext">Загрузка...</div></div>
 </div>
 <canvas tabindex="0" aria-label="Игровое поле" id="game"></canvas>
@@ -532,9 +532,9 @@ canvas#game{display:block;image-rendering:auto;cursor:crosshair;}
   <div class="bar"><div class="bar-fill" id="manabar" style="background:linear-gradient(180deg,#7db4ff,#3a72e8 55%,#1f47a8);width:100%"></div><div class="bar-text" id="manatext">50 / 50</div></div>
   <div class="bar"><div class="bar-fill" id="xpbar" style="background:linear-gradient(180deg,#a6e87a,#5cb83a 55%,#2f7a1e);width:0%"></div><div class="bar-text" id="xptext">Ур.1 · 0/100</div></div>
   <div id="hudstats">
-    <div class="chip"><span class="ci">DEF</span><b id="chipdef">0</b></div>
-    <div class="chip"><span class="ci">DMG</span><b id="chipdmg">0</b></div>
-    <div class="chip"><span class="ci">COIN</span><b id="chipcoin">0</b></div>
+    <div class="chip"><span class="ci">Защита</span><b id="chipdef">0</b></div>
+    <div class="chip"><span class="ci">Урон</span><b id="chipdmg">0</b></div>
+    <div class="chip"><span class="ci">Монеты</span><b id="chipcoin">0</b></div>
     <div class="chip" id="chiptime">☀ День 1</div>
   </div>
   <div id="time" style="margin-top:7px;font-size:11.5px;color:#8c99c6;font-weight:700;letter-spacing:.3px"></div>

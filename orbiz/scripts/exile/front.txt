@@ -12,17 +12,49 @@
 #exFront #exOnline div{display:grid;grid-template-columns:1.6fr 1fr;gap:8px}
 #exFront #exError{display:block;color:#ffcf95;font-size:14px;min-height:24px}
 #exStatus,#exList,#exLog,#exChat{position:fixed;z-index:8000;font:600 14px/1.6 system-ui;color:#fcf2d9;background:#071929e8;border-radius:8px;max-width:90vw;overflow-wrap:anywhere;left:2%;padding:8px 14px}
-#exStatus{top:30%}#exLog{bottom:23%;width:min(380px,86vw)}#exChat{bottom:15%;width:min(380px,86vw)}
+#exStatus{top:24%;font-size:12px;padding:5px 11px;color:#c1e6f2;pointer-events:none}
+#exList:not([hidden]){min-width:min(360px,85vw);border:1px solid #879fb050;box-shadow:0 12px 50px #02111f77;line-height:2;font-variant-numeric:tabular-nums;padding:16px 25px;background:#0d1e2cf5}
+#exList::first-line{color:#ffcd88;font-size:13px;letter-spacing:2px}
+#exLog{bottom:23%;width:min(380px,86vw)}#exChat{bottom:15%;width:min(380px,86vw)}
 #exStatus:empty,#exLog:empty,#exList[hidden],#exChat[hidden]{display:none}
 #exList{left:50%;top:12%;transform:translateX(-50%);white-space:pre-line;font-size:18px}
 @media(max-width:780px){#exFront{background-position:66% center;box-shadow:inset 0 0 0 100vmax #07162670}}
-</style>
+#ui{width:clamp(205px,23vw,276px);box-sizing:border-box;padding:11px 13px;background:linear-gradient(130deg,#101d2cf7,#102333ce);border:1px solid #ccdbde47;border-radius:13px;font:600 12px system-ui;box-shadow:0 6px 24px #08142136}
+#ui #nameplate{background:none;border:0;padding:0;box-shadow:none;color:#ffe0a2;font-size:15px;max-width:100%;overflow:hidden;margin-bottom:8px}
+#ui .bar,#ui .bar.hpbig{width:100%;height:17px;border:none;border-radius:4px;background:#071324;box-shadow:none;margin:0 0 4px}
+#ui .bar .bar-text{font:700 11px system-ui;color:white;text-shadow:0 1px 3px #000b;justify-content:space-between;padding:0 7px;letter-spacing:0}
+#ui .bar-text::before{font-weight:600;opacity:.93}
+#hpbar+div::before{content:'Здоровье'}#foodbar+div::before{content:'Сытость'}#manabar+div::before{content:'Мана'}#xpbar+div::before{content:'Опыт'}
+#ui .bar-fill{box-shadow:none;background-image:none!important}
+#ui #hpbar{background-color:#bf4756!important}#ui #foodbar{background-color:#af731f!important}#ui #manabar{background-color:#3a71b9!important}#ui #xpbar{background-color:#358269!important}
+#ui .bar-fill::after,#ui .bar::after{display:none}
+#ui #hudstats{gap:4px 8px;align-items:center}#ui .chip{box-shadow:none;border:0;background:none;color:white;font-size:11px;padding:0}
+#ui .chip .ci{color:#aec2d5;font-size:10px}#ui #chiptime{flex-basis:100%;margin-top:3px;color:#ffe2ae}
+#ui #time,#ui #pos{display:none}
+#ui #exStatus{position:static;font:600 11px/1.5 system-ui;border-radius:0;padding:6px 0 0;border-top:1px solid #afcad332;color:#91efcb;background:none;margin-top:6px;max-width:100%}
+#minimapWrap{top:12px;bottom:auto;right:72px;transform:scale(.75);transform-origin:top right}
+#help{z-index:90;max-height:calc(100vh - 40px);overflow:auto;pointer-events:auto;background:#102131f7}
+#hotbar,#biome,#itemname{background:#102030e8;color:#ffe9be;border:1px solid #afc8da52;border-radius:10px}
+#exLog{width:fit-content;max-width:40vw;bottom:19%;pointer-events:none}
+#exGuide{position:absolute;right:16px;bottom:15px;font:600 12px system-ui;color:#ecdebd;background:#122235e8;padding:8px 12px;border-radius:8px;pointer-events:none}
+@media(max-width:850px),(max-height:570px){#ui{transform:scale(.78);transform-origin:top left}#minimapWrap{transform:scale(.55)}#exGuide{display:none}#hotbar{transform:translateX(-50%) scale(.78);transform-origin:bottom center}}
+#exSync:not([hidden]){position:fixed;inset:0;background:#0e1e2dea;display:grid;align-content:center;justify-items:center;gap:12px;z-index:1999;font:600 19px system-ui;color:#faf0d7}
+#exSync button{background:#ffbf62;border:none;border-radius:8px;color:#0a1422;font:inherit;padding:10px 24px}
+body:not(.playing) :is(#ui,#help,#exGuide,#minimapWrap,#hotbar,#biome,#itemname){display:none!important}
+#menu{background:radial-gradient(at 50% 0%,#38465b,#152330 52%,#0a1422);color:#e5e9f2}
+#menu .brand h1{letter-spacing:.015em;-webkit-text-fill-color:#ffedc8}
+#menu .brand .rule,#menu .hint,#menu label,#menu .foot{color:#b6cadd}
+#menu .mc,#menu .inp input,#menuDiff{background:#102030cc;border-color:#516275;border-radius:12px}
+#menu .btn-play,#menu .md.on,.mw-play{background:#ffc777;border-radius:8px;color:#201b16;box-shadow:none;border-color:#ffd495}
+#menu .md.on small{color:#5d472d}
+#menu .mw{background:#1d3043}
+</style><div id="exSync" hidden>Подключение к ведущему…</div>
 <section id="exFront"><article>
 <small>ORBIZ　 /　 ВЫЖИВАНИЕ</small>
 <h1>Изгнанник</h1>
 <p>Построй укрытие до заката. Спустись за рудой и отыщи хозяев трёх биомов.</p>
 <button id="exSolo">Одиночная игра</button>
-<div id="exOnline"><label style="display:flex;align-items:center;gap:8px;margin:9px 0"><input type="checkbox" id="exAccess" style="width:auto">Открыть для друзей</label><select id="exMode" aria-label="Режим соединения" style="width:100%;padding:12px;background:#172534;color:white;border:1px solid #587380;border-radius:8px;font:600 15px system-ui"><option value="light">Лёгкий · сервер Orbiz</option><option value="lan">Локальная сеть · прямое соединение</option></select><button id="exHost">Создать комнату</button>
+<div id="exOnline"><label style="display:flex;align-items:center;gap:8px;margin:9px 0"><input type="checkbox" id="exAccess" style="width:auto">Открыть для друзей</label><select id="exMode" aria-label="Режим соединения" style="width:100%;padding:12px;background:#172534;color:white;border:1px solid #587380;border-radius:8px;font:600 15px system-ui"><option value="light">Интернет · сервер Orbiz</option><option value="lan">LAN / VPN · прямая связь</option></select><button id="exHost">Создать комнату</button>
 <div><input id="exCode" maxlength="8" placeholder="Код комнаты" aria-label="Код комнаты" autocomplete="off"><button id="exJoin">Войти</button></div></div>
 <span id="exError" role="status"></span>
 </article></section>

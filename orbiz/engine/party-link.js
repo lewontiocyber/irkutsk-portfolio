@@ -25,7 +25,7 @@ window.orbizClock=signal=>{
 // Orbiz rooms. Supabase owns membership, chat, identity and RTC negotiation.
 window.orbizLink=function(game,signal){
  const q=new URLSearchParams(location.search),peers=new Map()
- let rtt=0,chatReady=false,friendsOpen=false,host=false,local=false,room,roster=[],chat=[],last=0,pending=false,failed,stamp=0,stopped=false
+ let lastPing=null,rtt=0,chatReady=false,friendsOpen=false,host=false,local=false,room,roster=[],chat=[],last=0,pending=false,failed,stamp=0,stopped=false
  function reset(){
   for(const p of peers.values())p.pc.close()
   peers.clear();chatReady=false;roster=[];chat=[];last=0;stamp++;pending=false;failed=null
@@ -70,7 +70,7 @@ window.orbizLink=function(game,signal){
  async function call(action,args,remote){
   if(action==='create'||action==='join'){
    reset();host=action==='create';friendsOpen=host&&args.friendsOpen===true;local=host&&args.mode==='lan'
-   room=await remote(action,args)
+   room=await remote(action,args);rtt=0;lastPing=null
    if(stopped)throw Error('Комната закрыта')
    const ticket='invite.'+q.get('ticket')
    const nick=host&&q.has('ticket')&&sessionStorage.getItem(ticket)
@@ -82,7 +82,7 @@ window.orbizLink=function(game,signal){
   }
   if(action!=='sync'||!room||room.id!==args.id)return remote(action,args)
   if(failed){const e=failed;failed=null;if(!e.transient)throw e}
-  const tick=stamp,now=Date.now(),packet=args.packet
+  const tick=stamp,now=Date.now(),packet={...args.packet,ping:lastPing}
   if(local){
    const data=JSON.stringify({...packet,_order:performance.now()})
    for(const p of peers.values())if(p.ch?.readyState==='open'&&p.ch.bufferedAmount<65536&&data.length<60000){
@@ -117,7 +117,9 @@ window.orbizLink=function(game,signal){
    else if(now-last>1100)refresh().catch(e=>{if(stamp===tick)failed=e})
   }
   const players=roster.map(p=>direct(p)?peers.get(p.id).latest:p)
-  return {players,chat:chat.splice(0),fast,local,ping:fast?Math.max(...roster.map(p=>peers.get(p.id)?.rtt??rtt)):rtt}
+  const sample=fast?Math.max(...roster.map(p=>peers.get(p.id)?.rtt??rtt)):rtt
+  if(sample>0)lastPing=lastPing==null?sample:Math.round(lastPing*.65+sample*.35)
+  return {players,chat:chat.splice(0),fast,local,ping:lastPing??0}
  }
  function notice(text){
   const n=document.createElement('div')

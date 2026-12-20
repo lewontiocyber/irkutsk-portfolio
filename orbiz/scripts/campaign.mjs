@@ -95,7 +95,7 @@ function connect(f,guest,flood,capacity,hud){
    const rig=worker(f,m.nick);rig.o.position.fromArray(m.pos)
    peers.set(m.id,{...rig,id:m.id,nick:m.nick,host:m.host,target:new T.Vector3(),yaw:0})
   }
-  const p=peers.get(m.id)
+  const p=peers.get(m.id);p.ping=m.ping
   p.target.fromArray(m.pos);if(Number.isFinite(m.angle))p.yaw=m.angle
   p.pitch=Number.isFinite(m.pitch)?T.MathUtils.clamp(m.pitch,-1.4,1.4):0
   p.tool=typeof m.tool==='string'&&(Object.hasOwn(f.catalog,m.tool)||m.tool==='hammer')?m.tool:''
@@ -153,7 +153,7 @@ function connect(f,guest,flood,capacity,hud){
     p.o.visible=Math.hypot(me.x-at.x,me.z-at.z)>.95||Math.abs(me.y-at.y)>2
    }
   },
-  status(){return live&&failures?' · Восстанавливаем связь…':error?' · Нет связи':guest&&!host?' · Поиск ведущего':live?(fast?' · LAN ':' · В сети ')+(1+peers.size):''},
+  status(){return live&&failures?' · Восстанавливаем связь…':error?' · Нет связи':guest&&!host?' · Поиск ведущего':live?(fast?' · LAN ':' · В сети ')+(1+peers.size)+(f.ping?' · '+f.ping+' мс':''):''},
   panel(entry,btn,content,redraw){
    refresh=redraw
    socialUI.panel(entry,btn,content,redraw,busy)
