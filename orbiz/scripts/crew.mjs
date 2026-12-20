@@ -99,7 +99,7 @@ export function worker(f,nick){
   model?.update(p.level,p.clean)
   speed=T.MathUtils.lerp(speed,Math.min(1,distance/Math.max(.001,dt*3)),1-Math.exp(-11*dt))
   phase+=dt*(6+speed*5)
-  const stride=Math.sin(phase)*speed
+  const stride=speed<.08?0:Math.sin(phase)*speed
   body.position.y=-.897+.042*Math.abs(stride)
   head.rotation.x=-p.pitch*.57
   for(let i=0;i<2;i++){
@@ -121,11 +121,11 @@ export function roster(f,hud,id,guest,peers){
  const update=()=>{
   if(el.hidden)return
   const rows=[{id,nick:f.myNick||'Я',host:!guest,tool:f.heldItem()},...peers.values()].sort((a,b)=>+b.host-+a.host||a.id.localeCompare(b.id))
-  const key=rows.map(p=>p.id+p.nick+p.tool).join()
+  const key=rows.map(p=>p.id+p.nick+p.tool).join()+f.ping
   if(key===last)return
   last=key;el.replaceChildren()
   const title=document.createElement('strong');title.style.cssText='display:block;font-size:19px;padding-bottom:10px'
-  title.textContent='Игроки  ·  '+rows.length;el.append(title)
+  title.textContent='Игроки  ·  '+rows.length+(f.ping!=null?'   ·   '+f.ping+' мс':'');el.append(title)
   for(const p of rows){
    const line=document.createElement('div'),label=document.createElement('span'),item=document.createElement('span')
    line.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #ffffff24'

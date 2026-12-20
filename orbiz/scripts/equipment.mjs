@@ -11,7 +11,7 @@ export function equipment(id){
 }
 import {variants} from './expansion.mjs'
 function build(id){
- const variant=variants[id];if(variant)id=variant.base
+ const sku=id,variant=variants[id];if(variant)id=variant.base
  const root=new T.Group(),parts=[]
  function add(geo,c,x,y,z,rx=0,rz=0){
   if(geo.index)geo=geo.toNonIndexed()
@@ -148,6 +148,13 @@ function build(id){
   box(0,.75,0,w+.03,.065,.83,0xd19a5e)
   box(0,.61,.41,.19,.22,.036,dark);box(0,.62,.44,.112,.115,.044,gold)
   for(const x of [-1,1])for(const y of [.09,.69])box(x*w*.38,y,.42,.036,.036,.02,steel)
+ }else if(id==='conveyor_bend'){
+  for(let i=0;i<12;i++){
+   const a=(i+.5)*Math.PI/24,x=.5*Math.cos(a)-.5,z=.5*Math.sin(a)-.5
+   add(new T.BoxGeometry(.46,.18,.1).rotateY(-a),dark,x,.31,z)
+   add(new T.CylinderGeometry(.041,.02,.45,10).rotateZ(-Math.PI/2).rotateY(-a),i%3?steel:gold,x,.42,z)
+  }
+  for(const [x,z] of [[-.4,0],[0,-.4]])box(x,.15,z,.14,.3,.14,steel)
  }else{
   box(0,.31,0,.99,.18,.46,dark)
   if(id==='conveyor_conduit'){
@@ -157,6 +164,17 @@ function build(id){
   for(let i=-4;i<=4;i++)tube(.11*i,.42,0,.046,.45,i%3?steel:gold,Math.PI/2)
   for(const x of [-.37,.37])box(x,.15,0,.09,.3,.44,steel)
  }
+ if(variant&&id.includes('pump')){
+  const n=1+(Number(sku.at(-1))||0)%5
+  for(let i=0;i<n;i++){
+   const x=(i-(n-1)/2)*.22
+   tube(x,.54,-.22,.095,.84,variant.color)
+   tube(x,.97,-.22,.108,.07,steel)
+  }
+  box(0,.66,-.28,.25+n*.22,.08,.28,dark)
+ }
+ if(id==='hand_pump_heavy')for(const s of [-1,1])tube(.22*s,.42,0,.075,.68,variant?.color||gold)
+ if(id==='pump_siphon')for(const s of [-1,1])add(new T.TorusGeometry(.35,.08,8,22,Math.PI),steel,.62*s,.61,0)
  if(parts.length)root.add(new T.Mesh(mergeGeometries(parts),paint))
  if(id.includes("pump"))root.scale.setScalar(id.includes("hand")?.8:.64)
  return root

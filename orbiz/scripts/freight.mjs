@@ -18,6 +18,7 @@ function plan(units){
 export function freight(f,items,inv,price){
  const g=f.net,refresh=f.refresh,draw=f.draw,tick=g.tick,status=g.status
  let path=plan(g.units)
+ const lastSource=new WeakMap()
  f.refresh=()=>{refresh();path=plan(g.units)}
  function pay(cargo){
   g.s.sold+=cargo.litres;g.s.money+=cargo.value
@@ -26,16 +27,21 @@ export function freight(f,items,inv,price){
  g.tick=dt=>{
   tick(dt)
   if(!dt||g.s.won)return
+  const waiting=new Map()
   for(const [u,next] of path){
    if(!u.cargo)continue
    u.cargo.time=Math.min(1,(u.cargo.time||0)+dt*1.35)
    if(u.cargo.time<1||next?.cargo)continue
-   if(next)next.cargo={...u.cargo,time:0}
-   else pay(u.cargo)
-   delete u.cargo
+   if(!next){pay(u.cargo);delete u.cargo;continue}
+   if(!waiting.has(next))waiting.set(next,[])
+   waiting.get(next).push(u)
+  }
+  for(const [next,choices] of waiting){
+   const u=choices[(choices.indexOf(lastSource.get(next))+1)%choices.length]
+   lastSource.set(next,u);next.cargo={...u.cargo,time:0};delete u.cargo
   }
   for(const u of g.units)if(u.sku==='ice_station'){
-   if(!u.frozen&&u.litres>=320-1e-7&&f.plantPower.has(u)){
+   if(u.clean&&!u.frozen&&u.litres>=320-1e-7&&f.plantPower.has(u)){
     u.freeze=(u.freeze||0)+dt*f.sim.fraction(u);u.active=true
     if(u.freeze>=8){
      u.frozen={litres:320,value:u.value*2.5,time:0,ice:true}
@@ -88,9 +94,13 @@ export function freight(f,items,inv,price){
    }
    if(!crate)continue
    crate.visible=!!u.cargo
+   if(u.cargo){
+    crate.children[0].material.color.setHex(u.cargo.ice?0x8cddff:0xc3914f)
+    crate.children[0].scale.y=u.cargo.ice?1.4:1
+    for(const cap of crate.children.slice(1))cap.visible=!u.cargo.ice
+   }
    if(!u.cargo)continue
-   crate.children[0].material.color.setHex(u.cargo.ice?0x88def4:0xc3914f)
-   for(let j=1;j<crate.children.length;j++)crate.children[j].visible=!u.cargo.ice
+
    const dest=path.has(u)?path.get(u)||terminal:u
    const offset=new T.Vector3((dest.x-u.x)*u.cargo.time,.643,(dest.z-u.z)*u.cargo.time)
    crate.position.copy(offset.applyAxisAngle(new T.Vector3(0,1,0),-u.r))

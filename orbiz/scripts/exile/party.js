@@ -48,12 +48,16 @@ function applyCell(row){
 }
 function drawCrew(){
  for(const p of network.peers){
-  const px=p.x-camX,py=p.y-camY
+  const prev=network.smooth??=new Map()
+  const t=performance.now(),last=prev.get(p.id)||{x:p.x,y:p.y,t}
+  const blend=1-Math.exp(-Math.max(0,t-last.t)/65)
+  last.x+=(p.x-last.x)*blend;last.y+=(p.y-last.y)*blend;last.t=t;prev.set(p.id,last)
+  const px=Math.round(last.x-camX),py=Math.round(last.y-camY)
   if(Math.abs(px)>VW+60||Math.abs(py)>VH+60)continue
   const keys=['x','y','vx','vy','facing','gait','onGround','dead','hurtCooldown','name','inWater','climbing','customize','equipment']
   const old=Object.fromEntries(keys.map(k=>[k,player[k]]))
   try{
-   Object.assign(player,{x:p.x,y:p.y,vx:p.vx,vy:p.vy,facing:p.facing,gait:performance.now()*.012,onGround:p.floor,dead:false,hurtCooldown:0,name:p.nick,inWater:false,climbing:false,customize:{...old.customize,skin:p.skin},equipment:{}})
+   Object.assign(player,{x:p.x,y:p.y,vx:p.vx,vy:p.vy,facing:p.facing,gait:Math.abs(p.vx)>.25?performance.now()*.012:0,onGround:p.floor,dead:false,hurtCooldown:0,name:p.nick,inWater:false,climbing:false,customize:{...old.customize,skin:p.skin},equipment:{}})
    drawPlayer(px,py)
   }finally{Object.assign(player,old)}
   ctx.save();ctx.font='bold 14px system-ui';ctx.textAlign='center'
@@ -70,14 +74,14 @@ function message(text){
 }
 async function syncCrew(){
  const n=network
- const packet={game:'exile1',box:openChestRef?openChestRef.x*WORLD_H+openChestRef.y:null,x:player.x,y:player.y,vx:player.vx,vy:player.vy,facing:player.facing,floor:player.onGround,skin:player.customize.skin,cursor:n.cursor,edits:n.pending.slice(0,40)}
+ const packet={serial:(n.serial=(n.serial||0)+1),game:'exile1',box:openChestRef?openChestRef.x*WORLD_H+openChestRef.y:null,x:player.x,y:player.y,vx:player.vx,vy:player.vy,facing:player.facing,floor:player.onGround,skin:player.customize.skin,cursor:n.cursor,edits:n.pending.slice(0,40)}
  if(n.host){
   const begin=Math.min(n.log.length,...n.peers.map(p=>p.cursor))
   const mobs=enemies.filter(e=>!e.dead).slice(0,80).map(e=>[e.netId??=++n.seq,e.type,e.x,e.y,e.hp,e.facing])
   packet.map={mobs,begin,rows:n.log.slice(begin,begin+50),ack:n.acks,clock:gameTime}
  }
  const result=await social('sync',{...n.session,packet,after:n.after})
- n.fast=result.fast
+ n.fast=result.fast;n.ping=result.ping
  const peers=result.players.filter(p=>p.game==='exile1'&&[p.x,p.y,p.vx,p.vy].every(Number.isFinite)&&Number.isSafeInteger(p.cursor)&&p.cursor>=0)
  n.peers=peers.map(p=>({...p,skin:Number.isInteger(p.skin)&&p.skin>=0?p.skin:0,facing:p.facing===-1?-1:1}))
  if(n.host){
@@ -87,7 +91,7 @@ async function syncCrew(){
    if(Number.isSafeInteger(id)&&id>(n.acks[p.id]||0)){
     if(Array.isArray(row)&&row[0]==='hit'){
      const enemy=enemies.find(e=>e.netId===row[1])
-     if(enemy&&Number.isFinite(row[2])&&row[2]>0&&Math.hypot(enemy.x-p.x,enemy.y-p.y)<1200)damageEnemy(enemy,Math.min(500,row[2]))
+     if(enemy&&row[2]>0&&Number.isFinite(row[2])&&row[2]>0&&Math.hypot(enemy.x-p.x,enemy.y-p.y)<1200)damageEnemy(enemy,Math.min(5000,row[2]))
     }else if(applyCell(row))n.log.push(row)
     n.acks[p.id]=id
    }
@@ -95,6 +99,8 @@ async function syncCrew(){
  }else{
   const owner=result.players.find(p=>p.host)
   if(owner&&owner.game!=='exile1')throw Error('Это комната другой игры')
+  if(owner&&owner.serial<n.lastSerial)return
+  if(owner)n.lastSerial=owner.serial
   const map=owner?.map
   if(!map){if(Date.now()-n.last>90000)throw Error('Ведущий вышел')}
   else{
@@ -102,9 +108,9 @@ async function syncCrew(){
    if(Number.isFinite(map.clock))gameTime=map.clock
    const next=[]
    for(const [id,type,x,y,hp,face] of map.mobs){
-    if(typeof type!=='string'||!/^[A-Za-z0-9_]{1,42}$/.test(type)||![x,y,hp,id].every(Number.isFinite))continue
+    if(hp<=0||typeof type!=='string'||!/^[A-Za-z0-9_]{1,42}$/.test(type)||![x,y,hp,id].every(Number.isFinite))continue
     const e=enemies.find(m=>m.netId===id)||new Enemy(x,y,type)
-    Object.assign(e,{netId:id,goalX:x,goalY:y,hp,facing:face});next.push(e)
+    Object.assign(e,{netId:id,goalX:x,goalY:y,hp,dead:false,facing:face});next.push(e)
    }
    enemies.splice(0,enemies.length,...next)
    for(const [i,row] of map.rows.entries())if(map.begin+i===n.cursor){applyCell(row);n.cursor++}
@@ -112,8 +118,8 @@ async function syncCrew(){
   }
  }
  for(const [id,nick,text] of result.chat){n.after=id;message(nick+' · '+text)}
- $el('exList').textContent=[n.session.nick+' · ты',...peers.map(p=>p.nick+(p.host?' ★':''))].join('\n')
- $el('exStatus').textContent='Код '+n.session.code+'   ·   '+(peers.length+1)+' в сети   ·   '+(result.fast?'LAN':result.local?'Сервер · поиск LAN':'Лёгкий')+'   ·   Tab / Enter'
+ $el('exList').textContent=[n.session.nick+' · ты · '+n.ping+' мс',...peers.map(p=>p.nick+(p.host?' ★':''))].join('\n')
+ $el('exStatus').textContent='Код '+n.session.code+'   ·   '+(peers.length+1)+' в сети   ·   '+(result.fast?'LAN':result.local?'Сервер · поиск LAN':'Лёгкий')
 }
 async function poll(){
  const now=performance.now()

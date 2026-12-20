@@ -104,22 +104,13 @@ export function social(f,hud,peers,guest,start){
     })
    }else{
     entry('Код комнаты',room.code)
-    const url=field('');url.readOnly=true;url.value=new URL('./?example=below&play=1&v=37#pit-'+room.room,location.href).href
-    url.onclick=()=>url.select()
-    btn('Скопировать ссылку',async()=>{try{await navigator.clipboard.writeText(url.value);url.select()}catch{url.select()}})
+    btn('Скопировать код',async()=>{try{await navigator.clipboard.writeText(room.code)}catch{error=room.code;redraw()}})
    }
-   entry('Друзья','Заявки и контакты Orbiz')
-   const nick=field('Ник друга')
-   btn('Добавить в друзья',()=>refresh('request',nick.value))
-   btn('Обновить список',()=>refresh())
-   for(const p of peers.values())if(!friends.list.some(a=>a.nick===p.nick))btn('+ '+p.nick,()=>refresh('request',p.nick))
-   for(const a of friends.list){
-    entry(a.nick,{received:'Входящая заявка',sent:'Заявка отправлена',friend:'В друзьях'}[a.state])
+   if(!room||guest)return
+   for(const a of friends.list.filter(a=>a.state==='friend')){
     if(a.state==='friend'&&room&&!guest)btn('Пригласить '+a.nick,async()=>{
      try{await rpc('invite',{room:room.room,nick:a.nick,game:'below'},signal);error='Приглашение отправлено'}catch(e){error=e.message}redraw()
     })
-    if(a.state==='received')btn('Принять',()=>refresh('accept',a.nick))
-    btn({received:'Отклонить',sent:'Отозвать',friend:'Убрать из друзей'}[a.state],()=>refresh('remove',a.nick))
    }
   }
  }

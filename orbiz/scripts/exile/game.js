@@ -3773,7 +3773,7 @@ function collide(entity, dx, dy) {
   const left2 = Math.floor(entity.x / TILE);
   const right2 = Math.floor((entity.x + entity.w - 1) / TILE);
   const top2 = Math.floor(entity.y / TILE);
-  const bottom2 = Math.floor((entity.y + entity.h - 1) / TILE);
+  const bottom2 = Math.floor((entity.y + entity.h - 0.00001) / TILE);
   let onGround = false;
   for (let x = left2; x <= right2; x++) {
     for (let y = top2; y <= bottom2; y++) {
@@ -4709,8 +4709,10 @@ function updateBossExtras(e, dt, pdx, pdy, dist) {
     if (e.hurtTimer > 0) e.hurtTimer -= dt;
     if (e.slowTimer > 0) e.slowTimer -= dt;
     e.animTimer += dt;
-    const dx = player.x - e.x;
-    const dy = player.y - e.y;
+    let prey=player
+    if(network.host)for(const peer of network.peers)if(Math.hypot(peer.x-e.x,peer.y-e.y)<Math.hypot(prey.x-e.x,prey.y-e.y))prey=peer
+    const dx = prey.x - e.x;
+    const dy = prey.y - e.y;
     const dist = Math.hypot(dx, dy);
     const speedMult = e.slowTimer > 0 ? 0.4 : 1;
     e.facing = dx > 0 ? 1 : -1;
@@ -4721,7 +4723,7 @@ function updateBossExtras(e, dt, pdx, pdy, dist) {
     const prevEX = e.x;
     if (!e.boss) {
       e.seeT = (e.seeT || 0) - dt;
-      if (e.seeT <= 0) { e.seeT = 0.25; e.sees = dist < 640 && losMostlyClear(e.x + e.w / 2, e.y + e.h / 2, player.x + player.w / 2, player.y + player.h / 2); }
+      if (e.seeT <= 0) { e.seeT = 0.25; e.sees = dist < 640 && losMostlyClear(e.x + e.w / 2, e.y + e.h / 2, prey.x + player.w / 2, prey.y + player.h / 2); }
       if (e.sees || dist < 260) e.memory = 5; else if (e.memory > 0) e.memory -= dt;
     }
     const chase = e.boss ? (e.aggro || dist < 1500) : (dist < 520 && e.memory > 0);

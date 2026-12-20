@@ -16,7 +16,7 @@ Object.entries(items).forEach(([id,r],i)=>{r.title=names[i];r.kind=({pump:r.cran
 for(const [id,cost] of Object.entries({bottling_line:2000,mineral_lite:42,mineral_filter:94,mineral_perm:450}))Object.assign(items[id],{tab:'line',cost})
 Object.assign(items.bottling_line,{kind:'tank',cap:120,watts:1000})
 items.tank_mini={...items.tank_small,cap:30,cost:5,title:'Походный бак'}
-Object.assign(items.ice_station,{kind:'tank',cap:320,cost:2200})
+Object.assign(items.ice_station,{kind:'tank',cap:320,cost:10000})
 items.ice_block={title:'Блок льда',icon:items.ice_station.icon,cost:0}
 items.bottle_crate={title:'Упаковка',icon:'icon_bp_bottling',cost:0}
 import thumbs from './icons31.json'
@@ -52,10 +52,14 @@ export function store(f,inside,hud,sheet){
   }
   if(p.gear.ice_station){p.pending.push({id:'ice_station',count:1});delete p.gear.ice_station}
   p.order??=[0,1,2,3,4,5]
+  if(g.s.sold>=320&&!p.order.includes(7)){
+   p.order.splice(p.order.indexOf(5),0,7);p.bag[5]=null
+   f.msg('Первые 320 л · открыт шестой слот')
+  }
   return p
  }
  const vessel=()=>items['v'+state().v]
- const idx=n=>n===6?4:n-1
+ const idx=n=>n===7?5:n===6?4:n-1
  function emptyHand(){
   const p=state()
   p.noVessel=true;p.bag[4]=null;p.order=p.order.map(n=>n===0?6:n)
@@ -64,7 +68,7 @@ export function store(f,inside,hud,sheet){
  function restore(slot){
   const p=state()
   p.v=+slot.id[1];p.count=1;p.noVessel=false;p.order=p.order.map(n=>n===6?0:n)
-  p.bag.length=4;p.bonus=slot.bonus||0;p.clean=!!slot.clean;g.s.carry=slot.litres||0
+  if(p.order.includes(7))p.bag[4]=null;else p.bag.length=4;p.bonus=slot.bonus||0;p.clean=!!slot.clean;g.s.carry=slot.litres||0
   g.s.big=p.v>=3;g.s.bottle=p.v>0;selected=0
  }
  const market=f.props.find(d=>d.p.kind==='market'&&d.model.position.x>-48)
@@ -124,7 +128,7 @@ export function store(f,inside,hud,sheet){
    p.bag[idx(i)]=p.bag[4];p.order=p.order.map(n=>n===6?i:n===i?6:n)
    restore(next);return
   }
-  p.bag[i-1]=keep?{id:'v'+p.v,count:1,litres:g.s.carry,bonus:p.bonus||0,clean:p.clean}:null
+  p.bag[idx(i)]=keep?{id:'v'+p.v,count:1,litres:g.s.carry,bonus:p.bonus||0,clean:p.clean}:null
   p.order=p.order.map(n=>n===0?i:n===i?0:n)
   p.clean=!!next.clean;p.bonus=next.bonus||0;p.v=+next.id[1];p.count=1;g.s.carry=next.litres||0
   g.s.big=p.v>=3;g.s.bottle=p.v>0;selected=0
@@ -164,10 +168,10 @@ export function store(f,inside,hud,sheet){
  function sell(){
   const {reason,refund,id}=recycle()
   if(reason)return f.msg(reason)
-  if(selected){f.cancel();take();selected=0}
+  if(selected){f.cancel();take();if(!equipped())selected=0}
   else if((state().count||1)>1)state().count--
   else{
-   const swap=state().bag.findIndex(x=>items[x?.id]?.liters);if(swap<0)emptyHand();else useVessel(swap+1,false)
+   const swap=state().bag.findIndex(x=>items[x?.id]?.liters);if(swap<0)emptyHand();else useVessel(swap===5?7:swap+1,false)
   }
   g.s.money+=refund;f.save();f.msg(items[id].title+' · +'+price(refund/10))
  }
@@ -258,12 +262,17 @@ export function store(f,inside,hud,sheet){
   }
   if(slot?.id==='bottle_crate'||slot?.id==='ice_block')return f.msg(items[slot.id].title+' · на приёмку')
   if(slot&&!items[slot.id].kind)return f.msg(items[slot.id].title+' · '+(lineItem(slot.id)?'веди ЛКМ':'E применить'))
-  if(slot){f.preview(items[slot.id].kind);f.msg(items[slot.id].title+' · E поставить · R повернуть')}
+  if(slot){f.preview(items[slot.id].kind);f.msg(items[slot.id].title+' · ЛКМ поставить · R повернуть')}
   else if(i===5)f.msg('Молоток · ЛКМ разобрать')
  }
  const key=f.keypress.bind(f),use=f.use.bind(f),draw=f.draw.bind(f),place=g.place,check=f.check.bind(f)
  f.check=pt=>Math.abs(pt.x-3)<4.8&&pt.z>42&&pt.z<51?'Вход в магазин':check(pt)
  f.keypress=code=>{
+  if(code==='KeyR'&&f.ghost&&equipped()?.id==='conveyor'){
+   const r=(Math.round(f.rotation/(Math.PI/2))+1)%6*Math.PI/2
+   f.preview(f.pending);f.rotation=r;f.replaceBelt(r)
+   return
+  }
   if(['KeyF','KeyB','KeyX','KeyM','KeyG','KeyT'].includes(code))return
   if(code.startsWith('Digit'))return
   
@@ -274,9 +283,9 @@ export function store(f,inside,hud,sheet){
   if(f.ready&&e.code==='KeyB'&&!e.target.closest?.('input,textarea,dialog')){e.stopImmediatePropagation();return}
   if(!f.ready||!/^Digit[0-6]$/.test(e.code)||e.target.closest('input,textarea,dialog'))return
   e.stopImmediatePropagation()
-  if(w.ui.paused()||e.repeat||e.code==='Digit6')return
-  const p=state(),to=e.code==='Digit0'?5:Number(e.code.at(-1))-1,from=p.order.indexOf(selected)
-  if(e.shiftKey&&from>=0&&from<5&&to<5&&from!==to&&!f.transferJob){
+  if(w.ui.paused()||e.repeat||(e.code==='Digit6'&&!state().order.includes(7)))return
+  const p=state(),to=e.code==='Digit0'?p.order.length-1:Number(e.code.at(-1))-1,from=p.order.indexOf(selected)
+  if(e.shiftKey&&from>=0&&from<p.order.length-1&&to<p.order.length-1&&from!==to&&!f.transferJob){
    const a=equipped(),b=p.bag[idx(p.order[to])]
    if(a&&b&&a.id===b.id&&a.life===b.life&&a.energy===b.energy&&!items[a.id].liters&&!a.litres&&!b.litres&&b.count<25){
     const moved=Math.min(a.count,25-b.count);b.count+=moved;a.count-=moved
@@ -284,7 +293,7 @@ export function store(f,inside,hud,sheet){
    }else [p.order[from],p.order[to]]=[p.order[to],p.order[from]]
    f.save();return
   }
-  choose(p.order[to])
+  choose(selected===5&&p.order[to]===5?p.order[0]:p.order[to])
  },{capture:true,signal:f.events.signal})
  let wheel=0,stamp=0
  window.addEventListener('wheel',e=>{
@@ -297,18 +306,18 @@ export function store(f,inside,hud,sheet){
   if(Math.abs(wheel)<36)return
   wheel=0
   const p=state(),at=p.order.indexOf(selected)
-  for(let n=1;n<6;n++){
-   const k=p.order[(at+6+n*dir)%6]
+  for(let n=1;n<p.order.length;n++){
+   const k=p.order[(at+p.order.length+n*dir)%p.order.length]
    if(k===5||(k===0?g.s.cup:p.bag[idx(k)])){choose(k);break}
   }
  },{capture:true,passive:false,signal:f.events.signal})
  g.place=function(kind,pos,old){
   if(old)return place.call(g,kind,pos,old)
   const slot=equipped(),r=items[slot?.id]
-  if(!r||r.kind!==kind||g.units.length>=48)return
+  if(!r||r.kind!==kind)return
   const u={kind,...pos,id:f.guest?Math.floor(Math.random()*1e12)+1e9:++g.s.seq,cost:r.cost*10,litres:0,value:0,sku:slot.id,energy:slot.energy}
   g.units.push(u)
-  take();selected=0;return u
+  take();if(!equipped())selected=0;return u
  }
  let lastTarget,viewFrame=-1
  function target(){
@@ -336,7 +345,7 @@ export function store(f,inside,hud,sheet){
   if(u.cargo)return f.msg('Сначала дождись отправки груза')
   if(u.slots?.length)return f.msg('Сначала забери вещи из ящика')
   if(u.tray?.count)return f.msg('Сначала продай бутылки')
-  if(u.litres>1e-7&&!f.sim.tank(u))return f.msg(u.sku==='bottling_line'?'Отсоедини трубу и продай остаток':'Сначала набери воду в тару или подключи гидрант')
+  if(u.litres>1e-7&&u.sku!=='ice_station'&&!f.sim.tank(u))return f.msg(u.sku==='bottling_line'?'Отсоедини трубу и продай остаток':'Сначала набери воду в тару или подключи гидрант')
   const id=u.sku||({motor:'auto_pump',hand:'hand_pump',gen:'solar_panel',filter:'filter_primitive',tank:'tank_small',sale:'water_relay_25'})[u.kind]
   if(!put(id,u.energy==null?{}:{energy:u.energy}))return f.msg('Освободи слот')
   if(u.litres>0)g.s.spilled=(g.s.spilled||0)+u.litres
@@ -349,9 +358,9 @@ export function store(f,inside,hud,sheet){
   const p=state(),s=g.s
   if(p.noVessel)return f.msg('Нужна тара из магазина')
   if(s.level[1]<=0)return f.msg('Вода закончилась')
-  const order=p.order.slice(0,5),start=order.indexOf(0)
-  for(let offset=0;offset<5;offset++){
-   const index=order[(start+offset)%5],slot=p.bag[index-1]
+  const order=p.order.slice(0,-1),start=order.indexOf(0)
+  for(let offset=0;offset<order.length;offset++){
+   const index=order[(start+offset)%order.length],slot=p.bag[idx(index)]
    const capacity=index===0?vessel().liters:items[slot?.id]?.liters
    const level=index===0?s.carry:slot?.litres||0
    if(!capacity||level>=capacity-1e-8)continue
@@ -401,7 +410,15 @@ export function store(f,inside,hud,sheet){
   const bottles=packs.reduce((n,x)=>n+(x.id==='bottle_crate'?Math.round(x.litres/10):0),0)
   for(const x of packs){packed+=x.litres;s.money+=x.value;s.sold+=x.litres;state().bag[state().bag.indexOf(x)]=null}
   if(packs.length){f.cancel();selected=0}
-  g.sell('carry');recentSale=s.money-before;f.action('pour');stream?.material.color.setHex(0x35de78);f.save()
+  g.sell('carry');recentSale=s.money-before;if(total>0)f.action('pour')
+  else if(packs.length){
+   const ice=packs.some(x=>x.id==='ice_block')
+   const cargo=document.createElement('span')
+   cargo.textContent=ice?'❄  Лёд':'▦  Упаковка'
+   cargo.style.cssText='position:absolute;left:62%;top:70%;padding:10px 16px;border-radius:8px;color:#102537;background:'+(ice?'#95efff':'#eec18a')
+   hud.append(cargo);const fx=cargo.animate([{transform:'scale(1)'},{transform:'translate(-12vw,-22vh) rotate(-8deg) scale(.5)',opacity:0}],{duration:540,easing:'ease-in'});fx.onfinish=()=>cargo.remove()
+  }
+  stream?.material.color.setHex(0x35de78);f.save()
   f.msg('Продано '+[bottles?bottles+' бут.':'',total+packed-bottles*10>1e-7?litresText(total+packed-bottles*10):''].filter(Boolean).join(' + ')+' · +'+price((s.money-before)/10))
  }
  f.use=r=>{
@@ -430,6 +447,11 @@ export function store(f,inside,hud,sheet){
   if(e.code!=='KeyE'||g.s.won)return
   const opened=!panel.hidden||layer.querySelector('.locker:not([hidden])')
   if(!opened&&w.ui.paused())return
+  if(!opened&&!inside()&&f.closest(3.2)?.kind==='hand'){
+   e.stopImmediatePropagation();e.preventDefault()
+   if(!e.repeat){f.holding=true;f.use(3.2)}
+   return
+  }
   if(!opened&&!inside()&&!f.ghost&&!f.line.selected()&&!f.sim.chest(target()))return
   e.stopImmediatePropagation();e.preventDefault()
   if(e.repeat)return
@@ -461,13 +483,13 @@ export function store(f,inside,hud,sheet){
   const hash=JSON.stringify([p.bag,p.v,p.clean,p.order,s.cup,s.carry,selected])
   if(hash!==last){
    last=hash
-   const ids=[s.cup&&!p.noVessel?vessel().icon:null,...p.bag.slice(0,4).map(x=>items[x?.id]?.icon),'icon_hammer',items[p.bag[4]?.id]?.icon]
+   const ids=[s.cup&&!p.noVessel?vessel().icon:null,...p.bag.slice(0,4).map(x=>items[x?.id]?.icon),'icon_hammer',items[p.bag[4]?.id]?.icon,items[p.bag[5]?.id]?.icon]
    bar.innerHTML=p.order.map((n,i)=>{
-    const slot=p.bag[idx(n)],count=slot?.count
+    const slot=n===5?null:p.bag[idx(n)],count=slot?.count
     const capacity=n===0&&s.cup?vessel().liters:items[slot?.id]?.liters
     const level=n===0?s.carry:slot?.litres||0
     const meter=slot?.id==='ice_block'?'<em class="volume">320 л</em>':slot?.id==='bottle_crate'?'<em class="volume">'+slot.litres/10+' шт.</em>':capacity?'<em class="volume" style="--fluid:'+((n?slot?.clean:p.clean)?'#48daff':'#b6ad69')+';--level:'+Math.min(100,100*level/capacity)+'%">'+litresText(level)+'</em>':''
-    return '<span class="'+(selected===n?'on ':'')+(capacity?'hasWater':'')+'">'+(ids[n]?img(ids[n]):'')+'<b>'+(i===5?0:i+1)+'</b>'+meter+(count>1?'<small>×'+count+'</small>':'')+'</span>'
+    return '<span class="'+(selected===n?'on ':'')+(capacity?'hasWater':'')+'">'+(ids[n]?img(ids[n]):'')+'<b>'+(n===5?0:i+1)+'</b>'+meter+(count>1?'<small>×'+count+'</small>':'')+'</span>'
    }).join('')
   }
   if(selected)for(const model of handModels)model.visible=false

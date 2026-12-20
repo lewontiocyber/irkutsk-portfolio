@@ -6,6 +6,7 @@ import {landscape} from './quarry-art.mjs'
 export class Quarry{
  constructor(w){
   this.w=w;this.items=[];this.net=new Works;this.key='orbiz:pit:1:'+w.ui.flowKey()
+  if(['host','join'].includes(new URLSearchParams(location.search).get('launch'))||location.hash.startsWith('#pit-'))this.key+=':room:'+crypto.randomUUID()
   this.events=new AbortController;this.root=new T.Group;w.scene.add(this.root);w.parts.push(this.root)
   this.make=factory();this.units=new Map;this.ray=new T.Raycaster;this.rotation=0
   const on=(t,k,fn)=>t.addEventListener(k,fn,{signal:this.events.signal,capture:true})
@@ -30,7 +31,7 @@ export class Quarry{
  }
  resetShift(){if(!confirm('Удалить постройки и начать с пустыми руками?'))return false;this.transferJob=null;this.cancel();this.net.reset();this.refresh();this.home();this.save();return true}
  pause(v){this.holding=false;this.w.keys.clear();this.w.ui.pauseFlow(v);if(v&&document.pointerLockElement===this.w.canvas)document.exitPointerLock()}
- save(){if(this.ready)try{localStorage.setItem(this.key,JSON.stringify(this.net.s))}catch{this.msg('Не удалось сохранить игру')}}
+ save(){if(this.ready&&!this.key.includes(':room:'))try{localStorage.setItem(this.key,JSON.stringify(this.net.s))}catch{this.msg('Не удалось сохранить игру')}}
  block(t,p,n){
   if(t==='flowUse'){if(this.ready&&!this.w.ui.paused())this.use(p.n);return}
   this.net.configure(t,p)
@@ -53,7 +54,7 @@ export class Quarry{
   g.waterDistance=u=>dist(u,this.shore(u))
   try{
    const s=JSON.parse(localStorage.getItem(this.key))
-   if(s?.level?.[1]>=0&&s.level[1]<=g.zones[1].capacity&&s.money>=0&&Array.isArray(s.units)&&s.units.length<=48&&s.units.every(u=>types.includes(u.kind)&&[u.x,u.y,u.z,u.r].every(Number.isFinite)))g.s=s
+   if(s?.level?.[1]>=0&&s.level[1]<=g.zones[1].capacity&&s.money>=0&&Array.isArray(s.units)&&s.units.every(u=>types.includes(u.kind)&&[u.x,u.y,u.z,u.r].every(Number.isFinite)))g.s=s
   }catch{}
   g.requirement("motor")
   this.ready=true;w.pitch=.275;w.yaw=-.48
@@ -215,7 +216,7 @@ export class Quarry{
    else text='Набери воду'
   }else if(d?.p?.kind==='ladder'){
    const b=d.model.position;this.movePlayer(V(b.x+Math.sign(b.x)*1.6,b.y+4,b.z));text='Подъём'
-  }else if(d?.p?.kind==='part'){s.part=true;text='Линза получена · Z на берег'}
+  }else if(d?.p?.kind==='part'){s.part=true;text='Линза получена · поднимись к маяку'}
   else if(d?.p?.kind==='finish')text=g.use({kind:'finish'})
   else if(near&&s.level[1]&&g.bottle&&!s.big&&s.carry<g.capacity)return this.transfer('fill')
   else if(near&&s.level[1]){const before=s.carry;text=g.use({kind:'tap',zone:1});if(s.carry>before)this.action('scoop')}

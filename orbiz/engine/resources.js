@@ -52,7 +52,14 @@ async function bootStudio(){
   const tide=new URLSearchParams(location.search).get('example')==='below';
   if(remotePlayer&&!tide){
     const id=new URLSearchParams(location.search).get('library');
-    try{p=trimProjectMedia(await fetchLibraryProject(await libraryEndpoint(id)));selected=p.sprites[0]?.id;}catch(error){$('playerError').textContent=error.message;$('playerError').hidden=false;$('run').disabled=true;}
+    try{
+     const preview=new URLSearchParams(location.search).get('review')
+     if(preview){
+      const config=await orbizLoadConfig(),target=new URL(preview)
+      if(target.origin!==new URL(config.supabaseUrl).origin||!target.pathname.startsWith('/storage/v1/object/public/'))throw Error('Неизвестный адрес проекта')
+      const response=await fetch(target);if(!response.ok)throw Error('Не удалось загрузить проект')
+      p=validated(await response.json())
+     }else p=trimProjectMedia(await fetchLibraryProject(await libraryEndpoint(id)));selected=p.sprites[0]?.id;}catch(error){$('playerError').textContent=error.message;$('playerError').hidden=false;$('run').disabled=true;}
   }
   try{
     if(!playingFile)projectDB=await openProjectDB();

@@ -7,7 +7,11 @@ export function utilities(f,items,equipped,hint,target,inv){
  const g=f.net,w=f.w,spec=u=>items[u?.sku]||{}
  const network=new Map(),flow=new Set(),footprint=placement(f,inv)
  const preview=f.preview.bind(f),refresh=f.refresh.bind(f)
- const model=u=>u?.sku&&items[u.sku]?.kind?equipment(u.sku):null
+ const model=u=>u?.sku&&items[u.sku]?.kind?equipment(u.sku==='conveyor'&&u.r>=Math.PI?'conveyor_bend':u.sku):null
+ f.replaceBelt=r=>{
+  const m=model({sku:'conveyor',r});f.ghost.removeFromParent();f.ghost=m
+  m.traverse(c=>{if(c.isMesh)c.material=f.previewMaterial});f.root.add(m)
+ }
  f.preview=(k,u)=>{
   preview(k,u)
   const m=model(u||{sku:equipped()?.id})
@@ -41,11 +45,19 @@ export function utilities(f,items,equipped,hint,target,inv){
  }
  const use=f.use
  f.use=r=>{
-  if(f.ghost||g.s.won||inv.hammer()||f.transferJob||line.selected()||equipped())return use(r)
+  if(g.s.won||f.transferJob)return use(r)
+  if(f.closest(r)?.kind==='hand'){
+   const pump=f.closest(r)
+   if(w.keys.has('ShiftLeft')||w.keys.has('ShiftRight')){
+    pump.closed=!pump.closed;pump.strokeLeft=0;f.cranking=null;f.save();return f.msg(pump.closed?'Кран закрыт':'Кран открыт')
+   }
+   f.cranking=pump;sim.crank(pump);f.save();return
+  }
+  if(f.ghost||inv.hammer()||line.selected()||equipped())return use(r)
   const jet=catchable()
   if(jet){f.catchOutlet=jet;return f.msg('Держи E под струёй')}
   const u=f.closest(r)
-  if(u?.sku==='bottling_line'&&u.litres>0&&g.s.cup&&!g.s.pack.noVessel&&g.s.carry<g.capacity-1e-8){
+  if((u?.sku==='bottling_line'||u?.sku==='ice_station')&&u.litres>0&&g.s.cup&&!g.s.pack.noVessel&&g.s.carry<g.capacity-1e-8){
    sim.exchange(u,false);f.action('scoop');f.save();return f.msg('Остаток собран')
   }
   if(u?.sku==='hand_crank'){u.spin=5;return f.msg('Генератор · 5 с')}

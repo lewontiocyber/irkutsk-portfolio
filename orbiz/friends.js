@@ -63,7 +63,7 @@ async function openFriends(){
 function activity(action,data={}){
  return rpc('orbiz_activity',{p_token:sessionToken(),p_action:action,p_data:data})
 }
-$('navFriends').onclick=openFriends;
+
 function chooseTogether(nick){
  const body=dialog('Играть с '+nick);
  body.append(paragraph('Выбери игру. Когда комната откроется, друг получит приглашение.'));
@@ -73,17 +73,16 @@ function partyMenu(game,nick){
  const body=dialog(gamesTogether[game]);
  if(!nick)body.append(button('Одиночная игра',()=>launchRoom(game,{launch:'solo'}),'button outline party-option'));
  if(!user){body.append(button('Войти для игры с друзьями',()=>{nextAfterAuth=()=>partyMenu(game);signForm()},'button primary party-option'));return}
- body.append(paragraph(nick?'Пригласить '+nick:'Создать комнату'));
+ const launch=document.createElement('details'),head=document.createElement('summary')
+ head.textContent=nick?'Пригласить '+nick:'Создать комнату';head.className='button outline party-option';launch.open=!!nick;launch.append(head);body.append(launch)
  const access=document.createElement('label'),check=document.createElement('input')
  check.type='checkbox';access.className='friends-access'
- access.append(check,'Открыть для друзей');body.append(access)
- const hint=paragraph('Вход по приглашению или коду')
- check.onchange=()=>hint.textContent=check.checked?'Друзья смогут зайти без кода из списка друзей':'Вход по приглашению или коду'
- body.append(hint)
- for(const [mode,label,detail] of [['light','Лёгкий','Через сервер Orbiz · для разных сетей'],['lan','Локальная сеть','Прямое соединение в одной сети Wi-Fi или по кабелю. Вход через интернет.']]){
-  const el=button(label,()=>launchRoom(game,{launch:'host',mode,access:check.checked?'friends':'private'},nick),'button outline party-option');
-  el.append(paragraph(detail));body.append(el)
+ access.append(check,'Открыть для друзей');launch.append(access)
+ const modes=actionRow()
+ for(const [mode,label] of [['light','Интернет'],['lan','LAN / VPN']]){
+  modes.append(button(label,()=>launchRoom(game,{launch:'host',mode,access:check.checked?'friends':'private'},nick),'button primary'))
  }
+ launch.append(modes)
  if(!nick){
   const code=document.createElement('input');code.placeholder='Код комнаты';code.maxLength=8;
   const form=document.createElement('div');form.className='friend-search';
@@ -98,47 +97,19 @@ function launchRoom(game,options,nick){
  if(nick){const id=crypto.randomUUID();sessionStorage.setItem('invite.'+id,nick);url.searchParams.set('ticket',id)}
  if(options.launch==='join'&&options.code&&game==='exile')url.hash='exile-'+options.code;
  if(options.room&&game==='below')url.hash='pit-'+options.room;
- openStage(url,gamesTogether[game])
+ return openStage(url,gamesTogether[game])
 }
 function openStage(url,title){
- $('dialog').close();
- const stage=document.createElement('dialog'),frame=document.createElement('iframe');
- stage.className='party-stage';frame.title=title;frame.allow='fullscreen; autoplay';frame.src=url;
- const leave=button('× Выйти',()=>{
-  const inner=frame.contentDocument?.querySelector('dialog.vehicle-preview[open]');
-  if(inner&&url.searchParams.get('library')==='example-exile'){
-   inner.addEventListener('close',()=>stage.close(),{once:true});
-   inner.querySelector('button').click()
-  }else stage.close()
- },'stage-leave');
- stage.oncancel=e=>e.preventDefault();
- window.orbizNowPlaying?.(title);
- stage.onclose=()=>{stage.remove();window.orbizNowPlaying?.('');refreshSummary()};
- stage.append(frame,leave);document.body.append(stage);stage.showModal();
- // Fullscreen is requested on a regular ancestor during a trusted gesture.
- document.documentElement.requestFullscreen?.().catch(()=>{});
- stage.addEventListener('close',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
- frame.onload=()=>{
-  frame.focus();
-  if(url.searchParams.get('library')==='example-exile'){
-   const doc=frame.contentDocument;
-   const watch=new MutationObserver(()=>{
-    const panel=doc.querySelector('dialog.vehicle-preview[open]');
-    if(panel){watch.disconnect();panel.addEventListener('close',()=>stage.close(),{once:true})}
-   });
-   watch.observe(doc.body,{childList:true});
-   if(doc.querySelector('dialog.vehicle-preview[open]')){
-    watch.disconnect();doc.querySelector('dialog.vehicle-preview').addEventListener('close',()=>stage.close(),{once:true})
-   }
-  }
- }
+ const child=window.open(url.href,'_blank','popup,width=1280,height=800,resizable=yes')
+ if(!child){toast('Разреши всплывающие окна Orbiz и повтори вход');return false}
+ child.opener=null;$('dialog').close();return true
 }
 function renderInbox(host,data){
  host.replaceChildren();
  const empty=$('mailEmpty');if(empty)empty.hidden=!!(data.invites.length||data.requests.length);
  for(const inv of data.invites){
   const row=friendRow(host,inv.nick,'Приглашает в «'+gamesTogether[inv.game]+'»');
-  row.append(button('Принять',()=>{launchRoom(inv.game,{launch:'join',room:inv.room,code:inv.code});socialCall('dismiss',{id:inv.id}).catch(()=>{})},'button primary'),
+  row.append(button('Принять',()=>{if(launchRoom(inv.game,{launch:'join',room:inv.room,code:inv.code}))socialCall('dismiss',{id:inv.id}).catch(()=>{})},'button primary'),
    button('Отклонить',async()=>{try{await socialCall('dismiss',{id:inv.id});row.remove();refreshSummary()}catch(err){toast(err.message)}}))
  }
  for(const nick of data.requests)relation(friendRow(host,nick,'Заявка в друзья'),nick,'received',openMessages)

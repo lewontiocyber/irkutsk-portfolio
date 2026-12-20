@@ -17,7 +17,7 @@ export function bottling(f,items,inv,price){
   if(!dt||g.s.won)return
   for(const u of g.units)if(isLine(u)){
    const t=tray(u)
-   if(t.count>=12||!powered(u)||u.litres<10-1e-7)continue
+   if(!u.clean||t.count>=12||!powered(u)||u.litres<10-1e-7)continue
    u.active=true;t.progress+=dt*f.sim.fraction(u)/f.bottleTime
    while(t.progress>=1&&t.count<12&&u.litres>=10-1e-7){
     const value=u.value*Math.min(1,10/u.litres)

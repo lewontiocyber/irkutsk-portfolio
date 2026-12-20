@@ -72,7 +72,7 @@ export function playerUI(f,hud,sheet,money,state,clear){
  function menu(help){
   f.pause(true);f.ui.show('pause');custom=true;mode=help?'help':'pause'
   sheet.classList.add('q21')
-  sheet.querySelector('header strong').textContent=help==='skills'?'Прокачка':help==='coop'?'Вместе':help?'Управление':'Пауза'
+  sheet.querySelector('header strong').textContent=help==='awards'?'Достижения':help==='skills'?'Прокачка':help==='coop'?'Вместе':help?'Управление':'Пауза'
   sheet.querySelector('header span').textContent=money()
   content.replaceChildren()
   function btn(label,action,main){
@@ -83,7 +83,11 @@ export function playerUI(f,hud,sheet,money,state,clear){
    const el=document.createElement('div');el.className='entry21'
    const l=document.createElement('b');l.textContent=a;el.append(l,document.createTextNode(b));content.append(el)
   }
-  if(help==='skills'){
+  if(help==='awards'){
+   entry('Оптовик',g.s.sold>=320?'✓ Шестой слот открыт':Math.floor(g.s.sold)+' / 320 л продано · награда — шестой слот')
+   entry('Первый свет',g.s.flood?'✓ Маяк зажжён':'Осуши котлован и установи линзу')
+   entry('После паводка',g.s.won?'✓ Обе смены завершены':'Повторно осуши котлован после прорыва')
+  }else if(help==='skills'){
    entry('За каждый уровень','Улучшения сохраняются после прорыва плотины')
    for(const [id,title] of Object.entries(skills)){
     const n=g.s.skills?.[id]||0,cost=[25,120,600,3000,15000][n]
@@ -97,7 +101,7 @@ export function playerUI(f,hud,sheet,money,state,clear){
    entry('Труба','Между насосом и баком оставь 1 клетку. Между баками веди от источника.')
    entry('Гидрант','Соедини с баком для автопродажи')
    entry('Тариф','После 80 / 500 / 2400 л проданной воды цена вырастет до 22 / 35 / 50¢')
-   entry('Производство','Розлив и лёд подключай к насосу. Транспортёр веди до окна приёмки.')
+   entry('Производство','Для льда и розлива нужна чистая вода из фильтра или бака. R меняет поворот конвейера.')
   }
   else{
    entry('Котлован',Math.ceil(g.s.level[1]).toLocaleString('ru')+' л · '+Math.round(g.speed)+' л/с')
@@ -109,6 +113,7 @@ export function playerUI(f,hud,sheet,money,state,clear){
    const count=state().pending.reduce((v,x)=>v+x.count,0)
    if(count)entry('Резерв',count+' шт. · займут свободные слоты')
    btn('Продолжить',f.ui.resume,true)
+   btn('Достижения',()=>menu('awards'))
    btn('Прокачка персонажа',()=>menu('skills'))
    btn('Играть онлайн',()=>menu('coop'))
    btn('Возродиться на берегу',home)

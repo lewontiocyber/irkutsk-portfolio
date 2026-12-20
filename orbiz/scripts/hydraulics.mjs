@@ -205,7 +205,7 @@ export function hydraulics(f,items,network,flow){
    value=take(storage(u),v)
   }
   for(const a of filters){
-   a.through=(a.through||0)+v;a.active=true
+   a.through=(a.through||0)+v;a.loadPct=Math.min(100,Math.round(a.through/((spec(a).lps||2)*dt)*100));a.active=true
    const factor=g.factor+({filter_auto:1,filter_advanced:2}[a.sku]||0)+(Object.keys(gear()).some(k=>items[k]?.sub==='cartridge')?1:0)
    value=Math.max(value,v*yieldRate()*factor)
    s.volume.clean+=v
@@ -233,7 +233,23 @@ export function hydraulics(f,items,network,flow){
   u.active=true
   return v
  }
- const canRun=r=>room(r)>1e-7
+ const filled=new WeakSet()
+ const canRun=r=>{
+  const free=room(r)
+  if(r.to&&tank(r.to)&&r.path[0]?.a.kind==='motor'){
+   if(free<=1e-7)filled.add(r.to)
+   if(filled.has(r.to)){
+    if(free<Math.min(20,.04*capacity(r.to)))return false
+    filled.delete(r.to)
+   }
+  }
+  if(free<=1e-7)return false
+  if(['ice_station','bottling_line'].includes(r.to?.sku)){
+   const src=r.path[0]?.a
+   if(!r.path.some(e=>e.a.kind==='filter')&&!(tank(src)&&storage(src).clean))return false
+  }
+  return true
+ }
  function run(u,dt){
   if(!available(u))return
   const r=routes.get(u).filter(canRun)
@@ -266,7 +282,7 @@ export function hydraulics(f,items,network,flow){
    if(u.spin>0)u.spin=Math.max(0,u.spin-dt)
    if(u.handle>0)u.handle=Math.max(0,u.handle-dt)
   }
-  if(f.holding&&f.cranking&&g.units.includes(f.cranking)&&f.closest(3.2,true)===f.cranking&&!f.ghost)crank(f.cranking)
+  if(f.holding&&f.cranking&&g.units.includes(f.cranking)&&f.closest(3.2,true)===f.cranking)crank(f.cranking)
   if(!f.holding){f.cranking=null;f.catchOutlet=null}
   allocate()
   for(const [u] of routes)if(tank(u))run(u,dt)
@@ -278,6 +294,7 @@ export function hydraulics(f,items,network,flow){
  g.status=u=>{
   const grid=network.get(u)
   if(chest(u))return 'E · ящик '+(u.slots?.length||0)+' / '+(u.sku==='storage_box_m'?16:6)
+  if(['ice_station','bottling_line'].includes(u.sku)&&u.litres&&!u.clean)return 'Нужна чистая вода · E слить остаток'
   if(u.sku==='ice_station')return u.frozen?'E · забрать лёд':u.litres<320-1e-7?show(u.litres)+' / 320 л':!powered.has(u)?'Нужно 3500 Вт':'Заморозка '+Math.floor((u.freeze||0)*12.5)+'%'
   if(tank(u)){
    const p=balance(u),s=g.s
@@ -285,7 +302,7 @@ export function hydraulics(f,items,network,flow){
    return (p.litres>0?(p.clean?'Чистая · ':'Мутная · '):'')+(p.members?'Баков '+p.members.length+' · ':'')+show(p.litres)+' / '+capacity(u)+' л · '+action
   }
   if(u.kind==='gen')return (generator(u)?Math.ceil((u.energy??72000)/720)+'% · ':u.sku==='hand_crank'?'E · ':'')+Math.round(grid?.load||0)+' / '+Math.round(grid?.capacity||0)+' Вт'
-  if(u.kind==='filter')return u.active?'Очистка':!u.out?'Подключи выход':watts(u)&&!grid?.capacity?'Нужно '+watts(u)+' Вт':'Ожидание воды'
+  if(u.kind==='filter')return u.active?'Очистка · '+(u.loadPct||0)+'%':!u.out?'Подключи выход':watts(u)&&!grid?.capacity?'Нужно '+watts(u)+' Вт':'Ожидание воды'
   if(u.kind==='sale')return u.active?'Продажа':'Ожидание'
   if(u.closed)return 'Закрыт · открыть'
   if(g.waterDistance(u)>g.range.reach)return 'Далеко от воды'

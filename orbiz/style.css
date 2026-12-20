@@ -847,3 +847,8 @@ html[data-theme=light] .friend-row[data-status=online] p{color:#10754b}
 .friends-access{display:flex;align-items:center;gap:10px;font-weight:650;cursor:pointer}
 .friends-access input{width:18px;height:18px;accent-color:var(--violet)}
 .friends-access+p{opacity:.75;font-size:14px;margin:6px 0 16px 28px}
+
+#dialog .account-unified .button{background:transparent;color:inherit;box-shadow:none;border:1px solid #9692af69}
+#dialog .account-unified .button:hover{background:#9374ed29}
+#dialog details summary{cursor:pointer}#dialog details[open]{padding-bottom:14px}
+#dialog details .action-row{margin-top:14px}

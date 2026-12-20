@@ -187,14 +187,15 @@ export function routing(f,items,inv,hint,network,flow,footprint){
     const branch=list.some(junction)
     for(const a of source){
      const targets=filters.length?filters:sinks.length?sinks:sales
-     for(const b of targets.slice(0,branch?undefined:1))register(a,b,run)
+     for(const b of targets)register(a,b,run)
      if(!targets.length&&run.open.length)leaks.set(a,run.open[0])
      else if(!targets.length)capped.add(a)
     }
     for(const u of filters){
-     for(const b of sinks.slice(0,branch?undefined:1))register(u,b,run)
+     for(const b of sinks)register(u,b,run)
      if(!source.length&&!sinks.length&&run.open.length)leaks.set(u,run.open[0])
     }
+    for(const a of senders)for(const b of tanks)if(b.sku==='ice_station'||b.sku==='bottling_line')register(a,b,run)
     if(pumps.length&&sales.length)for(const u of sinks)register(u,sales[0],run)
    }
   }
@@ -228,11 +229,11 @@ export function routing(f,items,inv,hint,network,flow,footprint){
   const hit=ray.intersectObjects(f.surfaces,false)[0]
   if(!hit||hit.distance>8)return
   let p={x:snap(hit.point.x),z:snap(hit.point.z)}
-  const u=g.units.find(u=>overlaps(p,u,cell))
+  const u=g.units.find(u=>!u.sku?.startsWith('conveyor')&&overlaps(p,u,cell))
   if(u){
    const r=box(u),q=anchor||w.player.root.position
    const candidates=[{...p,x:u.x-r.x-.25},{...p,x:u.x+r.x+.25},{...p,z:u.z-r.z-.25},{...p,z:u.z+r.z+.25}]
-   p=candidates.sort((a,b)=>dist(a,q)-dist(b,q))[0]
+   p=candidates.sort((a,b)=>dist(a,q)-dist(b,q)).find(c=>floor(c))||p
   }
   return floor(p)
  }
@@ -250,7 +251,7 @@ export function routing(f,items,inv,hint,network,flow,footprint){
    const pt=floor({x:p.x,z:p.z});if(!pt)break
    const old=cells().find(c=>key(c)===key(pt)&&isWire(c)===isWire({id}))
    if(!old){
-    if(cells().length>=1200){f.msg('Лимит линий');break}
+
     if(!inv.take())break
     cells().push({...pt,id,r});changed=true
    }else if(junction({id})&&old.id!==id&&inv.take()){

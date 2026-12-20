@@ -3,6 +3,7 @@ export const step=.5
 import {variants} from './expansion.mjs'
 export const box=u=>{
  let [x,z]=({tank_mini:[1,1],tank_small:[1,1],tank_drum:[1,1],tank_poly:[2,2],tank_ibc:[1.5,1.5],hand_pump:[.5,.5],hand_pump_adv:[1.5,1],hand_pump_heavy:[1.5,1],hand_crank:[1.5,1],auto_pump:[1,.5],pump_submersible:[1.5,1],pump_diesel:[1.5,1],pump_industrial:[1.5,1.5],pump_siphon:[2,2],power_bank:[1,.5],power_bank_charge:[1,.5],filter_primitive:[1,1],filter_auto:[1.5,1],filter_advanced:[1.5,1],ice_station:[2,1.5],bottling_line:[2,1],conveyor:[1,.5],conveyor_conduit:[1,1],storage_box_m:[1.5,1]})[variants[u.sku]?.base||u.sku]||[1,1]
+ if(u.sku==="conveyor"&&u.r>=Math.PI)z=1
  if(Math.round((u.r||0)/(Math.PI/2))%2)[x,z]=[z,x]
  return {x:x/2,z:z/2}
 }
@@ -29,8 +30,9 @@ export function placement(f,inv){
    if(!hit||Math.abs(hit.point.y-pt.y)>.07)return 'Край или уклон'
   }
   for(const [n,b] of blocks)if(n.collider?.isEnabled()&&b.max.y>pt.y+.03&&b.min.y<pt.y+(ignoreLine?.19:2)&&pt.x+r.x>b.min.x&&pt.x-r.x<b.max.x&&pt.z+r.z>b.min.z&&pt.z-r.z<b.max.z)return 'Мешает объект'
-  if(f.net.units.some(u=>u!==f.moving&&overlaps(pt,u,r)))return 'Занято'
-  if(!ignoreLine&&f.net.s.conduits?.some(c=>overlaps(pt,c,r,cell)))return 'Мешает труба или провод'
+  if(f.net.units.some(u=>u!==f.moving&&!(ignoreLine&&u.sku?.startsWith('conveyor'))&&overlaps(pt,u,r)))return 'Занято'
+  if(!ignoreLine&&['motor','hand'].includes(f.catalog[inv.slot()?.id]?.kind)&&Math.hypot(Math.max(0,Math.abs(pt.x)-48),Math.max(0,Math.abs(pt.z)-36))>2.6)return 'Поставь насос у кромки воды'
+  if(!ignoreLine&&!inv.slot()?.id?.startsWith('conveyor')&&f.net.s.conduits?.some(c=>overlaps(pt,c,r,cell)))return 'Мешает труба или провод'
   return ''
  }
  f.grid=true

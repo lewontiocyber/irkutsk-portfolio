@@ -32,7 +32,7 @@ export function campaign(f,hud){
   if(guest)return 'Маяк включает ведущий'
   if(g.s.level[1]>1e-6)return 'Сначала откачай остаток воды'
   const msg=use(a,...args)
-  if(g.s.won&&!g.s.flood){flood();return 'Открылись шлюзы! Воды в 100 раз больше'}
+  if(g.s.won&&!g.s.flood){flood();return 'Маяк зажжён'}
   return msg
  }
  const party=f.party=connect(f,guest,flood,capacity,hud)
@@ -111,7 +111,7 @@ function connect(f,guest,flood,capacity,hud){
    if(guest){if(host)Object.assign(packet,{to:host,job:world.job()})}
    else Object.assign(packet,{seq:++seq,world:world.snapshot(),ack:Object.fromEntries(world.acks)})
    const data=await call('sync',{...session,packet,after:socialUI.after},remote)
-   fast=data.fast;failures=0
+   fast=data.fast;f.ping=data.ping;failures=0
    if(!live)return
    for(const [k,p] of peers)if(!data.players.some(m=>m.id===k))remove(k,p)
    for(const m of data.players)receive(m)
@@ -131,6 +131,10 @@ function connect(f,guest,flood,capacity,hud){
   try{
    session=await call(guest?'join':'create',{room:location.hash.slice(5),mode,friendsOpen},remote)
    if(f.events.signal.aborted)return
+   if(!guest&&!f.key.includes(':room:')){
+    f.key+=':room:'+session.room
+    g.reset();g.s.halfGrid=true;f.cancel();f.refresh();f.home()
+   }
    failures=0;lastTick=performance.now();socialUI.connected(session);lastSeq=0;host=null;live=true;busy=false;lastHost=Date.now();refresh();send()
   }catch(e){if(busy)close(e.message)}
  }

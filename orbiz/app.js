@@ -261,13 +261,13 @@ async function request(path,body) {
  if(route==='admin-members')return rpc('admin_list_users',{p_token:token,p_q:params.get('q')||'',p_role:params.get('role')||'',p_offset:Number(params.get('offset'))||0});
 
  if(route==='mine'){
-  const res=await rpc('my_assets',{p_token:token});
-  return {items:(res.items||[]).map(a=>({...fromAsset(a),author:user?.nick||'',removed:!!a.removed,state:a.status==='ready'?'published':'pending'}))}
+  const [res,queue]=await Promise.all([rpc('my_assets',{p_token:token}),rpc('orbiz_review',{p_token:token,p_action:'mine'}).catch(()=>[])]);
+  return {items:(res.items||[]).map(a=>({...fromAsset(a),author:user?.nick||'',removed:!!a.removed&&!queue.includes(a.id),state:!queue.includes(a.id)&&a.status==='ready'?'published':'pending'}))}
  }
  if(route==='admin-assets'){
   if(legacyCatalog)return {items:await uploadedAssets(),removed:[],more:false};
-  const [live,trash]=await Promise.all([uploadedAssets(),act('trash')]);
-  return {items:[...live,...trash.items.map(a=>({...fromAsset(a),removed:true}))],removed:trash.removed,more:false}
+  const [live,trash,queue]=await Promise.all([uploadedAssets(),act('trash'),rpc('orbiz_review',{p_token:token,p_action:'list'}).catch(()=>[])]);
+  return {items:[...live,...trash.items.filter(a=>!queue.some(q=>q.id===a.id)).map(a=>({...fromAsset(a),removed:true}))],removed:trash.removed,more:false}
  }
  if(['summary','messages','history','reports'].includes(route))return act(route);
  if(route==='assets'&&body instanceof FormData)return uploadAsset(body);
@@ -290,7 +290,7 @@ function dialog(title){
  detailMedia?.abort();detailMedia=null;
  document.querySelector('.moderation-menu')?.remove();
  const modal=$('dialog'),body=$('dialogBody');
- $('dialogTitle').textContent=title;body.replaceChildren();
+ $('dialogTitle').textContent=title;body.replaceChildren();body.classList.remove('account-unified');
  if(!modal.open)modal.showModal();
  modal.scrollTop=0;
  return body;
@@ -735,7 +735,7 @@ function signForm(register=false){
 function uploadForm(category){
  if(!user){nextAfterAuth=()=>uploadForm(category);signForm();return}
  const body=dialog('Загрузить ассет');
- body.append(paragraph('Файл появится в каталоге сразу после загрузки. Удалить его может администратор.'));
+ body.append(paragraph('Работа появится в каталоге после проверки.'));
  const form=document.createElement('form');form.className='form';
  form.innerHTML='<label>Название<input name="title" maxlength="64" required></label><label>Описание<textarea name="description" rows="4" maxlength="480" placeholder="Что это за работа и как её использовать"></textarea></label><label>Категория<select name="kind">'+Object.entries(names).map(([v,n])=>'<option value="'+v+'">'+(v==='model'?'3D-модель':n)+'</option>').join('')+'</select></label>'+
  '<label>Лицензия<select name="license"><option>CC0</option><option>CC BY 4.0</option><option>CC BY-SA 4.0</option></select></label><label><span class="file-label">Файл</span><input name="file" type="file" required></label><label class="check"><input type="checkbox" name="rights" value="yes" required> У меня есть право публиковать этот файл с выбранной лицензией.</label>';
@@ -769,7 +769,7 @@ function uploadForm(category){
    if(packed.size>52428800)throw Error('Проект вместе с обложкой должен быть до 50 МБ.');
    data.set('file',packed);
   }
-  await request('assets',data);await refreshCatalog();refreshSummary();toast('Файл загружен в каталог');await openMine()},'Опубликовать');
+  await request('assets',data);await refreshCatalog();refreshSummary();toast('Отправлено на проверку');await openMine()},'Опубликовать');
  const rulesButton=button('Правила публикации',()=>{const draft=[...body.childNodes];const restore=()=>{returnFromRules=null;dialog('Загрузить ассет').append(...draft);rulesButton.focus()};returnFromRules=restore;rules(restore);},'text-link');
  body.append(form,rulesButton);
 }
@@ -865,9 +865,9 @@ async function openQueue(){
 
   const inviteAdmin=mint('admin','Создать код администратора');
   body.replaceChildren(actionRow(button('Все работы',openAdminAssets,'button outline','library'),button('Жалобы',openReports,'button outline'),button('История',openHistory,'button outline'),button('Аккаунты',openAdminMembers,'button outline','user')),actionRow(button('Снятые',()=>openAdminAssets(true)),button('Выбрать в каталоге',()=>{$('dialog').close();managing=true;renderCatalog();$('catalogModeration').scrollIntoView({block:'center'})},'button primary'),inviteAdmin),codes);
-  body.firstElementChild.classList.add('admin-links');body.children[1].classList.add('admin-links');
+  body.firstElementChild.prepend(button('На проверке',reviewQueue,'button primary'));body.firstElementChild.classList.add('admin-links');body.children[1].classList.add('admin-links');
   if(legacyCatalog)body.append(mint('author','Создать код автора'),paragraph('Для открытой регистрации и снятия публикаций нужен 002_catalog.sql в Supabase.'));
-  else body.append(paragraph('Работы публикуются сразу. Для снятия нажмите правой кнопкой на карточку или отметьте несколько работ галочками.'));
+  else body.append(paragraph('Новые работы видны в каталоге после проверки.'));
  }catch(error){if($('dialogTitle').textContent==='Панель администратора')body.replaceChildren(paragraph(error.message,'form-error'))}
 }
 async function openAdminAssets(removedOnly=false){
@@ -1084,7 +1084,7 @@ async function openMessages(){
   const [{items},mail]=await Promise.all([request('messages'),socialCall('inbox')]);
   if($('dialogTitle').textContent!=='Сообщения')return;
   const section=document.createElement('div');section.id='mailRows';
-  body.replaceChildren(actionRow(button('Друзья',openFriends),button('Обновить',openMessages)),alertControls(),section);renderInbox(section,mail);
+  body.replaceChildren(actionRow(button('Обновить',openMessages)),alertControls(),section);renderInbox(section,mail);
   if(items.length)eventRows(body,items,false);
   else{const empty=paragraph('Сообщений пока нет.');empty.id='mailEmpty';empty.hidden=!!section.children.length;body.append(empty)}
   if(items.some(event=>!event.read_at))body.prepend(button('Отметить прочитанными',async e=>{
@@ -1151,7 +1151,7 @@ async function openReports(){
 function account(){
  if(!user){nextAfterAuth=null;signForm();return}
  const body=dialog(user.nick);
- body.append(button('Друзья',openFriends,'button primary','user'),button('Мой профиль',()=>openProfile(user.nick),'button outline','user'),button('Мои публикации',openMine,'button outline','library'),button('Сообщения',openMessages,'button outline','mail'),button('Загрузить ассет',uploadForm,'button primary','upload'));
+ body.classList.add('account-unified');body.append(button('Друзья',openFriends,'button outline','user'),button('Мой профиль',()=>openProfile(user.nick),'button outline','user'),button('Мои публикации',openMine,'button outline','library'),button('Сообщения',openMessages,'button outline','mail'),button('Загрузить ассет',uploadForm,'button primary','upload'));
   if(user.role==='admin'){
    const made=document.createElement('div');
    body.append(button('Панель администратора',openQueue,'button outline','shield'),button('Создать код администратора',async e=>{
@@ -1261,3 +1261,30 @@ function openEntryLink(){
 }
 window.addEventListener('hashchange',openEntryLink);
 request('me').then(res=>{user=res.user;renderAccount()}).catch(()=>{}).finally(openEntryLink);
+
+async function reviewQueue(){
+ const body=dialog('На проверке'),list=document.createElement('div')
+ body.append(button('К админке',openQueue),list)
+ const call=(action,data={})=>rpc('orbiz_review',{p_token:sessionToken(),p_action:action,p_data:data})
+ try{
+  const items=await call('list')
+  if(!items.length)list.append(paragraph('Нет новых работ'))
+  for(const a of items){
+   const item=fromAsset(a),card=document.createElement('article')
+   card.append(paragraph(item.title+' · '+a.author+' · '+item.ext),paragraph(item.description))
+   const act=async action=>{
+    const reason=action==='reject'?prompt('Причина отклонения'):''
+    if(action==='reject'&&!reason?.trim())return
+    try{await call(action,{id:a.id,reason});card.remove();refreshCatalog();refreshSummary()}catch(err){toast(err.message)}
+   }
+   const preview=button(item.kind==='project'?'Играть в окне':'Просмотреть',()=>{
+    if(item.kind==='project'){
+     const url=new URL(engineBase);url.search=new URLSearchParams({play:1,launch:'review',review:item.download})
+     openStage(url,item.title)
+    }else{const view=dialog(item.title),host=document.createElement('div');host.className='detail-preview';view.append(host,button('К проверке',reviewQueue));artView(host,item);if(item.kind==='model'&&!item.downloadOnly)addModelViewer(host,item)}
+   })
+   card.append(actionRow(preview,button('Одобрить',()=>act('approve'),'button primary'),button('Отклонить',()=>act('reject'))))
+   list.append(card)
+  }
+ }catch(e){list.textContent=e.message}
+}

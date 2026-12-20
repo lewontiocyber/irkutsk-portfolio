@@ -25,7 +25,7 @@ window.orbizClock=signal=>{
 // Orbiz rooms. Supabase owns membership, chat, identity and RTC negotiation.
 window.orbizLink=function(game,signal){
  const q=new URLSearchParams(location.search),peers=new Map()
- let chatReady=false,friendsOpen=false,host=false,local=false,room,roster=[],chat=[],last=0,pending=false,failed,stamp=0,stopped=false
+ let rtt=0,chatReady=false,friendsOpen=false,host=false,local=false,room,roster=[],chat=[],last=0,pending=false,failed,stamp=0,stopped=false
  function reset(){
   for(const p of peers.values())p.pc.close()
   peers.clear();chatReady=false;roster=[];chat=[];last=0;stamp++;pending=false;failed=null
@@ -36,12 +36,14 @@ window.orbizLink=function(game,signal){
   let peer=peers.get(player.id)
   const offer=room.id<player.id,remote=player.rtc?.[room.id]
   if(!peer){
-   const pc=new RTCPeerConnection({iceServers:[]})
+   const pc=new RTCPeerConnection({iceServers:[],iceTransportPolicy:'all',bundlePolicy:'max-bundle'})
    peer={pc};peers.set(player.id,peer)
    const attach=ch=>{
     peer.ch=ch
     let highest=0
     ch.onmessage=e=>{
+     if(e.data==='ping'){if(ch.readyState==='open')ch.send('pong');return}
+     if(e.data==='pong'){peer.rtt=Math.round(performance.now()-peer.pingAt);return}
      if(typeof e.data!=='string'||e.data.length>262144)return
      try{
       const data=JSON.parse(e.data)
@@ -84,7 +86,7 @@ window.orbizLink=function(game,signal){
   if(local){
    const data=JSON.stringify({...packet,_order:performance.now()})
    for(const p of peers.values())if(p.ch?.readyState==='open'&&p.ch.bufferedAmount<65536&&data.length<60000){
-    try{p.ch.send(data)}catch{}
+    try{if(!p.pingAt||performance.now()-p.pingAt>1800){p.pingAt=performance.now();p.ch.send('ping')}p.ch.send(data)}catch{}
    }
   }
   const direct=p=>now-(peers.get(p.id)?.seen||0)<1250
@@ -94,7 +96,9 @@ window.orbizLink=function(game,signal){
    try{
     const rtc={}
     for(const [id,p] of peers)if(p.sdp&&!direct({id}))rtc[id]=p.sdp
+    const begin=performance.now()
     const response=await remote('sync',{...args,packet:{...packet,channel:game,friendsOpen,direct:local||!host,lanHost:host&&local,rtc}})
+    rtt=Math.round(performance.now()-begin)
     if(tick!==stamp)return
     if(response.players.some(p=>p.host&&p.channel&&p.channel!==game))throw Error('Код от другой игры')
     roster=response.players.filter(p=>!p.channel||p.channel===game)
@@ -113,7 +117,7 @@ window.orbizLink=function(game,signal){
    else if(now-last>1100)refresh().catch(e=>{if(stamp===tick)failed=e})
   }
   const players=roster.map(p=>direct(p)?peers.get(p.id).latest:p)
-  return {players,chat:chat.splice(0),fast,local}
+  return {players,chat:chat.splice(0),fast,local,ping:fast?Math.max(...roster.map(p=>peers.get(p.id)?.rtt??rtt)):rtt}
  }
  function notice(text){
   const n=document.createElement('div')

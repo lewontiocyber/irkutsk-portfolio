@@ -1,6 +1,11 @@
 import {overlaps,cell} from './grid.mjs'
 const copy=x=>JSON.parse(JSON.stringify(x))
-const equal=(x,y)=>JSON.stringify(x)===JSON.stringify(y)
+function equal(a,b){
+ if(a===b||a==null&&b==null)return true
+ if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false
+ const keys=Object.keys(a).filter(k=>a[k]!==undefined)
+ return keys.length===Object.keys(b).filter(k=>b[k]!==undefined).length&&keys.every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]))
+}
 const key=c=>[c.x,c.z,c.id.startsWith('wire')].join(':')
 const by=(list,id)=>new Map(list.map(x=>[id(x),x]))
 const id=u=>u.id
@@ -21,8 +26,8 @@ function patch(old,s){
   prior.delete(u.id)
   const changes={}
   for(const k of fields)if(!equal(a[k],u[k]))changes[k]=[a[k]??null,u[k]??null]
-  const dl=u.litres-a.litres
-  if(dl||Object.keys(changes).length)edit.push([u.id,changes,dl,u.value-a.value,!!u.clean])
+  const dl=(u.litres||0)-(a.litres||0)
+  if(dl||Object.keys(changes).length)edit.push([u.id,changes,dl,(u.value||0)-(a.value||0),!!u.clean])
  }
  for(const c of s.conduits||[]){
   const k=key(c),a=lines.get(k)
@@ -38,7 +43,7 @@ export function shared(f,guest,flood,capacity){
  const g=f.net,items=f.catalog
  let prior,undo,serial=0,waiting=[],received=false,applying=false
  const acks=new Map()
- const pocketKey=f.key+':inventory'
+ const pocketKey=f.key.split(':room:')[0]+location.hash+':inventory'
  if(guest)try{
   const saved=JSON.parse(sessionStorage.getItem(pocketKey))
   if(saved?.pack?.bag)Object.assign(g.s,saved)
@@ -61,10 +66,13 @@ export function shared(f,guest,flood,capacity){
  }
  if(guest){
   const tick=g.tick
+  let pendingTime=0
   g.tick=dt=>{
    if(!received)return
+   pendingTime+=dt
+   if(pendingTime<.05)return
    capture()
-   tick(dt)
+   tick(Math.min(.2,pendingTime));pendingTime=0
    checkpoint()
   }
   f.save=()=>{capture();persist()}
@@ -76,7 +84,7 @@ export function shared(f,guest,flood,capacity){
   const s=g.s
   if(s.won||p.phase!==!!s.flood||!finite(p.money)||!finite(p.sold)||p.sold<0||!finite(p.water)||p.water<0||s.level[1]+1e-7<p.water||s.money+p.money< -1e-7)return false
   if(p.money>p.sold*1e5+1e7||p.sold>1e5||p.water>3000.01)return false
-  if(![p.edit,p.put,p.add,p.remove].every(Array.isArray)||p.put.length>1200||p.add.length>48||p.edit.length>48)return false
+  if(![p.edit,p.put,p.add,p.remove].every(Array.isArray))return false
   const units=copy(s.units),lines=by(s.conduits||[],key)
   for(const i of p.remove){
    const j=units.findIndex(u=>u.id===i)
@@ -90,12 +98,13 @@ export function shared(f,guest,flood,capacity){
   }
   for(const [a,b] of p.put){
    const k=key(b||a)
-   if(!equal(lines.get(k)||null,a))return false
+   const present=lines.get(k)
+   if(!equal(present,a)&&!(present&&a&&b&&present.id===a.id&&b.id===a.id&&b.closed!==a.closed))return false
    if(!b){lines.delete(k);continue}
-   if(!['pipe','wire'].includes(items[b.id]?.sub)||!finite(b.x,91)||!finite(b.y,14)||!finite(b.z,61)||![0,1,2,3].includes(b.r)||units.some(u=>overlaps(b,u,cell)))return false
+   if(!['pipe','wire'].includes(items[b.id]?.sub)||!finite(b.x,91)||!finite(b.y,14)||!finite(b.z,61)||![0,1,2,3].includes(b.r)||units.some(u=>!u.sku?.startsWith('conveyor')&&overlaps(b,u,cell)))return false
    lines.set(k,b)
   }
-  if(units.length>48||lines.size>1200)return false
+
   for(const [i,d,l,v,clean] of p.edit){
    const u=units.find(x=>x.id===i)
    if(!u||!finite(l)||!finite(v)||u.litres+l< -1e-6||u.litres+l>f.sim.cap(u)+1e-6)return false
@@ -106,7 +115,8 @@ export function shared(f,guest,flood,capacity){
     if(!fields.includes(k))return false
     if(k==='slots'&&(!Array.isArray(next)||next.length>16||!next.every(validSlot)))return false
     if(k==='mineral'&&next&&!Object.hasOwn(items,next))return false
-    if(['slots','closed','mineral'].includes(k)&&!equal(u[k]??null,before))return false
+    if(k==='slots'&&!equal(u.slots||[],before||[]))return false
+    if(k==='mineral'&&!equal(u[k],before))return false
     if(['cargo','frozen','tray'].includes(k)&&!u[k]&&before)return false
     if(next==null)delete u[k];else u[k]=next
    }
@@ -134,13 +144,13 @@ export function shared(f,guest,flood,capacity){
  }
  function accept(data,ack){
   const s=g.s
-  if(!Array.isArray(data.units)||data.units.length>48||!Array.isArray(data.pipes)||data.pipes.length>1200||!finite(data.money)||!finite(data.level)||!finite(data.elapsed)||!finite(data.sold))return
+  if(!Array.isArray(data.units)||!Array.isArray(data.pipes)||!finite(data.money)||!finite(data.level)||!finite(data.elapsed)||!finite(data.sold))return
   if(data.units.some(u=>!Object.hasOwn(items,u.sku)||!finite(u.x,91)||!finite(u.y,14)||!finite(u.z,61)||u.slots&&!u.slots.every(validSlot)))return
   capture()
   if(waiting.length){
    if(ack?.n!==waiting[0].n)return
    if(!ack.ok){
-    Object.assign(s,waiting[0].undo);waiting=[];f.cancel();f.msg('Состояние изменилось. Повтори действие.')
+    Object.assign(s,waiting[0].undo);waiting=[];f.cancel();f.msg('Действие отменено · инвентарь восстановлен')
    }else waiting.shift()
    if(waiting.length)return
   }
@@ -152,12 +162,12 @@ export function shared(f,guest,flood,capacity){
    s.level[1]=data.level
    const rebuild=!equal(s.units.map(shape),data.units.map(shape))||!equal(s.conduits,data.pipes)
    if(rebuild){
-    s.units=data.units;s.conduits=data.pipes;f.refresh()
+    s.units=copy(data.units);s.conduits=copy(data.pipes);f.refresh()
    }else{
     for(const [i,u] of s.units.entries()){
      const v=data.units[i]
      for(const k of fields)if(!(k in v))delete u[k]
-     Object.assign(u,v)
+     Object.assign(u,v);if(v.slots)u.slots=copy(v.slots)
     }
     f.sim.syncStorage()
    }

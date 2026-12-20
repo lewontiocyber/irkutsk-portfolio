@@ -22,6 +22,33 @@ function finale(f,hud){
  const title=document.createElement('div');title.className='floodTitle'
  title.style.cssText='position:absolute;inset:auto 0 0;text-align:center;pointer-events:none;color:white;text-shadow:0 2px 6px #001320;font:800 clamp(16px,3vw,34px) system-ui;letter-spacing:.07em'
  title.hidden=true;hud.append(title)
+ const tower=f.props.find(d=>d.p.kind==='finish')?.model
+ const lens=tower?.getObjectByName('glass')
+ const beacon=new T.Vector3(-15,12,38)
+ if(lens)lens.getWorldPosition(beacon)
+ const lamp=new T.PointLight(0xffcb70,0,45)
+ lamp.position.copy(beacon);f.root.add(lamp)
+ const beam=new T.Mesh(new T.ConeGeometry(4,40,32,1,true).translate(0,-20,0).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffe6a3,transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}))
+ beam.position.copy(beacon);beam.visible=false;f.root.add(beam)
+ const rubble=new T.Group();f.root.add(rubble);rubble.visible=false
+ const concrete=new T.MeshStandardMaterial({color:0x777e7a,roughness:.92})
+ for(let i=0;i<36;i++){
+  const block=new T.Mesh(new T.BoxGeometry(3.92,4.35,1.9),concrete);rubble.add(block)
+ }
+ let audio,cracked=false,finished=false,orbit=0
+ function crack(){
+  try{
+   audio??=new AudioContext();audio.resume()
+   const noise=audio.createBuffer(1,audio.sampleRate*5,audio.sampleRate),samples=noise.getChannelData(0)
+   let prev=0
+   for(let i=0;i<samples.length;i++){
+    const t=i/audio.sampleRate
+    prev=prev*.95+.05*(Math.random()*2-1)
+    samples[i]=prev*Math.min(1,5-t)*(t<1?Math.pow(1-(t*5)%1,8)*2:1.55)
+   }
+   const src=audio.createBufferSource();src.buffer=noise;src.connect(audio.destination);src.start()
+  }catch{}
+ }
  let wave,gate
  f.draw=(dt,paused)=>{
   draw(dt,paused)
@@ -53,9 +80,51 @@ function finale(f,hud){
     f.root.add(wave,gate)
    }
   }
+  if(!g.s.won)finished=false
+  if(g.s.won&&g.s.flood&&!finished&&!start){
+   finished=true;orbit=performance.now();lamp.intensity=450;beam.visible=true
+  }
+  if(orbit){
+   if(!g.s.won){orbit=0;title.hidden=true;hud.classList.remove('floodScene');return}
+   const sec=(performance.now()-orbit)/1000,units=g.units
+   const index=Math.floor(sec/6),here=units.length?units[index%units.length]:beacon
+   const next=units.length?units[(index+1)%units.length]:beacon
+   const t=T.MathUtils.smoothstep(sec%6,3,6)
+   const target={x:here.x+(next.x-here.x)*t,z:here.z+(next.z-here.z)*t}
+   const a=sec*.32
+   w.camera.position.set(target.x+Math.sin(a)*13,10+Math.cos(a)*2,target.z+Math.cos(a)*13)
+   w.camera.lookAt(target.x,1,target.z);beam.rotation.y=a
+   hud.classList.add('floodScene');title.hidden=false
+   title.style.whiteSpace='pre-line';title.textContent='Поздравляю, вы прошли игру!\n'+units.length+' ед. техники · '+Math.floor(g.s.sold).toLocaleString('ru')+' л продано · '+Math.floor(g.s.elapsed/60)+' мин'
+   return
+  }
   if(!start)return
   hud.classList.add('floodScene')
-  const p=Math.min(1,(performance.now()-start)/(f.floodSeconds*1000))
+  const sec=(performance.now()-start)/1000
+  if(!g.s.flood){start=0;beam.visible=rubble.visible=false;lamp.intensity=0;title.hidden=true;hud.classList.remove('floodScene');return}
+  if(sec<5.8){
+   f.pool.n.root.position.y=-12
+   const glow=T.MathUtils.smoothstep(sec,.4,1.9)
+   beam.visible=true;beam.rotation.y=sec*1.6;beam.material.opacity=.24*glow
+   lamp.intensity=glow*500;lens?.material.emissive.set(0xffe5a0).multiplyScalar(glow*6)
+   const cut=T.MathUtils.smoothstep(sec,2.7,4.8)
+   w.camera.position.set(beacon.x+13*Math.cos(sec*.55),beacon.y+3,beacon.z+13).lerp(new T.Vector3(7,9,-7),cut)
+   w.camera.lookAt(beacon.clone().lerp(new T.Vector3(0,10,-36),cut))
+   rubble.visible=sec>3
+   rubble.children.forEach((v,i)=>{v.position.set((i%9-4)*4,2+Math.floor(i/9)*4.4,-35.8+Math.max(0,sec-4.9)*Math.sin(i*7)*.4)})
+   if(sec>4.65&&!cracked){cracked=true;crack()}
+   title.hidden=false;title.textContent=sec<3?'Маяк зажжён':''
+   return
+  }
+  const p=Math.min(1,(sec-5.8)/(f.floodSeconds))
+  const b=Math.min(1,p*2.7)
+  rubble.visible=b<1
+  rubble.children.forEach((v,i)=>{
+   const a=i%9-4,t=Math.max(0,b-.035*Math.abs(a))
+   v.rotation.set(i*t*.6,t*3,t*a)
+   v.position.set(a*(4+t*2),2+Math.floor(i/9)*4.4+t*12-t*t*42,-35.8+t*(17+9*Math.sin(i)))
+  })
+  beam.rotation.y=sec*1.6
   const t=T.MathUtils.smoothstep(p,.1,.79),z=-36+72*t,h=-11.9+12*t
   const surface=f.pool.n.root
   surface.visible=true;f.pool.n.mesh.visible=true;surface.position.y=p<.92?-12.1:-.17
@@ -67,12 +136,12 @@ function finale(f,hud){
    v.position.x=(i-47)*1.02;v.position.y=.43+.11*Math.sin(i+p*80);v.position.z=.5+(.7*Math.sin(i*1.72)+.32*Math.cos(i+p*27))/wave.scale.z
    v.scale.set(1.6,.24+.11*Math.sin(i+p*95),1.4/wave.scale.z)
   })
-  gate.scale.y=26-h;gate.position.set(0,(26+h)/2,-35.7)
-  w.camera.position.set(22-48*p,13+8*p,28+27*p)
+  gate.scale.x=.08+.92*T.MathUtils.smoothstep(p,0,.24);gate.scale.y=26-h;gate.position.set(0,(26+h)/2,-35.7)
+  w.camera.position.set(7-28*p,9+16*p,-7+62*T.MathUtils.smoothstep(p,0,.8))
   w.camera.lookAt(0,4-7*Math.sin(p*Math.PI),-29+35*t)
   title.hidden=p===1
-  title.textContent=p<.34?'ОТКРЫТИЕ ШЛЮЗОВ':p<.76?'АВАРИЙНЫЙ СБРОС':'СМЕНА II  /  ПАВОДОК'
-  if(p===1||!g.s.flood){wave.visible=gate.visible=false;title.hidden=true;start=0;hud.classList.remove('floodScene')}
+  title.textContent=p<.34?'ПРОРЫВ ПЛОТИНЫ':p<.76?'АВАРИЙНЫЙ СБРОС':'СМЕНА II  /  ПАВОДОК'
+  if(p===1||!g.s.flood){cracked=false;rubble.visible=false;wave.visible=gate.visible=false;title.hidden=true;start=0;hud.classList.remove('floodScene')}
  }
 }
 window.installBasin=f=>{

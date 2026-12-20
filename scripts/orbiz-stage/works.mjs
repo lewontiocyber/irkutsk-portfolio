@@ -62,7 +62,7 @@ export class Works extends Network{
  place(kind,position,old){
   if(old){this.disconnect(old);Object.assign(old,position);return old}
   const cost=this.costs[kind]
-  if(this.requirement(kind)||!this.s.cup||this.s.money<cost||this.units.length>=48)return
+  if(this.requirement(kind)||!this.s.cup||this.s.money<cost)return
   const u={kind,...position,id:++this.s.seq,cost,litres:0,value:0}
   this.s.money-=cost;this.units.push(u);return u
  }
