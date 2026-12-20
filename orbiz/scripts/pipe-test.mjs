@@ -70,3 +70,27 @@ for(const mineral of ['cart_cloth','cart_lab_perm']){
  assert.equal(filter.mineral,mineral==='cart_cloth'?undefined:mineral)
 }
 console.log('PASS cartridge wear and permanent cartridge')
+
+import {expand} from './expansion.mjs'
+import {box,adjacent,cell} from './grid.mjs'
+import {equipment} from './equipment.mjs'
+expand(items)
+let lastHeight=0
+for(const sku of ['wind_turbine','wind_turbine_big','wind_farm0','wind_farm1','wind_farm2']){
+ const model=equipment(sku)
+ const height=new T.Box3().setFromObject(model).max.y
+ assert(height>lastHeight);lastHeight=height
+ const u=unit('gen',sku,0)
+ assert(adjacent(u,pipe(box(u).x+.25),box(u),cell))
+ assert(adjacent(u,pipe(.75),box(u),cell))
+}
+console.log('PASS rising turbine height and legacy power contacts')
+{
+ const big=unit('tank','silo3',4.75,.25)
+ const {line}=rig([big],[pipe(1)])
+ const tube=line.layer.children.find(m=>m.isInstancedMesh&&m.material.color.getHex()===0x285b78)
+ const mat=new T.Matrix4(),scale=new T.Vector3()
+ tube.getMatrixAt(0,mat);scale.setFromMatrixScale(mat)
+ near(scale.x,3.5);near(scale.z,3.5)
+ console.log('PASS industrial outlet diameter')
+}

@@ -21,7 +21,15 @@ export function overlaps(a,b,ra=box(a),rb=box(b)){
 }
 export function adjacent(a,b,ra=box(a),rb=box(b)){
  const x=Math.abs(a.x-b.x)-ra.x-rb.x,z=Math.abs(a.z-b.z)-ra.z-rb.z
- return Math.abs(a.y-b.y)<.38&&(Math.abs(x)<.035&&z<-.06||Math.abs(z)<.035&&x<-.06)
+ if(Math.abs(a.y-b.y)>=.38)return false
+  if(Math.abs(x)<.035&&z<-.06||Math.abs(z)<.035&&x<-.06)return true
+  // Older farms used a one-metre pad. Preserve its contacts on existing maps.
+  if(x>=0||z>=0)return false
+  const oldA=a.sku?.startsWith('wind_farm')&&ra.x>.5
+  const oldB=b.sku?.startsWith('wind_farm')&&rb.x>.5
+  if(!oldA&&!oldB)return false
+  const pad={x:.5,z:.5}
+  return adjacent(a,b,oldA?pad:ra,oldB?pad:rb)
 }
 export function placement(f,inv){
  const w=f.w,ray=new T.Raycaster(),down=new T.Vector3(0,-1,0)

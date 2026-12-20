@@ -186,7 +186,7 @@ export function utilities(f,items,equipped,hint,target,inv){
      m.visible=!!media;m.scale.y=.49*ratio;m.position.y=.23+.245*ratio
     }
    }
-   if(rotor)rotor.rotation.z+=dt*(u.sku==='wind_turbine'?2.4:1.55)*(1+.85*(f.rain||0))
+   if(rotor&&!paused)rotor.rotation.z+=dt*(u.sku==='wind_turbine'?2.4:1.55)*(1+.85*(f.rain||0))/Math.sqrt(group.scale.x)
    if(bar)bar.scale.x=Math.max(.001,(u.energy??72000)/72000)
    if(lever){
     const driving=!u.closed&&(u.handle>0||f.holding&&f.cranking?.id===u.id&&f.closest(3.2,true)===u)

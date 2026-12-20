@@ -22,4 +22,4 @@ export function train(f,id){
  s.money-=cost;(s.skills??={})[id]=n+1;f.save();return true
 }
 
-export const modelScale=id=>({silo0:1.25,silo1:1.75,silo2:2.5,silo3:3.5,turbo2:1.5,turbo3:2,turbo4:3,filter_osmosis:1.25,filter_delta:1.5,filter_atlas:2})[id]||1
+export const modelScale=id=>({wind_farm0:1.5,wind_farm1:2,wind_farm2:2.75,silo0:1.25,silo1:1.75,silo2:2.5,silo3:3.5,turbo2:1.5,turbo3:2,turbo4:3,filter_osmosis:1.25,filter_delta:1.5,filter_atlas:2})[id]||1

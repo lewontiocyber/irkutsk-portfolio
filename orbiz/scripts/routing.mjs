@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {modelScale} from './expansion.mjs'
 import {box,adjacent,cell,overlaps,snap} from './grid.mjs'
 const V=(...a)=>new T.Vector3(...a),key=p=>p.x+':'+p.z,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const dir=[[0,-.5],[.5,0],[0,.5],[-.5,0]]
@@ -130,7 +131,7 @@ export function routing(f,items,inv,hint,network,flow,footprint){
    const seen=new Set()
    for(const first of map.values()){
     if(seen.has(first))continue
-    const list=[first],run={k,bands:[],ends:new Map(),pairs:[],open:[]};seen.add(first);runs.push(run)
+    const start=layer.children.length,list=[first],run={k,bands:[],ends:new Map(),pairs:[],open:[]};seen.add(first);runs.push(run)
     for(const c of list){
      const a=point(c,k),pick=new T.Mesh(hitGeo,hitMat);pick.position.copy(a);pick.userData.part=c;hits.push(pick);layer.add(pick)
      const joint=new T.Mesh(jointGeo,c.closed?cap:seam[k]);joint.scale.setScalar(junction(c)?.103:k?.043:.064);joint.position.copy(a);layer.add(joint)
@@ -167,6 +168,23 @@ export function routing(f,items,inv,hint,network,flow,footprint){
      }
     }
     const ends=[...run.ends.keys()]
+    if(!k){
+     // Size a connected run as a whole, including couplings and flow highlights.
+     const size=ends.reduce((d,u)=>Math.max(d,modelScale(u.sku)),1)
+     if(size>1){
+      const lift=run.lift=.057*(size-1)
+      for(let j=start;j<layer.children.length;j++){
+       const m=layer.children[j]
+       m.position.y+=lift
+       if(m.geometry===jointGeo)m.scale.multiplyScalar(Math.min(size,2.4))
+       else if(m.geometry===rods[0]){
+        m.scale.x*=size;m.scale.z*=size
+        if(seam.includes(m.material))m.scale.y*=Math.sqrt(size)
+       }else if(m.geometry===hitGeo)m.scale.y=size
+      }
+      for(const outlet of run.open){outlet.end=outlet.end.clone();outlet.end.y+=lift}
+     }
+    }
     if(k){
      for(const u of ends.slice(1))g.s.cables.push([ends[0].id,u.id])
      continue
@@ -335,6 +353,7 @@ export function routing(f,items,inv,hint,network,flow,footprint){
      const t=(g.s.elapsed*(phase==null?1.7:.6)+(phase||0))%1
      if(!r.k&&!r.intake)pulse.scale.y=.076+.07*Math.min(1,Math.log2(1+(band.rate||0))/7)
      pulse.position.copy(a).lerp(b,band.sign<0?1-t:t)
+     if(r.lift)pulse.position.y+=r.lift
      if(!r.k)pulses[0].setColorAt(pulses[0].count,band.clean?clear:dirty)
      pulse.updateMatrix();const m=pulses[r.k];m.setMatrixAt(m.count++,pulse.matrix)
     }

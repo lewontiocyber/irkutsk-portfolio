@@ -20,7 +20,20 @@ export function campaign(f,hud){
  const step=g.tick
  g.tick=dt=>{if(!f.cinematic)step(dt)}
  const action=f.use
- f.use=(...args)=>{if(!f.cinematic)return action(...args)}
+ f.use=(...args)=>{
+  if(f.cinematic)return
+  const d=f.closest(args[0]||3.1)
+  if(d?.p?.kind==='part'||d?.p?.kind==='finish'){
+   if(f.transferJob||g.s.won)return
+   if(d.p.kind==='part'){
+    if(!g.gate||g.s.part)return
+    if(guest)return f.requestBeacon('lens')
+    g.s.part=true;f.save();return f.msg('Линза получена · поднимись к маяку')
+   }
+   f.msg(g.use({kind:'finish'}));f.save();return
+  }
+  return action(...args)
+ }
  // Store a normalized depth for the original loader's capacity validation.
  if(g.s.flood){capacity();g.s.level[1]*=100}
  f.save=()=>{
@@ -40,8 +53,10 @@ export function campaign(f,hud){
  g.use=(a,...args)=>{
   if(f.cinematic)return ''
   if(a.kind!=='finish')return use(a,...args)
-  if(guest)return 'Маяк включает ведущий'
+  if(g.s.won)return 'Маяк зажжён'
   if(g.s.level[1]>1e-6)return 'Сначала откачай остаток воды'
+  if(!g.s.part)return 'Нужна линза из шлюза'
+  if(guest)return f.requestBeacon(g.s.installed?'ignite':'install')
   const msg=use(a,...args)
   if(g.s.won&&!g.s.flood){flood();return 'Маяк зажжён'}
   if(g.s.won&&g.s.flood)f.cinematic='victory'
@@ -59,7 +74,7 @@ export function campaign(f,hud){
   if(paused)return
   const s=g.s,litres=Math.ceil(Math.max(0,s.level[1]-1e-6)),alert=performance.now()<notice
   const top=s.won?'Маяк спасён · обе смены пройдены':(s.flood?'II · Паводок ×100':'I · Плотина')+'  ·  '+litres.toLocaleString('ru')+' л'+party.status()
-  const sub=s.won?'Плотина закрыта':alert?'Откачай воду снова · техника сохранена':!litres?(guest?'Ведущий зажигает маяк':s.part?(s.installed?'E · Зажги маяк':'Установи линзу на маяке'):'Забери линзу из шлюза'):'P · Прокачка и кооператив'
+  const sub=s.won?'Плотина закрыта':alert?'Откачай воду снова · техника сохранена':!litres?(s.part?(s.installed?'E · Зажги маяк':'Установи линзу на маяке'):'Забери линзу из шлюза'):'P · Прокачка и кооператив'
   if(bar.firstChild.textContent!==top)bar.firstChild.textContent=top
   if(bar.lastChild.textContent!==sub)bar.lastChild.textContent=sub
   bar.children[1].firstChild.style.width=(100*g.ratio(1)).toFixed(2)+'%'
@@ -104,7 +119,7 @@ function connect(f,guest,flood,capacity,hud){
    lastSeq=m.seq;host=m.id;lastHost=Date.now()
    if(m.world)world.accept(m.world,m.ack?.[session.id])
   }else if(!guest&&!m.host&&m.to===session.id){
-   if(m.job)world.submit(m.id,m.job)
+   if(m.job)world.submit(m.id,m.job,m.pos)
    const u=g.units.find(u=>u.kind==='hand'&&u.id===m.pump)
    if(u&&Math.hypot(u.x-m.pos[0],u.z-m.pos[2])<4.6&&Math.abs(u.y-m.pos[1])<4){
     const old=f.remoteHands.get(m.id)

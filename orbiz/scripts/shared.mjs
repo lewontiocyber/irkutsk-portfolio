@@ -65,6 +65,14 @@ export function shared(f,guest,flood,capacity){
   checkpoint()
  }
  if(guest){
+  f.requestBeacon=beacon=>{
+   if(!received)return 'Подключение к комнате…'
+   if(!waiting.some(j=>j.p.beacon)){
+    capture()
+    waiting.push({n:++serial,p:{beacon,phase:!!g.s.flood}})
+   }
+   return 'Синхронизация маяка…'
+  }
   const tick=g.tick
   let pendingTime=0
   g.tick=dt=>{
@@ -150,12 +158,28 @@ export function shared(f,guest,flood,capacity){
   }
   f.save();return true
  }
- function submit(who,job){
+ function beaconAction(p,pos){
+  const s=g.s,lens=p.beacon==='lens'
+  if(f.cinematic||s.won||!!s.flood!==p.phase||!Array.isArray(pos))return false
+  const point=f.props.find(d=>d.p.kind===(lens?'part':'finish'))?.model.position
+  if(!point||!(Math.hypot(pos[0]-point.x,pos[2]-point.z)<3.6&&Math.abs(pos[1]-point.y)<2.8))return false
+  if(lens){
+   if(!g.gate)return false
+   s.part=true
+  }else{
+   if(!s.part||s.level[1]>1e-6)return false
+   if(p.beacon==='install'&&s.installed)return true
+   if(p.beacon!==(s.installed?'ignite':'install'))return false
+   g.use({kind:'finish'})
+  }
+  f.save();return true
+ }
+ function submit(who,job,pos){
   if(!job||!Number.isSafeInteger(job.n))return
   const last=acks.get(who)
   if(last&&job.n<=last.n)return
   let ok=false
-  try{ok=commit(job.p)}catch{}
+  try{ok=job.p.beacon?beaconAction(job.p,pos):commit(job.p)}catch{}
   acks.set(who,{n:job.n,ok})
  }
  function accept(data,ack){
@@ -165,7 +189,13 @@ export function shared(f,guest,flood,capacity){
   capture()
   if(waiting.length){
    if(ack?.n!==waiting[0].n)return
-   if(!ack.ok){
+   if(waiting[0].p.beacon){
+    const {phase,beacon:step}=waiting.shift().p
+    const complete=data.won||phase!==data.phase||(step==='lens'&&data.part)||(step==='install'&&data.installed)
+    if(data.won||phase!==data.phase)f.msg('Маяк зажжён')
+    else if(!ack.ok&&!complete)f.msg('Подойди ближе и проверь состояние маяка')
+    else if(step!=='ignite')f.msg(step==='lens'?'Команда получила линзу':'Линза установлена · E зажечь')
+   }else if(!ack.ok){
     Object.assign(s,waiting[0].undo);waiting=[];f.cancel();f.msg('Действие отменено · инвентарь восстановлен')
    }else waiting.shift()
    if(waiting.length)return
