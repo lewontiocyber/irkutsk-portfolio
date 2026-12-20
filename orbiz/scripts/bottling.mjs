@@ -31,6 +31,12 @@ export function bottling(f,items,inv,price){
  f.use=r=>{
   if(f.ghost||g.s.won||inv.hammer()||f.transferJob)return use(r)
   const u=f.closest(r),slot=inv.slot()
+  if(items[slot?.id]?.sub==='cartridge'){
+   if(u?.kind!=='filter')return f.msg('Подойди к станции очистки')
+   if(u.mineral)return f.msg('Картридж уже установлен')
+   u.mineral=slot.id;u.life=slot.life??items[slot.id].life??0;inv.consume();f.save()
+   return f.msg(items[u.mineral].title)
+  }
   if(slot?.id.startsWith('mineral_')){
    if(!isLine(u))return f.msg('Подойди к линии розлива')
    if(u.mineral)return f.msg('Добавка уже установлена')

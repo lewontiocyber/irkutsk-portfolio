@@ -118,7 +118,7 @@ export function waterworks(f){
   }
   for(let i=0;i<2;i++){
    const y=2+i*1.25
-   pipe(0,y,sign*60,1,135,1,i?0x468995:0xcd862d,Math.PI/2)
+   pipe(0,y,sign*60,1,135,1,i?0x7d9396:0x9c4839,Math.PI/2)
    for(let k=-13;k<=13;k++){
     pipe(k*5,y,sign*60,1.21,.17,1.21,steel,Math.PI/2)
     if(i===0)block(k*5,1.4,sign*60,.45,3,.5,steel)

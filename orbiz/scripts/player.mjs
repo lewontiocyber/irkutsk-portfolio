@@ -29,8 +29,11 @@ export function playerUI(f,hud,sheet,money,state,clear){
   const inLake=g.s.level[1]>0&&Math.abs(p.x)<48.1&&Math.abs(p.z)<36.1
   if(inLake&&h> -11.25&&p.y<=h+.18&&v.y<=.1){
    swim(true)
-   body.setTranslation({...p,y:h+.18},true)
-   body.setLinvel({...v,y:space&&!jump?5.65:0},true)
+   const step=Math.min(.05,w.physics.timestep||1/60),depth=h+.18-p.y
+   const rise=depth*(1-Math.exp(-14*step))
+   body.setTranslation({...p,y:p.y+Math.min(rise,step*4.8)},true)
+   const damp=Math.exp(-9*step)
+   body.setLinvel({...v,y:space&&!jump?5.65:Math.max(-1,v.y)*damp},true)
   }else{
    if(swimming)swim(false)
    if(p.y<-12.7)original()
@@ -66,13 +69,13 @@ export function playerUI(f,hud,sheet,money,state,clear){
  let mode='',last='',custom=false
  const rows=[['WASD','Движение и плавание'],['Shift','Ускориться'],['Пробел','Прыгнуть или выбраться из воды'],['E','Действие · на приёмке сдать всю воду'],['Зажать E','У воды наполнить всю тару'],['1–5 · Колесо','Выбрать предмет'],['Shift + 1–5','Перенести слот или объединить стопки'],['0 · ЛКМ','Молоток · разобрать'],['ЛКМ','Поставить · удерживай для линии'],['R','Повернуть технику, трубу или провод'],['Shift + E','Закрыть или открыть ручной насос'],['E у трубы / мотора','Переключить кран'],['E у бака','Взять / вылить · Shift+E слить остаток'],['E у ящика','Хранение вещей'],['E у лестницы','Подъём или спуск'],['P / Esc','Пауза'],['H','Управление']]
  const content=sheet.querySelector('.content'),resume=f.ui.resume
- function plain(){custom=false;mode='';sheet.classList.remove('q21')}
+ function plain(){content.querySelector('.pitAdmin')?.remove();custom=false;mode='';sheet.classList.remove('q21')}
  f.ui.resume=()=>{plain();resume()}
  f.openOnline=()=>menu('coop')
  function menu(help){
   f.pause(true);f.ui.show('pause');custom=true;mode=help?'help':'pause'
   sheet.classList.add('q21')
-  sheet.querySelector('header strong').textContent=help==='awards'?'Достижения':help==='skills'?'Прокачка':help==='coop'?'Вместе':help?'Управление':'Пауза'
+  sheet.querySelector('header strong').textContent=help==='saves'?'Сохранения':help==='awards'?'Достижения':help==='skills'?'Прокачка':help==='coop'?'Вместе':help?'Управление':'Пауза'
   sheet.querySelector('header span').textContent=money()
   content.replaceChildren()
   function btn(label,action,main){
@@ -83,7 +86,31 @@ export function playerUI(f,hud,sheet,money,state,clear){
    const el=document.createElement('div');el.className='entry21'
    const l=document.createElement('b');l.textContent=a;el.append(l,document.createTextNode(b));content.append(el)
   }
-  if(help==='awards'){
+  sheet.scrollTop=0
+  if(help==='saves'&&!f.party?.active){
+   entry('Одиночная игра','Автосохранение отдельно от ручных копий')
+   for(let i=1;i<=5;i++){
+    const key=f.key+':slot:'+i
+    let snap
+    try{snap=JSON.parse(localStorage.getItem(key))}catch{}
+    entry('Слот '+i,snap?new Date(snap.at).toLocaleString('ru')+' · '+snap.data.units.length+' построек':'Пусто')
+    btn(snap?'Перезаписать':'Сохранить',()=>{
+     if(snap&&!confirm('Заменить сохранение '+i+'?'))return
+     try{
+      const data=structuredClone(g.s)
+      if(data.flood)data.level[1]/=100
+      localStorage.setItem(key,JSON.stringify({data,at:Date.now()}));menu('saves')
+     }catch{entry('Ошибка','Не хватает места для сохранения')}
+    })
+    if(snap){
+     btn('Загрузить',()=>{
+      if(!confirm('Заменить текущий мир сохранением '+i+'?'))return
+      try{localStorage.setItem(f.key,JSON.stringify(snap.data));f.save=()=>{};location.reload()}catch{entry('Ошибка','Не удалось загрузить мир')}
+     })
+     btn('Удалить',()=>{if(confirm('Удалить сохранение '+i+'?')){localStorage.removeItem(key);menu('saves')}})
+    }
+   }
+  }else if(help==='awards'){
    entry('Оптовик',g.s.sold>=320?'✓ Шестой слот открыт':Math.floor(g.s.sold)+' / 320 л продано · награда — шестой слот')
    entry('Первый свет',g.s.flood?'✓ Маяк зажжён':'Осуши котлован и установи линзу')
    entry('После паводка',g.s.won?'✓ Обе смены завершены':'Повторно осуши котлован после прорыва')
@@ -98,9 +125,12 @@ export function playerUI(f,hud,sheet,money,state,clear){
    f.party.panel(entry,btn,content,()=>{if(custom&&mode==='help'&&sheet.querySelector('header strong').textContent==='Вместе')menu('coop')})
   }else if(help){
    for(const row of rows)entry(...row)
+   entry('Сетка','Клетка 0,5 м. Зелёный контур — можно ставить, красный — место занято или не подходит.')
+   entry('Фильтр','Подведи одну трубу от насоса, вторую от фильтра к баку или розливу. Наведи на трубу, чтобы увидеть расход.')
    entry('Труба','Между насосом и баком оставь 1 клетку. Между баками веди от источника.')
    entry('Гидрант','Соедини с баком для автопродажи')
    entry('Тариф','После 80 / 500 / 2400 л проданной воды цена вырастет до 22 / 35 / 50¢')
+   entry('Конвейер','Начни у роликов «Приём груза». Доведи ленту до цеха. Зелёная стрелка — путь готов. Лёд и 12 бутылок отправляются сами. С грузом в руках нажми E на ленте.')
    entry('Производство','Для льда и розлива нужна чистая вода из фильтра или бака. R меняет поворот конвейера.')
   }
   else{
@@ -113,8 +143,10 @@ export function playerUI(f,hud,sheet,money,state,clear){
    const count=state().pending.reduce((v,x)=>v+x.count,0)
    if(count)entry('Резерв',count+' шт. · займут свободные слоты')
    btn('Продолжить',f.ui.resume,true)
+   if(!f.party?.active)btn('Сохранения',()=>menu('saves'))
    btn('Достижения',()=>menu('awards'))
    btn('Прокачка персонажа',()=>menu('skills'))
+
    btn('Играть онлайн',()=>menu('coop'))
    btn('Возродиться на берегу',home)
    btn('Управление · H',()=>menu(true))

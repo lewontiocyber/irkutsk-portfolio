@@ -32,11 +32,17 @@ export function social(f,hud,peers,guest,start){
  const style='width:100%;min-width:0;box-sizing:border-box;border:1px solid #6394af;border-radius:8px;padding:10px 12px;color:#f5fbff;background:#081e2f;font:600 15px system-ui'
  box.style.cssText='position:absolute;bottom:18%;left:2%;width:min(360px,75%);background:#081b2deb;font:500 15px/1.5 system-ui;color:white;border-radius:12px;padding:12px;overflow-wrap:anywhere;z-index:65'
  box.hidden=input.hidden=true;input.placeholder='Чат комнаты · Enter отправить';input.maxLength=200;input.style.cssText=style
+ log.style.cssText='max-height:24vh;overflow-y:auto;overscroll-behavior:contain'
+ window.addEventListener('wheel',e=>{
+  if(input.hidden)return
+  e.preventDefault();e.stopImmediatePropagation();log.scrollTop+=e.deltaY
+ },{capture:true,passive:false,signal})
  box.append(log,input);hud.append(box)
  function line(name,text){
   const row=document.createElement('div'),nick=document.createElement('b')
   nick.textContent=name+'  ';nick.style.color='#75edc9';row.append(nick,document.createTextNode(text));log.append(row)
-  while(log.children.length>5)log.firstChild.remove()
+  while(log.children.length>100)log.firstChild.remove()
+  if(input.hidden||log.scrollHeight-log.scrollTop-log.clientHeight<70)requestAnimationFrame(()=>log.scrollTop=log.scrollHeight)
   box.hidden=false;clearTimeout(hide);hide=setTimeout(()=>{if(input.hidden)box.hidden=true},6500)
  }
  function end(){input.blur();box.hidden=input.hidden=true;f.w.keys.clear()}
@@ -51,9 +57,9 @@ export function social(f,hud,peers,guest,start){
      if(text&&e.key==='Enter'&&room)rpc('chat',{...room,text},signal).catch(err=>line('Чат',err.message))
     }
    }
-  }else if(e.key==='Enter'&&room&&f.ready&&!f.w.ui.paused()&&!e.repeat&&!e.target.closest?.('input,textarea,dialog')){
+  }else if(e.code==='KeyT'&&room&&f.ready&&!f.w.ui.paused()&&!e.repeat&&!e.target.closest?.('input,textarea,dialog')){
    e.preventDefault();e.stopImmediatePropagation();f.w.keys.clear()
-   input.hidden=box.hidden=false;input.focus({preventScroll:true})
+   input.hidden=box.hidden=false;input.focus({preventScroll:true});log.scrollTop=log.scrollHeight
   }else if(e.target.closest?.('.pit-sheet input')&&e.key!=='Escape')e.stopImmediatePropagation()
  },opts)
  window.addEventListener('blur',e=>{if(e.target===window)end()},opts)
@@ -85,7 +91,7 @@ export function social(f,hud,peers,guest,start){
     btn('Войти в Orbiz',()=>window.top.location.href=new URL('../#login',location.href).href,true)
     btn('Обновить',()=>refresh());return
    }
-   entry(friends.nick,'Tab · игроки     Enter · чат')
+   entry(friends.nick,'Tab · игроки     T · чат')
    if(!room){
     if(!guest){
      entry('Создать комнату','Лёгкий — через Orbiz. Локальный — в одной сети, с резервом через сервер.')

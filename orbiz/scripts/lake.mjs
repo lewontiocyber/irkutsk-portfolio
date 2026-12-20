@@ -1,3 +1,4 @@
+import {finish,casting} from './finish.mjs'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -13,6 +14,20 @@ function lineBasin(f){
    base.call(mat,shader,r)
    if(!shader.fragmentShader.includes('varying vec3 pit'))return
    shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>',`
+    if(pit.y>=-.01 && pit.y<.09 && abs(pit.x)<90. && abs(pit.z)<60.){
+     vec2 cell=pit.xz/3.;
+     vec2 edge=abs(fract(cell+.5)-.5);
+     vec2 aa=max(vec2(.001),fwidth(cell));
+     vec2 seam=1.-smoothstep(vec2(.001),aa+.002,edge);
+     float slabShade=fract(sin(dot(floor(cell),vec2(34.15,27.56)))*4198.);
+     diffuseColor.rgb*=.91+.14*slabShade+.045*grit-.17*max(seam.x,seam.y);
+     float rim=max(abs(pit.x)-48.,abs(pit.z)-36.);
+     if(rim>.08 && rim<.46){
+      float dash=step(.5,fract((pit.x+pit.z)*1.24));
+      vec3 stripe=mix(vec3(.026,.05,.07),vec3(.99,.52,.06),dash);
+      diffuseColor.rgb=mix(diffuseColor.rgb,stripe,.84*(1.-smoothstep(.015,.16,length(aa))));
+     }
+    }
     if(pit.y<-.01 && abs(pit.x)<48.02 && abs(pit.z)<36.02){
      vec3 dx=dFdx(pit),dz=dFdy(pit);
      vec3 face=abs(normalize(cross(dx,dz)));
@@ -41,12 +56,12 @@ function lineBasin(f){
     }
     #include <alphamap_fragment>`)
   }
-  mat.customProgramCacheKey=()=> 'bank-25'
+  mat.customProgramCacheKey=()=> 'bank-43'
   mat.needsUpdate=true
  }
 }
 
-const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.7})
+const paint=casting({roughness:.56,metalness:.035})
 const white=0xfff7dc,red=0xf04c1c,steel=0x304355
 function make(fn){
  const parts=[]
@@ -60,7 +75,7 @@ function make(fn){
  const ball=(x,y,z,a,b,c,color)=>shape(new T.SphereGeometry(1,14,9).scale(a,b,c),color,x,y,z)
  const box=(x,y,z,w,h,d,c,ry)=>shape(new T.BoxGeometry(w,h,d),c,x,y,z,0,ry)
  fn(shape,ball,box)
- const m=new T.Mesh(mergeGeometries(parts),paint);m.castShadow=true;m.receiveShadow=true;return m
+ const m=new T.Mesh(finish(mergeGeometries(parts)),paint);m.castShadow=true;m.receiveShadow=true;return m
 }
 function gate(f){
  // Flush cast-iron outlets on the inner walls, away from both ramps and ladders.
@@ -93,11 +108,6 @@ function gate(f){
  walls.name='Водосбросы и отметки';f.root.add(walls)
 }
 export function lake(f){
- const surface=f.pool.n.mesh.material
- if(surface.fragmentShader?.includes('gl_FragColor=vec4(col,opacity);')){
-  surface.fragmentShader=surface.fragmentShader.replace('gl_FragColor=vec4(col,opacity);','gl_FragColor=vec4(mix(col,vec3(.39,.43,.27),.23*(1.-white)),min(.98,opacity+.08));')
-  surface.needsUpdate=true
- }
  lineBasin(f)
  gate(f)
  // Keep only nearby grass in the instance buffer. Rebuild after a few metres of travel.
@@ -132,11 +142,12 @@ export function lake(f){
   ball(0,.086,0,.19,.15,.252,gold);ball(0,.269,.139,.147,.147,.14,gold)
   ball(0,.23,.275,.09,.033,.09,0xff6826);ball(0,.185,-.17,.094,.084,.085,gold)
   for(const a of [-1,1]){
-   ball(a*.083,.303,.242,.019,.019,.017,0x13181f)
+   ball(a*.083,.303,.242,.019,.019,.017,0x13181f);ball(a*.083,.31,.255,.006,.006,.006,white)
    ball(a*.14,.12,-.043,.071,.075,.148,0xf3a407)
   }
  })
  const wood=make(s=>{
+  for(const a of [-1,1])for(let k=1;k<=3;k++)s(new T.TorusGeometry(.025*k,.003,4,16),0x93542c,0,0,.795*a)
   s(new T.CylinderGeometry(.12,.15,1.57,9),0x825632,0,0,0,Math.PI/2)
   s(new T.CylinderGeometry(.074,.10,.53,7),0x735033,.17,.085,.18,.86,0,-.8)
   for(const a of [-1,1])s(new T.CylinderGeometry(.105,.105,.014,9),0xe7b777,0,0,.786*a,Math.PI/2)
@@ -178,4 +189,3 @@ export function lake(f){
   }
  }
 }
-

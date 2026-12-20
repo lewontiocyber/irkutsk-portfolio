@@ -95,7 +95,7 @@ export function hydraulics(f,items,network,flow){
   const visited=new Set(seen);visited.add(a)
   const out=[]
   for(const {b,run} of connected(a)){
-   if(storage(b)===storage(source)||seen.has(b)||chest(b))continue
+   if(run===path.at(-1)?.run||storage(b)===storage(source)||seen.has(b)||chest(b))continue
    const next=[...path,{a,b,run}]
    if(b.kind==='filter')out.push(...paths(b,source,next,visited))
    else if(b.kind==='tank'||b.kind==='sale')out.push({to:b,path:next})
@@ -206,10 +206,15 @@ export function hydraulics(f,items,network,flow){
   }
   for(const a of filters){
    a.through=(a.through||0)+v;a.loadPct=Math.min(100,Math.round(a.through/((spec(a).lps||2)*dt)*100));a.active=true
-   const factor=g.factor+({filter_auto:1,filter_advanced:2}[a.sku]||0)+(Object.keys(gear()).some(k=>items[k]?.sub==='cartridge')?1:0)
+   const media=items[a.mineral]
+   const factor=g.factor+(a.sku==='filter_auto'?1:a.sku==='filter_primitive'?0:2)+(media?.sub==='cartridge'?1:0)
+   if(media?.life&&!f.guest){
+    a.life=Math.max(0,(a.life??media.life)-v/(spec(a).lps||2))
+    if(!a.life)delete a.mineral
+   }
    value=Math.max(value,v*yieldRate()*factor)
-   s.volume.clean+=v
   }
+  if(filters.length&& (src||!storage(u).clean))s.volume.clean+=v
   if(t?.kind==='sale'){
    const q=({water_relay_25:.25,water_relay:.5,water_relay_75:.75,water_relay_100:1})[t.sku]??1
    s.money+=value*(.7+.3*q);s.sold+=v;t.active=true
@@ -223,27 +228,18 @@ export function hydraulics(f,items,network,flow){
    const caught=f.holding&&f.catchOutlet===leak&&f.canCatch?.(leak)?Math.min(v,Math.max(0,g.capacity-s.carry)):0
    if(caught)collect(caught,value*caught/v,clean)
    s.spilled=(s.spilled||0)+v-caught;sprays.set(u,leak);flow.add(leak)
-   line.mark(leak.run,r.path.at(-1)?.b||u,leak,clean)
+   line.mark(leak.run,r.path.at(-1)?.b||u,leak,clean,v/dt)
   }
   let filtered=!src&&!!storage(u).clean
   for(const {a,b,run} of r.path){
    if(a.kind==='filter')filtered=true
-   flow.add(a.id+':'+b.id);line.mark(run,a,b,filtered)
+   flow.add(a.id+':'+b.id);line.mark(run,a,b,filtered,v/dt)
   }
   u.active=true
   return v
  }
- const filled=new WeakSet()
  const canRun=r=>{
-  const free=room(r)
-  if(r.to&&tank(r.to)&&r.path[0]?.a.kind==='motor'){
-   if(free<=1e-7)filled.add(r.to)
-   if(filled.has(r.to)){
-    if(free<Math.min(20,.04*capacity(r.to)))return false
-    filled.delete(r.to)
-   }
-  }
-  if(free<=1e-7)return false
+  if(room(r)<=1e-7)return false
   if(['ice_station','bottling_line'].includes(r.to?.sku)){
    const src=r.path[0]?.a
    if(!r.path.some(e=>e.a.kind==='filter')&&!(tank(src)&&storage(src).clean))return false
@@ -261,7 +257,19 @@ export function hydraulics(f,items,network,flow){
    amount=Math.min(u.strokeLeft,dt*force(u)*(u.handle>.04?2.05:.95))
   }
   let used=0
-  for(const [i,dest] of r.entries())used+=push(u,dest,(amount-used)/(r.length-i),dt)
+  // Divide equally, then reallocate any share that hit a full tank or a flow limit.
+  amount=Math.min(amount,pump(u)?g.s.level[1]:storage(u).litres)
+  let open=r
+  while(open.length&&amount-used>1e-7){
+   const share=(amount-used)/open.length,next=[]
+   for(const dest of open){
+    const moved=push(u,dest,share,dt)
+    used+=moved
+    if(moved>=share-1e-9)next.push(dest)
+   }
+   if(next.length===open.length)break
+   open=next
+  }
   if(u.kind==='hand')u.strokeLeft=Math.max(0,(u.strokeLeft||0)-used)
  }
  const force=u=>(spec(u).crank||5)*(1+.25*(g.s.skills?.strength||0))
@@ -281,6 +289,14 @@ export function hydraulics(f,items,network,flow){
    u.active=false;u.through=0
    if(u.spin>0)u.spin=Math.max(0,u.spin-dt)
    if(u.handle>0)u.handle=Math.max(0,u.handle-dt)
+  }
+  if(!f.guest&&f.remoteHands?.size){
+   const now=performance.now()
+   for(const [who,input] of f.remoteHands){
+    if(input.until<now){f.remoteHands.delete(who);continue}
+    const u=g.units.find(u=>u.id===input.id&&u.kind==='hand')
+    if(u)crank(u)
+   }
   }
   if(f.holding&&f.cranking&&g.units.includes(f.cranking)&&f.closest(3.2,true)===f.cranking)crank(f.cranking)
   if(!f.holding){f.cranking=null;f.catchOutlet=null}
@@ -309,7 +325,7 @@ export function hydraulics(f,items,network,flow){
   if(!g.s.level[1])return 'Сухо'
   const list=routes.get(u)||[]
   if(!list.length)return line.capped.has(u)?'Кран трубы закрыт':'Подключи бак'
-  if(!list.some(canRun))return 'Бак полон'
+  if(!list.some(canRun))return list.some(r=>room(r)>1e-7)?'Для производства нужен фильтр':'Бак полон'
   if(u.kind==='motor'&&!powered.has(u))return 'Недостаточно питания'
   return (u.kind==='hand'?'E · качать':'Работает')+(list.some(r=>r.leak)?' · утечка':'')
  }

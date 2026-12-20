@@ -66,7 +66,7 @@ export function routing(f,items,inv,hint,network,flow,footprint){
   })
  }
  const capped=new Set(),leaks=new Map(),edges=new Map(),hits=[],runs=[]
- let held=false,anchor,prior,rotation=0
+ let held=false,anchor,firstPlaced,prior,rotation=0
  const point=(c,k)=>V(c.x,c.y+(k?.059:.155),c.z)
  const compatible=(u,k)=>k?true:!u.sku?.startsWith('storage')&&u.kind!=='gen'&&items[u.sku]?.sub!=='logistics'
  const register=(a,b,run)=>{
@@ -82,9 +82,9 @@ export function routing(f,items,inv,hint,network,flow,footprint){
   m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());layer.add(m);return m
  }
  const dirty=new T.Color(0xb4ac63),clear=new T.Color(0x35bbff)
- const lit=new Set()
- function resetFlow(){for(const b of lit)b.sign=0;lit.clear()}
- function mark(run,start,end,clean){
+ const lit=new Set(),rates=new Map()
+ function resetFlow(){for(const b of lit){b.sign=0;b.rate=0}lit.clear();rates.clear()}
+ function mark(run,start,end,clean,rate){
   if(!run?.links)return
   let tree=run.trees.get(start)
   if(!tree){
@@ -97,17 +97,19 @@ export function routing(f,items,inv,hint,network,flow,footprint){
   }
   for(let e=tree.get(end);e;e=tree.get(e.from)){
    const b=e.band
+   if(e.from.id==='pipe'||e.from.id==='pipe_junction')rates.set(e.from,(rates.get(e.from)||0)+rate)
+   b.rate=(b.rate||0)+rate
    b.clean=clean&&(!b.sign||b.clean);b.sign=e.sign;lit.add(b)
   }
  }
  function route(a,b,k,run,from,to){
   if(a.distanceTo(b)<.005)return
-  const pipe=rod(a,b,k,jacket[k])
+  const size=run.diameter||1,pipe=rod(a,b,k,jacket[k],size)
   for(const t of [.09,.91]){
    const band=new T.Mesh(rods[k],seam[k]);band.quaternion.copy(pipe.quaternion)
-   band.position.copy(a).lerp(b,t);band.scale.set(1.34,.042,1.34);layer.add(band)
+   band.position.copy(a).lerp(b,t);band.scale.set(1.34*size,.042,1.34*size);layer.add(band)
   }
-  const pulse=new T.Mesh(rods[k],glow[k]);pulse.scale.set(1.075,.095,1.075);pulse.quaternion.copy(pipe.quaternion)
+  const pulse=new T.Mesh(rods[k],glow[k]);pulse.scale.set(1.075*size,.095,1.075*size);pulse.quaternion.copy(pipe.quaternion)
   pulse.visible=false;layer.add(pulse);const band={a,b,pulse};run.bands.push(band)
   if(!k&&from&&to){
    run.links??=new Map();run.trees??=new Map()
@@ -119,8 +121,8 @@ export function routing(f,items,inv,hint,network,flow,footprint){
  }
  function rebuild(){
   for(const mesh of batches)mesh.dispose();batches=[]
-  layer.clear();hits.length=runs.length=0;edges.clear();leaks.clear();capped.clear()
-  const units=g.units
+  resetFlow();layer.clear();hits.length=runs.length=0;edges.clear();leaks.clear();capped.clear()
+  const units=g.units,sections=[],fed=new Set()
   for(const u of units){delete u.out;delete u.branches}
   g.s.cables=[]
   for(const k of [0,1]){
@@ -174,44 +176,54 @@ export function routing(f,items,inv,hint,network,flow,footprint){
      continue
     }
     const pumps=ends.filter(u=>['motor','hand'].includes(u.kind)),filters=ends.filter(u=>u.kind==='filter'),tanks=ends.filter(u=>u.kind==='tank'),sales=ends.filter(u=>u.kind==='sale')
+    sections.push({run,pumps,filters,tanks,sales})
+    if(pumps.length)for(const u of filters)fed.add(u)
+   }
+  }
+  // Resolve pressure before choosing the direction of any filter outlet.
+  for(const {run,pumps,filters,tanks,sales} of sections){
     // A pump always feeds the upstream side. On tank-only runs the arrows choose the source.
     const facing=u=>dot(u,run.ends.get(u),run.ends.get(u).r)
     tanks.sort((a,b)=>facing(b)-facing(a)||a.id-b.id)
     const senders=tanks.filter(a=>a.sku!=='bottling_line'&&a.sku!=='ice_station')
     let source=pumps
     if(!pumps.length){
-     if(sales.length||(!filters.length&&tanks.length===1&&run.open.length))source=senders
-     else if(tanks.length>1||filters.length&&senders.length&&facing(senders[0])>0)source=senders.slice(0,1)
+     if(!filters.length&&(sales.length||tanks.length===1&&run.open.length))source=senders
+     else if((filters.length||tanks.length>1)&&senders.length&&!filters.some(u=>fed.has(u))&&facing(senders[0])>0)source=senders.slice(0,1)
     }
     const sinks=tanks.filter(u=>!source.includes(u))
-    const branch=list.some(junction)
+
     for(const a of source){
      const targets=filters.length?filters:sinks.length?sinks:sales
      for(const b of targets)register(a,b,run)
      if(!targets.length&&run.open.length)leaks.set(a,run.open[0])
      else if(!targets.length)capped.add(a)
     }
-    for(const u of filters){
-     for(const b of sinks)register(u,b,run)
-     if(!source.length&&!sinks.length&&run.open.length)leaks.set(u,run.open[0])
+    // Each filter needs a separate discharge pipe. Never route back down its inlet.
+    if(!source.length)for(const u of filters){
+     for(const b of sinks.length?sinks:sales)register(u,b,run)
+     if(!sinks.length&&!sales.length&&run.open.length)leaks.set(u,run.open[0])
+     if(!sinks.length&&!sales.length&&!run.open.length&&facing(u)>0)
+      for(const b of filters)if(facing(b)<=0)register(u,b,run)
     }
-    for(const a of senders)for(const b of tanks)if(b.sku==='ice_station'||b.sku==='bottling_line')register(a,b,run)
-    if(pumps.length&&sales.length)for(const u of sinks)register(u,sales[0],run)
-   }
+    if(!filters.length&&pumps.length)for(const u of senders){
+     for(const b of sales)register(u,b,run)
+     for(const b of tanks)if(b.sku==='ice_station'||b.sku==='bottling_line')register(u,b,run)
+    }
   }
   for(const u of units)if(['hand','motor'].includes(u.kind)&&g.waterDistance(u)<=g.range.reach){
-   const run={k:0,bands:[],intake:u};runs.push(run)
+   const diameter=1+Math.log10(1+(items[u.sku]?.lps||items[u.sku]?.crank||0)/30),run={k:0,bands:[],intake:u,diameter};runs.push(run)
    const b=f.shore(u),v=V(b.x-u.x,0,b.z-u.z).normalize()
    const end=V(b.x,u.y+.12,b.z).addScaledVector(v,.39),bottom=end.clone();bottom.y=g.height-.34
    route(end,V(u.x,u.y+.12,u.z),0,run)
-   const joint=new T.Mesh(jointGeo,seam[0]);joint.scale.setScalar(.069);joint.position.copy(end);layer.add(joint)
-   run.hose=rod(bottom,end,0,jacket[0],1.28);run.hose.userData.dynamic=true;run.top=end;run.base=bottom
-   run.strainer=new T.Group();layer.add(run.strainer)
+   const joint=new T.Mesh(jointGeo,seam[0]);joint.scale.setScalar(.069*diameter);joint.position.copy(end);layer.add(joint)
+   run.hose=rod(bottom,end,0,jacket[0],1.28*diameter);run.hose.userData.dynamic=true;run.top=end;run.base=bottom
+   run.strainer=new T.Group();run.strainer.scale.setScalar(diameter);layer.add(run.strainer)
    for(const [dy,r,h,mat] of [[0,2.1,.35,jacket[0]],[.16,2.5,.07,seam[1]],[-.16,2.4,.05,seam[0]],[.07,2.14,.02,seam[0]],[-.04,2.14,.02,seam[0]]]){
     const band=new T.Mesh(rods[0],mat);band.scale.set(r,h,r);band.position.y=dy;run.strainer.add(band)
    }
    for(let i=0;i<5;i++){
-    const pulse=new T.Mesh(rods[0],glow[0]);pulse.scale.set(1.37,.085,1.37);layer.add(pulse)
+    const pulse=new T.Mesh(rods[0],glow[0]);pulse.scale.set(1.37*diameter,.085,1.37*diameter);layer.add(pulse)
     run.bands.push({a:bottom,b:end,pulse,phase:i/5})
    }
   }
@@ -249,11 +261,25 @@ export function routing(f,items,inv,hint,network,flow,footprint){
     r=axis==='x'?(d>0?1:3):(d>0?2:0)
    }
    const pt=floor({x:p.x,z:p.z});if(!pt)break
+   if(key(p)===key(to)&&anchor&&key(anchor)!==key(pt)){
+    const dx=pt.x-anchor.x,dz=pt.z-anchor.z
+    r=dx!==0?(dx>0?1:3):(dz>0?2:0)
+   }
    const old=cells().find(c=>key(c)===key(pt)&&isWire(c)===isWire({id}))
    if(!old){
+    const same=cells().filter(c=>isWire(c)===isWire({id})&&Math.abs(c.y-pt.y)<.15)
+    const near=c=>same.filter(n=>Math.abs(n.x-c.x)+Math.abs(n.z-c.z)===.5)
+    const linked=near(pt)
+    if((!junction({id})&&linked.length>2)||linked.some(c=>!junction(c)&&near(c).length>=2)){
+     f.msg('Для третьей ветки поставь разветвитель в точке соединения');break
+    }
 
+    if(anchor&&held&&key(anchor)!==key(pt)){
+     const prev=cells().find(c=>key(c)===key(anchor)&&c.id===id)
+     if(prev&&prev===firstPlaced)prev.r=r
+    }
     if(!inv.take())break
-    cells().push({...pt,id,r});changed=true
+    const section={...pt,id,r};cells().push(section);if(!anchor)firstPlaced=section;changed=true
    }else if(junction({id})&&old.id!==id&&inv.take()){
     if(!inv.put(old.id))g.s.pack.pending.push({id:old.id,count:1})
     old.id=id;changed=true
@@ -276,7 +302,7 @@ export function routing(f,items,inv,hint,network,flow,footprint){
   if(!inv.put(c.id)){f.msg('Освободи слот');return true}
   cells().splice(cells().indexOf(c),1);rebuild();f.save();f.msg('Секция возвращена в инвентарь');return true
  }
- const stop=()=>{held=false;anchor=null;prior=null}
+ const stop=()=>{held=false;anchor=null;firstPlaced=null;prior=null}
  const opts={signal:f.events.signal,capture:true}
  w.canvas.addEventListener('pointerdown',e=>{
   if(e.button!==0||!selected())return
@@ -288,6 +314,7 @@ export function routing(f,items,inv,hint,network,flow,footprint){
   if(!selected())stop()
   const p=selected()?aim():null
   preview.visible=!!p
+  if(p)f.showCells(p,cell,false)
   if(p){
    const k=+isWire(inv.slot());ghostBody.geometry=rods[k]
    preview.position.copy(point(p,k));preview.rotation.y=-rotation*Math.PI/2
@@ -306,6 +333,7 @@ export function routing(f,items,inv,hint,network,flow,footprint){
     pulse.visible=r.k||r.intake?!!active:!!band.sign
     if(pulse.visible){
      const t=(g.s.elapsed*(phase==null?1.7:.6)+(phase||0))%1
+     if(!r.k&&!r.intake)pulse.scale.y=.076+.07*Math.min(1,Math.log2(1+(band.rate||0))/7)
      pulse.position.copy(a).lerp(b,band.sign<0?1-t:t)
      if(!r.k)pulses[0].setColorAt(pulses[0].count,band.clean?clear:dirty)
      pulse.updateMatrix();const m=pulses[r.k];m.setMatrixAt(m.count++,pulse.matrix)
@@ -314,5 +342,5 @@ export function routing(f,items,inv,hint,network,flow,footprint){
   }
   for(const m of pulses)if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
  }
- return {mark,resetFlow,layer,rebuild,cut,draw,place,aim,selected,stop,edges,leaks,capped,target}
+ return {rates,mark,resetFlow,layer,rebuild,cut,draw,place,aim,selected,stop,edges,leaks,capped,target}
 }

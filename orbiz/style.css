@@ -698,7 +698,7 @@ html[data-theme] body dialog#dialog{
 #featured .preview{height:auto;aspect-ratio:16/9;width:100%;padding:0}
 #featured .card-main{padding:10px 13px 13px;gap:6px}
 #featured .card-name{font-size:17px}
-#featured .catalog-summary{display:none}
+#featured .catalog-summary{display:-webkit-box;line-height:1.45;min-height:4.35em;-webkit-line-clamp:3}
 #featured .game-actions{margin-top:0}
 #featured .game-actions .button{height:38px}
 @media(max-width:980px){

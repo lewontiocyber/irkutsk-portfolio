@@ -1,3 +1,4 @@
+import {finish,casting} from './finish.mjs'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {plaque} from './signage.mjs'
@@ -32,13 +33,19 @@ export function shore(f){
  box(-5.43,.93,48.21,1.17,.175,1.01,0x287a80)
  box(-5.43,.699,48.2,1.06,.4,.06,0x0a141b)
  for(const a of [-1,1])box(-5.43+a*.53,.67,47.95,.104,.49,1.37,iron)
- for(let j=0;j<10;j++)tube(-5.43,.555,46.98+j*.115,.051,.96,j%3?iron:yellow,0,Math.PI/2)
+ box(-5.43,.39,46.94,1.12,.155,.39,dark)
+ for(let j=-2;j<10;j++)tube(-5.43,.555,46.98+j*.115,.051,.96,j%3?iron:yellow,0,Math.PI/2)
  plaque(f.root,'ПРИЁМ ГРУЗА',1.05,.15,-5.43,.936,47.695,true)
- const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.6})
+ const paint=casting({roughness:.51})
  function flush(name){
-  const m=new T.Mesh(mergeGeometries(geometry),paint)
+  const m=new T.Mesh(finish(mergeGeometries(geometry)),paint)
   m.name=name;m.receiveShadow=true;m.castShadow=true;f.root.add(m);geometry.length=0
  }
+ for(const y of [.31,1.66,3.98])for(let i=0;i<12;i++){
+  const t=i*Math.PI/6
+  tube(-4+Math.sin(t)*.555,y+.078,49.34+Math.cos(t)*.555,.029,.041,iron)
+ }
+ for(let i=-3;i<=3;i++)add(new T.BoxGeometry(.076,.124,.029),i%2?dark:yellow,-5.43+i*.132,.265,47.062,0,-.55)
  flush('Приёмка')
  const ladders=[]
  for(const d of f.props)if(d.p.kind==='ladder'){

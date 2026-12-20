@@ -9,7 +9,7 @@ function equal(a,b){
 const key=c=>[c.x,c.z,c.id.startsWith('wire')].join(':')
 const by=(list,id)=>new Map(list.map(x=>[id(x),x]))
 const id=u=>u.id
-const fields=['closed','spin','strokeLeft','handle','mineral','life','slots','frozen','cargo','tray']
+const fields=['closed','spin','mineral','life','slots','frozen','cargo','tray']
 const finite=(x,max=1e12)=>Number.isFinite(x)&&Math.abs(x)<=max
 const personal=['pack','carry','skills','big','bottle','cup']
 const wallet=s=>copy(Object.fromEntries(personal.map(k=>[k,s[k]??null])))
@@ -72,7 +72,17 @@ export function shared(f,guest,flood,capacity){
    pendingTime+=dt
    if(pendingTime<.05)return
    capture()
+   // Replicate flows visually, without spending the host's water twice.
+   const before=g.s.level[1],balance=g.s.money,sold=g.s.sold,volume={...g.s.volume},spilled=g.s.spilled
+   const state=g.units.map(u=>({...u,tray:u.tray&&{...u.tray}}))
    tick(Math.min(.2,pendingTime));pendingTime=0
+   g.s.volume=volume;g.s.spilled=spilled;g.s.level[1]=before;g.s.money=balance;g.s.sold=sold
+   g.units.forEach((u,i)=>{
+    const prior=state[i]
+    for(const k of ['active','mineral','life','clean','tray','frozen','freeze','energy','strokeLeft','handle'])if(!(k in prior))delete u[k]
+    Object.assign(u,prior)
+   })
+   f.sim.syncStorage()
    checkpoint()
   }
   f.save=()=>{capture();persist()}
@@ -82,7 +92,7 @@ export function shared(f,guest,flood,capacity){
  }
  function commit(p){
   const s=g.s
-  if(s.won||p.phase!==!!s.flood||!finite(p.money)||!finite(p.sold)||p.sold<0||!finite(p.water)||p.water<0||s.level[1]+1e-7<p.water||s.money+p.money< -1e-7)return false
+  if(f.cinematic||s.won||p.phase!==!!s.flood||!finite(p.money)||!finite(p.sold)||p.sold<0||!finite(p.water)||p.water<0||s.level[1]+1e-7<p.water||s.money+p.money< -1e-7)return false
   if(p.money>p.sold*1e5+1e7||p.sold>1e5||p.water>3000.01)return false
   if(![p.edit,p.put,p.add,p.remove].every(Array.isArray))return false
   const units=copy(s.units),lines=by(s.conduits||[],key)
@@ -114,10 +124,16 @@ export function shared(f,guest,flood,capacity){
    for(const [k,[before,next]] of Object.entries(d)){
     if(!fields.includes(k))return false
     if(k==='slots'&&(!Array.isArray(next)||next.length>16||!next.every(validSlot)))return false
-    if(k==='mineral'&&next&&!Object.hasOwn(items,next))return false
+    if(k==='mineral'&&next&&(u.kind==='filter'?items[next]?.sub!=='cartridge':u.sku!=='bottling_line'||!String(next).startsWith('mineral_')||!Object.hasOwn(items,next)))return false
+    if(k==='life'&&next!=null&&(!finite(next,1800)||next<0))return false
     if(k==='slots'&&!equal(u.slots||[],before||[]))return false
     if(k==='mineral'&&!equal(u[k],before))return false
-    if(['cargo','frozen','tray'].includes(k)&&!u[k]&&before)return false
+    if(k==='cargo'){
+     if(u[k]&&!before||!u[k]&&before)return false
+     if(before&&(u[k].litres!==before.litres||u[k].value!==before.value||!!u[k].ice!==!!before.ice))return false
+     if(next&&(!finite(next.value)||next.value<0||!finite(next.litres,320)||next.litres<=0))return false
+    }
+    if(['frozen','tray'].includes(k)&&!u[k]&&before)return false
     if(next==null)delete u[k];else u[k]=next
    }
   }

@@ -280,8 +280,10 @@ function drawCrew(cameraX,cameraY){
 function message(text){
  const log=$el('exLog'),line=document.createElement('div')
  line.textContent=text;log.append(line)
- while(log.children.length>5)log.firstElementChild.remove()
- setTimeout(()=>line.remove(),9000)
+ while(log.children.length>100)log.firstElementChild.remove()
+ log.style.cssText='max-height:26vh;overflow-y:auto;overscroll-behavior:contain'
+ if($el('exChat').hidden||log.scrollHeight-log.scrollTop-log.clientHeight<65)log.scrollTop=log.scrollHeight
+ clearTimeout(message.hide);message.hide=setTimeout(()=>{if($el('exChat').hidden)log.style.display='none'},9000)
 }
 async function syncCrew(){
  const n=network
@@ -366,6 +368,7 @@ function lobby(){
   }catch(e){network.busy=false;status.textContent=e.message}
  }
  $el('exHost').onclick=()=>enter(true);$el('exJoin').onclick=()=>enter(false)
+ window.addEventListener('wheel',e=>{if(!chat.hidden){e.preventDefault();e.stopImmediatePropagation();$el('exLog').scrollTop+=e.deltaY}},{capture:true,passive:false})
  entry.onkeydown=e=>{if(e.key==='Enter')enter(false)}
  addEventListener('keydown',e=>{
   if(!network.session||!network.ready)return
@@ -373,11 +376,11 @@ function lobby(){
    e.stopImmediatePropagation()
    if(e.key==='Escape'||e.key==='Enter'){
     e.preventDefault()
-    const text=chat.value.trim();chat.value='';chat.hidden=true;chat.blur()
+    const text=chat.value.trim();chat.value='';chat.hidden=true;chat.blur();$el('exLog').style.display='none'
     if(text&&e.key==='Enter')social('chat',{...network.session,text}).catch(err=>message(err.message))
    }
   }else if(!settingsOpen&&!creatorOpen&&!e.target.closest?.('input,textarea')){
-   if(e.key==='Enter'&&!chestOpen&&!invOpen&&!shopOpen&&!benchOpen){e.preventDefault();e.stopImmediatePropagation();releaseControls();chat.hidden=false;chat.focus()}
+   if(e.code==='KeyT'&&!chestOpen&&!invOpen&&!shopOpen&&!benchOpen){e.preventDefault();e.stopImmediatePropagation();releaseControls();chat.hidden=false;chat.focus();const log=$el('exLog');log.style.display='block';log.scrollTop=log.scrollHeight}
    if(e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();$el('exList').hidden=false}
   }
  },true)

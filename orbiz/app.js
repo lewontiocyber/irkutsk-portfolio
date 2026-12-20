@@ -375,7 +375,18 @@ async function refreshSummary(){
  if(!user){badge('pendingBadge',0,'Админка','moderate');badge('messageBadge',0,'Сообщения','messageButton');return}
  const nick=user.nick;
  try{if(legacyCatalog){const res=await request('me');if(!res.user&&user?.nick===nick){user=null;renderAccount();$('dialog').close()}return}const counts=await request('summary');if(user?.nick!==nick)return;
-  badge('pendingBadge',counts.pending+(counts.reports||0),'Админка','moderate');const mail=await socialCall('inbox').catch(()=>null);
+  if(user.role==='admin'){
+   const review=await rpc('orbiz_review',{p_token:sessionToken(),p_action:'list'}).catch(()=>null)
+   if(user?.nick!==nick)return
+   const pending=(review?.length??Number(counts.pending||0))+Number(counts.reports||0)
+   const key='orbiz:review-count:'+nick,prior=Number(sessionStorage.getItem(key)||0)
+   if(pending>prior){
+    window.orbizAlert?.('review:'+nick+':'+pending+':'+Math.floor(Date.now()/30000),'Модерация','Заявок и жалоб на проверке · '+pending)
+    const note=button('Модерация · на проверке '+pending,()=>{note.remove();openQueue()},'button primary')
+    note.style.cssText='position:fixed;right:18px;bottom:22px;z-index:500';document.body.append(note);setTimeout(()=>note.remove(),7000)
+   }
+   sessionStorage.setItem(key,pending);badge('pendingBadge',pending,'Админка','moderate')
+  }const mail=await socialCall('inbox').catch(()=>null);
   if(user?.nick!==nick)return;
   if(mail)orbizInbox(nick,Number(counts.messages||0),mail);
   if(mail&&$('dialog').open&&$('mailRows'))renderInbox($('mailRows'),mail);
@@ -650,7 +661,8 @@ function renderCatalog(){
  const selectedIds=new Set(picks.map(item=>item.id));
  const games=projects.filter(item=>!selectedIds.has(item.id));
  $('picks').hidden=!picks.length;
- $('featured').replaceChildren(...picks.map(card));
+ const summaries={'example-hornli':'Поднимись на Маттерхорн. Выбирай зацепы, береги силы и страхуйся перед метелью.','example-district':'Управляй FPV-дроном в вымышленном квартале. Осваивай манёвры и улучшай технику.','example-below':'Осуши долину в одиночку или с друзьями. Собери насосную станцию и зажги маяк.'}
+ $('featured').replaceChildren(...picks.map(p=>card({...p,description:summaries[p.id]})));
  $('welcome').hidden=kind!=='all'||!!$('search').value.trim()||managing||sort!=='relevance';
  $('latest').hidden=!games.length;
  $('games').replaceChildren(...games.map(card));

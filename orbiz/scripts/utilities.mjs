@@ -18,6 +18,12 @@ export function utilities(f,items,equipped,hint,target,inv){
   if(m){f.ghost.removeFromParent();f.ghost=m;m.traverse(c=>{if(c.isMesh)c.material=f.previewMaterial});f.root.add(m)}
  }
  const line=f.line=routing(f,items,inv,hint,network,flow,footprint)
+ const distance=g.waterDistance
+ g.waterDistance=u=>{
+  if(!['motor','hand'].includes(u.kind))return distance(u)
+  const b=box(u),edge=f.shore(u)
+  return Math.hypot(Math.max(0,Math.abs(u.x-edge.x)-b.x),Math.max(0,Math.abs(u.z-edge.z)-b.z))
+ }
  const sim=f.sim=hydraulics(f,items,network,flow)
  const Cuboid=f.ground.find(d=>d.p.kind==='bank').n.collider.shape.constructor
  f.refresh=()=>{
@@ -38,7 +44,7 @@ export function utilities(f,items,equipped,hint,target,inv){
  const closest=f.closest.bind(f)
  f.closest=(r=3.1,unitsOnly=false)=>{
   const u=target()
-  if(u&&Math.hypot(u.x-w.player.root.position.x,u.z-w.player.root.position.z)<r+.85)return u
+  if(u&&Math.hypot(Math.max(0,Math.abs(u.x-w.player.root.position.x)-box(u).x),Math.max(0,Math.abs(u.z-w.player.root.position.z)-box(u).z))<r+.85)return u
   if(unitsOnly)return
   const p=closest(r)
   return p?.p?p:undefined
@@ -51,7 +57,7 @@ export function utilities(f,items,equipped,hint,target,inv){
    if(w.keys.has('ShiftLeft')||w.keys.has('ShiftRight')){
     pump.closed=!pump.closed;pump.strokeLeft=0;f.cranking=null;f.save();return f.msg(pump.closed?'Кран закрыт':'Кран открыт')
    }
-   f.cranking=pump;sim.crank(pump);f.save();return
+   f.cranking=pump;if(f.guest)f.pulse=pump.id;sim.crank(pump);f.save();return
   }
   if(f.ghost||inv.hammer()||line.selected()||equipped())return use(r)
   const jet=catchable()
@@ -67,7 +73,7 @@ export function utilities(f,items,equipped,hint,target,inv){
     u.closed=!u.closed;u.strokeLeft=0;f.cranking=null;f.save();return f.msg(u.closed?'Кран закрыт':'Кран открыт')
    }
    if(u.kind==='hand'){
-    f.cranking=u
+    f.cranking=u;if(f.guest)f.pulse=u.id
     if(!sim.crank(u)&&!(u.handle>0))f.msg(g.status(u))
     return
    }
@@ -107,9 +113,12 @@ export function utilities(f,items,equipped,hint,target,inv){
    if(meter.firstChild.textContent!==q+' Вт')meter.firstChild.textContent=q+' Вт'
   }
   const action=u?.kind==='hand'?' · Shift+E кран':pump?' · E кран':''
-  const text=u?(spec(u).title||'Станция')+'\n'+g.status(u)+action:items[c.id].title+(items[c.id].sub==='pipe'?(c.closed?' · E открыть':' · E закрыть'):'')
+  const media=items[u?.mineral]
+  const life=u?.kind==='filter'||u?.sku==='bottling_line'?('\n'+(media?media.title+' · '+(media.life?Math.ceil(100*u.life/media.life)+'%':'∞'):'Картридж не установлен')):''
+  const text=u?(spec(u).title||'Станция')+'\n'+g.status(u)+action+life:items[c.id].title+(items[c.id].sub==='pipe'?(c.closed?' · E открыть':' · E закрыть'):'')
   const note=n?.idle?'Доступно '+Math.round(n.value)+' Вт':n&&n.ratio<1&&u.kind!=='gen'?'Питание '+Math.round(n.ratio*100)+'%':''
-  const caption=note?text+'\n'+note:text
+  const rate=c&&items[c.id].sub==='pipe'&&!c.closed?((line.rates.get(c)||0).toLocaleString('ru',{maximumFractionDigits:2})+' л/с'):''
+  const caption=rate?text+' · '+rate:note?text+'\n'+note:text
   if(label.textContent!==caption)label.textContent=caption
  }
  const drops=new T.InstancedMesh(new T.SphereGeometry(1,6,5),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8}),48*14)
@@ -137,11 +146,12 @@ export function utilities(f,items,equipped,hint,target,inv){
   for(const [a,leak] of sim.sprays){
    const v=leak.v??=new T.Vector3(Math.sin(a.r),0,Math.cos(a.r))
    const end=leak.end??=f.units.get(a)?.group.getObjectByName('outlet')?.getWorldPosition(new T.Vector3())||new T.Vector3(a.x,a.y+.2,a.z).addScaledVector(v,.36)
-   leak.floor=a.y
+   leak.floor=leak.c?.y??a.y
+   const flight=(.5+Math.sqrt(.25+20*Math.max(.001,end.y-leak.floor)))/10
    for(let j=0;j<14;j++){
-    const t=((g.s.elapsed*2.6+j/14)%1)*.43
+    const t=(g.s.elapsed/flight+j/14)%1*flight
     q.position.copy(end).addScaledVector(v,t*1.5);q.position.y+=t*.5-5*t*t
-    if(q.position.y<a.y)continue
+    if(q.position.y<leak.floor)continue
     q.position.x+=Math.sin(j*4)*t*.045;q.scale.setScalar(.034+t*.03);q.updateMatrix();drops.setColorAt(count,leak.clean?clear:mud);drops.setMatrixAt(count++,q.matrix)
    }
   }
@@ -150,21 +160,52 @@ export function utilities(f,items,equipped,hint,target,inv){
  }
  const draw=f.draw
  f.draw=(dt,paused)=>{
+  f.hideCells()
   draw(dt,paused)
+  if(paused)f.hideCells()
   for(const child of f.root.children){
    if(child!==line.layer&&child.children[0]?.geometry?.type==='TubeGeometry'&&child.children[0].geometry.parameters.radius===.075)child.visible=false
    if(child.geometry?.parameters?.radius===.095&&child.scale.x===.46)child.visible=false
   }
   for(const [u,{group}] of f.units){
    const rotor=group.getObjectByName('rotor'),bar=group.getObjectByName('charge'),lever=group.getObjectByName('lever')
+   if(u.kind==='motor'){
+    const lamp=group.getObjectByName('lamp')
+    if(lamp){
+     lamp.material.color.setHex(u.active?0x56ffc3:u.closed?0xef643a:0x274159)
+     lamp.material.emissive.setHex(u.active?0x128665:0x000000)
+    }
+   }
+   if(u.active&&!paused){
+    group.traverse(part=>{if(part.name==='impeller')part.rotation.z-=dt*5.6})
+   }
+   if(u.kind==='filter'||u.sku==='bottling_line'){
+    const media=items[u.mineral],ratio=media?.life?Math.min(1,(u.life??media.life)/media.life):1
+    for(let i=0;i<4;i++){
+     const m=group.getObjectByName('media'+i);if(!m)break
+     m.visible=!!media;m.scale.y=.49*ratio;m.position.y=.23+.245*ratio
+    }
+   }
    if(rotor)rotor.rotation.z+=dt*(u.sku==='wind_turbine'?2.4:1.55)*(1+.85*(f.rain||0))
    if(bar)bar.scale.x=Math.max(.001,(u.energy??72000)/72000)
-   if(lever)lever.rotation.z=.36-(u.handle>0?Math.sin(u.handle*Math.PI/.44)*.94:u.spin>0?.55*Math.sin(g.s.elapsed*12):0)
+   if(lever){
+    const driving=!u.closed&&(u.handle>0||f.holding&&f.cranking?.id===u.id&&f.closest(3.2,true)===u)
+    if(!paused){
+     let phase=lever.userData.phase||0
+     if(driving||phase)phase+=dt/.45
+     lever.userData.phase=phase>=1?(driving?phase%1:0):phase
+    }
+    lever.rotation.z=.36-(u.spin>0?.55*Math.sin(g.s.elapsed*12):.94*Math.sin(lever.userData.phase*Math.PI||0))
+   }
   }
   if(paused||g.s.won||line.selected()||f.ghost)dial.style.display='none'
   if(paused||g.s.won)return
   spill()
-  if(f.ghost)hint.textContent=(items[equipped()?.id]?.title||'Установка')+' · '+(f.spot().error||'ЛКМ поставить')+' · R поворот'
+  if(f.ghost){
+   const {pos,error}=f.spot(),sku=equipped()?.id
+   const message=sku?.startsWith('conveyor')?f.beltHint({...pos,sku}):'ЛКМ поставить'
+   hint.textContent=(items[sku]?.title||'Установка')+' · '+(error||message)+' · R поворот'
+  }
   else if(!line.selected()){
    const u=target();inspect(u,u?null:line.target())
   }

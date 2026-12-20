@@ -4,35 +4,47 @@ import {social,rpc} from './social.mjs'
 import * as T from 'three'
 export function campaign(f,hud){
  const g=f.net,base=g.zones[1].capacity,save=f.save.bind(f),use=g.use.bind(g),reset=g.reset.bind(g)
+ let replaced=false
+ window.addEventListener('storage',e=>{
+  if(e.key===f.key&&!replaced){replaced=true;f.msg('Мир открыт в другом окне · автосохранение остановлено')}
+ },{signal:f.events.signal})
  const capacity=()=>g.zones[1].capacity=base*(g.s.flood?100:1)
  const guest=f.guest=/^#pit-[a-f0-9-]{36}$/.test(location.hash)
  let notice=0
+ f.floodComplete=()=>{notice=performance.now()+3600}
  const height=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g),'height')?.get
  if(height)Object.defineProperty(g,'height',{get(){
-  const h=height.call(g),t=Math.max(0,Math.min(1,(notice-performance.now()-4800)/3400))
-  return sFlooding()?h-g.zones[1].depth*g.ratio(1)*t*t*(3-2*t):h
+  const h=height.call(g)
+  return f.cinematic==='flood'?h-g.zones[1].depth*g.ratio(1)*(1-(f.fillProgress||0)):h
  }})
- function sFlooding(){return g.s.flood&&notice>performance.now()}
+ const step=g.tick
+ g.tick=dt=>{if(!f.cinematic)step(dt)}
+ const action=f.use
+ f.use=(...args)=>{if(!f.cinematic)return action(...args)}
  // Store a normalized depth for the original loader's capacity validation.
  if(g.s.flood){capacity();g.s.level[1]*=100}
  f.save=()=>{
+  if(replaced)return
   const s=g.s,v=s.level[1]
   if(!s.flood)return save()
   try{s.level[1]=v/100;save()}finally{s.level[1]=v}
  }
- g.reset=()=>{g.zones[1].capacity=base;reset()}
+ g.reset=()=>{notice=0;f.cinematic=null;g.zones[1].capacity=base;reset()}
  function flood(){
   Object.assign(g.s,{part:false,installed:false,won:false,flood:true})
   g.s.level[1]=capacity()
-  f.transferJob=null;f.home();notice=performance.now()+8200;f.save()
+  f.transferJob=null;f.holding=false;f.cranking=null;f.lever=null;f.cancel()
+  f.w.keys.clear();f.home();f.fillProgress=0;f.cinematic='flood';f.save()
  }
  if(g.s.won&&!g.s.flood&&!guest)flood()
  g.use=(a,...args)=>{
+  if(f.cinematic)return ''
   if(a.kind!=='finish')return use(a,...args)
   if(guest)return 'Маяк включает ведущий'
   if(g.s.level[1]>1e-6)return 'Сначала откачай остаток воды'
   const msg=use(a,...args)
   if(g.s.won&&!g.s.flood){flood();return 'Маяк зажжён'}
+  if(g.s.won&&g.s.flood)f.cinematic='victory'
   return msg
  }
  const party=f.party=connect(f,guest,flood,capacity,hud)
@@ -46,8 +58,8 @@ export function campaign(f,hud){
   bar.hidden=paused
   if(paused)return
   const s=g.s,litres=Math.ceil(Math.max(0,s.level[1]-1e-6)),alert=performance.now()<notice
-  const top=s.won?'Маяк спасён · обе смены пройдены':alert?'Шлюзы открылись! Вода ×100':(s.flood?'II · Паводок':'I · Плотина')+'  ·  '+litres.toLocaleString('ru')+' л'+party.status()
-  const sub=s.won?'Плотина закрыта':alert?'Техника и навыки сохранены. Осуши котлован снова':!litres?(guest?'Ведущий зажигает маяк':s.part?(s.installed?'E · Зажги маяк':'Установи линзу на маяке'):'Забери линзу из шлюза'):'P · Прокачка и кооператив'
+  const top=s.won?'Маяк спасён · обе смены пройдены':(s.flood?'II · Паводок ×100':'I · Плотина')+'  ·  '+litres.toLocaleString('ru')+' л'+party.status()
+  const sub=s.won?'Плотина закрыта':alert?'Откачай воду снова · техника сохранена':!litres?(guest?'Ведущий зажигает маяк':s.part?(s.installed?'E · Зажги маяк':'Установи линзу на маяке'):'Забери линзу из шлюза'):'P · Прокачка и кооператив'
   if(bar.firstChild.textContent!==top)bar.firstChild.textContent=top
   if(bar.lastChild.textContent!==sub)bar.lastChild.textContent=sub
   bar.children[1].firstChild.style.width=(100*g.ratio(1)).toFixed(2)+'%'
@@ -79,23 +91,38 @@ function connect(f,guest,flood,capacity,hud){
   serviceClock(service,500)
  }
  let live=false,busy=false,error='',refresh=()=>{},lastHost=0,host,seq=0,lastSeq=0,session,updateList=roster(f,hud,'self',guest,peers)
- function remove(key,p){p.dispose();peers.delete(key)}
+ function remove(key,p){f.remoteHands?.delete(key);p.dispose();peers.delete(key)}
  function close(msg=''){
   live=busy=false;error=msg
   peers.forEach((p,k)=>remove(k,p));socialUI.failed(msg);refresh()
  }
+ f.remoteHands=new Map()
  function receive(m){
   if(!Array.isArray(m.pos)||m.pos.length!==3||!m.pos.every(x=>Number.isFinite(x)&&Math.abs(x)<500))return
   if(guest&&m.host){
    if(!Number.isSafeInteger(m.seq)||m.seq<=lastSeq||host&&host!==m.id)return
    lastSeq=m.seq;host=m.id;lastHost=Date.now()
    if(m.world)world.accept(m.world,m.ack?.[session.id])
-  }else if(!guest&&!m.host&&m.to===session.id&&m.job)world.submit(m.id,m.job)
+  }else if(!guest&&!m.host&&m.to===session.id){
+   if(m.job)world.submit(m.id,m.job)
+   const u=g.units.find(u=>u.kind==='hand'&&u.id===m.pump)
+   if(u&&Math.hypot(u.x-m.pos[0],u.z-m.pos[2])<4.6&&Math.abs(u.y-m.pos[1])<4){
+    const old=f.remoteHands.get(m.id)
+    if(!old||old.serial<m.serial)f.remoteHands.set(m.id,{serial:m.serial,id:u.id,until:performance.now()+Math.min(1100,Math.max(520,(f.ping||0)*2.5))})
+   }else f.remoteHands.delete(m.id)
+  }
   if(!peers.has(m.id)){
    const rig=worker(f,m.nick);rig.o.position.fromArray(m.pos)
    peers.set(m.id,{...rig,id:m.id,nick:m.nick,host:m.host,target:new T.Vector3(),yaw:0})
   }
   const p=peers.get(m.id);p.ping=m.ping
+  const now=performance.now()
+  if(p.sample!==m.serial||m.host||!p.frames){
+   p.sample=m.serial
+   const frames=p.frames??=[]
+   frames.push({time:now,pos:new T.Vector3().fromArray(m.pos)})
+   if(frames.length>18)frames.shift()
+  }
   p.target.fromArray(m.pos);if(Number.isFinite(m.angle))p.yaw=m.angle
   p.pitch=Number.isFinite(m.pitch)?T.MathUtils.clamp(m.pitch,-1.4,1.4):0
   p.tool=typeof m.tool==='string'&&(Object.hasOwn(f.catalog,m.tool)||m.tool==='hammer')?m.tool:''
@@ -108,15 +135,15 @@ function connect(f,guest,flood,capacity,hud){
   try{
    const pos=f.w.player.root.position.toArray()
    const packet={pos,angle:f.w.yaw,pitch:f.w.pitch,tool:f.heldItem(),fill:g.s.carry/g.capacity,clean:g.s.pack?.clean}
-   if(guest){if(host)Object.assign(packet,{to:host,job:world.job()})}
+   if(guest){if(host)Object.assign(packet,{to:host,serial:++seq,pump:(f.holding&&f.cranking&&f.closest(3.2,true)?.id===f.cranking.id?f.cranking.id:f.pulse)||0,job:world.job()})}
    else Object.assign(packet,{seq:++seq,world:world.snapshot(),ack:Object.fromEntries(world.acks)})
    const data=await call('sync',{...session,packet,after:socialUI.after},remote)
-   fast=data.fast;f.ping=data.ping;failures=0
+   if(packet.pump===f.pulse)f.pulse=null;fast=data.fast;f.ping=data.ping;failures=0
    if(!live)return
    for(const [k,p] of peers)if(!data.players.some(m=>m.id===k))remove(k,p)
    for(const m of data.players)receive(m)
    socialUI.messages(data.chat)
-   later(send,Math.max(12,(fast?50:150)-(performance.now()-now)))
+   later(send,Math.max(12,(fast?34:105)-(performance.now()-now)))
   }catch(e){
    if(!live||f.events.signal.aborted)return
    if(e.transient||['TypeError','TimeoutError','AbortError','SyntaxError','NetworkError'].includes(e.name)){
@@ -147,7 +174,14 @@ function connect(f,guest,flood,capacity,hud){
    socialUI.tick();updateList()
    const me=f.w.player.root.position
    for(const p of peers.values()){
-    const alpha=1-Math.exp(-11*dt),d=p.o.position.distanceTo(p.target)
+    const frames=p.frames,t=performance.now()-(fast?68:Math.min(325,Math.max(145,f.ping||0)))
+    while(frames.length>2&&frames[1].time<t)frames.shift()
+    if(frames.length>=2){
+     const [a,b]=frames
+     p.target.lerpVectors(a.pos,b.pos,T.MathUtils.clamp((t-a.time)/Math.max(1,b.time-a.time),0,1.18))
+     if(t>b.time+75)p.target.copy(b.pos)
+    }
+    const alpha=1-Math.exp(-21*dt),d=p.o.position.distanceTo(p.target)
     const at=p.o.position.lerp(p.target,alpha)
     p.pose(p,dt,d*alpha)
     p.o.visible=Math.hypot(me.x-at.x,me.z-at.z)>.95||Math.abs(me.y-at.y)>2
