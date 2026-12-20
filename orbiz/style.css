@@ -838,3 +838,12 @@ dialog.party-stage{background:#10101c;position:fixed;inset:0;width:100vw;height:
 .party-stage iframe{border:0;width:100%;height:100%;display:block}
 .stage-leave{position:absolute;top:8px;right:10px;border-radius:20px;padding:7px 12px;color:white;background:#141322bb;font-size:13px}
 body:has(.party-stage[open]){overflow:hidden}
+
+.friend-row[data-status]>b{position:relative}
+.friend-row[data-status]>b::after{content:'';position:absolute;bottom:-1px;right:-1px;width:11px;height:11px;border:2px solid #252338;border-radius:50%;background:#9999ac}
+.friend-row[data-status=online]>b::after{background:#45df95}
+.friend-row[data-status=online] p{color:#62eaae;opacity:1}
+html[data-theme=light] .friend-row[data-status=online] p{color:#10754b}
+.friends-access{display:flex;align-items:center;gap:10px;font-weight:650;cursor:pointer}
+.friends-access input{width:18px;height:18px;accent-color:var(--violet)}
+.friends-access+p{opacity:.75;font-size:14px;margin:6px 0 16px 28px}

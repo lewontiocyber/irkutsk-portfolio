@@ -100,18 +100,18 @@ function connect(f,guest,flood,capacity,hud){
    timer=setTimeout(send,Math.max(20,(fast?60:250)-(performance.now()-now)))
   }catch(e){if(live)close(e.message)}
  }
- async function start(mode='light'){
+ async function start(mode='light',friendsOpen=false){
   if(live||busy)return
   busy=true;error='';refresh()
   try{
-   session=await call(guest?'join':'create',{room:location.hash.slice(5),mode},remote)
+   session=await call(guest?'join':'create',{room:location.hash.slice(5),mode,friendsOpen},remote)
    if(f.events.signal.aborted)return
    socialUI.connected(session);lastSeq=0;host=null;live=true;busy=false;lastHost=Date.now();refresh();send()
   }catch(e){if(busy)close(e.message)}
  }
  f.events.signal.addEventListener('abort',()=>{refresh=()=>{};close()},{once:true})
  if(guest)start()
- else if(new URLSearchParams(location.search).get('launch')==='host')start(new URLSearchParams(location.search).get('mode'))
+ else if(new URLSearchParams(location.search).get('launch')==='host')start(new URLSearchParams(location.search).get('mode'),new URLSearchParams(location.search).get('access')==='friends')
  return {
   get active(){return live||guest||busy},
   move(dt){

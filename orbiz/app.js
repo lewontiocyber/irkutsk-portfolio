@@ -355,6 +355,7 @@ function openAppearance(){
  ));
 }
 function renderAccount(){
+ window.orbizNowPlaying?.('');
  $('account').innerHTML=icon('user')+(user?esc(user.nick):'Войти');
  $('moderate').hidden=user?.role!=='admin';
  $('register').hidden=!!user;

@@ -1,7 +1,7 @@
 // Orbiz rooms. Supabase owns membership, chat, identity and RTC negotiation.
 window.orbizLink=function(game,signal){
  const q=new URLSearchParams(location.search),peers=new Map()
- let host=false,local=false,room,roster=[],chat=[],last=0,pending=false,failed,stamp=0,stopped=false
+ let friendsOpen=false,host=false,local=false,room,roster=[],chat=[],last=0,pending=false,failed,stamp=0,stopped=false
  function reset(){
   for(const p of peers.values())p.pc.close()
   peers.clear();roster=[];chat=[];last=0;stamp++;pending=false;failed=null
@@ -40,7 +40,7 @@ window.orbizLink=function(game,signal){
  }
  async function call(action,args,remote){
   if(action==='create'||action==='join'){
-   reset();host=action==='create';local=host&&args.mode==='lan'
+   reset();host=action==='create';friendsOpen=host&&args.friendsOpen===true;local=host&&args.mode==='lan'
    room=await remote(action,args)
    if(stopped)throw Error('Комната закрыта')
    const ticket='invite.'+q.get('ticket')
@@ -67,7 +67,7 @@ window.orbizLink=function(game,signal){
    try{
     const rtc={}
     for(const [id,p] of peers)if(p.sdp&&!direct({id}))rtc[id]=p.sdp
-    const response=await remote('sync',{...args,packet:{...packet,channel:game,direct:local||!host,lanHost:host&&local,rtc}})
+    const response=await remote('sync',{...args,packet:{...packet,channel:game,friendsOpen,direct:local||!host,lanHost:host&&local,rtc}})
     if(tick!==stamp)return
     if(response.players.some(p=>p.host&&p.channel&&p.channel!==game))throw Error('Код от другой игры')
     roster=response.players.filter(p=>!p.channel||p.channel===game)

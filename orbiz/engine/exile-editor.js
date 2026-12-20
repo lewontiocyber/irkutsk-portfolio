@@ -8,7 +8,7 @@ function exileOptions(source){
 }
 async function exilePack(){
  if(!window.exileScene)await new Promise((ok,fail)=>{
-  const s=document.createElement('script');s.src='exile-pack.js?v=2';s.onload=ok;s.onerror=()=>{s.remove();fail(Error('Не удалось загрузить ресурсы мира'))};document.head.append(s)
+  const s=document.createElement('script');s.src='exile-pack.js?v=3';s.onload=ok;s.onerror=()=>{s.remove();fail(Error('Не удалось загрузить ресурсы мира'))};document.head.append(s)
  })
  return window.exileScene
 }
@@ -43,6 +43,7 @@ async function previewExile(source){
    const params=new URLSearchParams(location.search)
    options.launch=params.get('launch')
    options.mode=params.get('mode')
+   options.friendsOpen=params.get('access')==='friends'
    const call=orbizLink('exile',controller.signal)
    frame.onload=()=>{frame.contentWindow.postMessage({options,data,code:location.hash.match(/^#exile-([A-F0-9]{8})$/)?.[1]},'*',[channel.port2]);frame.focus()}
    port.onmessage=async({data:{kind,key,value,id,action,args}})=>{

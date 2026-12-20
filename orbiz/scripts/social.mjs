@@ -89,8 +89,10 @@ export function social(f,hud,peers,guest,start){
    if(!room){
     if(!guest){
      entry('Создать комнату','Лёгкий — через Orbiz. Локальный — в одной сети, с резервом через сервер.')
-     btn(busy?'Подключение…':'Лёгкий',()=>start('light'),true)
-     btn('Локальная сеть',()=>start('lan'))
+     const access=document.createElement('label'),check=document.createElement('input')
+     check.type='checkbox';access.append(check,' Открыть для друзей');content.append(access)
+     btn(busy?'Подключение…':'Лёгкий',()=>start('light',check.checked),true)
+     btn('Локальная сеть',()=>start('lan',check.checked))
     }else btn('Войти по ссылке',start,true)
     const code=field('Код комнаты · 8 знаков',8)
     btn('Войти по коду',async()=>{

@@ -24,15 +24,44 @@ async function openFriends(){
  body.append(form,actionRow(button('Сообщения',openMessages),button('Обновить',openFriends)),list);
  form.onsubmit=async e=>{e.preventDefault();add.disabled=true;try{await socialCall('request',{nick:input.value.trim()});openFriends()}catch(err){toast(err.message);add.disabled=false}};
  list.textContent='Загружаем друзей…';
- try{
-  const {list:people}=await socialCall('friends');
-  list.textContent=people.length?'':'Добавь друга по нику, чтобы пригласить его в игру.';
-  for(const p of people){
-   const row=friendRow(list,p.nick,{received:'Хочет добавить тебя',sent:'Заявка отправлена',friend:'Друг'}[p.state]);
-   if(p.state==='friend')row.append(button('Пригласить',()=>chooseTogether(p.nick),'button primary'));
-   relation(row,p.nick,p.state,openFriends)
-  }
- }catch(err){list.textContent=err.message}
+ let last='',busy=false
+ async function update(){
+  if(!list.isConnected||!$('dialog').open)return
+  try{
+   if(document.hidden||busy)return
+   const [{list:people},states]=await Promise.all([socialCall('friends'),activity('list')])
+   const next=JSON.stringify([people,states])
+   if(!list.isConnected||last===next)return
+   last=next
+   const byName=new Map(states.map(s=>[s.nick,s]))
+   const priority=p=>p.state==='received'?0:byName.get(p.nick)?.joinable?1:byName.get(p.nick)?.online?2:p.state==='friend'?3:4
+   people.sort((a,b)=>priority(a)-priority(b))
+   list.textContent=people.length?'':'Добавь друга по нику, чтобы пригласить его в игру.'
+   for(const p of people){
+    const status=byName.get(p.nick),title=gamesTogether[status?.game]||status?.title
+    const text=status?.online?'Онлайн'+(title?' · '+title:' · В библиотеке')+(status.full?' · Комната заполнена':''):'Офлайн'
+    const row=friendRow(list,p.nick,{received:'Хочет добавить тебя',sent:'Заявка отправлена',friend:text}[p.state])
+    if(p.state==='friend'){
+     row.dataset.status=status?.online?'online':'offline'
+     if(status?.joinable)row.append(button('Подключиться',async e=>{
+      const b=e.currentTarget;b.disabled=true;busy=true
+      try{
+       const r=await activity('connect',{nick:p.nick,game:status.game})
+       if(row.isConnected&&$('dialog').open)launchRoom(r.game,{launch:'join',room:r.room,code:r.code})
+      }catch(err){toast(err.message);b.disabled=false;last=''}
+      finally{busy=false}
+     },'button primary'))
+     row.append(button('Пригласить',()=>chooseTogether(p.nick),status?.joinable?'button outline':'button primary'))
+    }
+    relation(row,p.nick,p.state,openFriends)
+   }
+  }catch(err){list.textContent=err.message;last=''}
+  finally{if(list.isConnected&&$('dialog').open)setTimeout(update,4500)}
+ }
+ await update()
+}
+function activity(action,data={}){
+ return rpc('orbiz_activity',{p_token:sessionToken(),p_action:action,p_data:data})
 }
 $('navFriends').onclick=openFriends;
 function chooseTogether(nick){
@@ -45,8 +74,14 @@ function partyMenu(game,nick){
  if(!nick)body.append(button('Одиночная игра',()=>launchRoom(game,{launch:'solo'}),'button outline party-option'));
  if(!user){body.append(button('Войти для игры с друзьями',()=>{nextAfterAuth=()=>partyMenu(game);signForm()},'button primary party-option'));return}
  body.append(paragraph(nick?'Пригласить '+nick:'Создать комнату'));
+ const access=document.createElement('label'),check=document.createElement('input')
+ check.type='checkbox';access.className='friends-access'
+ access.append(check,'Открыть для друзей');body.append(access)
+ const hint=paragraph('Вход по приглашению или коду')
+ check.onchange=()=>hint.textContent=check.checked?'Друзья смогут зайти без кода из списка друзей':'Вход по приглашению или коду'
+ body.append(hint)
  for(const [mode,label,detail] of [['light','Лёгкий','Через сервер Orbiz · для разных сетей'],['lan','Локальная сеть','Прямое соединение в одной сети Wi-Fi или по кабелю. Вход через интернет.']]){
-  const el=button(label,()=>launchRoom(game,{launch:'host',mode},nick),'button outline party-option');
+  const el=button(label,()=>launchRoom(game,{launch:'host',mode,access:check.checked?'friends':'private'},nick),'button outline party-option');
   el.append(paragraph(detail));body.append(el)
  }
  if(!nick){
@@ -77,7 +112,8 @@ function openStage(url,title){
   }else stage.close()
  },'stage-leave');
  stage.oncancel=e=>e.preventDefault();
- stage.onclose=()=>{stage.remove();refreshSummary()};
+ window.orbizNowPlaying?.(title);
+ stage.onclose=()=>{stage.remove();window.orbizNowPlaying?.('');refreshSummary()};
  stage.append(frame,leave);document.body.append(stage);stage.showModal();
  // Fullscreen is requested on a regular ancestor during a trusted gesture.
  document.documentElement.requestFullscreen?.().catch(()=>{});

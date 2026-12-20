@@ -133,6 +133,7 @@ function lobby(){
  $el('exSolo').onclick=()=>{front.remove();$el('wNick').focus()}
  $el('exOnline').hidden=!options.online
  entry.value=invite||''
+ $el('exAccess').checked=options.friendsOpen===true
  $el('exMode').value=options.mode==='lan'?'lan':'light'
  if(options.launch==='solo')setTimeout(()=>$el('exSolo')?.click(),0)
  else if(options.online&&(options.launch==='host'||invite))setTimeout(()=>enter(!invite),0)
@@ -140,7 +141,7 @@ function lobby(){
   if(network.busy)return
   network.busy=true;status.textContent='Подключение…'
   try{
-   const room=host?await social('create',{mode:$el('exMode').value}):await social('join',await social('resolve',{code:entry.value.trim()}))
+   const room=host?await social('create',{mode:$el('exMode').value,friendsOpen:$el('exAccess').checked}):await social('join',await social('resolve',{code:entry.value.trim()}))
    const seed=parseInt(room.code,16)||1
    network.session=room;network.host=host;network.last=Date.now()
    nickname=room.nick;front.remove();$el('menu').style.display='none'
