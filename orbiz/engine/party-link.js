@@ -1,10 +1,34 @@
+// A worker clock keeps networking independent of requestAnimationFrame and window focus.
+window.orbizClock=signal=>{
+ let worker,timer,callback
+ function fallback(){
+  worker?.terminate();worker=null
+  if(callback)timer=setTimeout(fire,100)
+ }
+ function fire(){
+  const fn=callback;callback=null
+  if(!signal.aborted)fn?.()
+ }
+ try{
+  const path=URL.createObjectURL(new Blob(['let t;onmessage=e=>{clearTimeout(t);t=setTimeout(()=>postMessage(1),e.data)}'],{type:'text/javascript'}))
+  try{worker=new Worker(path)}finally{URL.revokeObjectURL(path)}
+  worker.onmessage=fire;worker.onerror=fallback
+ }catch{fallback()}
+ signal.addEventListener('abort',()=>{callback=null;worker?.terminate();clearTimeout(timer)},{once:true})
+ return (fn,delay)=>{
+  if(signal.aborted)return
+  callback=fn
+  if(worker)worker.postMessage(delay)
+  else{clearTimeout(timer);timer=setTimeout(fire,delay)}
+ }
+}
 // Orbiz rooms. Supabase owns membership, chat, identity and RTC negotiation.
 window.orbizLink=function(game,signal){
  const q=new URLSearchParams(location.search),peers=new Map()
- let friendsOpen=false,host=false,local=false,room,roster=[],chat=[],last=0,pending=false,failed,stamp=0,stopped=false
+ let chatReady=false,friendsOpen=false,host=false,local=false,room,roster=[],chat=[],last=0,pending=false,failed,stamp=0,stopped=false
  function reset(){
   for(const p of peers.values())p.pc.close()
-  peers.clear();roster=[];chat=[];last=0;stamp++;pending=false;failed=null
+  peers.clear();chatReady=false;roster=[];chat=[];last=0;stamp++;pending=false;failed=null
  }
  signal?.addEventListener('abort',()=>{stopped=true;reset()},{once:true})
  function connect(player){
@@ -16,10 +40,13 @@ window.orbizLink=function(game,signal){
    peer={pc};peers.set(player.id,peer)
    const attach=ch=>{
     peer.ch=ch
+    let highest=0
     ch.onmessage=e=>{
      if(typeof e.data!=='string'||e.data.length>262144)return
      try{
       const data=JSON.parse(e.data)
+      if(data._order&&data._order<=highest)return
+      highest=data._order||highest
       if(!player.host){delete data.world;delete data.ack;delete data.map}
       peer.latest={...data,id:player.id,nick:player.nick,host:player.host}
       peer.seen=Date.now()
@@ -52,10 +79,10 @@ window.orbizLink=function(game,signal){
    return room
   }
   if(action!=='sync'||!room||room.id!==args.id)return remote(action,args)
-  if(failed){const e=failed;failed=null;throw e}
+  if(failed){const e=failed;failed=null;if(!e.transient)throw e}
   const tick=stamp,now=Date.now(),packet=args.packet
   if(local){
-   const data=JSON.stringify(packet)
+   const data=JSON.stringify({...packet,_order:performance.now()})
    for(const p of peers.values())if(p.ch?.readyState==='open'&&p.ch.bufferedAmount<65536&&data.length<60000){
     try{p.ch.send(data)}catch{}
    }
@@ -74,6 +101,10 @@ window.orbizLink=function(game,signal){
     if(!host)local=!!roster.find(p=>p.host)?.lanHost
     for(const [id,p] of peers)if(!roster.some(r=>r.id===id)){p.pc.close();peers.delete(id)}
     for(const p of roster)try{connect(p)}catch{}
+    if(chatReady)for(const [id,nick,text] of response.chat){
+     if(nick!==room.nick)window.orbizAlert?.('chat:'+room.room+':'+id,nick,text)
+    }
+    chatReady=true
     chat.push(...response.chat)
    }finally{if(tick===stamp)pending=false}
   }

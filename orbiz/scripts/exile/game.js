@@ -7453,7 +7453,7 @@ function renderMinimap() {
 }
 
 function loop(now) {
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
   lastTime = now;
   const paused = invOpen || benchOpen || chestOpen || shopOpen || settingsOpen || creatorOpen;
   if (!paused) { update(dt); }

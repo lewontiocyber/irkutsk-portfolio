@@ -7,10 +7,10 @@ const worldStorage={
  removeItem(k){delete data[k];bridge('save',{key:k,value:null})}
 }
 function bridge(kind,fields={}){port.postMessage({kind,...fields})}
-port.onmessage=({data:{id,result,error,warning}})=>{
+port.onmessage=({data:{id,result,error,warning,transient}})=>{
  if(warning)return showMsg(warning)
  const reply=requests.get(id);if(!reply)return
- requests.delete(id);error?reply.reject(Error(error)):reply.resolve(result)
+ requests.delete(id);error?reply.reject(Object.assign(Error(error),{transient})):reply.resolve(result)
 }
 function social(action,args={}){
  const id=++network.seq
@@ -96,7 +96,7 @@ async function syncCrew(){
   const owner=result.players.find(p=>p.host)
   if(owner&&owner.game!=='exile1')throw Error('Это комната другой игры')
   const map=owner?.map
-  if(!map){if(Date.now()-n.last>15000)throw Error('Ведущий вышел')}
+  if(!map){if(Date.now()-n.last>90000)throw Error('Ведущий вышел')}
   else{
    n.last=Date.now()
    if(Number.isFinite(map.clock))gameTime=map.clock
@@ -116,11 +116,23 @@ async function syncCrew(){
  $el('exStatus').textContent='Код '+n.session.code+'   ·   '+(peers.length+1)+' в сети   ·   '+(result.fast?'LAN':result.local?'Сервер · поиск LAN':'Лёгкий')+'   ·   Tab / Enter'
 }
 async function poll(){
+ const now=performance.now()
+ if(network.ready&&network.host&&document.hidden){
+  let dt=Math.min(.65,(now-lastTime)/1000)
+  lastTime=now
+  while(dt>0){const step=Math.min(.05,dt);update(step);dt-=step}
+ }
  if(network.ready){
   try{await syncCrew();network.failed=0}
-  catch(e){$el('exStatus').textContent=e.message;if((network.failed=(network.failed||0)+1)>=4){message('Нет связи с комнатой');network.peers=[];return}}
+  catch(e){
+   if(!e.transient){$el('exStatus').textContent=e.message;network.peers=[];return}
+   network.failed=(network.failed||0)+1
+   $el('exStatus').textContent='Восстанавливаем связь…'
+  }
  }
- setTimeout(poll,network.failed?1200:network.fast?60:245)
+ const id=++network.seq
+ requests.set(id,{resolve:poll})
+ bridge('delay',{id,value:network.failed?Math.min(network.failed*400,4000):Math.max(20,(network.fast?50:150)-(performance.now()-now))})
 }
 function lobby(){
  port.addEventListener('message',e=>{

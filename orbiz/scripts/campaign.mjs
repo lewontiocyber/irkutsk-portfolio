@@ -59,10 +59,29 @@ function connect(f,guest,flood,capacity,hud){
  const remote=(action,args)=>rpc(action,args,f.events.signal)
  let fast=false
  const socialUI=social(f,hud,peers,guest,start)
- let timer,live=false,busy=false,error='',refresh=()=>{},lastHost=0,host,seq=0,lastSeq=0,session,updateList=roster(f,hud,'self',guest,peers)
+ const later=window.orbizClock(f.events.signal)
+ let failures=0,lastTick=performance.now(),savedAt=lastTick
+ if(!guest){
+  const tick=g.tick
+  g.tick=dt=>{if(dt>0)lastTick=performance.now();tick(dt)}
+  const service=()=>{
+   const now=performance.now()
+   if(live&&(document.hidden||!document.hasFocus()||f.w.ui.paused())&&now-lastTick>=100){
+    f.holding=false
+    let time=Math.min(2,(now-lastTick)/1000)
+    while(time>0){const step=Math.min(time,.1);tick(step);time-=step}
+    lastTick=now
+    if(now-savedAt>5000){f.save();savedAt=now}
+   }
+   serviceClock(service,live?120:1000)
+  }
+  const serviceClock=window.orbizClock(f.events.signal)
+  serviceClock(service,500)
+ }
+ let live=false,busy=false,error='',refresh=()=>{},lastHost=0,host,seq=0,lastSeq=0,session,updateList=roster(f,hud,'self',guest,peers)
  function remove(key,p){p.dispose();peers.delete(key)}
  function close(msg=''){
-  clearTimeout(timer);live=busy=false;error=msg
+  live=busy=false;error=msg
   peers.forEach((p,k)=>remove(k,p));socialUI.failed(msg);refresh()
  }
  function receive(m){
@@ -84,7 +103,7 @@ function connect(f,guest,flood,capacity,hud){
  }
  async function send(){
   if(!live||f.events.signal.aborted)return
-  if(guest&&Date.now()-lastHost>18000)return close('Ведущий недоступен. Попробуй ещё раз.')
+  if(guest&&Date.now()-lastHost>90000)return close('Ведущий недоступен. Попробуй ещё раз.')
   const now=performance.now()
   try{
    const pos=f.w.player.root.position.toArray()
@@ -92,13 +111,19 @@ function connect(f,guest,flood,capacity,hud){
    if(guest){if(host)Object.assign(packet,{to:host,job:world.job()})}
    else Object.assign(packet,{seq:++seq,world:world.snapshot(),ack:Object.fromEntries(world.acks)})
    const data=await call('sync',{...session,packet,after:socialUI.after},remote)
-   fast=data.fast
+   fast=data.fast;failures=0
    if(!live)return
    for(const [k,p] of peers)if(!data.players.some(m=>m.id===k))remove(k,p)
    for(const m of data.players)receive(m)
    socialUI.messages(data.chat)
-   timer=setTimeout(send,Math.max(20,(fast?60:250)-(performance.now()-now)))
-  }catch(e){if(live)close(e.message)}
+   later(send,Math.max(12,(fast?50:150)-(performance.now()-now)))
+  }catch(e){
+   if(!live||f.events.signal.aborted)return
+   if(e.transient||['TypeError','TimeoutError','AbortError','SyntaxError','NetworkError'].includes(e.name)){
+    failures++
+    later(send,Math.min(4000,300*2**Math.min(4,failures-1)))
+   }else close(e.message)
+  }
  }
  async function start(mode='light',friendsOpen=false){
   if(live||busy)return
@@ -106,7 +131,7 @@ function connect(f,guest,flood,capacity,hud){
   try{
    session=await call(guest?'join':'create',{room:location.hash.slice(5),mode,friendsOpen},remote)
    if(f.events.signal.aborted)return
-   socialUI.connected(session);lastSeq=0;host=null;live=true;busy=false;lastHost=Date.now();refresh();send()
+   failures=0;lastTick=performance.now();socialUI.connected(session);lastSeq=0;host=null;live=true;busy=false;lastHost=Date.now();refresh();send()
   }catch(e){if(busy)close(e.message)}
  }
  f.events.signal.addEventListener('abort',()=>{refresh=()=>{};close()},{once:true})
@@ -124,7 +149,7 @@ function connect(f,guest,flood,capacity,hud){
     p.o.visible=Math.hypot(me.x-at.x,me.z-at.z)>.95||Math.abs(me.y-at.y)>2
    }
   },
-  status(){return error?' · Нет связи':guest&&!host?' · Поиск ведущего':live?(fast?' · LAN ':' · В сети ')+(1+peers.size):''},
+  status(){return live&&failures?' · Восстанавливаем связь…':error?' · Нет связи':guest&&!host?' · Поиск ведущего':live?(fast?' · LAN ':' · В сети ')+(1+peers.size):''},
   panel(entry,btn,content,redraw){
    refresh=redraw
    socialUI.panel(entry,btn,content,redraw,busy)

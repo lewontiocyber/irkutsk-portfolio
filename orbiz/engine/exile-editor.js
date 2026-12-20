@@ -8,7 +8,7 @@ function exileOptions(source){
 }
 async function exilePack(){
  if(!window.exileScene)await new Promise((ok,fail)=>{
-  const s=document.createElement('script');s.src='exile-pack.js?v=3';s.onload=ok;s.onerror=()=>{s.remove();fail(Error('Не удалось загрузить ресурсы мира'))};document.head.append(s)
+  const s=document.createElement('script');s.src='exile-pack.js?v=4';s.onload=ok;s.onerror=()=>{s.remove();fail(Error('Не удалось загрузить ресурсы мира'))};document.head.append(s)
  })
  return window.exileScene
 }
@@ -45,8 +45,13 @@ async function previewExile(source){
    options.mode=params.get('mode')
    options.friendsOpen=params.get('access')==='friends'
    const call=orbizLink('exile',controller.signal)
+   const later=orbizClock(controller.signal)
    frame.onload=()=>{frame.contentWindow.postMessage({options,data,code:location.hash.match(/^#exile-([A-F0-9]{8})$/)?.[1]},'*',[channel.port2]);frame.focus()}
    port.onmessage=async({data:{kind,key,value,id,action,args}})=>{
+    if(kind==='delay'){
+     const dest=port
+     return later(()=>dest.postMessage({id,result:true}),Math.min(5000,Math.max(20,value)))
+    }
     if(kind==='closed')return panel.close()
     if(kind==='restart')return boot()
     if(kind==='save'&&/^rubup_[a-z0-9_]+$/i.test(key)){
@@ -61,7 +66,7 @@ async function previewExile(source){
       const {supabaseUrl,supabaseAnonKey}=await orbizLoadConfig()
       const res=await fetch(supabaseUrl+'/rest/v1/rpc/'+(action==='invite'?'orbiz_mail':'orbiz_social'),{method:'POST',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(9000)]),headers:{apikey:supabaseAnonKey,authorization:'Bearer '+supabaseAnonKey,'content-type':'application/json'},body:JSON.stringify({p_token:token,p_action:action,p_data:args})})
       const result=await res.json()
-      if(!res.ok)throw Error(result.message||'Нет соединения')
+      if(!res.ok)throw Object.assign(Error(result.message||'Нет соединения'),{transient:res.status>=500||[429,408].includes(res.status)})
       return result
       }
       const result=await call(action,args,remote)
@@ -103,7 +108,7 @@ async function previewExile(source){
        }
       }
       reply.postMessage({id,result})
-     }catch(e){reply.postMessage({id,error:e.message})}
+     }catch(e){reply.postMessage({id,error:e.message,transient:e.transient||['TypeError','TimeoutError','AbortError','SyntaxError','NetworkError'].includes(e.name)})}
     }
    }
    frame.srcdoc=view

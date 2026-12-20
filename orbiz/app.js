@@ -377,12 +377,18 @@ async function refreshSummary(){
  try{if(legacyCatalog){const res=await request('me');if(!res.user&&user?.nick===nick){user=null;renderAccount();$('dialog').close()}return}const counts=await request('summary');if(user?.nick!==nick)return;
   badge('pendingBadge',counts.pending+(counts.reports||0),'Админка','moderate');const mail=await socialCall('inbox').catch(()=>null);
   if(user?.nick!==nick)return;
+  if(mail)orbizInbox(nick,Number(counts.messages||0),mail);
   if(mail&&$('dialog').open&&$('mailRows'))renderInbox($('mailRows'),mail);
   badge('messageBadge',Number(counts.messages||0)+(mail?mail.invites.length+mail.requests.length:0),'Сообщения','messageButton');
  }catch{}
 }
 window.addEventListener('focus',refreshSummary);
-setInterval(()=>{if(!document.hidden&&!document.querySelector('.party-stage[open]'))refreshSummary()},10000);
+let checkingMail=false;
+setInterval(async()=>{
+ if(!user||checkingMail)return;
+ checkingMail=true;
+ try{await refreshSummary()}finally{checkingMail=false}
+},8000);
 function raster(item,x,y){
  const c=document.createElement('canvas');c.width=x;c.height=y;
  const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
@@ -1078,7 +1084,7 @@ async function openMessages(){
   const [{items},mail]=await Promise.all([request('messages'),socialCall('inbox')]);
   if($('dialogTitle').textContent!=='Сообщения')return;
   const section=document.createElement('div');section.id='mailRows';
-  body.replaceChildren(actionRow(button('Друзья',openFriends),button('Обновить',openMessages)),section);renderInbox(section,mail);
+  body.replaceChildren(actionRow(button('Друзья',openFriends),button('Обновить',openMessages)),alertControls(),section);renderInbox(section,mail);
   if(items.length)eventRows(body,items,false);
   else{const empty=paragraph('Сообщений пока нет.');empty.id='mailEmpty';empty.hidden=!!section.children.length;body.append(empty)}
   if(items.some(event=>!event.read_at))body.prepend(button('Отметить прочитанными',async e=>{

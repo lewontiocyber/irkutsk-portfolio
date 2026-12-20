@@ -6,7 +6,7 @@ export async function rpc(action,data={},signal){
  headers:{apikey:key,authorization:'Bearer '+key,'content-type':'application/json'},
  body:JSON.stringify({p_token:token(),p_action:action,p_data:data})})
  const v=await res.json()
- if(!res.ok)throw Error(v.message||'Нет связи')
+ if(!res.ok)throw Object.assign(Error(v.message||'Нет связи'),{transient:res.status>=500||res.status===429||res.status===408})
  return v
 }
 let online=false
