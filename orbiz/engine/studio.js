@@ -359,7 +359,7 @@ function dialog(title){$('dialogTitle').textContent=title;$('dialogBody').replac
 function menu(title,actions){const body=dialog(title);for(const [glyph,label,act] of actions){const b=document.createElement('button');b.className='menu-item';b.innerHTML=icon(glyph)+esc(label);b.onclick=()=>{$('dialog').close();act()};body.append(b)}}
 function confirmAction(title,msg,act){const body=dialog(title);const t=document.createElement('p');t.textContent=msg;body.append(t);const row=document.createElement('div');row.className='row-end';for(const [label,doIt] of [['Отмена',false],['Удалить',true]]){const b=document.createElement('button');b.className=doIt?'primary':'outline';b.textContent=label;b.onclick=()=>{$('dialog').close();if(doIt)act()};row.append(b)}body.append(row)}
 function rename(){const body=dialog('Название проекта'),input=document.createElement('input');input.className='dialog-input';input.maxLength=64;input.value=p.title;input.ariaLabel='Название проекта';const b=document.createElement('button');b.className='primary';b.textContent='Сохранить';b.onclick=()=>{if(!input.value.trim())return;before();p.title=input.value.trim();$('dialog').close();changed()};input.onkeydown=e=>{if(e.key==='Enter')b.click()};body.append(input,b);input.focus();input.select()}
-function openProject(next){$('workspace').scrollTo(0,0);chosen.clear();blockClipboard=[];selectionAnchor=null;p=next;selected=p.sprites[0]?.id;selectAlpineScripts();selectVehicleScripts();activeStack=null;history=[];future=[];changed()}
+function openProject(next){$('workspace').scrollTo(0,0);chosen.clear();blockClipboard=[];selectionAnchor=null;p=next;selected=p.sprites[0]?.id;selectAlpineScripts();selectVehicleScripts();if(exileOptions(p))category='presets';activeStack=null;history=[];future=[];changed()}
 function chooseProjectMode(){
  const body=dialog('Новый проект');
  const choices=document.createElement('div');choices.className='template-grid';
@@ -381,12 +381,12 @@ function download(){const url=URL.createObjectURL(new Blob([JSON.stringify(p,nul
 $('fileInput').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{if(file.size>32e6)throw Error('Файл слишком большой');const next=validated(JSON.parse(await file.text()));openProject(trimProjectMedia(next));toast('Проект открыт')}catch(error){toast(file.name+' · '+error.message,5000)}};
 $('projectMenu').onclick=()=>menu('Проект',[['folder','Мои проекты',projects],['layers','Выбрать пример',templatesDialog],['monitor','Сцены проекта',sceneDialog],...(p.mode==='3d'&&!p.space?[['monitor','Открыть в трёхмерном пространстве',()=>{before();p.space=worldSettings();changed()}]]:[]),['plus','Новый проект',chooseProjectMode],['pencil','Переименовать',rename],['sliders','Очистить неиспользуемое',cleanProjectMedia],['download','Скачать проект',download],['download','Скачать игру HTML',exportPlayer],['upload','Открыть из файла',()=>$('fileInput').click()]]);
 $('rename').onclick=rename;$('closeDialog').onclick=()=>$('dialog').close();$('dialog').onclick=e=>{if(e.target===$('dialog')){const r=$('dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dialog').close()}};
-$('addSprite').onclick=pickSprite;$('run').onclick=()=>{if(usesAlpine3(p))return previewAlpine(snapshot());if(usesVehicle3(p))return previewVehicle3(snapshot());if(nativeWorld()&&runtime.active)lastWorldProject='';runtime.start(p);if(p.space?.mission==='escape')try{runtime.variables.set('Рекорд',Math.max(+runtime.variables.get('Рекорд')||0,+localStorage.getItem('orbiz-escape-best')||0))}catch{}const stage=$(nativeWorld()?'worldCanvas':'stage');stage.focus({preventScroll:true});if(nativeWorld()&&p.sprites.some(a=>a.world?.pursuit))worldView?.capturePointer()};$('stop').onclick=()=>runtime.reset(p);
+$('addSprite').onclick=pickSprite;$('run').onclick=()=>{if(exileOptions(p))return previewExile(snapshot());if(usesAlpine3(p))return previewAlpine(snapshot());if(usesVehicle3(p))return previewVehicle3(snapshot());if(nativeWorld()&&runtime.active)lastWorldProject='';runtime.start(p);if(p.space?.mission==='escape')try{runtime.variables.set('Рекорд',Math.max(+runtime.variables.get('Рекорд')||0,+localStorage.getItem('orbiz-escape-best')||0))}catch{}const stage=$(nativeWorld()?'worldCanvas':'stage');stage.focus({preventScroll:true});if(nativeWorld()&&p.sprites.some(a=>a.world?.pursuit))worldView?.capturePointer()};$('stop').onclick=()=>runtime.reset(p);
 $('viewToggle').onclick=()=>{if(worldView?.playing)worldView.mode=worldView.mode==='first'?'third':'first';else if(nativeWorld()){$('worldProjection').selectedIndex=1-$('worldProjection').selectedIndex;$('worldProjection').dispatchEvent(new Event('change'))}};
 document.querySelectorAll('[data-stage-action]').forEach(button=>button.onclick=()=>$(button.dataset.stageAction).click());
 $('cleanPlay').onclick=()=>openCleanGame();$('exitCleanPlay').onclick=()=>toggleScreen();
 if(playingFile){
- const launch=actionButton('Играть',()=>{if(!$('run').disabled){$('run').click();launch.textContent='Начать заново'}},'primary');
+ const launch=actionButton('Играть',()=>{if(!$('run').disabled){$('run').click();launch.textContent=exileOptions(p)||usesAlpine3(p)||usesVehicle3(p)?'Играть':'Начать заново'}},'primary');
  $('cleanPlay').before(launch);
 }
 async function toggleScreen(clean=false){
@@ -397,7 +397,7 @@ async function toggleScreen(clean=false){
  try{await wrap.requestFullscreen()}catch{wrap.classList.add('large-window')}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stageWrap').classList.contains('large-window'))toggleScreen()});
-async function openCleanGame(){if(usesAlpine3(p))return previewAlpine(snapshot());if(usesVehicle3(p))return previewVehicle3(snapshot());await toggleScreen(true);if(!runtime.active)$('run').click()}
+async function openCleanGame(){if(exileOptions(p))return previewExile(snapshot());if(usesAlpine3(p))return previewAlpine(snapshot());if(usesVehicle3(p))return previewVehicle3(snapshot());await toggleScreen(true);if(!runtime.active)$('run').click()}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)$('stageWrap').classList.remove('clean-game')});
 $('expand').onclick=()=>toggleScreen();
 $('undo').onclick=()=>undoRedo(true);$('redo').onclick=()=>undoRedo(false);

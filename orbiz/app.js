@@ -46,7 +46,7 @@ async function projectImage(ctx,asset,box){
  try{await image.decode();ctx.drawImage(image,...box(image));return true}catch{return false}
 }
 function projectPreview(host,item){
- const poster=({'example-neon-run':'neon-run.jpg','example-sun-vault':'sun-vault.jpg','example-signal':'signal-cover.jpg','example-below':'Below.jpg?v=pump-2'})[item.id];
+ const poster=({'example-exile':'exile.svg','example-neon-run':'neon-run.jpg','example-sun-vault':'sun-vault.jpg','example-signal':'signal-cover.jpg','example-below':'Below.jpg?v=pump-2'})[item.id];
  if(poster){
   host.classList.add('preview','background','project-3d-cover');
   const cover=new Image();cover.alt='';cover.alt=item.title;cover.loading='lazy';cover.src='./engine/'+poster;host.replaceChildren(cover);return
@@ -117,7 +117,7 @@ for(const [i,model] of window.OrbizModels.entries()){
    download:'./models/'+model.id.slice(6)+'.glb',mime:'model/gltf-binary',description:'Низкополигональная модель из подборки «'+model.collection+'».'});
 }
 for(const [i,entry] of window.OrbizExamples.entries()){
- seed.push({...entry,license:'Пример Orbiz',downloads:0,stars:0,created:({'example-neon-run':1797552010,'example-sun-vault':1797552000,'example-below':1797177861,'example-hornli':1797155429,'example-matterhorn':1797087174,'example-park':1797069600,'example-signal':1797051372,'example-district':1797051371})[entry.id]??10-i});
+ seed.push({...entry,license:'Пример Orbiz',downloads:0,stars:0,created:({'example-exile':1797752010,'example-neon-run':1797552010,'example-sun-vault':1797552000,'example-below':1797177861,'example-hornli':1797155429,'example-matterhorn':1797087174,'example-park':1797069600,'example-signal':1797051372,'example-district':1797051371})[entry.id]??10-i});
 }
 seed.push(...window.OrbizPeople);
 let managing=false;
@@ -330,7 +330,12 @@ function anchor(label,href,symbol,style='button outline'){const el=document.crea
  if(isEngineUrl(el.href)){el.target='_blank';el.rel='noopener'}
  el.textContent=label;if(symbol)el.insertAdjacentHTML('afterbegin',icon(symbol));return el}
 function profileLink(nick,label,style){
- return anchor(label,'./?'+new URLSearchParams({profile:nick}),undefined,style);
+ const link=anchor(label,'./?'+new URLSearchParams({profile:nick}),undefined,style);
+ link.onclick=e=>{
+  if(!link.hasAttribute('href')||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();e.stopPropagation();openProfile(nick)
+ };
+ return link;
 }
 function openAppearance(){
  const body=dialog('Настройки оформления');
@@ -531,6 +536,11 @@ function card(item){
  const dl=downloadLink(item,'','mini');
  meta.append(author);
  if(item.kind!=='project')meta.append(tag);
+ if(['example-exile','example-below'].includes(item.id)){
+  const badge=document.createElement('span');badge.className='party-label'
+  badge.textContent='●  Кооператив';badge.title='Для игры по сети войди в аккаунт Orbiz'
+  el.append(badge)
+ }
  const dimension=document.createElement('span');dimension.className='dimension';
  if(item.kind==='project'){tag.className='dimension';el.append(tag)}
  else{dimension.textContent=item.kind==='model'?'3D':'2D';el.append(dimension)}
@@ -574,7 +584,7 @@ function showcase(projects,total){
  let last;
  try{last=localStorage.getItem('orbiz-last-play')}catch{}
  const recent=projects.find(i=>i.id===last);
- const game=recent||projects.find(i=>i.id==='example-signal');
+ const game=recent||projects.find(i=>i.id==='example-exile')||projects.find(i=>i.id==='example-signal');
  spot.hidden=!game;
  if(!game)return;
  if(spot.dataset.item===game.id){spot.querySelector('small').textContent=recent?'Вы запускали':'Обновление';return}
@@ -900,8 +910,8 @@ function openAdminMembers(queryNick=''){
    for(const entry of data.items){
     const row=document.createElement('div');row.className='row';
     const account=profileLink(entry.nick,entry.nick+(entry.nick===user?.nick?' · вы':''),'text-link member-link');
-    account.target='_blank';account.rel='noopener';
-    account.setAttribute('aria-label','Открыть профиль '+entry.nick+' в новой вкладке');
+    
+    account.setAttribute('aria-label','Открыть профиль '+entry.nick);
     const badge=document.createElement('span');badge.className='tag';badge.textContent=entry.role==='admin'?'Администратор':'Автор';
     if(entry.blocked){badge.textContent='Заблокирован';badge.classList.add('blocked-status');account.removeAttribute('href');account.removeAttribute('aria-label')}
     row.append(account,badge);
@@ -1163,6 +1173,13 @@ $('dialog').addEventListener('close',()=>{
  const url=new URL(location.href);
  if(url.searchParams.has('profile')){url.searchParams.delete('profile');history.replaceState(null,'',url)}
 });
+$('search').setAttribute('aria-keyshortcuts','/')
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||document.querySelector('dialog[open]'))return
+ if(e.key==='Escape'&&e.target===$('search')){e.preventDefault();$('clearSearch').click();return}
+ if(e.code!=='Slash'||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return
+ e.preventDefault();$('search').focus();$('search').select()
+})
 $('search').oninput=catalogChanged;$('sort').onchange=catalogChanged;
 $('clearSearch').onclick=()=>{$('search').value='';catalogChanged();$('search').focus()};
 $('more').onclick=()=>{const previous=shown;shown+=pageSize;renderCatalog();$('cards').children[previous]?.querySelector('.preview')?.focus()};
@@ -1180,7 +1197,7 @@ function rules(back){
   ['Если нашли нарушение, откройте карточку и нажмите «Пожаловаться». Укажите, что именно нарушено, и по возможности добавьте ссылку на оригинал. Модератор может снять работу с публикации. Причина отклонения или снятия появится у автора в «Сообщениях».',[]]
  ]){const li=document.createElement('li');li.textContent=text;if(links.length){
   const refs=document.createElement('div');refs.className='rule-links';
-  for(const [name,url] of links){const link=anchor(name,url,undefined,'text-link');link.target='_blank';link.rel='noopener';refs.append(link)}
+  for(const [name,url] of links){const link=anchor(name,url,undefined,'text-link');refs.append(link)}
   li.append(refs);
  }list.append(li)}
  body.append(list);if(back)body.append(button('Вернуться к загрузке',back));
@@ -1189,7 +1206,7 @@ $('rules').onclick=()=>{location.hash='rules';rules()};
 $('modelGuide').onclick=()=>{
  const body=dialog('Как сделать 3D-модель'),guide=document.createElement('div');guide.className='model-guide';
  guide.innerHTML='<ol><li><strong>Соберите форму в Blender.</strong> Для первого ассета попробуйте ящик, фонарь или дерево из нескольких кубов и цилиндров. Добавьте цвета во вкладке материалов.</li><li><strong>Экспортируйте GLB.</strong> Выделите объекты модели, откройте File → Export → glTF 2.0, выберите glTF Binary (.glb) и отметьте Selected Objects. Файл для Library должен быть до 8 МБ.</li><li><strong>Отправьте работу в Library.</strong> Войдите по нику и паролю, нажмите «Загрузить ассет», выберите «3D-модель» и лицензию. Работа появится в каталоге после проверки.</li></ol>';
- const docs=anchor('Руководство Blender','https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html','external');docs.target='_blank';docs.rel='noopener';
+ const docs=anchor('Руководство Blender','https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html','external');
  body.append(guide,paragraph('В карточке опубликованной модели нажмите «Добавить в Engine», чтобы импортировать GLB на сцену.'),actionRow(docs,button('Загрузить модель',()=>uploadForm('model'),'button primary','upload')));
 };
 

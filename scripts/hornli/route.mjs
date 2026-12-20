@@ -18,7 +18,10 @@ export function route(project){
    bank+=sign*smooth((d-start+3)/4)*smooth((end+3-d)/4)
   }
   const cliff=Math.min(1,Math.abs(bank)),noise=blend*(1-cliff*.78)
-  const x=mix(a.x,b.x,t)+shift+noise*(.93*Math.sin(d*.135)+.52*Math.cos(d*.238))
+  // Broad shoulders and switchbacks share their profile with the collision rows.
+  const contour=smooth((d-22)/42)*smooth((end-d)/28)*Math.min(1,...huts.map(h=>smooth((Math.abs(d-h.d)-14)/28)))
+  const shoulder=contour*(3.25*Math.sin(d*.036)+1.2*Math.sin(d*.078))
+  const x=mix(a.x,b.x,t)+shift+shoulder+noise*(.93*Math.sin(d*.135)+.52*Math.cos(d*.238))
   const y=mix(a.y+a.h/2,b.y+b.h/2,t)+noise*(.105*Math.sin(d*.75)+.038*Math.sin(2*d))
   const width=face?Math.max(1.34,mix(a.w,b.w,t)*.46+.18*Math.sin(d*.46)):Math.max(1.05,mix(a.w,b.w,t)/2+.13*noise*Math.sin(d*.63))
   const r=mix(width,widthCut*.5+.14*Math.sin(d*1.04)+.09*Math.sin(d*2.16),cliff)
@@ -230,7 +233,8 @@ export function route(project){
 
   if(s.drill||s.caught||(s.braking&&!descend))s.vd=s.vx=0
   if(descend){
-   s.vd=-(slow?.94:f.face?1.38:2.25)
+   const incline=Math.max(0,f.slope,floor(s.d-.12,s.x).slope)
+   s.vd=-Math.min(slow?.94:f.face?1.38:2.25,(slow?1.5:2.7)/Math.max(1,incline))
   }else if(f.face){
    if(s.sliding){
     s.vd=-Math.min(slide,Math.max(.22,-s.vd)+dt*7)

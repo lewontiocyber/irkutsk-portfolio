@@ -11,7 +11,8 @@ export function surfaces(rand){
   return new T.MeshStandardMaterial({side:T.DoubleSide,map:sample(name,true),normalMap:sample(name,false),normalScale:new T.Vector2(strength,strength),roughness})
  }
  const rock=pbr('rock_face',1.14,.91),trail=pbr('rock_face',1.15,.96),snow=pbr('snow_02',.59,.78);
- const ice=pbr('snow_02',.34,.19);
+ const ice=pbr('snow_02',.44,.24);
+
  const c=document.createElement('canvas');c.width=c.height=1024;
  const q=c.getContext('2d');q.fillStyle='#38758b';q.fillRect(0,0,1024,1024);
  for(let i=0;i<750;i++){
@@ -33,8 +34,8 @@ export function surfaces(rand){
  ice.bumpMap=ice.map;ice.bumpScale=.055;
  rock.color.setScalar(1.35);trail.color.setScalar(1.35);
  const list=[rock,trail,snow,ice,pbr('cliff_side',.9,.88),pbr('rocky_terrain',.85,.96)]
- ice.color.setRGB(.83,1,1.22);ice.roughness=.27;ice.bumpScale=.027
- snow.color.setRGB(.96,1,1.05);snow.normalScale.set(.72,.72)
+ ice.color.setRGB(.69,.94,1.14);ice.roughness=.22;ice.bumpScale=.038
+ snow.color.setRGB(.91,.97,1.05);snow.normalScale.set(.49,.49)
  for(const m of list){
   // Break up tiling with a second, rotated sampling scale.
   m.onBeforeCompile=shader=>{

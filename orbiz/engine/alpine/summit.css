@@ -60,3 +60,9 @@ main.launch:not(.paused){background-size:cover;background-position:center 36%}#h
 
 .launch .buttons #go{margin:0;padding:0 20px;font-size:16px;min-height:48px}.launch .buttons{align-items:stretch}#hud #tip:empty{display:none}@media(max-width:750px),(max-height:540px){.launch .buttons #go{min-height:42px;font-size:14px}}
 #hud.lookDown aside{bottom:auto;top:3%;left:55%;width:min(60%,540px)} @media(max-width:720px){#hud.lookDown aside{top:auto;bottom:0;left:50%;width:95%}}
+
+#routeStrip{width:max-content;max-width:65vw;padding:9px 13px;background:#0b1828bf;border:1px solid #b6d2fb36;border-radius:8px;margin-top:12px;font:600 13px/1.4 system-ui;color:#f0f6ff;text-shadow:none}
+#routeStrip>div{height:3px;background:#bed8fa3b;border-radius:3px;margin-top:7px;overflow:hidden}
+#routeFill{display:block;height:100%;background:#ffbf62}
+#hud.guideOff #routeStrip,#hud.lookDown #routeStrip{display:none}
+@media(max-height:500px){#routeStrip{display:none}}

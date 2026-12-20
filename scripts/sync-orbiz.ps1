@@ -34,6 +34,7 @@ try {
     $reader = [IO.StreamReader]::new($pack.GetEntry('current/app/desktop.js').Open())
     try { $shell = $reader.ReadToEnd() } finally { $reader.Dispose() }
     $shell = $shell.Replace('https://orbiz-library.knobbyosprey256.chatgpt.site/', $library)
+    Write-OrbizEntry 'current/app/config.js' ([IO.File]::ReadAllBytes("$root/config.js"))
     Write-OrbizEntry 'current/app/desktop.js' ([Text.Encoding]::UTF8.GetBytes($shell))
     foreach ($file in Get-ChildItem "$root/engine" -Recurse -File) {
         $path = [IO.Path]::GetRelativePath("$root/engine",$file.FullName).Replace('\','/')
@@ -41,6 +42,7 @@ try {
         $data = [IO.File]::ReadAllBytes($file.FullName)
         if ($path -eq 'index.html') {
             $html = [Text.Encoding]::UTF8.GetString($data).Replace('href="../"',('href="'+$library+'"'))
+            $html = $html.Replace('../config.js','config.js')
             $html = $html.Replace('</head>','<script defer src="desktop.js"></script><script defer src="festival.js"></script></head>')
             $data = [Text.Encoding]::UTF8.GetBytes($html)
         }

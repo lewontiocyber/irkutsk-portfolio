@@ -9,6 +9,9 @@ const modelAxes={x:'modelPitch',y:'modelYaw',z:'modelRoll'};
 const axisOptions={x:'X',y:'Y',z:'Z'};
 const MODEL_DEPTH_LIMIT=180;
 const definitions={
+ exileWorld:['presets','Изгнанник · мир',field('seed',0,0,99999999),'вступление',choice('intro','on',{on:'да',off:'нет'})],
+ exileHero:['presets','Герой · здоровье',field('health',100,20,500),'скорость ×100',field('speed',355,100,650),'прыжок ×100',field('jump',615,300,950)],
+ exileParty:['presets','Доступ к комнатам',choice('online','on',{on:'открыт',off:'закрыт'})],
  drive:['presets','ходьба',choice('scheme','both',{both:'WASD + стрелки',wasd:'WASD',arrows:'стрелки'}),field('speed',90,1,480),'ш/с'],
  face:['motion','направление',field('n',0,-360,360),'°'],
  opacity:['looks','непрозрачность',field('n',100,0,100),'%'],

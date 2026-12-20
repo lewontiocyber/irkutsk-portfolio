@@ -77,7 +77,11 @@ export function ridge(world,s,rand,mesh,box,dem,gray=false){
     const flank=q*(1.16+rib)+lip*(1.44+.36*vein+spur*.42)
     const crag=Math.min(q*(1.98+rib),10+q*.31)+lip*(.76*vein+spur)
     const bank=sign*a.cliff
-    const base=-flank+ledge*.42+lip*.22*Math.cos(d*2.41+q*1.72)
+    // One face blends into the massif, the other falls into the valley.
+    const ribWave=-sign*(Math.cos(.051*d)+.32*Math.cos(.42*d+.33*q))
+    const uphill=Math.max(0,Math.min(1,.20+ribWave*.77))*Math.min(1,Math.max(0,(d-4)*.43))
+    const fold=uphill*Math.min(1,(q+.24)*.95)*(1.4+.68*vein+Math.min(11,q*2.55))
+    const base=-flank*(1-uphill*.94)+fold+ledge*.42+lip*.24*Math.cos(d*2.41+q*1.72)
     const side=bank<0?crag:-flank-.57*q
     let y=edge[1]+base+(side-base)*Math.abs(bank)
     const f=Math.min(1,Math.max(0,(q-4)/45))
@@ -96,7 +100,9 @@ export function ridge(world,s,rand,mesh,box,dem,gray=false){
    const snow=a.snow&&rough<1.38&&Math.abs(line[k][0]-a.x)<a.r+3+2*Math.cos(.83*d+k*.15)||rough<.89&&line[k][1]>160+43*Math.sin(d*.057+k*.5)+50*Math.cos(.24*d+k)
    const shoulder=Math.abs((line[k][0]+line[k+1][0])*.5-a.x)-a.r
    const frost=a.ice&&shoulder<.31+.24*Math.sin(d*1.6)+.19*Math.cos(d*.59+k)
-   const idx=shoulder>9?0:frost?3:tread&&a.nodes?(a.snow?2:1):snow?2:(rough>1.3?4:0)
+   const drift=Math.sin(d*.95+line[k][0]*2.1)*.26+.26*Math.cos(d*1.75-k*.54)
+   const bareEdge=shoulder>-.43+drift&&rough>.25+drift
+   const idx=shoulder>9?0:frost?3:tread&&a.nodes?(a.snow&&!bareEdge?2:1):snow?2:(rough>1.3?4:0)
    tri(prev[k],prev[k+1],line[k+1],idx,wall);tri(prev[k],line[k+1],line[k],idx,wall)
   }
   prev=line;if(j%36===35||j===all.length-1)batch()
@@ -105,9 +111,9 @@ export function ridge(world,s,rand,mesh,box,dem,gray=false){
  const scree=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),materials[5],3200);
  const mtx=new T.Object3D();let total=0;
  for(let a of rows){
-  if(a.ice||a.snow)continue;
+  if(a.ice)continue;
   for(let j=0;j<3;j++){
-   let x=a.x+(j%2?1:-1)*a.r*(.28+rand()*.72),size=.025+rand()**3*.114;
+   let x=a.x+(j%2?1:-1)*a.r*(a.snow?.72+rand()*.28:.28+rand()*.72),size=.023+rand()**3*(a.snow?.078:.114);
    mtx.position.set(x,s.floor(a.d,x).y-.022,-a.d);
    mtx.scale.set(size,.55*size,size*.86);mtx.rotation.set(rand(),rand()*4,rand()*.3);mtx.updateMatrix();
    scree.setMatrixAt(total++,mtx.matrix)

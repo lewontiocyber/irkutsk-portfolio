@@ -814,3 +814,13 @@ body.is-admin .row .button{font-size:13px;padding:8px 12px}
 .member-list .blocked-status{color:#eb737d}
 .member-list .row .member-link{flex:1}
 @media(max-width:480px){.profile-colors{grid-template-columns:1fr 1fr}.identity-stats{gap:8px}.identity-role{font-size:11px}}
+
+/* Keep room access visible without covering the game's title. */
+.card .party-label{position:absolute;top:14px;right:14px;z-index:2;background:#082a29ed;color:#a8ffdb;border:1px solid #88ddba80;font:650 12px/1.3 system-ui;padding:5px 10px;border-radius:20px;pointer-events:none}
+.card:has(.catalog-card-controls) .party-label{display:none}
+.catalog-author[href]:hover,.member-link:hover{text-decoration:underline;text-underline-offset:4px}
+.search:focus-within{box-shadow:0 0 0 3px #9581ed57}
+body :is(button,a,input,select):focus-visible{outline:3px solid #9981fc;outline-offset:3px}
+.game-actions .button{gap:7px;white-space:nowrap}
+@media(max-width:500px){.card .party-label{font-size:11px;padding:4px 7px}.game-actions .button{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.card,.card .preview,.game-actions .button{transition:none!important;transform:none!important}}

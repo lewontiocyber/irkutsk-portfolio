@@ -1,0 +1,29 @@
+<style>
+#exFront{position:fixed;inset:0;z-index:2147483640;color:#ffefcf;display:flex;align-items:center;background:#101a27 url("@ART@") center center/cover no-repeat;font:16px/1.5 system-ui;overflow:auto}
+#exFront *{box-sizing:border-box}
+#exFront article{padding:5vh 0;margin:auto 7vw;width:min(460px,86vw)}
+#exFront h1{font:bold clamp(36px,6.6vw,112px)/1 Georgia,serif;letter-spacing:-.05em;margin:24px 0;color:#ffedc8;text-shadow:0 6px 24px #150f22}
+#exFront small{font:700 12px system-ui;letter-spacing:.25em;color:#fec674}
+#exFront p{color:#d4deea;margin:0 0 25px;max-width:34ch;font-size:clamp(14px,1.3vw,19px)}
+#exFront button,#exFront input,#exChat{color:#fff7de;background:#122233e8;border:1px solid #91b9c68a;border-radius:8px;font:650 16px system-ui;padding:14px;width:100%;margin:4px 0;cursor:pointer}
+#exFront #exSolo{background:#ffbf62;color:#211721;border-color:#ffc777}
+#exFront button:hover{filter:brightness(1.22)}
+#exFront input{letter-spacing:.12em;text-transform:uppercase;cursor:text;min-width:0}
+#exFront #exOnline div{display:grid;grid-template-columns:1.6fr 1fr;gap:8px}
+#exFront #exError{display:block;color:#ffcf95;font-size:14px;min-height:24px}
+#exStatus,#exList,#exLog,#exChat{position:fixed;z-index:8000;font:600 14px/1.6 system-ui;color:#fcf2d9;background:#071929e8;border-radius:8px;max-width:90vw;overflow-wrap:anywhere;left:2%;padding:8px 14px}
+#exStatus{top:30%}#exLog{bottom:23%;width:min(380px,86vw)}#exChat{bottom:15%;width:min(380px,86vw)}
+#exStatus:empty,#exLog:empty,#exList[hidden],#exChat[hidden]{display:none}
+#exList{left:50%;top:12%;transform:translateX(-50%);white-space:pre-line;font-size:18px}
+@media(max-width:780px){#exFront{background-position:66% center;box-shadow:inset 0 0 0 100vmax #07162670}}
+</style>
+<section id="exFront"><article>
+<small>ORBIZ　 /　 ВЫЖИВАНИЕ</small>
+<h1>Изгнанник</h1>
+<p>Построй укрытие до заката. Спустись за рудой и отыщи хозяев трёх биомов.</p>
+<button id="exSolo">Одиночная игра</button>
+<div id="exOnline"><button id="exHost">Создать комнату</button>
+<div><input id="exCode" maxlength="8" placeholder="Код комнаты" aria-label="Код комнаты" autocomplete="off"><button id="exJoin">Войти</button></div></div>
+<span id="exError" role="status"></span>
+</article></section>
+<div id="exStatus"></div><div id="exLog" aria-live="polite"></div><input id="exChat" hidden maxlength="200" placeholder="Чат · Enter отправить"><div id="exList" hidden></div>

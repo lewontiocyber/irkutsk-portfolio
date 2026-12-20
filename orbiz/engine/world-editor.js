@@ -15,7 +15,7 @@ function graphicsDialog(){
  const field=document.createElement('input');field.className='dialog-input';field.placeholder='Все переменные или имена через запятую';field.value=p.hudNames||'';
  field.onchange=()=>{before();p.hudNames=field.value.slice(0,512);persist()};body.append('Показывать из отслеживаемых',field);const settings=[
  ['quality','Разрешение и тени',{low:'Низкое',medium:'Среднее',high:'Высокое',ultra:'Ультра'}],
- ['filter','Фильтрация 2D',{auto:'Пиксель-арт и обычные изображения',pixel:'Пиксельная',smooth:'Плавная'}],
+ ['filter','Фильтрация 2D',{auto:'Авто · сглаживание',pixel:'Пиксельная',smooth:'Плавная'}],
  ['fps','Ограничение FPS',{0:'Частота экрана',30:'30',60:'60',120:'120',144:'144',240:'240'}],
  ['effects','Постобработка 3D',{none:'Выключена',bloom:'Bloom',ssao:'SSAO'}]];
  for(const [key,label,options] of settings)optionsRow(body,label,options,displayOptions[key],value=>{displayOptions[key]=key==='fps'?Number(value):value;preference('graphics-'+key,value)});
@@ -171,6 +171,13 @@ function drawDisplay(t){
   if(targets.textContent!==label)targets.textContent=label;return
  }
  stageInfo(null);if((document.fullscreenElement||$('stageWrap').classList.contains('large-window'))&&['high','ultra'].includes(settings.quality))settings.ratio=Math.max(settings.ratio,Math.min(2,2400/Math.max(1,$('stage').clientWidth)));
+ // Sample art at display resolution while collisions stay in 480 × 270 coordinates.
+ if(settings.filter==='auto')settings.filter='smooth';
+ const cssWidth=$('stage').clientWidth;
+ if(cssWidth&&settings.filter!=='pixel'&&['high','ultra'].includes(settings.quality)){
+  const limit=settings.quality==='ultra'?3840:2560;
+  settings.ratio=Math.min(Math.max(1,limit/cssWidth),Math.max(settings.ratio,Math.min(2,1440/cssWidth)));
+ }
  const c=$('stage'),w=Math.max(1,Math.round(c.clientWidth*settings.ratio)),h=Math.max(1,Math.round(c.clientHeight*settings.ratio));
  if(c.width!==w||c.height!==h){c.width=w;c.height=h}c.style.imageRendering=settings.filter==='pixel'?'pixelated':'auto';
  const ctx=c.getContext('2d');ctx.orbizFilter=settings.filter;ctx.setTransform(w/480,0,0,h/270,0,0);drawScene(ctx);

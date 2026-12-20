@@ -36,6 +36,6 @@ export function assemble(project){
  return {player,home,goal,end,cfg,nodes,huts,cuts,zone,surfaces,regions,hints,
   weather:components.alpineWeather,style:components.alpineStyle||{coat:'#eb6014',rope:'#ff7733',scale:65},
   light:components.alpineLight||{sunrise:74,power:18},motion:components.alpineMotion||{snow:1.48,ice:.99,ascent:1.42},
-  controls:components.alpineControls||{anchor:'KeyE',camera:'KeyV'},title:components.alpineTitle,
-  third:components.viewMode?.mode!=='first',range:components.viewRange?.n||3.38}
+  controls:components.alpineControls||{anchor:'KeyE'},title:components.alpineTitle,
+  firstPerson:true}
 }

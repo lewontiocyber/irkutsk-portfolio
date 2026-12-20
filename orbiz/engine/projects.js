@@ -128,6 +128,7 @@ function downloadBlob(blob,filename){
 }
 function fileTitle(title){return title.replace(/[<>:"/\\|?*\x00-\x1f]/g,'-')||ORBIZ}
 async function exportPlayer(){
+  if(exileOptions(p))return exportExile(snapshot()).catch(e=>toast(e.message));
   if(usesAlpine3(p))return exportAlpine(snapshot()).catch(e=>toast(e.message));
   if(usesVehicle3(p))return exportVehicle3(snapshot()).catch(e=>toast(e.message));
   const source=snapshot(),endScript='</scr'+'ipt>',endStyle='</st'+'yle>';

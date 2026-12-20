@@ -15,7 +15,7 @@ Object.assign(categories,worldCategories)
   alpineWeather:['alpine3','Метель через',n('delay',72),'с · период',n('period',238,30),'с · длительность',n('length',59,10),'с'],
   alpineLight:['alpine3','Рассвет за',n('sunrise',74,1),'с · фонарь',n('power',18,0,80)],
   alpineStyle:['alpine3','Цвет куртки',field('coat','#eb6014'),'трос',field('rope','#ff7733'),'размер ледоруба %',n('scale',65,35,100)],
-  alpineControls:['alpine3','Страховка',choice('anchor','KeyE',{KeyE:'E',KeyQ:'Q',KeyT:'T'}),'камера',choice('camera','KeyV',{KeyV:'V',KeyB:'B',KeyZ:'Z'})],
+  alpineControls:['alpine3','Страховка',choice('anchor','KeyE',{KeyE:'E',KeyQ:'Q',KeyT:'T'})],
   alpineMotion:['alpine3','Шаг по снегу',n('snow',1.48,.3,4),'льду',n('ice',.99,.3,4),'с опорой',n('ascent',1.42,.3,4)],
   alpineTitle:['alpine3','Заголовок',field('title','Восхождение'),'подзаголовок',field('subtitle','До рассвета')],
   alpineHint:['alpine3','Подсказка от',...zone,field('text','Вперёд')],

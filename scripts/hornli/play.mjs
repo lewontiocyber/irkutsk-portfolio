@@ -3,15 +3,15 @@ import {panorama} from './panorama.mjs'
 import {ridge} from './ridge.mjs';
 import {climber} from './climber.mjs';
 let dem;
-let grade=0,clip,avatar,sky,sun,stars,third=false,pace=0;
+let grade=0,clip,avatar,sky,sun,stars,pace=0;
 import * as T from 'three';
 import {route,clamp} from './route.mjs';
 const $=id=>document.getElementById(id),canvas=$('scene'),panel=document.querySelector('main');
 const help=guide('alpine');help()
 const renderer=new T.WebGLRenderer({canvas,antialias:true}),camera=new T.PerspectiveCamera(73,1,.045,4400);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.45,devicePixelRatio));renderer.setSize(innerWidth,innerHeight)}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.8,devicePixelRatio));renderer.setSize(innerWidth,innerHeight)}
 resize();window.onresize=resize;
 let world,s,project,playing=false,shake=false,yaw=0,pitch=-.21,keys={},arms,storm,beam,eye=0,phase=0,audio,gain;
 let seed=53;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -30,7 +30,7 @@ function make(g){
  let next=route(g);if(world){world.traverse(m=>{m.material?.map?.dispose();m.material?.normalMap?.dispose()})}
  sun?.shadow.dispose();if(world)world.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});
  camera.clear();seed=53;project=g;s=next;eye=s.y;help(s.scene.controls);panel.classList.remove('paused');panel.style.backgroundImage='';if(g.cover?.startsWith('data:image/'))panel.style.backgroundImage='linear-gradient(0deg,#020812ae,transparent 74%),url('+JSON.stringify(g.cover)+')';world=new T.Scene();world.add(camera);world.background=new T.Color('#091830');world.fog=new T.FogExp2(0x314667,.00175);
- world.add(new T.HemisphereLight(0xb9d6ff,0x283658,1.15));
+ world.add(new T.HemisphereLight(0xd3e7ff,0x394467,1.25));
  const moonlight=new T.DirectionalLight(0xcbe4ff,2.1);moonlight.position.set(45,34,-23);world.add(moonlight);
  beam=new T.SpotLight(0xffedc8,39,20,.62,.74,1.65);beam.position.set(0,.14,0);beam.target.position.set(0,-.17,-1);camera.add(beam,beam.target);
 
@@ -44,9 +44,14 @@ function make(g){
  void main(){
  vec3 n=normalize(dir);float h=max(n.y,0.);
  vec3 horizon=mix(vec3(.26,.31,.48),vec3(.84,.9,.99),day);
+ float dawn=sin(day*3.14159265);
+ horizon=mix(horizon,vec3(1.,.62,.45),dawn*.83);
  vec3 c=mix(horizon,mix(vec3(.014,.035,.10),vec3(.075,.29,.62),day),smoothstep(0.,.54,h));
  float r=distance(n,normalize(vec3(.74,day*.28-.16,.64)));
  c+=vec3(1.,.61,.3)*day*(exp(-r*9.)*.72+.84*(1.-smoothstep(.017,.021,r)));
+ float cloud=sin(n.x*19.+n.z*8.)*.36+sin(n.z*42.+n.y*82.)*.24+sin(n.x*65.+n.z*35.+n.y*130.)*.15;
+ c=mix(c,mix(vec3(.58,.65,.82),vec3(1.,.79,.65),dawn),smoothstep(.03,.62,cloud)*exp(-abs(h-.09)*14.)*.48);
+ c+=vec3(1.,.43,.17)*dawn*exp(-r*4.8);
  gl_FragColor=vec4(mix(c,vec3(.43,.51,.63),mist),1.);
  }`});
  panorama(world,sky.material.uniforms)
@@ -68,7 +73,7 @@ function make(g){
   }
   let thumb=mesh(arm,new T.CapsuleGeometry(.022,.048,6,12),0x181e29,-sign*.058,.023,-.067);thumb.rotation.z=sign*.51;thumb.material.flatShading=false;
  }
- grade=0;yaw=0;pitch=.025;third=s.scene.third;s.sound=effect;avatar=climber(world,arms,mesh,box,s.scene.style)
+ grade=0;yaw=0;pitch=.025;s.sound=effect;avatar=climber(world,arms,mesh,box,s.scene.style)
  const title=s.scene.title
  if(title){
   const suffix=document.createElement('span');suffix.textContent=title.subtitle
@@ -111,20 +116,18 @@ canvas.onmousedown=e=>{if(playing&&[0,2].includes(e.button))s.hit(e.button/2)};
 if($('file')) $('file').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());make(data);$('desc').textContent='Маршрут загружен. Начинай подъём.'}catch{$('desc').textContent='Выбери проект Маттерхорна в формате .orbiz'}};
 function mapped(c){
  if(c===s?.scene.controls.anchor)return 'KeyE'
- if(c===s?.scene.controls.camera)return 'KeyV'
- return ['KeyV','KeyE'].includes(c)?'':c
+ return ['KeyE'].includes(c)?'':c
 }
 onkeydown=ev=>{
  const e={code:mapped(ev.code),repeat:ev.repeat,preventDefault:()=>ev.preventDefault()}
  if(!playing)return;
  if(e.code==='Escape'||e.code==='KeyP'){pause();return}
  if(e.code==='Space')e.preventDefault();
- if(e.repeat&&['KeyE','KeyF','KeyV','KeyR'].includes(e.code))return
+ if(e.repeat&&['KeyE','KeyF','KeyR'].includes(e.code))return
 
  if(e.code==='KeyF')s.release()
  if(e.code==='KeyR'){make(project);keys={};phase=pace=0;return}
 
- if(!e.repeat&&e.code==='KeyV')third=!third;
  if(!e.repeat&&e.code==='KeyK')shake=!shake;
 
  keys[e.code]=true
@@ -142,7 +145,7 @@ function frame(now){
   pitch=clamp(pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*dt*1.6,-1.51,1.42);
 
   for(let i=0;i<4;i++)s.step(dt/4,keys,yaw);
-  if(s.turn){yaw=Math.PI;pitch=-.57;s.turn=false}
+  if(s.turn){yaw=Math.PI;pitch=-.23;s.turn=false}
   if(s.done)pause()
  }
  const t=s.time,moving=Math.min(1,Math.hypot(s.vx,s.vd)),climb=s.surface.face||s.atFoot,ice=climb||s.surface.ice;
@@ -157,28 +160,16 @@ function frame(now){
  s.back=s.edge?0:clamp(slope*.49,0,.53)
  const head=v(s.x,eye+1.55+(shake?.034*Math.sin(phase*2)*moving:0)-.36*Math.sin(s.drop*4.8),-s.d+s.back);
  const look=yaw;
- grade+=((climb&&!third?(Math.cos(yaw)<0?-.26:.08):s.down?0:clamp(s.surface.slope*.48,0,.6))-grade)*(1-Math.exp(-dt*5));
+ grade+=((climb?(Math.cos(yaw)<0?-.26:.08):Math.cos(yaw)*clamp(s.surface.slope*.46,0,.58))-grade)*(1-Math.exp(-dt*5));
  camera.rotation.set(clamp(pitch+(grade),-1.48,1.48),look,shake?s.gust*.014*Math.sin(t*4):0,'YXZ');
  camera.position.copy(head);
- if(third){
-  let anchor=v(s.x,s.y+.96,-s.d+s.back),desired=anchor.clone().add(v(0,.68,s.scene.range).applyQuaternion(camera.quaternion));
-  desired.y=Math.max(desired.y,anchor.y+(s.down?2.45:.72));
-  if(climb&&Math.cos(look)<-.45){
-   desired.z=Math.max(desired.z,anchor.z-.48)
-   desired.x+=2.58
-   desired.y=anchor.y+1.75
-  }
-  camera.position.copy(clip(anchor,desired));
-  camera.lookAt(anchor.clone().add(v(0,0,-.64).applyQuaternion(camera.quaternion)))
- }
- const show=third&&camera.position.distanceTo(head)>.71
- if(third&&!show){camera.position.copy(head);camera.rotation.set(pitch,look,0,'YXZ')}
+ const show=false;
  const day=clamp((t+9)/s.scene.light.sunrise,0,1),mist=clamp((s.wind-.29)*1.45,0,1);
  sky.position.copy(camera.position);sky.material.uniforms.day.value=day;sky.material.uniforms.mist.value=mist;
  stars.position.copy(camera.position);stars.material.opacity=(1-day)*(1-mist);
- sun.color.set(0xa6c8ff).lerp(new T.Color(0xfff0de),day);sun.target.position.set(Math.round(s.x),Math.round(s.y),-Math.round(s.d));
+ sun.color.set(0xa6c8ff).lerp(new T.Color(0xffeed9),day).lerp(new T.Color(0xffad73),.52*Math.sin(day*Math.PI));sun.target.position.set(Math.round(s.x),Math.round(s.y),-Math.round(s.d));
  sun.position.copy(sun.target.position).add(v(36,26-day*7,23));sun.intensity=(1.34+day*2.35)*(1-mist*.65);
- beam.intensity=s.scene.light.power*(climb?(third?.13:.23):1-day*.88);
+ beam.intensity=s.scene.light.power*(climb?(.23):1-day*.88);
  avatar(s,show,yaw,phase,moving,ice);
  for(let i=0;i<2;i++){
   const sign=i?1:-1,step=(climb?Math.cos(phase):Math.sin(phase))*sign,swing=s.hand===i?Math.sin(s.strike*6.54):0;
@@ -203,6 +194,11 @@ function frame(now){
    alt=s.y<=mid?goal.base+(4003-goal.base)*s.y/mid:4003+(goal.top-4003)*(s.y-mid)/(s.summit-mid)
   }
   $('height').textContent=Math.round(alt)+' м'
+  const stop=s.down?(rest&&s.d>rest.d+1?rest:s.scene.home):rest&&s.d<rest.d-1?rest:null
+  const stopName=stop?(stop===rest?'Сольве':'Хёрнли'):'Вершина'
+  const remaining=Math.ceil(Math.abs((stop?.d??s.scene.end)-s.d))
+  $('nextPoint').textContent=stopName+'  ·  '+remaining+' м по маршруту'
+  $('routeFill').style.width=100*clamp(s.down?1-s.d/s.scene.end:s.d/s.scene.end,0,1)+'%'
   const region=s.scene.zone(s.scene.regions,s.d)?.text||'Гребень'
   $('where').textContent=(s.down?'↓  Хёрнли':'↑  '+goal.top)+' · '+region
   $('air').textContent=s.shelter?'В укрытии':s.idleWind>.65?'Сносит ветром · двигайся или зажми '+s.scene.controls.anchor.slice(3):s.wind>.55?'Метель · Shift — медленно':s.wind>.12?'Порывы ветра':'Ясно';
@@ -221,7 +217,9 @@ function frame(now){
   document.querySelector('.dot').textContent=s.drill?'⚙':s.strike?'✓':s.sliding?'↓':'·'
   $('tip').textContent=!edge&&!s.drill&&!s.sliding&&!s.caught&&s.notice<=0&&$('hud').classList.contains('guideOff')?'':action
   $('tip').textContent=$('tip').textContent.replace(/\bE\b/g,s.scene.controls.anchor.slice(3))
-  document.querySelector('i').style.width=s.hp/s.max*100+'%';
+  const meter=document.querySelector('#meter i')
+  meter.style.width=s.hp/s.max*100+'%'
+  meter.style.background=s.hp<s.max*.23?'#ff785f':s.safe?'#80ebcd':'#ffc566'
 
   $('hud').classList.toggle('lookDown',!show&&pitch<-.98)
   $('stats').textContent='СИЛЫ '+Math.ceil(s.hp)+' · КАРАБИНЫ '+s.free+'/10 · '+(s.safe?'СТРАХОВКА '+s.remaining.toFixed(1)+' м':'БЕЗ СТРАХОВКИ')+(s.near&&(!s.caught||!s.surface.face)?' · '+s.scene.controls.anchor.slice(3)+' снять':'')
