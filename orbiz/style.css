@@ -824,3 +824,17 @@ body :is(button,a,input,select):focus-visible{outline:3px solid #9981fc;outline-
 .game-actions .button{gap:7px;white-space:nowrap}
 @media(max-width:500px){.card .party-label{font-size:11px;padding:4px 7px}.game-actions .button{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.card,.card .preview,.game-actions .button{transition:none!important;transform:none!important}}
+
+.top nav #navFriends{display:inline-flex;align-items:center;font-weight:650;white-space:nowrap;color:inherit}
+#navFriends:hover,.friend-row .text-link:hover{color:var(--violet)}
+.friend-row,.friend-search{display:flex;align-items:center;gap:10px;padding:14px 0;flex-wrap:wrap}
+.friend-row{border-bottom:1px solid #9392b436}
+.friend-row>b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#9373f5,#45319a);color:white}
+.friend-row>div,.friend-search input{flex:1;min-width:120px;overflow-wrap:anywhere}
+.friend-search input{background:#82849f14;border:1px solid #83869e66;border-radius:14px;padding:12px}
+.friend-row p,.party-option p{font-size:14px;font-weight:450;opacity:.76;margin:4px 0 0}
+#dialog .party-option{display:block;width:100%;text-align:left;padding:16px 18px;height:auto;white-space:normal;border-radius:16px;margin:9px 0}
+dialog.party-stage{background:#10101c;position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:hidden}
+.party-stage iframe{border:0;width:100%;height:100%;display:block}
+.stage-leave{position:absolute;top:8px;right:10px;border-radius:20px;padding:7px 12px;color:white;background:#141322bb;font-size:13px}
+body:has(.party-stage[open]){overflow:hidden}

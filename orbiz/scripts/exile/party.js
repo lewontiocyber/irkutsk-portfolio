@@ -77,6 +77,7 @@ async function syncCrew(){
   packet.map={mobs,begin,rows:n.log.slice(begin,begin+50),ack:n.acks,clock:gameTime}
  }
  const result=await social('sync',{...n.session,packet,after:n.after})
+ n.fast=result.fast
  const peers=result.players.filter(p=>p.game==='exile1'&&[p.x,p.y,p.vx,p.vy].every(Number.isFinite)&&Number.isSafeInteger(p.cursor)&&p.cursor>=0)
  n.peers=peers.map(p=>({...p,skin:Number.isInteger(p.skin)&&p.skin>=0?p.skin:0,facing:p.facing===-1?-1:1}))
  if(n.host){
@@ -112,14 +113,14 @@ async function syncCrew(){
  }
  for(const [id,nick,text] of result.chat){n.after=id;message(nick+' · '+text)}
  $el('exList').textContent=[n.session.nick+' · ты',...peers.map(p=>p.nick+(p.host?' ★':''))].join('\n')
- $el('exStatus').textContent='Код '+n.session.code+'   ·   '+(peers.length+1)+' в сети   ·   Tab   /   Enter'
+ $el('exStatus').textContent='Код '+n.session.code+'   ·   '+(peers.length+1)+' в сети   ·   '+(result.fast?'LAN':result.local?'Сервер · поиск LAN':'Лёгкий')+'   ·   Tab / Enter'
 }
 async function poll(){
  if(network.ready){
   try{await syncCrew();network.failed=0}
   catch(e){$el('exStatus').textContent=e.message;if((network.failed=(network.failed||0)+1)>=4){message('Нет связи с комнатой');network.peers=[];return}}
  }
- setTimeout(poll,network.failed?1200:245)
+ setTimeout(poll,network.failed?1200:network.fast?60:245)
 }
 function lobby(){
  port.addEventListener('message',e=>{
@@ -132,11 +133,14 @@ function lobby(){
  $el('exSolo').onclick=()=>{front.remove();$el('wNick').focus()}
  $el('exOnline').hidden=!options.online
  entry.value=invite||''
+ $el('exMode').value=options.mode==='lan'?'lan':'light'
+ if(options.launch==='solo')setTimeout(()=>$el('exSolo')?.click(),0)
+ else if(options.online&&(options.launch==='host'||invite))setTimeout(()=>enter(!invite),0)
  async function enter(host){
   if(network.busy)return
   network.busy=true;status.textContent='Подключение…'
   try{
-   const room=host?await social('create'):await social('join',await social('resolve',{code:entry.value.trim()}))
+   const room=host?await social('create',{mode:$el('exMode').value}):await social('join',await social('resolve',{code:entry.value.trim()}))
    const seed=parseInt(room.code,16)||1
    network.session=room;network.host=host;network.last=Date.now()
    nickname=room.nick;front.remove();$el('menu').style.display='none'

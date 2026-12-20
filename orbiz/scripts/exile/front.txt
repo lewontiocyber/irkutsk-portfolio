@@ -22,7 +22,7 @@
 <h1>Изгнанник</h1>
 <p>Построй укрытие до заката. Спустись за рудой и отыщи хозяев трёх биомов.</p>
 <button id="exSolo">Одиночная игра</button>
-<div id="exOnline"><button id="exHost">Создать комнату</button>
+<div id="exOnline"><select id="exMode" aria-label="Режим соединения" style="width:100%;padding:12px;background:#172534;color:white;border:1px solid #587380;border-radius:8px;font:600 15px system-ui"><option value="light">Лёгкий · сервер Orbiz</option><option value="lan">Локальная сеть · прямое соединение</option></select><button id="exHost">Создать комнату</button>
 <div><input id="exCode" maxlength="8" placeholder="Код комнаты" aria-label="Код комнаты" autocomplete="off"><button id="exJoin">Войти</button></div></div>
 <span id="exError" role="status"></span>
 </article></section>

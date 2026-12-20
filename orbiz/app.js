@@ -374,11 +374,14 @@ async function refreshSummary(){
  if(!user){badge('pendingBadge',0,'Админка','moderate');badge('messageBadge',0,'Сообщения','messageButton');return}
  const nick=user.nick;
  try{if(legacyCatalog){const res=await request('me');if(!res.user&&user?.nick===nick){user=null;renderAccount();$('dialog').close()}return}const counts=await request('summary');if(user?.nick!==nick)return;
-  badge('pendingBadge',counts.pending+(counts.reports||0),'Админка','moderate');badge('messageBadge',counts.messages,'Сообщения','messageButton');
+  badge('pendingBadge',counts.pending+(counts.reports||0),'Админка','moderate');const mail=await socialCall('inbox').catch(()=>null);
+  if(user?.nick!==nick)return;
+  if(mail&&$('dialog').open&&$('mailRows'))renderInbox($('mailRows'),mail);
+  badge('messageBadge',Number(counts.messages||0)+(mail?mail.invites.length+mail.requests.length:0),'Сообщения','messageButton');
  }catch{}
 }
 window.addEventListener('focus',refreshSummary);
-setInterval(()=>{if(!document.hidden)refreshSummary()},20000);
+setInterval(()=>{if(!document.hidden&&!document.querySelector('.party-stage[open]'))refreshSummary()},10000);
 function raster(item,x,y){
  const c=document.createElement('canvas');c.width=x;c.height=y;
  const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
@@ -459,7 +462,17 @@ function flightAction(item,label,href,symbol,style='button outline'){
  const link=projectLink(item,label,href,symbol,style);
  if(symbol==='play'){
   const remember=()=>{try{localStorage.setItem('orbiz-last-play',item.id)}catch{}};
-  link.addEventListener('click',remember);
+  link.addEventListener('click',e=>{
+   remember();
+   if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return;
+   const game={'example-below':'below','example-exile':'exile'}[item.id];
+   if(game){e.preventDefault();e.stopPropagation();partyMenu(game);return}
+   if(isEngineUrl(link.href)){
+    e.preventDefault();e.stopPropagation();const u=new URL(link.href);
+    if(u.searchParams.has('play'))u.searchParams.set('launch','solo');
+    openStage(u,item.title)
+   }
+  });
   link.addEventListener('auxclick',e=>{if(e.button===1)remember()})
  }
  return link
@@ -1059,17 +1072,20 @@ function eventRows(body,events,staff){
  }
 }
 async function openMessages(){
- const body=dialog('Сообщения автора');body.append(paragraph('Загрузка…'));
+ const body=dialog('Сообщения');body.append(paragraph('Загрузка…'));
  try{
-  const {items}=await request('messages');
-  if($('dialogTitle').textContent!=='Сообщения автора')return;
-  body.replaceChildren();eventRows(body,items,false);
+  const [{items},mail]=await Promise.all([request('messages'),socialCall('inbox')]);
+  if($('dialogTitle').textContent!=='Сообщения')return;
+  const section=document.createElement('div');section.id='mailRows';
+  body.replaceChildren(actionRow(button('Друзья',openFriends),button('Обновить',openMessages)),section);renderInbox(section,mail);
+  if(items.length)eventRows(body,items,false);
+  else{const empty=paragraph('Сообщений пока нет.');empty.id='mailEmpty';empty.hidden=!!section.children.length;body.append(empty)}
   if(items.some(event=>!event.read_at))body.prepend(button('Отметить прочитанными',async e=>{
    const trigger=e.currentTarget;trigger.disabled=true;
    try{await request('messages/read',{});refreshSummary();openMessages()}
    catch(error){body.append(paragraph(error.message,'form-error'));trigger.disabled=false}
   }));
- }catch(error){if($('dialogTitle').textContent==='Сообщения автора')body.replaceChildren(paragraph(error.message,'form-error'))}
+ }catch(error){if($('dialogTitle').textContent==='Сообщения')body.replaceChildren(paragraph(error.message,'form-error'))}
 }
 async function openHistory(){
  const body=dialog('История модерации');body.append(paragraph('Загрузка…'));
@@ -1128,7 +1144,7 @@ async function openReports(){
 function account(){
  if(!user){nextAfterAuth=null;signForm();return}
  const body=dialog(user.nick);
- body.append(button('Мой профиль',()=>openProfile(user.nick),'button outline','user'),button('Мои публикации',openMine,'button outline','library'),button('Сообщения',openMessages,'button outline','mail'),button('Загрузить ассет',uploadForm,'button primary','upload'));
+ body.append(button('Друзья',openFriends,'button primary','user'),button('Мой профиль',()=>openProfile(user.nick),'button outline','user'),button('Мои публикации',openMine,'button outline','library'),button('Сообщения',openMessages,'button outline','mail'),button('Загрузить ассет',uploadForm,'button primary','upload'));
   if(user.role==='admin'){
    const made=document.createElement('div');
    body.append(button('Панель администратора',openQueue,'button outline','shield'),button('Создать код администратора',async e=>{

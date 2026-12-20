@@ -79,6 +79,14 @@ async function bootStudio(){
     p=validated(await res.json());if(!playingFile)p.id=uid();selected=p.sprites[0].id;
     if(!playingFile){url.searchParams.delete('example');window.history.replaceState(null,'',url)}
   }
+  if(remotePlayer&&tide&&url.searchParams.get('launch')==='join'&&!location.hash){
+    try{
+     const {supabaseUrl,supabaseAnonKey:key}=await orbizLoadConfig();
+     const res=await fetch(supabaseUrl+'/rest/v1/rpc/orbiz_social',{method:'POST',headers:{apikey:key,authorization:'Bearer '+key,'content-type':'application/json'},body:JSON.stringify({p_token:localStorage.getItem('orbiz.session'),p_action:'resolve',p_data:{code:url.searchParams.get('code')}})});
+     const result=await res.json();if(!res.ok||!result.room)throw Error(result.message||'Нет комнаты');
+     window.history.replaceState(null,'','#pit-'+result.room)
+    }catch(e){$('playerError').textContent=e.message;$('playerError').hidden=false;$('run').disabled=true}
+  }
   selectAlpineScripts()
   selectVehicleScripts()
   runtime.reset(p);
@@ -87,6 +95,13 @@ async function bootStudio(){
   document.body.removeAttribute('inert');
   requestAnimationFrame(drawStage);
   if(!playingFile)importFromLibrary();
+  else if(remotePlayer&&url.searchParams.has('launch')&&!$('run').disabled)requestAnimationFrame(()=>{
+    if(!exileOptions(p)&&!usesAlpine3(p)&&!usesVehicle3(p)){
+     $('stageWrap').classList.add('large-window','clean-game');
+     $('exitCleanPlay').textContent='В окне';
+    }
+    $('run').click()
+  });
 }
 
 const orbizLibraryRoot=location.hostname==='orbiz.local'?new URL('https://lewontiocyber.github.io/irkutsk-portfolio/orbiz/'):new URL(location.pathname.slice(0,location.pathname.lastIndexOf('/engine/')+1),location.href);

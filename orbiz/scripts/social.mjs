@@ -2,7 +2,7 @@ const token=()=>localStorage.getItem('orbiz.session')
 export async function rpc(action,data={},signal){
  const {supabaseUrl,supabaseAnonKey:key}=window.ORBIZ_CONFIG
  if(!token())throw Error('Войди в аккаунт Orbiz')
- const res=await fetch(supabaseUrl+'/rest/v1/rpc/orbiz_social',{method:'POST',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(8500)]):AbortSignal.timeout(8500),
+ const res=await fetch(supabaseUrl+'/rest/v1/rpc/'+(action==='invite'?'orbiz_mail':'orbiz_social'),{method:'POST',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(8500)]):AbortSignal.timeout(8500),
  headers:{apikey:key,authorization:'Bearer '+key,'content-type':'application/json'},
  body:JSON.stringify({p_token:token(),p_action:action,p_data:data})})
  const v=await res.json()
@@ -82,12 +82,16 @@ export function social(f,hud,peers,guest,start){
    if(error)entry('Онлайн',error)
    if(!friends){
     entry('Orbiz','Для игры по сети войди в аккаунт. Код комнаты не заменяет вход.')
-    btn('Войти в Orbiz',()=>window.open('../#login','_blank','noopener'),true)
+    btn('Войти в Orbiz',()=>window.top.location.href=new URL('../#login',location.href).href,true)
     btn('Обновить',()=>refresh());return
    }
    entry(friends.nick,'Tab · игроки     Enter · чат')
    if(!room){
-    btn(busy?'Подключение…':guest?'Войти по ссылке':'Создать комнату',start,true)
+    if(!guest){
+     entry('Создать комнату','Лёгкий — через Orbiz. Локальный — в одной сети, с резервом через сервер.')
+     btn(busy?'Подключение…':'Лёгкий',()=>start('light'),true)
+     btn('Локальная сеть',()=>start('lan'))
+    }else btn('Войти по ссылке',start,true)
     const code=field('Код комнаты · 8 знаков',8)
     btn('Войти по коду',async()=>{
      try{
@@ -109,6 +113,9 @@ export function social(f,hud,peers,guest,start){
    for(const p of peers.values())if(!friends.list.some(a=>a.nick===p.nick))btn('+ '+p.nick,()=>refresh('request',p.nick))
    for(const a of friends.list){
     entry(a.nick,{received:'Входящая заявка',sent:'Заявка отправлена',friend:'В друзьях'}[a.state])
+    if(a.state==='friend'&&room&&!guest)btn('Пригласить '+a.nick,async()=>{
+     try{await rpc('invite',{room:room.room,nick:a.nick,game:'below'},signal);error='Приглашение отправлено'}catch(e){error=e.message}redraw()
+    })
     if(a.state==='received')btn('Принять',()=>refresh('accept',a.nick))
     btn({received:'Отклонить',sent:'Отозвать',friend:'Убрать из друзей'}[a.state],()=>refresh('remove',a.nick))
    }

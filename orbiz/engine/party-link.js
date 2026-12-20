@@ -1,0 +1,93 @@
+// Orbiz rooms. Supabase owns membership, chat, identity and RTC negotiation.
+window.orbizLink=function(game,signal){
+ const q=new URLSearchParams(location.search),peers=new Map()
+ let host=false,local=false,room,roster=[],chat=[],last=0,pending=false,failed,stamp=0,stopped=false
+ function reset(){
+  for(const p of peers.values())p.pc.close()
+  peers.clear();roster=[];chat=[];last=0;stamp++;pending=false;failed=null
+ }
+ signal?.addEventListener('abort',()=>{stopped=true;reset()},{once:true})
+ function connect(player){
+  if(!window.RTCPeerConnection||!player.direct||!local)return
+  let peer=peers.get(player.id)
+  const offer=room.id<player.id,remote=player.rtc?.[room.id]
+  if(!peer){
+   const pc=new RTCPeerConnection({iceServers:[]})
+   peer={pc};peers.set(player.id,peer)
+   const attach=ch=>{
+    peer.ch=ch
+    ch.onmessage=e=>{
+     if(typeof e.data!=='string'||e.data.length>262144)return
+     try{
+      const data=JSON.parse(e.data)
+      if(!player.host){delete data.world;delete data.ack;delete data.map}
+      peer.latest={...data,id:player.id,nick:player.nick,host:player.host}
+      peer.seen=Date.now()
+     }catch{}
+    }
+   }
+   pc.ondatachannel=e=>attach(e.channel)
+   pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')peer.sdp=pc.localDescription?.toJSON()}
+   if(offer){
+    attach(pc.createDataChannel('state',{ordered:false,maxRetransmits:0}))
+    pc.setLocalDescription().catch(()=>pc.close())
+   }
+  }
+  if(!peer.busy&&remote?.type===(offer?'answer':'offer')&&typeof remote.sdp==='string'&&remote.sdp.length<12000){
+   peer.busy=true
+   peer.pc.setRemoteDescription(remote).then(()=>{if(!offer)return peer.pc.setLocalDescription()}).catch(()=>peer.pc.close())
+  }
+ }
+ async function call(action,args,remote){
+  if(action==='create'||action==='join'){
+   reset();host=action==='create';local=host&&args.mode==='lan'
+   room=await remote(action,args)
+   if(stopped)throw Error('Комната закрыта')
+   const ticket='invite.'+q.get('ticket')
+   const nick=host&&q.has('ticket')&&sessionStorage.getItem(ticket)
+   if(nick){
+    sessionStorage.removeItem(ticket)
+    remote('invite',{nick,room:room.room,game}).then(()=>notice('Приглашение отправлено · '+nick),e=>notice(e.message))
+   }
+   return room
+  }
+  if(action!=='sync'||!room||room.id!==args.id)return remote(action,args)
+  if(failed){const e=failed;failed=null;throw e}
+  const tick=stamp,now=Date.now(),packet=args.packet
+  if(local){
+   const data=JSON.stringify(packet)
+   for(const p of peers.values())if(p.ch?.readyState==='open'&&p.ch.bufferedAmount<65536&&data.length<60000){
+    try{p.ch.send(data)}catch{}
+   }
+  }
+  const direct=p=>now-(peers.get(p.id)?.seen||0)<1250
+  const fast=local&&roster.length>0&&roster.every(direct)
+  async function refresh(){
+   pending=true;last=now
+   try{
+    const rtc={}
+    for(const [id,p] of peers)if(p.sdp&&!direct({id}))rtc[id]=p.sdp
+    const response=await remote('sync',{...args,packet:{...packet,channel:game,direct:local||!host,lanHost:host&&local,rtc}})
+    if(tick!==stamp)return
+    if(response.players.some(p=>p.host&&p.channel&&p.channel!==game))throw Error('Код от другой игры')
+    roster=response.players.filter(p=>!p.channel||p.channel===game)
+    if(!host)local=!!roster.find(p=>p.host)?.lanHost
+    for(const [id,p] of peers)if(!roster.some(r=>r.id===id)){p.pc.close();peers.delete(id)}
+    for(const p of roster)try{connect(p)}catch{}
+    chat.push(...response.chat)
+   }finally{if(tick===stamp)pending=false}
+  }
+  if(!pending){
+   if(!fast)await refresh()
+   else if(now-last>1100)refresh().catch(e=>{if(stamp===tick)failed=e})
+  }
+  const players=roster.map(p=>direct(p)?peers.get(p.id).latest:p)
+  return {players,chat:chat.splice(0),fast,local}
+ }
+ function notice(text){
+  const n=document.createElement('div')
+  n.textContent=text;n.style.cssText='position:fixed;top:8%;left:50%;transform:translateX(-50%);z-index:9999;padding:12px 20px;background:#201938;color:white;border-radius:14px;font:600 15px system-ui;pointer-events:none'
+  ;(document.querySelector('dialog.vehicle-preview[open]')||document.body).append(n);setTimeout(()=>n.remove(),3800)
+ }
+ return call
+}

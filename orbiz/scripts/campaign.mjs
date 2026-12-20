@@ -55,6 +55,9 @@ export function campaign(f,hud){
 }
 function connect(f,guest,flood,capacity,hud){
  const g=f.net,peers=new Map(),world=shared(f,guest,flood,capacity)
+ const call=window.orbizLink('below',f.events.signal)
+ const remote=(action,args)=>rpc(action,args,f.events.signal)
+ let fast=false
  const socialUI=social(f,hud,peers,guest,start)
  let timer,live=false,busy=false,error='',refresh=()=>{},lastHost=0,host,seq=0,lastSeq=0,session,updateList=roster(f,hud,'self',guest,peers)
  function remove(key,p){p.dispose();peers.delete(key)}
@@ -88,25 +91,27 @@ function connect(f,guest,flood,capacity,hud){
    const packet={pos,angle:f.w.yaw,pitch:f.w.pitch,tool:f.heldItem(),fill:g.s.carry/g.capacity,clean:g.s.pack?.clean}
    if(guest){if(host)Object.assign(packet,{to:host,job:world.job()})}
    else Object.assign(packet,{seq:++seq,world:world.snapshot(),ack:Object.fromEntries(world.acks)})
-   const data=await rpc('sync',{...session,packet,after:socialUI.after},f.events.signal)
+   const data=await call('sync',{...session,packet,after:socialUI.after},remote)
+   fast=data.fast
    if(!live)return
    for(const [k,p] of peers)if(!data.players.some(m=>m.id===k))remove(k,p)
    for(const m of data.players)receive(m)
    socialUI.messages(data.chat)
-   timer=setTimeout(send,Math.max(20,250-(performance.now()-now)))
+   timer=setTimeout(send,Math.max(20,(fast?60:250)-(performance.now()-now)))
   }catch(e){if(live)close(e.message)}
  }
- async function start(){
+ async function start(mode='light'){
   if(live||busy)return
   busy=true;error='';refresh()
   try{
-   session=await rpc(guest?'join':'create',{room:location.hash.slice(5)},f.events.signal)
+   session=await call(guest?'join':'create',{room:location.hash.slice(5),mode},remote)
    if(f.events.signal.aborted)return
    socialUI.connected(session);lastSeq=0;host=null;live=true;busy=false;lastHost=Date.now();refresh();send()
   }catch(e){if(busy)close(e.message)}
  }
  f.events.signal.addEventListener('abort',()=>{refresh=()=>{};close()},{once:true})
  if(guest)start()
+ else if(new URLSearchParams(location.search).get('launch')==='host')start(new URLSearchParams(location.search).get('mode'))
  return {
   get active(){return live||guest||busy},
   move(dt){
@@ -119,7 +124,7 @@ function connect(f,guest,flood,capacity,hud){
     p.o.visible=Math.hypot(me.x-at.x,me.z-at.z)>.95||Math.abs(me.y-at.y)>2
    }
   },
-  status(){return error?' · Нет связи':guest&&!host?' · Поиск ведущего':live?' · В сети '+(1+peers.size):''},
+  status(){return error?' · Нет связи':guest&&!host?' · Поиск ведущего':live?(fast?' · LAN ':' · В сети ')+(1+peers.size):''},
   panel(entry,btn,content,redraw){
    refresh=redraw
    socialUI.panel(entry,btn,content,redraw,busy)

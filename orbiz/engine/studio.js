@@ -11,7 +11,15 @@ try{const db=JSON.parse(localStorage.getItem(saveKey)||'{}');saved=db.projects||
 const embeddedProject=$('embeddedProject');
 const remotePlayer=new URLSearchParams(location.search).get('play')==='1'&&!embeddedProject;
 const playingFile=!!embeddedProject||remotePlayer;
-if(playingFile)document.documentElement.dataset.player='true';
+if(playingFile){
+ const root=document.documentElement.dataset;
+ root.player='true';
+ let style={};try{style=JSON.parse(localStorage.getItem('orbiz-library-appearance'))||{}}catch{}
+ const theme=new URLSearchParams(location.search).get('theme')||style.theme;
+ root.theme=theme==='light'||theme==='system'&&!matchMedia('(prefers-color-scheme: dark)').matches?'light':'dark';
+ root.appearance=root.theme==='dark'?'glass':'classic';
+ root.accent=({green:'teal',blue:'slate'})[style.accent]||'violet'
+}
 if(embeddedProject)p=validated(JSON.parse($('embeddedProject').textContent));
 if(p?.title==='Пиксельный мир')p.title=ORBIZ;
 p??=project();selected=p.sprites[0]?.id;
@@ -386,7 +394,7 @@ $('viewToggle').onclick=()=>{if(worldView?.playing)worldView.mode=worldView.mode
 document.querySelectorAll('[data-stage-action]').forEach(button=>button.onclick=()=>$(button.dataset.stageAction).click());
 $('cleanPlay').onclick=()=>openCleanGame();$('exitCleanPlay').onclick=()=>toggleScreen();
 if(playingFile){
- const launch=actionButton('Играть',()=>{if(!$('run').disabled){$('run').click();launch.textContent=exileOptions(p)||usesAlpine3(p)||usesVehicle3(p)?'Играть':'Начать заново'}},'primary');
+ const launch=actionButton('Играть',()=>{if(!$('run').disabled){if(self===top&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});$('run').click();launch.textContent=exileOptions(p)||usesAlpine3(p)||usesVehicle3(p)?'Играть':'Начать заново'}},'primary');
  $('cleanPlay').before(launch);
 }
 async function toggleScreen(clean=false){

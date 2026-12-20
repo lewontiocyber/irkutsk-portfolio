@@ -8,7 +8,7 @@ function exileOptions(source){
 }
 async function exilePack(){
  if(!window.exileScene)await new Promise((ok,fail)=>{
-  const s=document.createElement('script');s.src='exile-pack.js?v=1';s.onload=ok;s.onerror=()=>{s.remove();fail(Error('Не удалось загрузить ресурсы мира'))};document.head.append(s)
+  const s=document.createElement('script');s.src='exile-pack.js?v=2';s.onload=ok;s.onerror=()=>{s.remove();fail(Error('Не удалось загрузить ресурсы мира'))};document.head.append(s)
  })
  return window.exileScene
 }
@@ -27,10 +27,12 @@ async function previewExile(source){
  panel.onclose=()=>{controller.abort();port?.close();panel.remove()}
  try{
   const view=await exilePack()
-  const share=document.createElement('button')
+  const share=document.createElement('button'),inviteButton=document.createElement('button')
+  inviteButton.textContent='Пригласить друга'
+  inviteButton.style.bottom='96px'
   share.style.bottom='52px'
   function boot(){
-   share.remove()
+   share.remove();inviteButton.remove()
    if(!panel.open)return
    port?.close()
    const channel=new MessageChannel()
@@ -38,6 +40,10 @@ async function previewExile(source){
    const data={}
    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(prefix))data[k.slice(prefix.length)]=localStorage.getItem(k)}
    const options=exileOptions(source)
+   const params=new URLSearchParams(location.search)
+   options.launch=params.get('launch')
+   options.mode=params.get('mode')
+   const call=orbizLink('exile',controller.signal)
    frame.onload=()=>{frame.contentWindow.postMessage({options,data,code:location.hash.match(/^#exile-([A-F0-9]{8})$/)?.[1]},'*',[channel.port2]);frame.focus()}
    port.onmessage=async({data:{kind,key,value,id,action,args}})=>{
     if(kind==='closed')return panel.close()
@@ -45,15 +51,19 @@ async function previewExile(source){
     if(kind==='save'&&/^rubup_[a-z0-9_]+$/i.test(key)){
      try{if(value==null)localStorage.removeItem(prefix+key);else localStorage.setItem(prefix+key,value)}catch{port.postMessage({warning:'Не хватает места для сохранения'})}
     }
-    if(kind==='rpc'&&options.online&&['create','resolve','join','sync','chat','friends','request','accept','remove'].includes(action)){
+    if(kind==='rpc'&&options.online&&['create','resolve','join','sync','chat','friends','request','accept','remove','invite'].includes(action)){
      const reply=port
      try{
+      const remote=async(action,args)=>{
       const token=localStorage.getItem('orbiz.session')
       if(!token)throw Error('Сначала войди в аккаунт Orbiz в Библиотеке')
       const {supabaseUrl,supabaseAnonKey}=await orbizLoadConfig()
-      const res=await fetch(supabaseUrl+'/rest/v1/rpc/orbiz_social',{method:'POST',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(9000)]),headers:{apikey:supabaseAnonKey,authorization:'Bearer '+supabaseAnonKey,'content-type':'application/json'},body:JSON.stringify({p_token:token,p_action:action,p_data:args})})
+      const res=await fetch(supabaseUrl+'/rest/v1/rpc/'+(action==='invite'?'orbiz_mail':'orbiz_social'),{method:'POST',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(9000)]),headers:{apikey:supabaseAnonKey,authorization:'Bearer '+supabaseAnonKey,'content-type':'application/json'},body:JSON.stringify({p_token:token,p_action:action,p_data:args})})
       const result=await res.json()
       if(!res.ok)throw Error(result.message||'Нет соединения')
+      return result
+      }
+      const result=await call(action,args,remote)
       if(reply===port && ['create','join'].includes(action) && /^[A-F0-9]{8}$/.test(result.code)){
        const link='https://lewontiocyber.github.io/irkutsk-portfolio/orbiz/engine/?library=example-exile&play=1#exile-'+result.code
        share.textContent='Ссылка на комнату'
@@ -64,6 +74,32 @@ async function previewExile(source){
         setTimeout(()=>share.textContent='Ссылка на комнату',1800)
        }
        panel.append(share)
+       if(action==='create'){
+        panel.append(inviteButton)
+        inviteButton.onclick=async()=>{
+         const list=document.createElement('dialog'),title=document.createElement('h2'),done=document.createElement('button')
+         list.style.cssText='max-width:min(390px,90vw);padding:24px;border:1px solid #67607e;background:#181725;color:#fff;border-radius:20px'
+         title.textContent='Пригласить в комнату'
+         done.textContent='Закрыть';done.onclick=()=>list.close()
+         list.onclose=()=>{list.remove();frame.focus()}
+         list.append(title,done);panel.append(list);list.showModal()
+         try{
+          const friends=(await remote('friends',{})).list.filter(p=>p.state==='friend')
+          if(!friends.length)title.after('Добавь друга в Library по нику. ')
+          for(const {nick} of friends){
+           const send=document.createElement('button')
+           send.style.cssText='display:block;width:100%;margin:12px 0;padding:10px;background:#5742ae;color:white;border-radius:10px'
+           send.textContent=nick+' · Пригласить'
+           send.onclick=async()=>{
+            send.disabled=true
+            try{await remote('invite',{room:result.room,game:'exile',nick});send.textContent=nick+' · Отправлено'}
+            catch(e){send.textContent=e.message;send.disabled=false}
+           }
+           done.before(send)
+          }
+         }catch(e){title.after(e.message)}
+        }
+       }
       }
       reply.postMessage({id,result})
      }catch(e){reply.postMessage({id,error:e.message})}
