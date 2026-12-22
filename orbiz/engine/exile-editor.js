@@ -8,7 +8,7 @@ function exileOptions(source){
 }
 async function exilePack(){
  if(!window.exileScene)await new Promise((ok,fail)=>{
-  const s=document.createElement('script');s.src='exile-pack.js?v=8';s.onload=ok;s.onerror=()=>{s.remove();fail(Error('Не удалось загрузить ресурсы мира'))};document.head.append(s)
+  const s=document.createElement('script');s.src='exile-pack.js?v=9';s.onload=ok;s.onerror=()=>{s.remove();fail(Error('Не удалось загрузить ресурсы мира'))};document.head.append(s)
  })
  return window.exileScene
 }
