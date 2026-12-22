@@ -40,7 +40,7 @@ function geometry(shape){
 class WorldStage{
  constructor(canvas,ui){
  this.ui=ui;this.canvas=canvas;this.nodes=new Map();this.effects=[];
- this.renderer=new T.WebGLRenderer({canvas,antialias:true});this.renderer.shadowMap.type=T.PCFSoftShadowMap;
+ this.renderer=new T.WebGLRenderer({canvas,antialias:true});this.renderer.shadowMap.type=T.PCFSoftShadowMap;this.renderer.toneMapping=T.NeutralToneMapping;
  this.scene=new T.Scene();this.scene.background=new T.Color('#b8d9e7');
  this.grid=new T.GridHelper(80,80,0x75939d,0xa4b9ba);this.axes=new T.AxesHelper(3);this.scene.add(this.grid,this.axes);
  this.sun=new T.DirectionalLight(0xffefd7,2.4);this.sun.position.set(12,20,8);this.sun.castShadow=true;
@@ -587,7 +587,7 @@ class WorldStage{
  }
  this.sync(actors,assets);if(playing&&!this.playing)this.start();this.orbit.enabled=!this.gizmo.dragging&&(!playing||this.mode==='free');
  this.grid.visible=this.axes.visible=!playing&&!this.hideGuides;if(!playing&&this.camera.isPerspectiveCamera)this.camera.fov=52;if(!playing&&this.gizmo.object?.userData.actor!==selected)this.select(selected);
- if(playing&&!paused){this.acc=Math.min((this.acc||0)+dt,.2);while(this.physics&&this.acc>=1/60){if(this.target)this.previousTarget=this.target.root.getWorldPosition(v());this.step(1/60);this.acc-=1/60}
+ if(playing&&!paused){this.acc=Math.min((this.acc||0)+dt,.1);while(this.physics&&this.acc>=1/60){if(this.target)this.previousTarget=this.target.root.getWorldPosition(v());this.step(1/60);this.acc-=1/60}
  for(const n of this.nodes.values())n.mixer?.update(dt);this.follow(dt);
  if(this.flight?.signal&&this.flight.finished){
   this.flight.drone.root.visible=true;

@@ -1,0 +1,47 @@
+/* Orbiz Engine polish layer. Loaded last: refines states, spacing and motion without changing layout structure. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--dim:#8c9293}
+:root[data-theme=light]{--dim:#5d665f}
+
+button,select,input,.sprite-chip,.world-object{transition:background-color .15s var(--ease-out),color .15s var(--ease-out),border-color .15s var(--ease-out),box-shadow .15s var(--ease-out),transform .12s var(--ease-out)}
+button:not(:disabled):active{transform:scale(.97)}
+:is(input,select):not(:disabled):hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+:is(input,select):focus-visible{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 30%,transparent)}
+
+/* 3D scene toolbar: one compact, even row instead of three uneven ones. */
+#worldBar,.world-mode #worldBar{gap:4px;padding:6px 8px;border-bottom:1px solid var(--line)}
+#worldBar :is(button,select),.world-mode #worldBar :is(button,select){min-height:28px;height:28px;padding:0 9px;font-size:12px;font-weight:600;line-height:1;border-radius:7px;white-space:nowrap}
+#worldBar select{padding-right:4px;cursor:pointer}
+#worldBar #worldAdd{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+#worldBar #worldAdd:hover{filter:brightness(1.06)}
+#worldBar :is(button,select):not(#worldAdd):hover{background:var(--faint)}
+#worldBar #importModel{margin-left:auto}
+#worldBar :is(#kitSnap,#worldColliders)[aria-pressed=true]{color:var(--accent);border-color:currentColor;background:var(--accent-pane)}
+
+/* Stage header: keep the scene name readable next to the controls. */
+.stage-panel .panel-head h2{min-width:0;flex:1 1 auto}
+.stage-panel .panel-head #manageScenes{max-width:100%;min-width:0}
+#sceneLabel{max-width:min(26ch,100%)}
+
+/* Hierarchy and sprite chips: clear hover and selection. */
+.world-object{border-radius:7px}
+.world-object:hover{background:var(--faint)}
+.sprite-chip:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+
+/* Inspector fields: aligned, even height. */
+#properties :is(input,select),#worldProps :is(input,select){min-height:28px;border-radius:6px}
+#properties input[type=number],#worldProps input[type=number]{font-variant-numeric:tabular-nums}
+
+/* Thin, theme-aware scrollbars in panels. */
+.panel *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+
+/* Dialogs and menus enter with a short fade and scale from their origin. */
+dialog[open]{animation:orbiz-pop .18s var(--ease-out)}
+dialog[open]::backdrop{animation:orbiz-fade .18s var(--ease-out)}
+[role=menu]:not([hidden]),.menu:not([hidden]){animation:orbiz-pop .14s var(--ease-out);transform-origin:top}
+@keyframes orbiz-pop{from{opacity:0;transform:scale(.97)}}
+@keyframes orbiz-fade{from{opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after,dialog[open]::backdrop{animation-duration:.01ms!important;transition-duration:.01ms!important}
+ button:not(:disabled):active{transform:none}
+}
