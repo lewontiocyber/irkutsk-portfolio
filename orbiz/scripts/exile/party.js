@@ -376,7 +376,7 @@ function lobby(){
    network.catching=!host;$el('exSync').hidden=host
    nickname=room.nick;front.remove();$el('menu').style.display='none'
    poll()
-   await beginGame({id:'coop'+room.room,name:'Экспедиция',hero:nickname,seed,diff:'normal'},true)
+   await beginGame({id:'coop'+room.room,name:'Экспедиция',hero:nickname,seed,diff:'normal',gen:2},true)
   }catch(e){network.busy=false;status.textContent=e.message}
  }
  $el('exHost').onclick=()=>enter(true);$el('exJoin').onclick=()=>enter(false)
