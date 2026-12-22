@@ -97,7 +97,12 @@ function tossStack(actor,item){
 function onJob(p,id,row){
  if(!Array.isArray(row))return
  const [op,x,y]=row,key=x*WORLD_H+y
- if(op==='toss')return tossStack(p,x)
+ if(op==='toss'){
+  const now=performance.now(),budgets=network.tossBudgets??=new Map(),b=budgets.get(p.id)??{left:12,at:now}
+  b.left=Math.min(12,b.left+(now-b.at)*.002);b.at=now;budgets.set(p.id,b)
+  if(b.left<1)return
+  b.left--;return tossStack(p,x)
+ }
  if(op==='pickup'){
   const i=itemDrops.findIndex(d=>d.sharedId===x&&d.age>=.45&&Math.hypot(d.x-p.x,d.y-p.y)<120)
   if(i>=0&&!p.dead){
