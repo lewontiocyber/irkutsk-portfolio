@@ -1,4 +1,5 @@
 import {casting,finish,bevel} from './finish.mjs'
+import {stations,mediaIds,station,cartridge} from './filtration.mjs'
 import {pump} from './pumps.mjs'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -7,6 +8,7 @@ const cache=new Map(),paint=casting()
 export function equipment(id){
  if(!cache.has(id))cache.set(id,build(id))
  const o=cache.get(id).clone()
+ const gauge=o.getObjectByName('remaining');if(gauge)gauge.material=gauge.material.clone()
  const fill=o.getObjectByName('fill');if(fill)fill.material=fill.material.clone()
  const lamp=o.getObjectByName('lamp');if(lamp)lamp.material=lamp.material.clone()
  return o
@@ -182,47 +184,10 @@ function build(id){
   moving('charge',-.2,.3,.24,new T.BoxGeometry(.4,.13,.018).translate(.2,0,0),c)
  }else if(id==='hand_crank'||id.includes('pump')){
   pump(sku,root,add,box,tube,moving)
- }else if(id.startsWith('filter_')){
-  const n=id.endsWith('advanced')?4:id.endsWith('auto')?3:2
-  for(let j=0;j<n;j++){
-   const x=.32*(j-(n-1)/2)
-   for(const y of [.194,.795])tube(x,y,0,.144,.046,steel)
-   for(let k=0;k<8;k++){
-    const a=k*Math.PI/4
-    tube(x+.125*Math.sin(a),.487,.125*Math.cos(a),.009,.533,dark)
-   }
-   tube(x,.769,0,.132,.052,variant?.color||[0xebb758,0x11a89a,0x4156af][n-2])
-   if(variant){tube(x,.904,0,.056,.18,steel);tube(x,.998,0,.083,.05,variant.color)}
-   box(x,.49,.136,.041,.405,.017,dark)
-   box(x,.435,.149,.019,.275,.011,0x69f2e3)
-  }
-  if(variant)tube(0,.962,0,.044,1.14,variant.color,0,Math.PI/2)
-  if(n===2){
-   add(new T.TorusGeometry(.181,.024,8,18,Math.PI),0x93531b,0,1.137,-.047)
-   dial(.193,1.074,.243,.084)
-  }else if(n===3){
-   box(0,.541,-.227,.859,.954,.122,0x07636c)
-   dial(-.298,1.072,.244,.092)
-   for(let j=0;j<4;j++)box(.271,.985+j*.048,.242,.182,.027,.039,[gold,0x2defc4,white,0x1778e6][j])
-  }else{
-   box(0,.647,-.249,1.335,1.171,.116,0x163267)
-   for(const a of [-1,1]){
-    tube(.588*a,.647,.197,.028,1.114,steel)
-    dial(.463*a,1.067,.249,.096)
-   }
-   box(.212,1.085,.246,.246,.111,.032,dark)
-   box(.21,1.085,.265,.213,.072,.014,0x51ffd3)
-   box(0,1.362,0,1.385,.088,.51,blue)
-  }
-  if(n>2)for(let j=0;j<n-1;j++){
-   const x=(j-(n-2)/2)*.32
-   add(new T.TorusGeometry(.16,.024,6,16,Math.PI),n===3?gold:0x07b49f,x,1.145,0)
-  }
-  box(0,.07,0,n*.34,.14,.56,dark);box(0,1.08,0,n*.34,.15,.46,steel)
-  for(let i=0;i<n;i++){const x=.32*(i-(n-1)/2);tube(x,.58,0,.13,.9,[white,blue,0x4db8b2,gold][i]);tube(x,.94,0,.15,.12,dark)}
-  port(0,1.09,.24,blue)
-  for(const a of [-1,1]){tube(a*(n*.17-.05),.59,-.18,.043,.93,steel);box(a*(n*.17-.05),.13,.16,.069,.17,.13,gold)}
-  port(-.21,.141,.26,gold);port(.21,.141,.26,blue)
+ }else if(stations.includes(sku)){
+  station(sku,{root,box,tube,add,dial,port,rail,moving})
+ }else if(mediaIds.includes(sku)){
+  cartridge(sku,{box,tube,add})
  }else if(id.startsWith('water_relay')){
   const stage=['water_relay_25','water_relay','water_relay_75','water_relay_100'].indexOf(id)
   for(let i=0;i<stage;i++)tube(0,.169+i*.082,0,.169,.046,gold)
@@ -290,14 +255,29 @@ function build(id){
   const shell=new T.Mesh(finish(mergeGeometries(parts)),paint)
   shell.castShadow=true;shell.receiveShadow=true;root.add(shell)
  }
- if(id.startsWith('filter_')||id==='bottling_line'){
-  const line=id==='bottling_line',n=line?1:id.endsWith('advanced')?4:id.endsWith('auto')?3:2
-  for(let i=0;i<n;i++){
-   const media=new T.Mesh(new T.CylinderGeometry(.104,.104,1,16),new T.MeshStandardMaterial({color:line?0xdb9950:0x58d2bd}))
-   media.name='media'+i;media.position.set(line?.75:.32*(i-(n-1)/2),.49,line?.47:0);root.add(media)
-   media.scale.y=.48
-  }
+ if(id==='bottling_line'){
+  const socket=new T.Group();socket.name='serviceBay'
+  socket.position.set(.75,.219,.458);socket.scale.setScalar(1.3);root.add(socket)
  }
  root.scale.setScalar(modelScale(sku))
  return root
+}
+
+// Hot-swap only on a real cartridge change. Cached shell geometry is shared across all stations.
+export function updateStation(group,id,ratio,active){
+ const slot=group.getObjectByName('serviceBay')
+ if(!slot)return
+ if(slot.userData.id!==id){
+  slot.clear()
+  if(mediaIds.includes(id))slot.add(equipment(id))
+  slot.userData.id=id
+ }
+ const gauge=group.getObjectByName('remaining')
+ if(!gauge)return
+ gauge.visible=!!id
+ gauge.scale.y=Math.max(.001,ratio)
+ gauge.material.color.setHex(ratio<=.1?0xff5941:ratio<=.25?0xffb13e:0x42ebba)
+ const lamp=group.getObjectByName('lamp')
+ lamp.material.color.setHex(active?0x68ffcf:0x37536b)
+ lamp.material.emissive.setHex(active?0x10a15b:0)
 }

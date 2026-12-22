@@ -1,3 +1,4 @@
+import {expedition,forecast} from './expedition.mjs'
 import {route} from './route.mjs'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -31,6 +32,12 @@ for(let side of [-1,1]){
  assert(!c.edge&&c.falls===0)
 }
 const s=route(project)
+const saved=new Map(),storage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)}
+const log=expedition(s,project,storage)
+assert.deepEqual(forecast(s.scene.weather,2),{active:false,left:70})
+assert.deepEqual(forecast(s.scene.weather,78),{active:true,left:53})
+assert.deepEqual(forecast(s.scene.weather,311),{active:true,left:58})
+assert.equal(forecast(false,10),null)
 let last=-1,steps=0
 while(!s.done&&s.time<2800){
  const yaw=s.down?Math.PI:0
@@ -44,10 +51,17 @@ while(!s.done&&s.time<2800){
   assert(s.safe&&s.caught)
   s.pausedOnce=true
  }
- go(s,s.down?w:walk,.05,yaw)
+ go(s,s.down?w:walk,.05,yaw);log.step()
  if(s.falls||s.time-last>35&&Math.abs(s.d-(s.lastD||0))<.2)break
  if(s.time-last>35){last=s.time;s.lastD=s.d}
 }
+log.step()
+assert.equal(log.times.length,4)
+assert(log.record&&log.times.every((t,i)=>!i||t>log.times[i-1]))
+assert.equal(expedition(route(project),project,storage).best.total,s.time)
+const slow=expedition(s,project,storage)
+slow.step();assert(!slow.record)
+console.log('Route profile, storm window, four splits, best time OK')
 console.log({d:s.d,x:s.x,down:s.down,done:s.done,falls:s.falls,time:s.time,steps,hp:s.hp,msg:s.message})
 assert(s.done&&!s.falls)
 

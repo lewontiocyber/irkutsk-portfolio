@@ -1,5 +1,6 @@
 import {bottling} from './bottling.mjs'
 import {freight} from './freight.mjs'
+import {showroom,displayable,showroomCss} from './showroom.mjs'
 import {hands} from './hand.mjs'
 import {locker} from './locker.mjs'
 
@@ -22,6 +23,7 @@ items.ice_block={title:'Блок льда',icon:items.ice_station.icon,cost:0}
 items.bottle_crate={title:'Упаковка',icon:'icon_bp_bottling',cost:0}
 import thumbs from './icons31.json'
 expand(items)
+for(const [id,bonus] of Object.entries({cart_cloth:1,cart_sand:1.15,cart_charcoal:1.35,cart_ro:1.65,cart_ro_perm:1.65,cart_lab:2,cart_lab_perm:2}))items[id].bonus=bonus
 Object.assign(items.cart_ro_perm,{life:1800,title:'Мембрана усиленная'})
 for(const [id,r] of Object.entries(items))if(r.sub==='tank'&&r.cap>=800&&!id.startsWith('silo'))r.cost=Math.round(r.cost*1.65)
 
@@ -119,11 +121,13 @@ export function store(f,inside,hud,sheet){
  .pack17 span.on{border-color:#ffe36a;box-shadow:0 0 0 2px #ffe36a;background:#326580}
  .pit-layer:has(.supply17:not([hidden])) .pit-sheet,.supply17[hidden],.pack17[hidden]{display:none!important}
  `
+ style.textContent+=showroomCss
  hud.append(style)
  hint.style.bottom='max(13%,calc(clamp(34px,5vw,62px) + 3% + 6px))'
  const bar=document.createElement('div');bar.className='pack17';hud.append(bar)
  const panel=document.createElement('div');panel.className='supply17';panel.hidden=true;layer.append(panel)
  panel.onclick=e=>e.stopPropagation()
+ const showcase=showroom(f,panel,items,icons)
  let selected=0,tab='container',swing=0,last='',message=''
  // Slot zero in storage is the current vessel. Keep its display position independent.
  function useVessel(i,keep){
@@ -208,6 +212,7 @@ export function store(f,inside,hud,sheet){
   return done?items[k].title+' ×'+done+(done<n?' · '+result:' · в инвентаре'):result
  }
  function render(){
+  showcase.stop()
   const scroll=panel.querySelector('section')?.scrollTop||0
   panel.innerHTML='<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center"><span style="color:#aff7b9">'+money()+'</span><strong style="font-size:1.8em;letter-spacing:2px;text-shadow:2px 3px #122944">МАГАЗИН</strong><button style="justify-self:end;background:#cf392f;width:2em" aria-label="Закрыть">✕</button></div><div class="stabs"></div><section style="overflow:auto;min-height:0;flex:1"></section><div style="font-size:.77em;color:#e3f6ff">'+(message||'Покупка попадает в свободный слот · 1–5 выбор · 0 молоток')+'</div>'
   panel.querySelector('button').onclick=()=>f.ui.resume()
@@ -234,6 +239,13 @@ export function store(f,inside,hud,sheet){
     const row=document.createElement('div');row.className='row17'
     const stats=r.sub==='cartridge'?(r.life?r.life+' с при 100%':'Постоянный'):k.startsWith('mineral_')?'×'+r.mult+' · '+(r.life?r.life+' бут.':'∞'):k==='ice_station'?'3,5 кВт · ×2,5':r.sub==='storage'?(k==='storage_box_m'?'16 слотов':'6 слотов'):k==='bottling_line'?'1 кВт · ×1,75':r.liters||r.cap?(r.liters||r.cap)+' л':r.crank?r.crank+' л':r.lps?r.lps+' л/с · '+(r.watts||0)+' Вт':r.watts?r.watts+' Вт':r.mult?'×'+r.mult:r.sub==='relay'?([77.5,85,92.5,100][rows.findIndex(([id])=>id===k)])+'%':r.sub==='pipe'||r.sub==='wire'?k.endsWith('junction')?'Ветвление':'1 секция':''
     row.innerHTML='<i>'+img(r.icon)+'</i><span style="flex:1">'+r.title+'</span><small>'+stats+'</small><button data-id="'+k+'">'+price(costOf(k)*(r.kind||lineItem(k)?quantity:1))+'</button>'
+    if(displayable(k)){
+     const view=row.querySelector('i')
+     view.className='view3d';view.tabIndex=0;view.setAttribute('role','button')
+     view.title='Осмотреть в 3D · '+r.title;view.setAttribute('aria-label',view.title)
+     view.onclick=()=>showcase.open(k,view)
+     view.onkeydown=e=>{if(e.code==='Enter'||e.code==='Space'){e.preventDefault();view.click()}}
+    }
     const b=row.querySelector('button')
     const n=r.kind||lineItem(k)?quantity:1
     const room=state().bag.reduce((sum,x)=>sum+(!x?(r.liters?1:25):!r.liters&&x.id===k&&x.energy===undefined?25-x.count:0),0)
@@ -250,7 +262,7 @@ export function store(f,inside,hud,sheet){
   list.scrollTop=scroll
  }
  const resume=f.ui.resume,show=f.ui.show
- f.ui.resume=()=>{panel.hidden=true;resume()}
+ f.ui.resume=()=>{showcase.stop();panel.hidden=true;resume()}
  f.ui.show=where=>{
   if(where!=='shop'){panel.hidden=true;return show(where)}
   if(!inside())return f.msg('Магазин у дороги')
@@ -460,6 +472,11 @@ export function store(f,inside,hud,sheet){
  }
  window.addEventListener('keydown',e=>{
   if(!f.ready||e.target.closest?.('input,textarea,dialog'))return
+  if(showcase.visible()&&['Escape','KeyE'].includes(e.code)){
+   e.stopImmediatePropagation();e.preventDefault()
+   if(!e.repeat)showcase.stop()
+   return
+  }
   if(e.code==='KeyZ'){e.stopImmediatePropagation();return}
   if(e.code!=='KeyE'||g.s.won||f.cinematic)return
   const opened=!panel.hidden||layer.querySelector('.locker:not([hidden])')
@@ -533,5 +550,5 @@ export function store(f,inside,hud,sheet){
  freight(f,items,inv,price)
  hands(f,handModels,()=>selected,equipped)
 
- playerUI(f,hud,sheet,money,state,()=>{selected=0;f.cancel();f.line.stop()})
+ playerUI(f,hud,sheet,money,state,items,icons,()=>{selected=0;f.cancel();f.line.stop()})
 }

@@ -1,6 +1,15 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const glyphs={
+ gamepad:'<path d="M7.5 6h9c3 0 4 2.5 4.7 6.5l.65 4.25a2.7 2.7 0 0 1-4.45 2.35L14 16h-4l-3.4 3.1a2.7 2.7 0 0 1-4.45-2.35l.65-4.25C3.5 8.5 4.5 6 7.5 6Z"/><path d="M8 9v5m-2.5-2.5h5m5.1.9h.1m2.1-2.1h.1" stroke-width="2"/>',
+ bookmark:'<path d="M6 4a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 18 4v17l-6-4-6 4z"/>',
+ expand:'<path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/>',
+ collapse:'<path d="M10 4v6H4m16 0h-6V4M4 14h6v6m4 0v-6h6"/>',
+ pause:'<path d="M8 5v14m8-14v14" stroke-width="3"/>',
+ orbit:'<path d="M5 8c0-3.5 14-3.5 14 0m3 5c0 3-4.5 5-10 5S2 16 2 13c0-1.25 1-2 2-2.6m16 0c1 .6 2 1.35 2 2.6M9 15l3 3-3 3"/>',
+ sparkle:'<path d="M12 2c1.4 7 3 8.5 10 10-7 1.5-8.6 3-10 10-1.4-7-3-8.5-10-10 7-1.5 8.6-3 10-10Z" fill="currentColor" stroke="none"/>',
+ rows:'<path d="M3 5h2v2H3zm0 6h2v2H3zm0 6h2v2H3zM9 6h12M9 12h12M9 18h12"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  play:'<path d="m8 4 12 8-12 8z"/>',
  logo:'<path d="m13 2 9 5-2 11-9 4-9-5L4 6zm-1 6-4 2-1 4 4 2 5-2 1-4z" fill="currentColor" fill-rule="evenodd" stroke="none"/><path d="m3 17 17-9" stroke="#7954de" stroke-width="1.8"/>',
  library:'<path d="M4 4h4v16H4zm6 0h4v16h-4zm6 1 4-1 3 15-4 1z"/>',
@@ -144,6 +153,7 @@ function searchRank(item,words,phrase){
 }
 function readCatalogLocation(){
  const params=new URLSearchParams(location.search);
+ libraryUI.scope=['assets','saved'].includes(params.get('view'))&&!['#models','#projects'].includes(location.hash)?params.get('view'):'home';
  const hashType={'#models':'model','#projects':'project'}[location.hash];
  kind=hashType||(Object.hasOwn(types,params.get('type'))?params.get('type'):'all');
  const set=params.get('collection');
@@ -156,13 +166,14 @@ function readCatalogLocation(){
 function saveCatalogLocation(){
  const url=new URL(location.href);
  if(['#models','#projects'].includes(url.hash))url.hash='catalog';
- for(const [key,value] of [['q',$('search').value.trim()],['type',kind==='all'?'':kind],['collection',modelSet==='all'?'':modelSet],['sort',$('sort').value==='relevance'?'':$('sort').value]]){
+ for(const [key,value] of [['view',libraryUI.scope==='home'?'':libraryUI.scope],['q',$('search').value.trim()],['type',kind==='all'?'':kind],['collection',modelSet==='all'?'':modelSet],['sort',$('sort').value==='relevance'?'':$('sort').value]]){
   if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
  }
  history.replaceState(history.state,'',url);
 }
 function catalogChanged(){shown=pageSize;saveCatalogLocation();renderCatalog()}
 function resetCatalog(){
+ libraryUI.scope='home';
  kind=modelSet='all';$('search').value='';$('sort').value='relevance';catalogChanged();$('search').focus();
 }
 let starred=new Set(),cancelAuth=null,detailMedia=null,returnFromRules=null;
@@ -355,6 +366,7 @@ function openAppearance(){
  ));
 }
 function renderAccount(){
+ libraryUI.userChanged();
  window.orbizNowPlaying?.('');
  $('account').innerHTML=icon('user')+(user?esc(user.nick):'Войти');
  $('moderate').hidden=user?.role!=='admin';
@@ -520,7 +532,7 @@ function detail(item,mode='catalog',back){
   body.append(actionRow(...moderationButtons(item,mode),downloadLink(item,'Скачать файл')));
   return;
  }
- const actions=actionRow(downloadLink(item,'Скачать'));
+ const actions=actionRow(downloadLink(item,'Скачать'),libraryUI.book(item));
  if(item.portrait)actions.append(anchor('Руки .glb',item.hands,'download'),anchor('Сцена .orbiz',item.demo,'download'));
  if(!item.removed&&(!item.state||item.state==='published')){
   const url=new URL($('engineLink').href);
@@ -578,7 +590,7 @@ function card(item){
  else{dimension.textContent=item.kind==='model'?'3D':'2D';el.append(dimension)}
  el.dataset.kind=item.kind;
  if(item.kind==='project'&&item.uploaded)meta.append(starControl(item));
- dl.title='Скачать · '+item.title;meta.append(dl);main.append(title);if(item.kind==='project'&&item.description)main.append(paragraph(item.description,'catalog-summary'));main.append(meta);el.append(preview,main);
+ dl.title='Скачать · '+item.title;meta.append(libraryUI.book(item),dl);main.append(title);if(item.kind==='project'&&item.description)main.append(paragraph(item.description,'catalog-summary'));main.append(meta);el.append(preview,main);
  if(item.kind==='project'){
   const url=new URL($('engineLink').href);url.searchParams.set('library',item.id);
   const edit=flightAction(item,'Открыть в Engine',url.href,'external');
@@ -611,30 +623,15 @@ function card(item){
  return el
 }
 const archivedExamples=new Set(['example-park']);
-function showcase(projects,total){
- const spot=$('spotlight'),count=projects.length;
- $('shelfCount').textContent=count+' '+(count%10===1&&count%100!==11?'игра':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'игры':'игр')+'  ·  '+(total-count)+' ассетов';
- let last;
- try{last=localStorage.getItem('orbiz-last-play')}catch{}
- const recent=projects.find(i=>i.id===last);
- const game=recent||projects.find(i=>i.id==='example-exile')||projects.find(i=>i.id==='example-signal');
- spot.hidden=!game;
- if(!game)return;
- if(spot.dataset.item===game.id){spot.querySelector('small').textContent=recent?'Вы запускали':'Обновление';return}
- spot.dataset.item=game.id;
- const url=new URL(engineBase);url.searchParams.set('library',game.id);url.searchParams.set('play','1');
- const link=flightAction(game,'',url.href,'play','on-air');
- const text=document.createElement('span'),tag=document.createElement('small'),title=document.createElement('strong');
- tag.textContent=recent?'Вы запускали':'Обновление';
- title.textContent=game.title;text.append(tag,title);link.append(text);spot.replaceChildren(link)
-}
+function showcase(projects){libraryUI.show(projects)}
 function renderCatalog(){
  const phrase=normalizeCatalog($('search').value),words=[...new Set(phrase.split(' ').filter(Boolean))];
- const ranked=items.filter(item=>managing||!archivedExamples.has(item.id)).map(item=>({item,rank:searchRank(item,words,phrase)})).filter(row=>row.rank>=0);
+ const ranked=items.filter(item=>managing||!archivedExamples.has(item.id)&&libraryUI.visible(item)).map(item=>({item,rank:searchRank(item,words,phrase)})).filter(row=>row.rank>=0);
  const counts={all:ranked.length};
  for(const {item} of ranked)counts[item.kind]=(counts[item.kind]||0)+1;
  const filter=$('filters');filter.replaceChildren();
  for(const [key,[label,symbol]] of Object.entries(types)){
+  if(libraryUI.scope==='assets'&&key==='project'&&!managing)continue;
   const b=button(label,()=>{kind=key;modelSet='all';catalogChanged();filter.querySelector('[aria-pressed=true]')?.focus()},'filter',symbol);
   const number=document.createElement('span');number.className='count';number.textContent=counts[key]||0;
   b.setAttribute('aria-pressed',String(kind===key));b.dataset.kind=key;b.append(number);filter.append(b);
@@ -650,43 +647,44 @@ function renderCatalog(){
  const list=ranked.filter(({item:i})=>(kind==='all'||i.kind===kind)&&(kind!=='model'||modelSet==='all'||modelSet===(i.collection||'community')))
   .sort((a,b)=>(compare[sort]?.(a.item,b.item)||(sort==='relevance'?b.rank-a.rank:0)||recent(a.item,b.item))).map(row=>row.item);
  $('clearSearch').hidden=!$('search').value;
- $('resultsCount').textContent=units(list.length);
+ $('resultsCount').textContent=String(list.length);
  $('catalogTitle').textContent=kind==='all'?'Каталог':types[kind][0];
  $('uploadProject').hidden=kind!=='project';
  $('modelGuide').hidden=kind!=='model';
  $('catalogNotice').hidden=serverReady;
  $('catalogNotice').textContent='Серверный каталог временно недоступен. Показана коллекция Orbiz.';
- const home=kind==='all'&&!phrase&&!managing&&sort==='relevance';
+ const home=kind==='all'&&!$('search').value.trim()&&!managing&&sort==='relevance'&&libraryUI.scope==='home';
  const projects=home?list.filter(i=>i.kind==='project').sort(recent):[];
  const picks=['example-hornli','example-district','example-below'].map(id=>projects.find(p=>p.id===id)).filter(Boolean);
  if(home)showcase(projects,list.length);
  const selectedIds=new Set(picks.map(item=>item.id));
  const games=projects.filter(item=>!selectedIds.has(item.id));
  $('picks').hidden=!picks.length;
- const summaries={'example-hornli':'Поднимись на Маттерхорн. Выбирай зацепы, береги силы и страхуйся перед метелью.','example-district':'Управляй FPV-дроном в вымышленном квартале. Осваивай манёвры и улучшай технику.','example-below':'Осуши долину в одиночку или с друзьями. Собери насосную станцию и зажги маяк.'}
+ const summaries={'example-hornli':'Выбирай зацепы на отвесных скалах и сверяй маршрут с часами экспедиции.','example-district':'Лети над крышами, пройди 14 колец и обгони свой лучший заезд.','example-below':'Строй насосные станции и управляй целым заводом из диспетчерской.'};
  $('featured').replaceChildren(...picks.map(p=>card({...p,description:summaries[p.id]})));
- $('welcome').hidden=kind!=='all'||!!$('search').value.trim()||managing||sort!=='relevance';
+ $('welcome').hidden=!home||!picks.length;
  $('latest').hidden=!games.length;
  $('games').replaceChildren(...games.map(card));
  requestAnimationFrame(syncReel);
  const promoted=new Set([...games,...picks]);
  const rest=list.filter(item=>!promoted.has(item));
+ if(home)$('resultsCount').textContent=String(rest.length);
  $('cards').replaceChildren(...rest.slice(0,shown).map(card));
  if(!list.length&&catalogLoading){
   $('resultsCount').textContent='Поиск…';
   $('cards').append(paragraph('Загружаем каталог…','catalog-empty'));
  }else if(!list.length){
   const empty=document.createElement('div');empty.className='empty catalog-empty';
-  empty.append(paragraph(words.length?'Совпадений нет':'В этой подборке пока нет работ'));
-  if(words.length&&kind!=='all')empty.append(button('Искать во всех категориях',()=>{kind=modelSet='all';catalogChanged();$('search').focus()}));
-  if(words.length||kind!=='all')empty.append(button('Сбросить фильтры',resetCatalog));
+  empty.append(paragraph(words.length?'Совпадений нет':libraryUI.scope==='saved'?'Добавляй игры и ассеты в закладки с помощью значка на карточке.':'В этой подборке пока нет работ'));
+  if(words.length&&kind!=='all')empty.append(button('Искать во всех категориях',()=>{libraryUI.scope='home';kind=modelSet='all';catalogChanged();$('search').focus()}));
+  if(words.length||kind!=='all'||libraryUI.scope!=='home')empty.append(button('Сбросить фильтры',resetCatalog));
   $('cards').append(empty);
  }
  const hasMore=shown<rest.length;
  $('more').hidden=!hasMore;
  $('catalogPageCount').hidden=!hasMore;
- $('catalogPageCount').textContent='Показано '+(shown+promoted.size)+' из '+list.length;
- filtered=list;renderCatalogModeration();
+ $('catalogPageCount').textContent='Показано '+shown+' из '+rest.length;
+ filtered=list;renderCatalogModeration();libraryUI.sync();
 }
 function renderCatalogModeration(){
  const host=$('catalogModeration');host.hidden=user?.role!=='admin'||(!managing&&!catalogSelection.size);host.replaceChildren();
@@ -1249,7 +1247,7 @@ $('appearanceButton').onclick=openAppearance;$('appearanceFooter').onclick=openA
 $('uploadProject').onclick=()=>uploadForm('project');
 $('messageButton').onclick=openMessages;
 $('register').onclick=()=>signForm(true);
-$('navCatalog').onclick=()=>$('search').focus();
+$('navCatalog').onclick=()=>libraryUI.go('home');
 function syncReel(){
  const rail=$('games');
  if(!rail.clientWidth)return;
@@ -1266,7 +1264,7 @@ $('prevGame').onclick=()=>slideGames(-1);
 $('nextGame').onclick=()=>slideGames(1);
 $('games').addEventListener('scroll',syncReel,{passive:true});
 window.addEventListener('resize',syncReel);
-$('pickAll').onclick=$('discoverGames').onclick=$('allGames').onclick=()=>{kind='project';modelSet='all';$('sort').value='recent';catalogChanged();window.scrollTo(0,0)};
+$('pickAll').onclick=$('allGames').onclick=()=>libraryUI.go('projects');
 $('close').onclick=()=>$('dialog').close();
 $('dialog').addEventListener('close',()=>{
  if($('dialog').open)return;
@@ -1317,7 +1315,7 @@ $('modelGuide').onclick=()=>{
 
 
 $('findProfile').onclick=findProfile;
-readCatalogLocation();renderCatalog();refreshCatalog();
+libraryUI.init();readCatalogLocation();renderCatalog();refreshCatalog();
 window.addEventListener('pageshow',e=>{if(e.persisted&&!$('welcome').hidden)renderCatalog()});
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden&&!$('welcome').hidden){

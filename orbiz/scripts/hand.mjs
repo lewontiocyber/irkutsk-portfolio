@@ -1,3 +1,5 @@
+import {equipment} from './equipment.mjs'
+import {mediaIds} from './filtration.mjs'
 import {bevel} from './finish.mjs'
 import * as T from 'three'
 const navy=0x143951,metal=0xa6b7c1,inside=0x384f5c
@@ -142,17 +144,8 @@ export function accessory(id){
   tube(0,.318,0,.043,.074,metal)
   for(let i=0;i<5;i++)box(.046*(i-2),.093,.138,.021,.088,.016,metal)
   if(id.endsWith('overdrive'))for(const s of [-1,1])tube(.151*s,.151,0,.036,.265,0xf3922e)
- }else if(id.startsWith('mineral_')||id.startsWith('cart_')){
-  const k=['cart_cloth','cart_sand','cart_charcoal','cart_ro','cart_ro_perm','cart_lab','cart_lab_perm','mineral_lite','mineral_filter','mineral_perm'].indexOf(id)
-  const c=[0xecefe2,0xe6b363,0x44484c,0x46b1ce,0xa27bdf,0xe77956,0x6ad4a9,0x8dd9fa,0xd78e55,0xebbc41][k]||metal
-  tube(0,.19,0,.10,.305,c)
-  for(const y of [.04,.34])tube(0,y,0,.115,.041,navy)
-  tube(0,.369,0,.053,.04,metal)
-  for(const y of [.08,.295])tube(0,y,0,.109,.019,metal)
-  for(let j=0;j<=k%3;j++)tube(0,.103+j*.027,0,.106,.011,navy)
-  const fins=6+2*(k%5)
-  for(let j=0;j<fins;j++)box(.10*Math.sin(j*2*Math.PI/fins),.19,.10*Math.cos(j*2*Math.PI/fins),.012,.22,.012,metal)
-  if(k>=3)tube(0,.19,0,.11,.053,k%2?navy:0xffac20)
+ }else if(mediaIds.includes(id)){
+  return equipment(id)
  }
  return group
 }

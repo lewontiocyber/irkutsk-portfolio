@@ -1,6 +1,6 @@
 import {routing} from './routing.mjs'
 import * as T from 'three'
-import {equipment} from './equipment.mjs'
+import {equipment,updateStation} from './equipment.mjs'
 import {box,placement} from './grid.mjs'
 import {hydraulics} from './hydraulics.mjs'
 export function utilities(f,items,equipped,hint,target,inv){
@@ -114,7 +114,7 @@ export function utilities(f,items,equipped,hint,target,inv){
   }
   const action=u?.kind==='hand'?' · Shift+E кран':pump?' · E кран':''
   const media=items[u?.mineral]
-  const life=u?.kind==='filter'||u?.sku==='bottling_line'?('\n'+(media?media.title+' · '+(media.life?Math.ceil(100*u.life/media.life)+'%':'∞'):'Картридж не установлен')):''
+  const life=u?.kind==='filter'||u?.sku==='bottling_line'?('\n'+(media?media.title+' · '+(media.life?Math.ceil(100*(u.life??media.life)/media.life)+'%':'∞'):'Картридж не установлен')):''
   const text=u?(spec(u).title||'Станция')+'\n'+g.status(u)+action+life:items[c.id].title+(items[c.id].sub==='pipe'?(c.closed?' · E открыть':' · E закрыть'):'')
   const note=n?.idle?'Доступно '+Math.round(n.value)+' Вт':n&&n.ratio<1&&u.kind!=='gen'?'Питание '+Math.round(n.ratio*100)+'%':''
   const rate=c&&items[c.id].sub==='pipe'&&!c.closed?((line.rates.get(c)||0).toLocaleString('ru',{maximumFractionDigits:2})+' л/с'):''
@@ -181,10 +181,7 @@ export function utilities(f,items,equipped,hint,target,inv){
    }
    if(u.kind==='filter'||u.sku==='bottling_line'){
     const media=items[u.mineral],ratio=media?.life?Math.min(1,(u.life??media.life)/media.life):1
-    for(let i=0;i<4;i++){
-     const m=group.getObjectByName('media'+i);if(!m)break
-     m.visible=!!media;m.scale.y=.49*ratio;m.position.y=.23+.245*ratio
-    }
+    updateStation(group,u.mineral,ratio,u.active)
    }
    if(rotor&&!paused)rotor.rotation.z+=dt*(u.sku==='wind_turbine'?2.4:1.55)*(1+.85*(f.rain||0))/Math.sqrt(group.scale.x)
    if(bar)bar.scale.x=Math.max(.001,(u.energy??72000)/72000)

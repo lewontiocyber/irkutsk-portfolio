@@ -66,3 +66,28 @@ main.launch:not(.paused){background-size:cover;background-position:center 36%}#h
 #routeFill{display:block;height:100%;background:#ffbf62}
 #hud.guideOff #routeStrip,#hud.lookDown #routeStrip{display:none}
 @media(max-height:500px){#routeStrip{display:none}}
+
+/* Expedition watch. The landscape stays unobstructed until the player opens it. */
+#expWatch:not([hidden]){width:clamp(235px,24vw,316px);margin-top:13px;border:1px solid #d5e7ff40;background:linear-gradient(130deg,#142c42f2,#091323e8);padding:15px 17px;border-radius:16px;box-shadow:0 10px 24px #02091633;font:500 14px/1.35 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#f5fbff;text-shadow:none;letter-spacing:0;text-transform:none;text-align:left}
+#expWatch .expTop,#expWatch .splits div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#expWatch .expTop{font-size:17px}
+#expWatch .expTop time{font-weight:750;color:#ffc362}
+#expWatch svg{width:100%;display:block;margin:6px 0}
+#expWatch .forecast{border-radius:7px;background:#67c9f520;color:#bce6ff;padding:7px 9px;font-weight:650;font-size:13px;white-space:pre}
+#expWatch .forecast.alarm{background:#ff915521;color:#ffbe72}
+#expWatch .splits div{font-size:13px;color:#b5c8de;border-bottom:1px solid #c5deff21;padding:6px 0}
+#expWatch .splits em{margin-left:auto;color:#8ef7cf;font-style:normal}
+#expWatch .splits .slow{color:#ffb271}
+#expWatch .splits .passed{color:#a1efdb}
+#expWatch .splits .now{color:#ffcd86;font-weight:700}
+#expWatch small{display:block;color:#aac0d7;margin-top:8px;font-size:12px}
+#hud.watchOn #routeStrip{display:none}
+#expResult:not([hidden]){color:#ffd590;font:600 clamp(13px,1.3vw,17px)/1.4 "Segoe UI",sans-serif;margin:0 0 15px}
+@media(max-height:700px),(max-width:760px){
+ #expWatch:not([hidden]){padding:10px 12px;width:min(240px,72vw);margin-top:6px}
+ #expWatch .splits div{padding:3px 0}#expWatch svg{height:55px;margin:2px 0}
+ #expWatch small{display:none}
+}
+@media(max-height:530px){#expWatch .splits div:not(.now){display:none}#expWatch svg{height:40px}}
+@media(max-width:600px){#hud.watchOn .miniGuide,#hud.watchOn .hudGuide{display:none}}
+

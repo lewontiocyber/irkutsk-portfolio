@@ -1,6 +1,7 @@
 import * as T from 'three'
+import {dispatch,dispatchCss} from './dispatch.mjs'
 import {skills,train} from './expansion.mjs'
-export function playerUI(f,hud,sheet,money,state,clear){
+export function playerUI(f,hud,sheet,money,state,items,icons,clear){
  const g=f.net,w=f.w,[info,goal,hint]=hud.children,body=w.player.body
  f.shortHint=msg=>{hint.textContent=msg;hint.style.display='block'}
  // Keep the decorative forest and boulder belt beyond the expanded buildable banks.
@@ -61,21 +62,24 @@ export function playerUI(f,hud,sheet,money,state,clear){
  .pit-layer .q21 .entry21{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:5px 0;border-bottom:1px solid #ffffff20;text-align:right;font-size:14px}
  .q21 .entry21 b{white-space:nowrap;color:#82efbd}
  `
+ css.textContent+=dispatchCss
  hud.append(css)
  const cash=document.createElement('div')
  cash.className='q21money'
  cash.innerHTML='<svg viewBox="0 0 36 28" fill="none" aria-hidden="true"><rect x="1" y="6" width="31" height="19" rx="3" fill="#269563" transform="rotate(-8 16 15)"/><rect x="4" y="3" width="31" height="19" rx="3" fill="#75f7a9"/><rect x="7" y="6" width="25" height="13" rx="2" stroke="#1b754e" stroke-width="1.5"/><circle cx="19.5" cy="12.5" r="5" fill="#197048"/><path d="M10 12.5h2m15 0h2" stroke="#197048" stroke-width="2"/></svg><span></span>'
  hud.append(cash);info.style.display=goal.style.display='none'
  let mode='',last='',custom=false
- const rows=[['WASD','Движение и плавание'],['Shift','Ускориться'],['Пробел','Прыгнуть или выбраться из воды'],['E','Действие · на приёмке сдать всю воду'],['Зажать E','У воды наполнить всю тару'],['1–5 · Колесо','Выбрать предмет'],['Shift + 1–5','Перенести слот или объединить стопки'],['0 · ЛКМ','Молоток · разобрать'],['ЛКМ','Поставить · удерживай для линии'],['R','Повернуть технику, трубу или провод'],['Shift + E','Закрыть или открыть ручной насос'],['E у трубы / мотора','Переключить кран'],['E у бака','Взять / вылить · Shift+E слить остаток'],['E у ящика','Хранение вещей'],['E у лестницы','Подъём или спуск'],['P / Esc','Пауза'],['H','Управление']]
+ const rows=[['WASD','Движение и плавание'],['Shift','Ускориться'],['Пробел','Прыгнуть или выбраться из воды'],['E','Действие · на приёмке сдать всю воду'],['Зажать E','У воды наполнить всю тару'],['1–5 · Колесо','Выбрать предмет'],['Shift + 1–5','Перенести слот или объединить стопки'],['0 · ЛКМ','Молоток · разобрать'],['ЛКМ','Поставить · удерживай для линии'],['R','Повернуть технику, трубу или провод'],['Shift + E','Закрыть или открыть ручной насос'],['E у трубы / мотора','Переключить кран'],['E у бака','Взять / вылить · Shift+E слить остаток'],['E у ящика','Хранение вещей'],['E у лестницы','Подъём или спуск'],['J','Диспетчерская · найти технику'],['P / Esc','Пауза'],['H','Управление']]
  const content=sheet.querySelector('.content'),resume=f.ui.resume
- function plain(){content.querySelector('.pitAdmin')?.remove();custom=false;mode='';sheet.classList.remove('q21')}
+ const plant=dispatch(f,items,icons,hud,sheet,content)
+ function plain(){content.querySelector('.pitAdmin')?.remove();custom=false;mode='';sheet.classList.remove('q21','plantPanel')}
  f.ui.resume=()=>{plain();resume()}
  f.openOnline=()=>menu('coop')
  function menu(help){
   f.pause(true);f.ui.show('pause');custom=true;mode=help?'help':'pause'
-  sheet.classList.add('q21')
-  sheet.querySelector('header strong').textContent=help==='saves'?'Сохранения':help==='awards'?'Достижения':help==='skills'?'Прокачка':help==='coop'?'Вместе':help?'Управление':'Пауза'
+  sheet.classList.remove('plantPanel');sheet.classList.add('q21')
+  sheet.querySelector('[data-act=back]').onclick=e=>{e.stopPropagation();f.ui.resume()}
+  sheet.querySelector('header strong').textContent=help==='dispatch'?'Диспетчерская':help==='saves'?'Сохранения':help==='awards'?'Достижения':help==='skills'?'Прокачка':help==='coop'?'Вместе':help?'Управление':'Пауза'
   sheet.querySelector('header span').textContent=money()
   content.replaceChildren()
   function btn(label,action,main){
@@ -87,7 +91,7 @@ export function playerUI(f,hud,sheet,money,state,clear){
    const l=document.createElement('b');l.textContent=a;el.append(l,document.createTextNode(b));content.append(el)
   }
   sheet.scrollTop=0
-  if(help==='saves'&&!f.party?.active){
+  if(help==='dispatch'){plant.open()}else if(help==='saves'&&!f.party?.active){
    entry('Одиночная игра','Автосохранение отдельно от ручных копий')
    for(let i=1;i<=5;i++){
     const key=f.key+':slot:'+i
@@ -144,6 +148,7 @@ export function playerUI(f,hud,sheet,money,state,clear){
    if(count)entry('Резерв',count+' шт. · займут свободные слоты')
    btn('Продолжить',f.ui.resume,true)
    if(!f.party?.active)btn('Сохранения',()=>menu('saves'))
+   btn('Диспетчерская · J',()=>menu('dispatch'))
    btn('Достижения',()=>menu('awards'))
    btn('Прокачка персонажа',()=>menu('skills'))
 
@@ -151,7 +156,7 @@ export function playerUI(f,hud,sheet,money,state,clear){
    btn('Возродиться на берегу',home)
    btn('Управление · H',()=>menu(true))
    for(const b of sheet.querySelectorAll('nav button'))if(!b.dataset.act&&b.style.display!=='none')btn(b.textContent,()=>{plain();b.click()})
-   if(!f.party?.active)btn('Начать заново…',()=>{if(f.resetShift())home()})
+   if(!f.party?.active)btn('Начать заново…',()=>{if(f.resetShift()){plant.reset();home()}})
   }
   if(help){btn('Назад',()=>menu(false));btn('Продолжить',f.ui.resume,true)}
  }
@@ -159,6 +164,12 @@ export function playerUI(f,hud,sheet,money,state,clear){
   if(!f.ready||e.target.closest?.('input,textarea,dialog'))return
   if(e.code==='Space'){e.preventDefault();return}
   if(custom&&e.code==='KeyR'){e.stopImmediatePropagation();return}
+  if(e.code==='KeyJ'&&!g.s.won&&!f.cinematic){
+   if(w.ui.paused()&&!custom)return
+   e.preventDefault();e.stopImmediatePropagation()
+   if(!e.repeat){if(sheet.classList.contains('plantPanel'))f.ui.resume();else menu('dispatch')}
+   return
+  }
   if(!['KeyP','KeyH','Escape'].includes(e.code))return
   e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return
   if(e.code==='KeyH'){if(mode==='help')f.ui.resume();else menu(true)}
@@ -169,6 +180,7 @@ export function playerUI(f,hud,sheet,money,state,clear){
  f.draw=(dt,paused)=>{
   draw(dt,paused)
   if(!paused&&custom)plain()
+  plant.tick(paused)
   if(paused&&!custom&&!f.menu&&sheet.querySelector('header strong').textContent==='Смена')menu(false)
   cash.hidden=paused;cash.style.display=paused?'none':'flex'
   const value=money()

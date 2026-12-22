@@ -1,3 +1,4 @@
+import {navigatorPanel} from './expedition.mjs'
 import {guide} from './guide.mjs'
 import {panorama} from './panorama.mjs'
 import {ridge} from './ridge.mjs';
@@ -7,7 +8,7 @@ let grade=0,clip,avatar,sky,sun,stars,pace=0;
 import * as T from 'three';
 import {route,clamp} from './route.mjs';
 const $=id=>document.getElementById(id),canvas=$('scene'),panel=document.querySelector('main');
-const help=guide('alpine');help()
+const watch=navigatorPanel(),help=guide('alpine');help()
 const renderer=new T.WebGLRenderer({canvas,antialias:true}),camera=new T.PerspectiveCamera(73,1,.045,4400);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;
@@ -29,7 +30,7 @@ function points(n,size,col,fill){
 function make(g){
  let next=route(g);if(world){world.traverse(m=>{m.material?.map?.dispose();m.material?.normalMap?.dispose()})}
  sun?.shadow.dispose();if(world)world.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});
- camera.clear();seed=53;project=g;s=next;eye=s.y;help(s.scene.controls);panel.classList.remove('paused');panel.style.backgroundImage='';if(g.cover?.startsWith('data:image/'))panel.style.backgroundImage='linear-gradient(0deg,#020812ae,transparent 74%),url('+JSON.stringify(g.cover)+')';world=new T.Scene();world.add(camera);world.background=new T.Color('#091830');world.fog=new T.FogExp2(0x314667,.00175);
+ camera.clear();seed=53;project=g;s=next;watch.reset(s,g);eye=s.y;help(s.scene.controls);panel.classList.remove('paused');panel.style.backgroundImage='';if(g.cover?.startsWith('data:image/'))panel.style.backgroundImage='linear-gradient(0deg,#020812ae,transparent 74%),url('+JSON.stringify(g.cover)+')';world=new T.Scene();world.add(camera);world.background=new T.Color('#091830');world.fog=new T.FogExp2(0x314667,.00175);
  world.add(new T.HemisphereLight(0xd3e7ff,0x394467,1.25));
  const moonlight=new T.DirectionalLight(0xcbe4ff,2.1);moonlight.position.set(45,34,-23);world.add(moonlight);
  beam=new T.SpotLight(0xffedc8,39,20,.62,.74,1.65);beam.position.set(0,.14,0);beam.target.position.set(0,-.17,-1);camera.add(beam,beam.target);
@@ -121,6 +122,7 @@ function mapped(c){
 onkeydown=ev=>{
  const e={code:mapped(ev.code),repeat:ev.repeat,preventDefault:()=>ev.preventDefault()}
  if(!playing)return;
+ if(e.code===(s.scene.controls.anchor==='KeyN'?'KeyG':'KeyN')){if(!e.repeat&&!ev.ctrlKey&&!ev.metaKey)watch.toggle();return}
  if(e.code==='Escape'||e.code==='KeyP'){pause();return}
  if(e.code==='Space')e.preventDefault();
  if(e.repeat&&['KeyE','KeyF','KeyR'].includes(e.code))return
@@ -146,6 +148,7 @@ function frame(now){
 
   for(let i=0;i<4;i++)s.step(dt/4,keys,yaw);
   if(s.turn){yaw=Math.PI;pitch=-.23;s.turn=false}
+  watch.tick()
   if(s.done)pause()
  }
  const t=s.time,moving=Math.min(1,Math.hypot(s.vx,s.vd)),climb=s.surface.face||s.atFoot,ice=climb||s.surface.ice;

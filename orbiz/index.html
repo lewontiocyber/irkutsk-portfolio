@@ -6,34 +6,59 @@
   <meta name="page-type" content="software"><meta name="site-kind" content="software">
   <meta name="theme-color" content="#111315">
   <meta name="description" content="Orbiz Library — библиотека спрайтов, фонов, предметов и 3D-моделей для игровых проектов.">
-  <title>Orbiz Library — ассеты для игр</title>
+  <title>Orbiz Library — игры и ассеты</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzEyMTcyMCIvPjxwYXRoIGQ9Im0xMyAyIDkgNS0yIDExLTkgNC05LTVMNCA2em0tMSA2LTQgMi0xIDQgNCAyIDUtMiAxLTR6IiBmaWxsPSIjYmFhYWZmIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiLz48cGF0aCBkPSJtMyAxNyAxNy05IiBzdHJva2U9IiMxMzE3MmIiIHN0cm9rZS13aWR0aD0iMS44Ii8+PC9zdmc+" type="image/svg+xml">
   <script src="config.js"></script>
   <script src="appearance.js"></script>
-  <link rel="stylesheet" href="style.css?v=works48">
-  <script src="art.js?v=focus-1" defer></script><script src="models.js?v=people" defer></script><script src="examples.js?v=exile-1" defer></script><script defer src="engine/alerts.js?v=1"></script><script src="app.js?v=works48" defer></script><script src="pack.js?v=2" defer></script><script defer src="engine/activity.js?v=1"></script><script src="friends.js?v=3" defer></script>
+  <link rel="preload" as="style" href="style.css?v=sky50">
+  <link rel="stylesheet" href="library.css?v=sky50">
+  <script src="library-ui.js?v=sky50" defer></script>
+  <script src="art.js?v=focus-1" defer></script><script src="models.js?v=people" defer></script><script src="examples.js?v=exile-1" defer></script><script defer src="engine/alerts.js?v=1"></script><script src="app.js?v=sky50" defer></script><script src="pack.js?v=2" defer></script><script defer src="engine/activity.js?v=1"></script><script src="friends.js?v=3" defer></script>
 </head>
 <body>
   <header class="top">
     <div class="top-inner">
-      <a class="brand" href="./" aria-label="Orbiz Library"><span class="logo" data-icon="logo"></span><strong>orbiz<span>.</span></strong></a>
+      <a class="brand" href="./" aria-label="Orbiz Library"><span class="logo" data-icon="logo"></span><strong>Orbiz</strong></a>
       <nav aria-label="Экосистема Orbiz"><button id="navCatalog" class="nav-active" data-icon="library">Библиотека</button><a id="engineLink" href="./engine/" target="_blank" rel="noopener" data-icon="code">Engine</a></nav>
-      <div class="search" role="search" aria-label="Поиск по каталогу" data-icon="search"><input id="search" type="search" maxlength="160" placeholder="Игры, ассеты, авторы  /" aria-label="Название, автор или подборка"><button type="button" class="icon-button" id="clearSearch" title="Очистить запрос" aria-label="Очистить запрос" data-icon="close" hidden></button></div><div class="account"><button class="button primary" id="uploadHero" data-icon="upload">Загрузить</button><button id="register" class="top-button">Регистрация</button><button hidden id="moderate" class="top-button" data-icon="shield" aria-label="Админка"><span class="moderate-text">Админка</span><span id="pendingBadge" class="alert-badge" hidden></span></button><button hidden id="messageButton" class="top-button" data-icon="mail" aria-label="Сообщения"><span class="messages-text">Сообщения</span><span id="messageBadge" class="alert-badge" hidden></span></button><button id="account" class="top-button" data-icon="user">Войти</button><button id="appearanceButton" class="top-button" data-icon="settings" aria-label="Настройки оформления" title="Настройки оформления"></button></div>
-      <a id="launcherDownload" href="./downloads/OrbizLauncher-win-Portable.zip?v=hornli-15" data-icon="download" aria-label="Скачать лаунчер Orbiz для Windows x64, ZIP" title="Скачать лаунчер Orbiz для Windows x64 (ZIP)"><span>Скачать лаунчер</span></a>
+      <div class="search" role="search" aria-label="Поиск по каталогу" data-icon="search"><input id="search" type="search" maxlength="160" placeholder="Найти игру, ассет, автора" aria-label="Название, автор или подборка"><kbd aria-hidden="true">/</kbd><button type="button" class="icon-button" id="clearSearch" title="Очистить запрос" aria-label="Очистить запрос" data-icon="close" hidden></button></div><div class="account"><button class="button primary" id="uploadHero" title="Загрузить в библиотеку" aria-label="Загрузить" data-icon="upload">Загрузить</button><button id="register" class="top-button">Регистрация</button><button hidden id="moderate" class="top-button" data-icon="shield" aria-label="Админка"><span class="moderate-text">Админка</span><span id="pendingBadge" class="alert-badge" hidden></span></button><button hidden id="messageButton" class="top-button" data-icon="mail" aria-label="Сообщения"><span class="messages-text">Сообщения</span><span id="messageBadge" class="alert-badge" hidden></span></button><button id="account" aria-label="Аккаунт" class="top-button" data-icon="user">Войти</button><button id="appearanceButton" class="top-button" data-icon="settings" aria-label="Настройки оформления" title="Настройки оформления"></button></div>
+      <a id="launcherDownload" href="./downloads/OrbizLauncher-win-Portable.zip?v=sky50" data-icon="download" aria-label="Скачать лаунчер Orbiz для Windows x64, ZIP" title="Скачать лаунчер Orbiz для Windows x64 (ZIP)"><span>Скачать лаунчер</span></a>
     </div>
   </header>
   <main><div class="hero-art" hidden></div>
-    <section id="welcome" aria-labelledby="welcomeTitle" hidden>
-      <img id="station" src="horizon-v1.webp" width="2172" height="724" alt="" fetchpriority="high">
-      <div class="stardust" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="sky-trail" aria-hidden="true"></div><div class="intro">
-        <h1 id="welcomeTitle">Orbiz <span>Library</span></h1>
-        <p>Открывай игры сообщества и создавай свои в Orbiz Engine. Персонажи, спрайты и фоны уже здесь.</p>
-        <div class="start-links">
-          <button class="button primary" id="discoverGames" data-icon="play">Выбрать игру</button>
-          <a class="button" href="#catalog" data-icon="library">Каталог ассетов</a>
+    <div id="libraryBar">
+      <nav class="library-views" aria-label="Разделы библиотеки">
+        <button data-section="home" data-icon="grid">Обзор</button>
+        <button data-section="projects" data-icon="gamepad">Игры <span></span></button>
+        <button data-section="assets" data-icon="model">Ассеты <span></span></button>
+        <button data-section="saved" data-icon="bookmark">Закладки <span></span></button>
+      </nav>
+      <div id="recentPlay" hidden></div>
+    </div>
+    <section id="welcome" aria-labelledby="welcomeTitle" aria-roledescription="Карусель" hidden>
+      <div class="space" aria-hidden="true"><div class="backGrid"></div><div class="orbit o1"></div><div class="orbit o2"></div><i></i><i></i><i></i></div>
+      <div class="sceneTray">
+        <img id="islandStill" alt="" width="980" height="535" fetchpriority="high">
+        <div id="island" aria-label="Повернуть 3D-сцену мышью или стрелками. Home сбрасывает вид." role="group" tabindex="0"></div>
+        <div class="viewer-tools">
+          <button type="button" id="animateScene" title="Остановить анимацию" aria-label="Остановить анимацию" data-icon="pause"></button>
+          <button type="button" id="enlargeScene" aria-label="Развернуть сцену" title="Развернуть сцену" data-icon="expand"></button>
         </div>
       </div>
-      <div id="spotlight" hidden></div>
+      <div class="hero-copy">
+        <div id="gameKicker"></div>
+        <div aria-live="polite" aria-atomic="true">
+          <h1 id="welcomeTitle"></h1>
+          <p id="heroSummary"></p>
+        </div>
+        <div class="start-links" id="heroActions"></div>
+        <div class="scene-switch">
+          <button type="button" aria-label="Предыдущая сцена" id="scenePrev" data-icon="chevron"></button>
+          <div id="sceneTabs" role="group" aria-label="Перейти к игре"></div>
+          <button type="button" aria-label="Следующая сцена" id="sceneNext" data-icon="chevron"></button>
+          <span id="scenePage" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="grab-note" data-icon="orbit">Вращай сцену</div>
     </section>
     <section id="picks" hidden aria-labelledby="pickTitle"><div class="section-title"><h2 id="pickTitle">Рекомендуем</h2><span id="shelfCount"></span><button id="pickAll">Все игры →</button></div><div id="featured"></div></section>
     <section id="latest" hidden><div class="section-title"><h2><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" d="M12 3h3v6h3v3h5v3h-5v3h-3v7h-3v-7H9v-3H3v-3h6V9h3zM23 1h2v3h3v2h-3v3h-2V6h-3V4h3zM23 20h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg>Новинки</h2><button id="allGames">Все игры</button>
@@ -42,7 +67,7 @@
     <section class="collection" id="catalog" aria-labelledby="catalogTitle">
       
       <div class="results">
-        <div class="catalog-head"><h2 id="catalogTitle">Каталог</h2><span id="resultsCount" aria-live="polite"></span><button class="button outline guide-button" id="modelGuide" data-icon="model">Как сделать модель</button><button class="button outline guide-button" id="uploadProject" data-icon="upload" hidden>Загрузить проект</button></div>
+        <div class="catalog-head"><h2 id="catalogTitle">Каталог</h2><span id="resultsCount" aria-live="polite"></span><span id="saveState" hidden></span><div id="densityChoice" role="group" aria-label="Вид каталога"><button data-layout="grid" data-icon="grid" aria-label="Плитка" title="Плитка"></button><button data-layout="list" data-icon="rows" aria-label="Список" title="Список"></button></div><button class="button outline guide-button" id="modelGuide" data-icon="model">Как сделать модель</button><button class="button outline guide-button" id="uploadProject" data-icon="upload" hidden>Загрузить проект</button></div>
         <div class="toolbar"><div id="filters" aria-label="Категории"></div><label class="sort"><span class="sr-only">Сортировка</span><select id="sort"><option value="relevance">По совпадению</option><option value="recent">Сначала новые</option><option value="name">По названию</option><option value="downloads">По скачиваниям</option><option value="stars">По звёздам</option></select></label></div>
         <p id="catalogNotice" class="notice" hidden></p>
         <div id="modelCollections" class="model-collections" hidden aria-label="Подборки моделей"></div>

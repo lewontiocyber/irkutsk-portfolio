@@ -207,7 +207,7 @@ export function hydraulics(f,items,network,flow){
   for(const a of filters){
    a.through=(a.through||0)+v;a.loadPct=Math.min(100,Math.round(a.through/((spec(a).lps||2)*dt)*100));a.active=true
    const media=items[a.mineral]
-   const factor=g.factor+(a.sku==='filter_auto'?1:a.sku==='filter_primitive'?0:2)+(media?.sub==='cartridge'?1:0)
+   const factor=g.factor+(a.sku==='filter_auto'?1:a.sku==='filter_primitive'?0:2)+(media?.sub==='cartridge'?(media.bonus??1):0)
    if(media?.life&&!f.guest){
     a.life=Math.max(0,(a.life??media.life)-v/(spec(a).lps||2))
     if(!a.life)delete a.mineral
