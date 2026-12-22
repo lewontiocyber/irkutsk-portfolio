@@ -69,13 +69,18 @@ function awardLoot(loot,xp,boss){
  updateHotbar()
 }
 function strikeActor(p,row){
- const [,id,dmg,kind='enemy']=row
+ let [,id,dmg,kind='enemy']=row
  const list=kind==='animal'?animals:kind==='npc'?npcs:enemies
  const e=list.find(a=>a.netId===id)
  if(!e||e.dead||!(dmg>0)||!Number.isFinite(dmg)||Math.hypot(e.x-p.x,e.y-p.y)>1200)return
- if(list===enemies)return damageEnemy(e,Math.min(5000,dmg),p)
+ // Guests report their own hits: cap a single hit and refill about 30 hits per second.
+ const now=performance.now(),budgets=network.hitBudgets??=new Map(),b=budgets.get(p.id)??{left:30,at:now}
+ b.left=Math.min(30,b.left+(now-b.at)*.03);b.at=now;budgets.set(p.id,b)
+ if(b.left<1)return
+ b.left--;dmg=Math.min(600,dmg)
+ if(list===enemies)return damageEnemy(e,dmg,p)
  if(list===npcs&&!['agarthan','villager'].includes(e.type))return
- e.hp-=Math.min(5000,dmg);e.flee=2.5;e.angry=true;e.hurtTimer=.27
+ e.hp-=dmg;e.flee=2.5;e.angry=true;e.hurtTimer=.27
  if(e.hp>0)return
  e.dead=true;e.claimed=true
  const deep=e.type==='agarthan'
@@ -113,6 +118,7 @@ function onJob(p,id,row){
   if(leases.get(key)!==p.id)return
   if(op==='box')leases.delete(key)
  }
+ if(Number.isInteger(op)&&Math.hypot(op*TILE+16-p.x,x*TILE+16-p.y)>24*TILE)return
  if(Number.isInteger(op)&&world[op]?.[x]===21&&(leases.has(op*WORLD_H+x)||openChestRef?.x===op&&openChestRef.y===x)){
   journal([op,x,21]);return
  }
