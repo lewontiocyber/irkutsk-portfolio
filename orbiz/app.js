@@ -733,7 +733,16 @@ function signForm(register=false){
  form.innerHTML='<label>Ник<input name="nick" autocomplete="username" minlength="3" maxlength="24" required></label><label>Пароль<input name="password" type="password" autocomplete="'+(register?'new-password':'current-password')+'" minlength="10" maxlength="120" required></label>'+
  (register?'<details><summary>Есть код администратора?</summary><label>Одноразовый код<input name="code" autocomplete="off"></label></details>':'');
  if(register&&legacyCatalog){form.querySelector('summary').textContent='Код приглашения';form.querySelector('details').open=true;form.elements.code.required=true;body.append(paragraph('На сервере пока действуют приглашения.'))}
- else if(register)body.append(paragraph('Для публикации нужен только ник и пароль от 10 символов. Код нужен для создания аккаунта администратора.'));
+ else if(register){
+  const note=paragraph('Для публикации нужен только ник и пароль от 10 символов. Код нужен для создания аккаунта администратора.');body.append(note);
+  rpc('registration_status').then(({slots})=>{
+   if(!form.isConnected||!Number.isFinite(slots))return;
+   const details=form.querySelector('details');
+   if(slots>0){note.textContent='Свободных мест без приглашения: '+slots+'. Нужен только ник и пароль от 10 символов.';return}
+   note.textContent='Свободные места закончились. Регистрация открыта по коду приглашения от администратора.';
+   details.querySelector('summary').textContent='Код приглашения';details.open=true;form.elements.code.required=true;
+  }).catch(()=>{});
+ }
  submitForm(form,async data=>{
   const result=await request(register?'register':'login',Object.fromEntries(data));
   user=result.user;renderAccount();await refreshCatalog();cancelAuth=null;$('dialog').close();toast('Вы вошли как '+user.nick);
@@ -876,7 +885,7 @@ async function openQueue(){
   }
 
   const inviteAdmin=mint('admin','Создать код администратора');
-  body.replaceChildren(actionRow(button('Все работы',openAdminAssets,'button outline','library'),button('Жалобы',openReports,'button outline'),button('История',openHistory,'button outline'),button('Аккаунты',openAdminMembers,'button outline','user')),actionRow(button('Снятые',()=>openAdminAssets(true)),button('Выбрать в каталоге',()=>{$('dialog').close();managing=true;renderCatalog();$('catalogModeration').scrollIntoView({block:'center'})},'button primary'),inviteAdmin),codes);
+  body.replaceChildren(actionRow(button('Все работы',openAdminAssets,'button outline','library'),button('Жалобы',openReports,'button outline'),button('История',openHistory,'button outline'),button('Аккаунты',openAdminMembers,'button outline','user')),actionRow(button('Снятые',()=>openAdminAssets(true)),button('Выбрать в каталоге',()=>{$('dialog').close();managing=true;renderCatalog();$('catalogModeration').scrollIntoView({block:'center'})},'button primary'),mint('author','Создать код автора'),inviteAdmin),codes,adminRegistration());
   body.firstElementChild.prepend(button('На проверке',reviewQueue,'button primary'));body.firstElementChild.classList.add('admin-links');body.children[1].classList.add('admin-links');
   if(legacyCatalog)body.append(mint('author','Создать код автора'),paragraph('Для открытой регистрации и снятия публикаций нужен 002_catalog.sql в Supabase.'));
   else body.append(paragraph('Новые работы видны в каталоге после проверки.'));
@@ -947,7 +956,11 @@ function openAdminMembers(queryNick=''){
     const badge=document.createElement('span');badge.className='tag';badge.textContent=entry.role==='admin'?'Администратор':'Автор';
     if(entry.blocked){badge.textContent='Заблокирован';badge.classList.add('blocked-status');account.removeAttribute('href');account.removeAttribute('aria-label')}
     row.append(account,badge);
-    if(entry.role==='author')row.append(blockControl(entry,()=>openAdminMembers(search.value)));
+    if(Number.isFinite(entry.used)){const used=document.createElement('span');used.className='tag';used.textContent=megabytes(entry.used)+' / '+megabytes(entry.quota);row.append(used)}
+    const back=()=>openAdminMembers(search.value);
+    if(Number.isFinite(entry.quota))row.append(quotaControl(entry,back));
+    if(entry.role==='author')row.append(blockControl(entry,back));
+    if(entry.role==='author'&&Number.isFinite(entry.used))row.append(deleteMemberControl(entry,back));
     list.append(row);
    }
    status.textContent=offset?'Показано: '+offset:'Подходящих аккаунтов нет.';
@@ -1174,6 +1187,60 @@ function account(){
    },'button outline','shield'),made);
   }
  body.append(button('Выйти',async()=>{try{await request('logout',{});user=null;renderAccount();refreshCatalog();$('dialog').close()}catch(error){body.append(paragraph(error.message,'form-error'))}}))
+ if(user.role!=='admin')body.append(button('Удалить аккаунт',deleteAccountForm,'button danger'))
+}
+function signedOut(message){saveToken('');user=null;renderAccount();refreshCatalog();$('dialog').close();toast(message)}
+function deleteAccountForm(){
+ const body=dialog('Удалить аккаунт @'+user.nick+'?'),form=document.createElement('form');form.className='form';
+ form.append(paragraph('Аккаунт, профиль, публикации, загруженные файлы, закладки, друзья и сообщения будут удалены без возможности восстановления.'));
+ form.insertAdjacentHTML('beforeend','<label>Ваш ник для подтверждения<input name="confirm" autocomplete="off" maxlength="24" required></label><label>Пароль<input name="password" type="password" autocomplete="current-password" maxlength="120" required></label>');
+ submitForm(form,async data=>{
+  await edge('delete_account',{password:data.get('password'),confirm:data.get('confirm')});
+  signedOut('Аккаунт удалён');
+ },'Удалить навсегда');
+ form.querySelector('button[type=submit]').className='button danger';
+ form.append(button('Отмена',account,'button outline'));body.append(form);form.elements.confirm.focus()
+}
+function adminRegistration(){
+ const box=document.createElement('form');box.className='form admin-registration';
+ box.innerHTML='<label>Свободные места без приглашения<input name="slots" type="number" min="0" max="10000" step="1" required></label>';
+ const status=paragraph('Загрузка…');status.setAttribute('role','status');box.prepend(status);
+ const apply=({slots})=>{box.elements.slots.value=slots;status.textContent=slots>0?'Открыта регистрация без кода, осталось мест: '+slots+'.':'Регистрация только по коду приглашения.'};
+ rpc('admin_registration',{p_token:sessionToken()}).then(apply,error=>{status.textContent=error.message});
+ submitForm(box,async data=>{
+  apply(await rpc('admin_registration',{p_token:sessionToken(),p_slots:Number(data.get('slots'))}));
+  box.querySelector('button[type=submit]').disabled=false;toast('Сохранено')
+ },'Сохранить места');
+ return box
+}
+const megabytes=n=>(n/1048576).toFixed(n<10485760?1:0)+' МБ';
+function quotaControl(entry,back){
+ return button('Квота',()=>{
+  const body=dialog('Квота @'+entry.nick),form=document.createElement('form');form.className='form';
+  form.append(paragraph('Занято '+megabytes(entry.used)+' из '+megabytes(entry.quota)+'. Пустое поле вернёт квоту по умолчанию.'));
+  form.insertAdjacentHTML('beforeend','<label>Квота, МБ<input name="mb" type="number" min="0" max="10240" step="1"></label>');
+  if(entry.custom_quota)form.elements.mb.value=Math.round(entry.quota/1048576);
+  submitForm(form,async data=>{
+   const mb=String(data.get('mb')).trim();
+   await rpc('admin_set_quota',{p_token:sessionToken(),p_nick:entry.nick,p_mb:mb===''?null:Number(mb)});
+   toast('Квота сохранена');back()
+  },'Сохранить');
+  form.append(button('Отмена',back,'button outline'));body.append(form)
+ })
+}
+function deleteMemberControl(entry,back){
+ return button('Удалить',()=>{
+  const body=dialog('Удалить @'+entry.nick+'?'),form=document.createElement('form');form.className='form';
+  form.append(paragraph('Аккаунт, публикации, файлы, закладки и связи будут удалены без возможности восстановления. Если нужно только закрыть доступ, используйте блокировку.'));
+  form.insertAdjacentHTML('beforeend','<label>Ник для подтверждения<input name="confirm" autocomplete="off" maxlength="24" required></label>');
+  submitForm(form,async data=>{
+   if(String(data.get('confirm')).trim().toLowerCase()!==entry.nick.toLowerCase())throw Error('Ник не совпадает.');
+   await edge('admin_delete_user',{nick:entry.nick});
+   toast('Аккаунт удалён');back()
+  },'Удалить навсегда');
+  form.querySelector('button[type=submit]').className='button danger';
+  form.append(button('Отмена',back,'button outline'));body.append(form);form.elements.confirm.focus()
+ },'button danger')
 }
 $('account').onclick=account;$('uploadHero').onclick=uploadForm;$('moderate').onclick=openQueue;
 $('appearanceButton').onclick=openAppearance;$('appearanceFooter').onclick=openAppearance;

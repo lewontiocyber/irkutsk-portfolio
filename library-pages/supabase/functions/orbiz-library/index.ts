@@ -6,6 +6,8 @@
 //   prepare { token, title, description, filename, mime, size } -> { id, path, upload_url }
 //   finish  { token, id }                                      -> { ok, id }
 //   delete  { token, id }                                      -> { ok }   (только админ)
+//   delete_account    { token, password, confirm }             -> { ok }   (свой аккаунт, кроме админа)
+//   admin_delete_user { token, nick }                          -> { ok }   (только админ, не админа)
 //
 // Переменные окружения SUPABASE_URL и SUPABASE_SERVICE_ROLE_KEY Supabase задаёт сам.
 // Необязательная ORBIZ_ALLOWED_ORIGINS — список origin через запятую.
@@ -160,6 +162,21 @@ Deno.serve(async (req) => {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return reply(req, 400, { error: "Файл не найден." });
       const result = await rpc("svc_admin_delete_asset", { p_token: token, p_id: id });
       await removeObjects([result.path]);
+      return reply(req, 200, { ok: true });
+    }
+
+    if (action === "delete_account" || action === "admin_delete_user") {
+      const result = action === "delete_account"
+        ? await rpc("svc_delete_account", {
+          p_token: token,
+          p_password: String(body.password ?? ""),
+          p_confirm: String(body.confirm ?? ""),
+        })
+        : await rpc("svc_admin_delete_user", { p_token: token, p_nick: String(body.nick ?? "") });
+      if (!result?.ok) return reply(req, Number(result?.status) || 400, { error: result?.error ?? "Не удалось удалить аккаунт." });
+      const paths = Array.isArray(result.paths) ? result.paths.filter((p: unknown) => typeof p === "string") : [];
+      // Записи уже удалены; если хранилище не ответит, файлы уберёт служебная очистка (svc_stale_uploads).
+      for (let i = 0; i < paths.length; i += 100) await removeObjects(paths.slice(i, i + 100)).catch(() => null);
       return reply(req, 200, { ok: true });
     }
 
