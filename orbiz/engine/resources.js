@@ -101,7 +101,7 @@ async function bootStudio(){
   persist();
   document.body.removeAttribute('inert');
   requestAnimationFrame(drawStage);
-  if(!playingFile)importFromLibrary();
+  if(!playingFile)importFromLibrary().then(importPack);
   else if(remotePlayer&&url.searchParams.has('launch')&&!$('run').disabled)requestAnimationFrame(()=>{
     if(!exileOptions(p)&&!usesAlpine3(p)&&!usesVehicle3(p)){
      $('stageWrap').classList.add('large-window','clean-game');
@@ -155,7 +155,7 @@ async function fetchLibraryProject(endpoint,title='Проект'){
  if(!response.ok)throw Error(title+' · Не удалось скачать файл .orbiz');
  try{return validated(await response.json())}catch(error){throw Error(title+' · '+error.message)}
 }
-async function importFromLibrary(dropId,point){
+async function importFromLibrary(dropId,point,inPack){
   const url=new URL(location.href),id=dropId||url.searchParams.get('library');
   if(!id||!/^https?:$/.test(url.protocol))return;
   const target=p,scene=p.sceneKey;
@@ -168,6 +168,7 @@ async function importFromLibrary(dropId,point){
   try{
     ({item,file:endpoint}=await libraryInfo(id));
     if(item.kind==='project'){
+      if(inPack)throw Error('Проекты не входят в наборы');
       const next=await fetchLibraryProject(endpoint,item.title);
       if(p!==target||p.sceneKey!==scene)throw Error('Активная сцена изменилась. Откройте ссылку ещё раз');
       openProject(trimProjectMedia(next));
@@ -216,7 +217,30 @@ async function importFromLibrary(dropId,point){
     p.assetScope='project';renderLibrary();persist();
     removeImportParameter();
     toast(item.kind==='model'?'3D-модель добавлена. Потяните её на сцене, чтобы повернуть.':(kind==='backgrounds'?'Выбран фон «':'Добавлен спрайт «')+item.title+'»',3000);
-  }catch(error){toast(error.message||'Не удалось импортировать. Обновите страницу для повтора')}
+    return true;
+  }catch(error){toast(error.message||'Не удалось импортировать. Обновите страницу для повтора');return false}
+}
+async function importPack(){
+  const url=new URL(location.href),raw=url.searchParams.get('pack');
+  if(raw===null||!/^https?:$/.test(url.protocol))return;
+  const name=String(url.searchParams.get('packName')||'Набор').slice(0,40);
+  url.searchParams.delete('pack');url.searchParams.delete('packName');window.history.replaceState(null,'',url);
+  const ids=[...new Set(raw.split(',').filter(id=>/^[a-z0-9-]{1,60}$/.test(id)&&!id.startsWith('example-')))].slice(0,24);
+  if(!ids.length)return toast('Набор пуст или ссылка повреждена');
+  let added=0,placed=0;const failed=[];
+  for(const [i,id] of ids.entries()){
+    toast('Набор «'+name+'» · '+(i+1)+' из '+ids.length,8000);
+    const count=p.sprites.length,col=placed%6,row=Math.floor(placed/6);
+    const ok=await importFromLibrary(id,{x:(col-2.5)*1.4,z:-row*1.6},true);
+    if(!ok){failed.push(id);continue}
+    added++;
+    if(p.sprites.length>count&&!nativeWorld()){
+      const actor=p.sprites[p.sprites.length-1];
+      actor.x+=(col-2.5)*90;actor.y+=row*80-40;placed++;changed()
+    }else if(nativeWorld())placed++;
+  }
+  persist();
+  toast('Набор «'+name+'»: добавлено '+added+' из '+ids.length+(failed.length?' · не удалось: '+failed.length+' (2D-ассеты в 3D-мире пропускаются)':''),6000);
 }
 
 const modelViews=new WeakMap();

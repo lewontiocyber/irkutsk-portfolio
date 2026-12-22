@@ -528,6 +528,7 @@ function detail(item,mode='catalog',back){
 
   if(!item.downloadOnly)actions.prepend(flightAction(item,item.kind==='project'?'Открыть в Engine':'Добавить в движок',url.href,'external',item.kind==='project'?'button outline':'button primary'));
   if(item.kind==='project'){url.searchParams.set('play','1');actions.prepend(flightAction(item,'Играть',url.href,'play','button primary'))}
+  else if(!item.downloadOnly&&typeof togglePack==='function')actions.append(button(inPack(item.id)?'Убрать из набора':'В набор',()=>{togglePack(item.id);detail(item,mode,back)}));
   if(item.uploaded)actions.append(button('Пожаловаться',()=>reportForm(item),'text-link'));
   if(item.kind==='project'&&item.uploaded)actions.append(starControl(item,()=>detail(item,mode,back)));
  }
@@ -589,6 +590,7 @@ function card(item){
   const url=new URL($('engineLink').href);url.searchParams.set('library',item.id);
   const quick=anchor('В Engine',url.href,'external','quick-engine');quick.setAttribute('aria-label','Добавить в Engine · '+item.title);
   meta.insertBefore(quick,dl);
+  if(typeof packToggle==='function')meta.insertBefore(packToggle(item),dl);
  }
  if(user?.role==='admin'){
   const controls=document.createElement('div');controls.className='catalog-card-controls';
