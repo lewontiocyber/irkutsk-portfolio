@@ -49,7 +49,7 @@ art+='<rect width="1600" height="900" fill="url(#shade)"/>'
 const title='<text x="105" y="431" font-family="Georgia,serif" font-size="142" font-weight="bold" fill="#ffefcd">Изгнанник</text><text x="112" y="286" font-family="Arial,sans-serif" letter-spacing="9" font-size="28" fill="#ffbe67">ORBIZ   /   ВЫЖИВАНИЕ</text><path d="M114 493h258" stroke="#ffa24c" stroke-width="5"/>'
 fs.writeFileSync('../../engine/exile.svg',art+title+'</svg>')
 const front=read('front.txt').replace('@ART@','data:image/svg+xml;base64,'+Buffer.from(art+'</svg>').toString('base64'))
-const code='window.addEventListener("message",function init(e){if(e.source!==parent||!e.ports[0])return;window.removeEventListener("message",init);const port=e.ports[0],{options,data,code:invite}=e.data;\n'+read('party.js')+'\n'+read('game.js')+'\nlobby();document.dispatchEvent(new Event("DOMContentLoaded"));});'
+const code='window.addEventListener("message",function init(e){if(e.source!==parent||!e.ports[0])return;window.removeEventListener("message",init);const port=e.ports[0],{options,data,code:invite}=e.data;\n'+read('party.js')+'\n'+read('game.js')+'\n'+read('world2.js')+'\n'+read('mobs.js')+'\n'+read('story.js')+'\nlobby();document.dispatchEvent(new Event("DOMContentLoaded"));});'
 const scene=read('view.txt').replace('</body>',()=>front+'<script>'+code+'</script></body>')
 fs.writeFileSync('../../engine/exile-pack.js','window.exileScene='+JSON.stringify(scene).replaceAll('</','<\\/')+';')
 

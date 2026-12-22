@@ -1561,8 +1561,10 @@ const heightmap = [];
 
 function initWorld() {
   for (const k in iceCrust) delete iceCrust[k]; // v9: новый мир — новая корка льда
-  for (let x = 0; x < WORLD_W; x++) biomes[x] = Math.floor(x / 170) % 3;
+  storyMap = null;
+  if (gen2()) genBiomes2(); else for (let x = 0; x < WORLD_W; x++) biomes[x] = Math.floor(x / 170) % 3;
   const rawHeight = [];
+  const h2 = gen2() ? heights2() : null;
   for (let x = 0; x < WORLD_W; x++) {
     const biome = biomes[x];
     let h = WORLD_H * 0.35;
@@ -1572,7 +1574,7 @@ function initWorld() {
     if (biome === 0) h += Math.sin(x * 0.05) * 2;
     else if (biome === 1) h += Math.sin(x * 0.03) * 3;
     else h += Math.sin(x * 0.04) * 3;
-    rawHeight[x] = Math.floor(h);
+    rawHeight[x] = h2 ? h2[x] : Math.floor(h);
   }
   for (let pass = 0; pass < 3; pass++) {
     for (let x = 1; x < WORLD_W - 1; x++) {
@@ -1599,7 +1601,7 @@ function initWorld() {
     }
   }
   
-  for (let i = 0; i < 4200; i++) {
+  for (let i = 0, blobs = gen2() ? 1500 : 4200; i < blobs; i++) {
     let cx = Math.floor(Math.random() * WORLD_W);
     let cy = Math.floor(WORLD_H * 0.45 + Math.random() * WORLD_H * 0.5);
     let r = 2 + Math.floor(Math.random() * 5);
@@ -1615,6 +1617,7 @@ function initWorld() {
       }
     }
   }
+  if (gen2()) carveCaves2();
   for (let i = 0; i < 150; i++) {
     const cx = Math.floor(Math.random() * WORLD_W);
     const cy = Math.floor(WORLD_H * 0.5 + Math.random() * WORLD_H * 0.4);
@@ -1749,6 +1752,7 @@ function initWorld() {
   genAgarthans();
   genAnimals();
   genClay();
+  if (gen2()) genStory2();
 }
 
 // ============================================================
@@ -3249,7 +3253,7 @@ class Enemy {
       this.hp = 34; this.maxHp = 34; this.dmg = 8;
       this.color = '#d86a3a'; this.loot = [['meat', 1], ['gel', 1]];
       this.xp = 14;
-    }
+    } else setupMob(this, type);
     if (this.boss) {
       if (this.charge == null) this.charge = 0;
       if (this.chargeCd == null) this.chargeCd = 3.2;
@@ -4733,6 +4737,8 @@ function updateBossExtras(e, dt, pdx, pdy, dist) {
       e.x+=(e.goalX-e.x)*(1-Math.exp(-dt*13));e.y+=(e.goalY-e.y)*(1-Math.exp(-dt*13))
     } else {
     if (e.boss) updateBossExtras(e, dt, dx, dy, dist);
+    MOB_AI[e.type]?.(e, dt, dx, dy, dist);
+    if (e.dead) continue;
     const prevEX = e.x;
     if (!e.boss) {
       e.seeT = (e.seeT || 0) - dt;
@@ -5079,7 +5085,9 @@ let worldLifeAcc = 0;
 function updateWorldTick(dt) {
   const isNight = gameTime < 0.25 || gameTime > 0.75;
   const ptx = Math.floor(player.x / TILE),pty = Math.floor(player.y / TILE);
+  storyTick(dt);
   if ((!network.session || network.host)&&currentWorld?.diff!=='peace') {
+  spawnMobsTick(dt, isNight, ptx, pty);
   if (enemies.length < (isNight ? 4 : 2) && Math.random() < dt * 0.72) {
     const side = Math.random() < 0.5 ? -1 : 1;
     const party=[player,...network.peers].filter(p=>!p.dead)
@@ -5275,6 +5283,7 @@ function damageEnemy(e, dmg,attacker=null) {
     e.hurtTimer=.16
     return
   }
+  dmg = shieldDamage(e, dmg, attacker || player);
   e.hp -= dmg;
   e.hurtTimer = 0.2;
   for (const o of enemies) if (!o.dead && o !== e && Math.hypot(o.x - e.x, o.y - e.y) < 420) { o.memory = 6; o.sees = true; }   // сородичи слышат бой
@@ -5285,6 +5294,7 @@ function damageEnemy(e, dmg,attacker=null) {
   addDamageNumber(e.x + e.w / 2, e.y, dmg, '#ffcc00');
   if (e.hp <= 0) {
     e.dead = true;
+    storyKill(e);
     addParticle(e.x + e.w / 2, e.y + e.h / 2, e.color, 15);
     if(attacker){
       const bonus=e.boss?(/КОРОЛЬ|СЕРДЦЕ/.test(e.bossName)?3:1):0
@@ -6861,6 +6871,7 @@ function render_orig() {
     }
   }
 
+  drawStoryWorld(camX, camY);
   for (const e of enemies) {
     if (e.dead) continue;
     const ex = e.x - camX, ey = e.y - camY;
@@ -6869,7 +6880,8 @@ function render_orig() {
     ctx.beginPath();
     ctx.ellipse(ex + e.w / 2, ey + e.h, e.w * 0.55, 4, 0, 0, Math.PI * 2);
     ctx.fill();
-    if (NEWMON[e.type]) { drawNewMonster(e, ex, ey); }
+    if (MOB_DRAW[e.type]) MOB_DRAW[e.type](e, ex, ey);
+    else if (NEWMON[e.type]) { drawNewMonster(e, ex, ey); }
     else if (e.type === 'slime' || e.type === 'bigslime') {
       const sq = Math.sin(e.animTimer * 5) * 2.5, hit = e.hurtTimer > 0, W = e.w, H = e.h;
       const col = hit ? '#ffffff' : e.color;
@@ -8284,6 +8296,7 @@ function saveRun() {
         equip: { head: player.equipment.head, body: player.equipment.body, legs: player.equipment.legs, back: player.equipment.back },
         pack: player.pack.map(s => s ? { id: s.id, count: s.count, dura: s.dura } : null),
         chests: chests.filter(c => c.items).map(c => ({ x: c.x, y: c.y, items: c.items })),
+        story: storyState,
         ts: Date.now(),
       }));
       const list = worldList(); const w = list.find(x => x.id === currentWorld.id);
@@ -8586,7 +8599,7 @@ function createWorld() {
   const diff = document.querySelector('#menuDiff .md.on')?.dataset.md || 'normal';
   const seed = options.seed || Math.floor(Math.random() * 9000000) + 1000;
   const id = 'w' + Date.now().toString(36);
-  const w = { id, name: wname, hero: nick, seed, diff, created: Date.now() };
+  const w = { id, name: wname, hero: nick, seed, diff, gen: 2, created: Date.now() };
   nickname = nick;
   const list = worldList(); list.unshift(w); saveWorldList(list);
   currentWorld = w;
@@ -8648,6 +8661,7 @@ async function start(freshWorld) {
     try {
       const sv = loadWorldSave(currentWorld.id);
       if (sv) {
+        storyState = sv.story || null;
         player.x = sv.x; player.y = sv.y;
         for(const row of sv.changes||[])applyCell(row);
         if(Number.isFinite(sv.time))gameTime=sv.time;
@@ -8679,6 +8693,7 @@ async function start(freshWorld) {
       }
     } catch (e) {}
   }
+  initStory();
   loadbar.style.width = '90%';
   loadtext.textContent = 'Загрузка иконок...';
   await new Promise(r => setTimeout(r, 50));
@@ -8690,7 +8705,7 @@ async function start(freshWorld) {
   applySettings();
   updateHotbar();
   updateEquipmentUI();
-  if (freshWorld && options.intro && !network.session) { await playIntro2(); }
+  if (freshWorld && options.intro && !network.session) { await playIntro3(); }
   network.ready=true;document.getElementById('exGuide').style.right=network.session?'176px':'100px'
   lastTime = performance.now();
   // ===== v8: кастомизация персонажа сразу после касс-сцены =====
