@@ -1,5 +1,7 @@
 'use strict';
-let worldView,worldError=false,lastWorldProject='',lastWorldScene='',pendingTime=0,lastPaint=0,fpsTime=0,fpsFrames=0;
+let worldView,worldError=false,lastWorldProject='',lastWorldScene='',pendingTime=0,lastPaint=0,fpsTime=0,fpsFrames=0,lastInput=0,idlePaint=0;
+// While nothing is playing and nobody interacts, the editor stage repaints at 4 FPS instead of every frame.
+for(const type of ['pointerdown','pointermove','wheel','keydown','input','change','drop','resize'])addEventListener(type,()=>{lastInput=performance.now()},{capture:true,passive:true});
 const pickedWorld=new Set();let pickedWorldScene;
 const nativeWorld=()=>p.mode==='3d'&&!!p.space;
 const displayOptions={quality:pref('graphics-quality','high'),filter:pref('graphics-filter','auto'),fps:Number(pref('graphics-fps','0')),effects:pref('graphics-effects','none')};
@@ -161,6 +163,7 @@ function stageInfo(view){
 function drawDisplay(t){
  requestAnimationFrame(drawDisplay);const elapsed=lastTick?Math.min((t-lastTick)/1000,.2):0;lastTick=t;
  pendingTime+=elapsed;while(pendingTime>=1/60){runtime.tick(1/60);pendingTime-=1/60}
+ if(!runtime.active&&t-lastInput>2000){if(t-idlePaint<250)return;if(t-fpsTime>=600){$('fpsValue').textContent='Простой';fpsTime=t;fpsFrames=0}}idlePaint=t;
  const limitMs=displayOptions.fps?1000/displayOptions.fps:0;if(limitMs&&t+.25<lastPaint)return;
  const dt=Math.min((t-(drawDisplay.previous||t))/1000,.2);drawDisplay.previous=t;lastPaint=limitMs?(lastPaint&&t-lastPaint<limitMs?lastPaint+limitMs:t+limitMs):0;
  if(t-fpsTime>=600){$('fpsValue').textContent=Math.round(fpsFrames*1000/(t-fpsTime))+' FPS';fpsTime=t;fpsFrames=0}fpsFrames++;
