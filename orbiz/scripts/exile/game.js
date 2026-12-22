@@ -3922,8 +3922,8 @@ function initWaterLevels() {
   wlz = new Uint8Array(WORLD_W * WORLD_H);
   for (let x = 0; x < WORLD_W; x++) for (let y = 0; y < WORLD_H; y++) if (world[x][y] === 19) wlz[x * WORLD_H + y] = 8;
 }
-function setWater(x, y, lv) { world[x][y] = 19; wlz[x * WORLD_H + y] = lv; }
-function clearWater(x, y) { world[x][y] = 0; wlz[x * WORLD_H + y] = 0; }
+function setWater(x, y, lv) { if (world[x][y] !== 19) { world[x][y] = 19; mmChange(x,y); } wlz[x * WORLD_H + y] = lv; }
+function clearWater(x, y) { world[x][y] = 0; mmChange(x,y); wlz[x * WORLD_H + y] = 0; }
 const flowPairs = [];
 function updateWater(dt) {
   if (!wlz) return;
@@ -4004,7 +4004,6 @@ function startTreeFall(x, y, dir) {
   }
   if (cells.length === 0) return;
   fallingTrees.push({ cells, bx: x, by: baseY, dir: dir || (Math.random() < 0.5 ? -1 : 1), t: 0, dur: 1.15 });
-  mmBaseDirty = true;
   // пенёк (если место не занято другой постройкой)
   if (world[x][baseY] === 0) {world[x][baseY] = 55; recordCell(x,baseY);}
   SFX.break(); SFX.break();
@@ -4530,7 +4529,6 @@ function physicsStep(sdt) {
             doorOpen.delete(tileX + ',' + tileY);
           }
           world[tileX][tileY] = 0; recordCell(tileX,tileY);
-          mmBaseDirty = true;
           for (const [id, n] of drops) spawnDrop(id, n, px0, py0);
         }
         const chestIdx = chests.findIndex(c => c.x === tileX && c.y === tileY);
@@ -4642,7 +4640,6 @@ function physicsStep(sdt) {
           if (!overlap) {
             world[tileX][yb] = 60; recordCell(tileX,yb); world[tileX][yt] = 61; recordCell(tileX,yt);
             doorOpen.delete(tileX + ',' + yb); doorOpen.delete(tileX + ',' + yt);
-            mmBaseDirty = true;
             held.count--;
             if (held.count <= 0) player.inv[player.hotbar] = null;
             updateHotbar();
@@ -4655,7 +4652,6 @@ function physicsStep(sdt) {
         const overlap = !(bx + TILE <= player.x || bx >= player.x + player.w || by + TILE <= player.y || by >= player.y + player.h);
         if (!BLOCKS[item.block].solid || !overlap || BLOCKS[item.block].playerPassable) {
           world[tileX][tileY] = item.block; recordCell(tileX,tileY);
-          mmBaseDirty = true;
           held.count--;
           if (held.count <= 0) player.inv[player.hotbar] = null;
           updateHotbar();
@@ -7372,7 +7368,8 @@ function render_orig() {
 
 // ================= v8: БЫСТРАЯ МИНИКАРТА =================
 // базовый слой 1px/тайл строится один раз, кадр = один drawImage + маркеры
-let mmZoom = 2, mmTick = 0, mmBase = null, mmBaseDirty = true;
+let mmZoom = 2;
+var mmBase; // World generation can run before the first render.
 const MM_INK = 0x33261c;
 function mmColor(b, wx, wy) {
   if (b === 0) {
@@ -7398,23 +7395,34 @@ function mmColor(b, wx, wy) {
   if (BLOCKS[b] && BLOCKS[b].solid) return '#6a6a74';
   return null;
 }
-function mmBuildBase() {
-  mmBase = document.createElement('canvas');
-  mmBase.width = WORLD_W; mmBase.height = WORLD_H;
-  const bx = mmBase.getContext('2d');
-  const img = bx.createImageData(WORLD_W, WORLD_H);
-  const d = img.data;
-  let i = 0;
-  for (let y = 0; y < WORLD_H; y++) {
-    for (let x = 0; x < WORLD_W; x++) {
-      const col = mmColor(world[x][y], x, y);
+// Keep a padded window around the player. A block edit touches at most one pixel.
+function mmChange(x, y) {
+  const c = mmBase;
+  if (!c || x < c.x || y < c.y || x >= c.x + c.width || y >= c.y + c.height) return;
+  c.ctx.fillStyle = mmColor(world[x][y], x, y) || '#33261c';
+  c.ctx.fillRect(x - c.x, y - c.y, 1, 1);
+}
+function mmWindow(left, top, w, h) {
+  const c = mmBase;
+  if (c && left >= c.x && top >= c.y && left + w <= c.x + c.width && top + h <= c.y + c.height) return c;
+  const canvas = c?.canvas || document.createElement('canvas');
+  const width = Math.ceil(w) + 96, height = Math.ceil(h) + 96;
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const x = Math.floor(left) - 48, y = Math.floor(top) - 48;
+  const img = ctx.createImageData(width, height), d = img.data;
+  for (let j = 0, i = 0; j < height; j++) {
+    const wy = y + j;
+    for (let k = 0; k < width; k++, i += 4) {
+      const wx = x + k;
+      const col = wx >= 0 && wx < WORLD_W && wy >= 0 && wy < WORLD_H ? mmColor(world[wx][wy], wx, wy) : null;
       const v = col ? parseInt(col.slice(1), 16) : MM_INK;
-      d[i] = (v >> 16) & 255; d[i + 1] = (v >> 8) & 255; d[i + 2] = v & 255; d[i + 3] = 255;
-      i += 4;
+      d[i] = v >> 16; d[i+1] = (v >> 8) & 255; d[i+2] = v & 255; d[i+3] = 255;
     }
   }
-  bx.putImageData(img, 0, 0);
-  mmBaseDirty = false;
+  ctx.putImageData(img, 0, 0);
+  return mmBase = {canvas, ctx, x, y, width, height};
 }
 // ===== ГРАФИКА+: свет, лучи, свечение, виньетка, пылинки =====
 let _bl1 = null, _bl2 = null;
@@ -7447,12 +7455,13 @@ function renderMinimap() {
   const mc = document.getElementById('minimap');
   const mctx = mc.getContext('2d');
   const mw = mc.width, mh = mc.height;
-  if (mmBaseDirty || !mmBase) mmBuildBase();
   const ptx = (player.x + player.w / 2) / TILE, pty = (player.y + player.h / 2) / TILE;
   const srcW = mw / mmZoom, srcH = mh / mmZoom;
   mctx.imageSmoothingEnabled = true;
   mctx.fillStyle = '#33261c'; mctx.fillRect(0, 0, mw, mh);
-  mctx.drawImage(mmBase, ptx - srcW / 2, pty - srcH / 2, srcW, srcH, 0, 0, mw, mh);
+  const left = ptx - srcW / 2, top = pty - srcH / 2;
+  const cache = mmWindow(left, top, srcW, srcH);
+  mctx.drawImage(cache.canvas, left - cache.x, top - cache.y, srcW, srcH, 0, 0, mw, mh);
   const toM = (wx, wy) => [(wx - (ptx - srcW / 2)) * (mw / srcW), (wy - (pty - srcH / 2)) * (mh / srcH)];
   // сундуки
   mctx.fillStyle = '#ffd75a';
@@ -8247,8 +8256,8 @@ document.addEventListener('click', e => {
 });
 document.getElementById('shopclose').onclick = closeMerchant;
 for (const t of document.querySelectorAll('#shop .sp-tab')) t.onclick = () => { shopTab = t.dataset.sptab; renderShop(); };
-document.getElementById('mmIn').onclick = () => { mmZoom = Math.min(5, mmZoom + 1); mmNeedRedraw = true; };
-document.getElementById('mmOut').onclick = () => { mmZoom = Math.max(1, mmZoom - 1); mmNeedRedraw = true; };
+document.getElementById('mmIn').onclick = () => { mmZoom = Math.min(5, mmZoom + 1); };
+document.getElementById('mmOut').onclick = () => { mmZoom = Math.max(1, mmZoom - 1); };
 
 
 // ============================================================

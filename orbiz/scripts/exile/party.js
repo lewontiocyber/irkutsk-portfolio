@@ -226,6 +226,7 @@ function restoreBag(){
 function recordCell(x,y){
  const row=[x,y,world[x][y]]
  changes.set(x*WORLD_H+y,row)
+ mmChange(x,y)
  if(!network.session)return
  if(network.host)network.log.push(row)
  else network.pending.push([++network.seq,row])
@@ -253,7 +254,7 @@ function applyCell(row){
   if(i>=0)chests.splice(i,1)
  }
  if(!BLOCKS[b]?.door)doorOpen.delete(x+','+y)
- world[x][y]=b;changes.set(x*WORLD_H+y,row);mmBaseDirty=true
+ world[x][y]=b;changes.set(x*WORLD_H+y,row);mmChange(x,y)
  wlz[x*WORLD_H+y]=b===19?8:0
  return true
 }
