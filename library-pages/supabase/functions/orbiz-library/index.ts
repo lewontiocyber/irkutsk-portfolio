@@ -96,6 +96,15 @@ async function removeObjects(paths: string[]) {
   if (paths.length) await admin.storage.from(BUCKET).remove(paths);
 }
 
+// SQL отдаёт пути не чаще раза в 6 часов, поэтому вызов на каждом запросе дёшев.
+function cleanupInBackground() {
+  const job = (async () => {
+    const paths = ((await rpc("svc_claim_cleanup", {})) ?? []) as string[];
+    for (let i = 0; i < paths.length; i += 100) await removeObjects(paths.slice(i, i + 100));
+  })().catch(() => null);
+  (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(job);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(req) });
   if (req.method !== "POST") return reply(req, 405, { error: "Method not allowed" });
@@ -112,6 +121,7 @@ Deno.serve(async (req) => {
 
   const action = String(body.action ?? req.headers.get("x-orbiz-action") ?? "");
   const token = sessionToken(req, body);
+  if (token) cleanupInBackground();
 
   try {
     if (action === "prepare") {
