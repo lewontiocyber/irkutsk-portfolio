@@ -680,11 +680,10 @@ html.webgl-fallback .stage__fallback {
 .principles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  background: rgba(6, 11, 22, 0.80);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(156, 205, 255, 0.18);
+  background: rgba(6, 12, 24, 0.40);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   margin-bottom: 56px;
   pointer-events: auto;
 }
@@ -724,10 +723,10 @@ html.webgl-fallback .stage__fallback {
 }
 
 .demo-index {
-  border: 1px solid var(--line);
-  background: var(--glass);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(156, 205, 255, 0.18);
+  background: rgba(6, 12, 24, 0.38);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   pointer-events: auto;
 }
 
