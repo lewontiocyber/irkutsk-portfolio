@@ -3,335 +3,604 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kofeos — Кофейня в Иркутске</title>
-  <meta name="description" content="Kofeos — Кофейня. Байкальская улица, 265в, Иркутск. Рейтинг 4.9 в 2ГИС. Ежедневно Ежедневно 10:00–21:45.">
+  <title>Kofeos — Кофейня, Иркутск</title>
+  <meta name="description" content="Kofeos — Кофейня. Байкальская ул., 265в, Иркутск. Рейтинг 4.9 в 2ГИС. Ежедневно 10:00–21:45.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --paper: #f4ede3;
-      --paper-deep: #eadfd0;
-      --espresso: #1e1612;
-      --muted: #66564b;
-      --terra: #b3542d;
-      --forest: #3f5746;
-      --rule: rgba(30, 22, 18, 0.18);
-      --max: 1220px;
+      --bg: #ffffff;
+      --surface: #f4f5f7;
+      --surface-hover: #eaecf0;
+      --border: #e6e8ec;
+      --ink: #18181b;
+      --muted: #6b7280;
+      --accent: #e0561f;
+      --accent-hover: #c74714;
+      --accent-soft: #fff2eb;
+      --radius: 16px;
+      --max: 1160px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--paper);
-      color: var(--espresso);
-      line-height: 1.55;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      padding-bottom: 92px;
     }
     a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
     img { display: block; max-width: 100%; }
-    .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 24px; }
-    @media (max-width: 640px) { .wrap { padding: 0 16px; } }
+    .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 16px; }
+    @media (min-width: 768px) { .wrap { padding: 0 24px; } }
 
-    /* Real cafe sign top strip */
-    .sign-strip {
-      border-bottom: 1px solid var(--rule);
-      font-size: 0.76rem; font-weight: 600; letter-spacing: 0.12em;
-      text-transform: uppercase; color: var(--muted);
+    /* App-like top header */
+    .header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
-    .sign-strip-inner {
-      display: flex; flex-wrap: wrap; justify-content: space-between;
-      align-items: center; gap: 8px 20px; padding: 13px 0;
+    .header-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; height: 64px;
     }
-    .sign-strip a:hover { color: var(--terra); }
+    .brand-box { display: flex; flex-direction: column; min-width: 0; }
+    .brand-row { display: flex; align-items: center; gap: 8px; }
+    .brand-name { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+    .rating-tag {
+      font-size: 0.76rem; font-weight: 700; color: var(--ink);
+      background: var(--surface); padding: 3px 8px; border-radius: 999px;
+      white-space: nowrap;
+    }
+    .rating-tag span { color: var(--accent); }
+    .brand-addr {
+      font-size: 0.76rem; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .header-phone {
+      display: none; font-size: 0.88rem; font-weight: 600; color: var(--ink);
+    }
+    @media (min-width: 768px) { .header-phone { display: inline-block; } }
+    .cart-top-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent); color: #fff; border: none;
+      padding: 10px 16px; border-radius: 999px;
+      font-size: 0.86rem; font-weight: 700;
+      transition: background 0.15s;
+    }
+    .cart-top-btn:hover { background: var(--accent-hover); }
+    .cart-badge {
+      background: rgba(255,255,255,0.22); color: #fff;
+      padding: 1px 7px; border-radius: 999px; font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
 
-    /* Poster-style masthead hero */
-    .poster-hero { padding: 34px 0 64px; border-bottom: 1px solid var(--rule); }
-    .masthead {
-      display: grid; grid-template-columns: 1fr; gap: 20px;
-      align-items: end; margin-bottom: 30px;
+    /* Compact story/promo cards (Dodo-style, zero text on raw photo) */
+    .stories-sec { padding: 16px 0 8px; }
+    .stories-track {
+      display: flex; gap: 12px; overflow-x: auto;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
     }
-    @media (min-width: 860px) {
-      .poster-hero { padding: 42px 0 72px; }
-      .masthead { grid-template-columns: 1.25fr 0.75fr; gap: 36px; margin-bottom: 36px; }
-    }
-    h1 {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: clamp(3.3rem, 8.6vw, 6.8rem);
-      font-weight: 700; line-height: 0.9; letter-spacing: -0.03em;
-      color: var(--espresso);
-    }
-    .masthead-sub {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-style: italic; font-size: clamp(1.15rem, 2vw, 1.45rem);
-      color: var(--terra); margin-top: 8px;
-    }
-    .masthead-right {
-      display: flex; flex-direction: column; gap: 16px;
-      padding-bottom: 6px;
-    }
-    .masthead-lead { font-size: 0.98rem; color: var(--muted); max-width: 440px; }
-    .masthead-links {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 18px 24px;
-      font-size: 0.86rem; font-weight: 700; letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-    .link-terra {
-      color: var(--paper); background: var(--terra);
-      padding: 12px 22px; border-radius: 3px;
-      transition: background 0.18s;
-    }
-    .link-terra:hover { background: var(--espresso); }
-    .link-ink {
-      color: var(--espresso);
-      border-bottom: 1.5px solid var(--espresso); padding-bottom: 2px;
-    }
-    .link-ink:hover { color: var(--terra); border-color: var(--terra); }
-
-    /* 3-photo editorial triptych strip right in hero */
-    .triptych {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-    }
-    .triptych .tri-shot:first-child { grid-column: span 2; aspect-ratio: 16 / 10; }
-    .triptych .tri-shot { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: var(--paper-deep); cursor: pointer; }
-    @media (min-width: 760px) {
-      .triptych { grid-template-columns: 1.35fr 1fr 1fr; gap: 12px; }
-      .triptych .tri-shot:first-child { grid-column: span 1; aspect-ratio: auto; height: 470px; }
-      .triptych .tri-shot { aspect-ratio: auto; height: 470px; }
-    }
-    .tri-shot img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
-    .tri-shot:hover img { transform: scale(1.03); }
-
-    /* Authentic two-column cafe menu board */
-    .menu-sec { padding: 76px 0; border-bottom: 1px solid var(--rule); }
-    @media (max-width: 640px) { .menu-sec { padding: 54px 0; } }
-    .menu-board {
-      border-top: 2px solid var(--espresso);
-      border-bottom: 2px solid var(--espresso);
-      padding: 40px 0 46px;
-    }
-    .menu-board-head {
-      display: flex; flex-wrap: wrap; justify-content: space-between;
-      align-items: baseline; gap: 14px;
-      padding-bottom: 28px; border-bottom: 1px solid var(--rule);
-      margin-bottom: 36px;
-    }
-    h2 {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: clamp(2rem, 4.2vw, 3rem);
-      font-weight: 700; line-height: 1.05; color: var(--espresso);
-    }
-    .menu-meta {
-      font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--forest);
-    }
-    .menu-columns {
-      display: grid; grid-template-columns: 1fr; gap: 44px;
-    }
+    .stories-track::-webkit-scrollbar { display: none; }
     @media (min-width: 820px) {
-      .menu-columns { grid-template-columns: 1fr 1fr; gap: 60px; }
+      .stories-track { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
     }
-    .menu-col-title {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-style: italic; font-size: 1.55rem; font-weight: 600;
-      color: var(--terra); margin-bottom: 22px;
-      padding-bottom: 10px; border-bottom: 1px solid var(--rule);
+    .story-card {
+      flex: 0 0 280px; display: flex; align-items: center; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 10px;
+      text-align: left; transition: border-color 0.15s, background 0.15s;
     }
-    .bistro-item { margin-bottom: 22px; }
-    .bistro-line {
-      display: flex; align-items: baseline; gap: 10px;
-      margin-bottom: 4px;
+    .story-card:hover { border-color: #d0d5dd; background: #eef0f3; }
+    .story-thumb {
+      width: 72px; height: 72px; border-radius: 12px; overflow: hidden; flex-shrink: 0;
+      background: #e5e7eb;
     }
-    .bistro-name { font-weight: 700; font-size: 1.02rem; color: var(--espresso); }
-    .bistro-dots {
-      flex: 1; border-bottom: 1px dotted rgba(30, 22, 18, 0.35);
-      transform: translateY(-3px); min-width: 24px;
-    }
-    .bistro-price {
-      font-size: 0.84rem; font-weight: 600; color: var(--muted); white-space: nowrap;
-    }
-    .bistro-desc { font-size: 0.88rem; color: var(--muted); }
+    .story-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .story-title { font-size: 0.9rem; font-weight: 700; color: var(--ink); margin-bottom: 3px; line-height: 1.25; }
+    .story-sub { font-size: 0.78rem; color: var(--muted); line-height: 1.3; }
 
-    /* Secondary photo strip */
-    .strip-sec { padding: 64px 0; }
-    .photo-strip {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    /* Sticky horizontal category tabs */
+    .cats-bar {
+      position: sticky; top: 64px; z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
     }
-    @media (min-width: 760px) { .photo-strip { grid-template-columns: repeat(4, 1fr); gap: 12px; } }
-    .strip-shot { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: var(--paper-deep); cursor: pointer; }
-    .strip-shot img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
-    .strip-shot:hover img { transform: scale(1.03); }
+    .cats-scroll {
+      display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    }
+    .cats-scroll::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      flex-shrink: 0; border: none; background: var(--surface); color: var(--ink);
+      padding: 9px 16px; border-radius: 999px;
+      font-size: 0.86rem; font-weight: 600; transition: all 0.15s;
+    }
+    .cat-chip:hover { background: var(--surface-hover); }
+    .cat-chip.active { background: var(--ink); color: #fff; }
 
-    /* Dark roasted espresso find-us block */
-    .find-us {
-      background: var(--espresso); color: var(--paper);
-      padding: 72px 0 40px;
+    /* Catalog grid */
+    .catalog-sec { padding: 20px 0 36px; }
+    .catalog-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: baseline; gap: 8px; margin-bottom: 16px;
     }
-    .find-grid {
-      display: grid; grid-template-columns: 1fr; gap: 36px;
-      padding-bottom: 44px; border-bottom: 1px solid rgba(244,237,227,0.16);
-    }
-    @media (min-width: 820px) { .find-grid { grid-template-columns: 1.1fr 0.9fr; gap: 60px; align-items: end; } }
-    .find-us h2 { color: var(--paper); margin-bottom: 12px; }
-    .find-desc { color: rgba(244,237,227,0.75); font-size: 0.96rem; max-width: 460px; margin-bottom: 24px; }
-    .find-actions { display: flex; flex-wrap: wrap; gap: 18px 24px; align-items: center; }
-    .find-link {
-      color: var(--paper); font-size: 0.86rem; font-weight: 600;
-      letter-spacing: 0.08em; text-transform: uppercase;
-      border-bottom: 1px solid rgba(244,237,227,0.45); padding-bottom: 3px;
-    }
-    .find-link:hover { color: #f0b28e; border-color: #f0b28e; }
+    .catalog-title { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    .catalog-note { font-size: 0.78rem; color: var(--muted); }
 
-    .find-list { display: flex; flex-direction: column; gap: 14px; }
-    .find-row {
-      display: flex; justify-content: space-between; gap: 18px;
-      padding-bottom: 12px; border-bottom: 1px solid rgba(244,237,227,0.14);
-      font-size: 0.92rem;
+    .products-grid {
+      display: grid; grid-template-columns: 1fr; gap: 14px;
     }
-    .find-k { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(244,237,227,0.58); }
-    .find-v { text-align: right; font-weight: 500; }
+    @media (min-width: 600px) { .products-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; } }
+    @media (min-width: 980px) { .products-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
 
-    .find-foot {
-      padding-top: 22px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
-      font-size: 0.82rem; color: rgba(244,237,227,0.58);
+    .p-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: box-shadow 0.18s, border-color 0.18s;
+    }
+    .p-card:hover { border-color: #d1d5db; box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+    .p-media {
+      aspect-ratio: 4 / 3; background: var(--surface); overflow: hidden;
+    }
+    .p-media img { width: 100%; height: 100%; object-fit: cover; }
+    .p-body {
+      padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; gap: 10px;
+    }
+    .p-name { font-size: 1.02rem; font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .p-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.4; flex: 1; }
+
+    /* Variant segmented toggle */
+    .var-group {
+      display: flex; gap: 4px; background: var(--surface);
+      padding: 3px; border-radius: 10px;
+    }
+    .var-btn {
+      flex: 1; border: none; background: transparent; color: var(--muted);
+      padding: 6px 8px; border-radius: 8px;
+      font-size: 0.78rem; font-weight: 600; transition: all 0.15s;
+    }
+    .var-btn.active {
+      background: #fff; color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
     }
 
-    .lightbox {
-      position: fixed; inset: 0; z-index: 100; background: rgba(18, 12, 9, 0.94);
-      display: none; align-items: center; justify-content: center; padding: 20px;
+    .p-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-top: 4px;
     }
-    .lightbox.open { display: flex; }
-    .lightbox img { max-height: 90vh; max-width: 92vw; object-fit: contain; }
-    .lightbox-close {
-      position: absolute; top: 18px; right: 20px;
-      background: none; color: #fff; border: 1px solid rgba(255,255,255,0.28);
-      width: 44px; height: 44px; font-size: 1.5rem; cursor: pointer;
+    .p-price {
+      font-size: 1.1rem; font-weight: 800; color: var(--ink);
+      font-variant-numeric: tabular-nums;
     }
+    .btn-add {
+      border: none; background: var(--accent-soft); color: var(--accent);
+      padding: 9px 18px; border-radius: 999px;
+      font-size: 0.86rem; font-weight: 700; transition: all 0.15s;
+    }
+    .btn-add:hover { background: var(--accent); color: #fff; }
+    .stepper {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: var(--surface); border-radius: 999px; padding: 4px 6px;
+    }
+    .step-btn {
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: #fff; color: var(--ink); font-weight: 700; font-size: 1rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .step-qty { font-size: 0.9rem; font-weight: 700; min-width: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+
+    /* Info footer */
+    .info-sec {
+      border-top: 1px solid var(--border); background: var(--surface);
+      padding: 28px 0 36px; margin-top: 12px;
+    }
+    .info-grid {
+      display: grid; grid-template-columns: 1fr; gap: 18px;
+    }
+    @media (min-width: 768px) { .info-grid { grid-template-columns: 1.2fr 1fr 1fr; } }
+    .info-h { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+    .info-p { font-size: 0.9rem; color: var(--ink); }
+    .info-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .info-pill {
+      display: inline-flex; align-items: center; padding: 8px 14px;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.84rem; font-weight: 600; color: var(--ink);
+    }
+    .info-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Sticky bottom cart bar */
+    .sticky-bar {
+      position: fixed; left: 16px; right: 16px; bottom: 14px; z-index: 50;
+      max-width: 540px; margin: 0 auto;
+      background: var(--accent); color: #fff;
+      border-radius: 16px; padding: 14px 18px;
+      display: none; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 12px 32px rgba(224, 86, 31, 0.35);
+      border: none; width: calc(100% - 32px);
+    }
+    .sticky-bar.visible { display: flex; }
+    .sticky-left { font-weight: 700; font-size: 0.95rem; }
+    .sticky-right { font-weight: 800; font-size: 1rem; font-variant-numeric: tabular-nums; }
+
+    /* Slide-up Cart Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(15, 23, 42, 0.52);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .drawer-backdrop.open { display: flex; }
+    @media (min-width: 640px) { .drawer-backdrop { align-items: center; padding: 20px; } }
+    .drawer {
+      background: #fff; width: 100%; max-width: 480px;
+      max-height: 88vh; overflow-y: auto;
+      border-radius: 22px 22px 0 0; padding: 20px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    @media (min-width: 640px) { .drawer { border-radius: 22px; } }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; }
+    .drawer-title { font-size: 1.2rem; font-weight: 800; }
+    .drawer-close {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: var(--surface); color: var(--ink); font-size: 1.2rem;
+    }
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--surface); padding: 4px; border-radius: 12px;
+    }
+    .mode-btn {
+      border: none; background: transparent; padding: 9px; border-radius: 9px;
+      font-size: 0.86rem; font-weight: 600; color: var(--muted);
+    }
+    .mode-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .cart-list { display: flex; flex-direction: column; gap: 12px; }
+    .cart-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .cart-row-name { font-size: 0.92rem; font-weight: 700; }
+    .cart-row-sub { font-size: 0.78rem; color: var(--muted); }
+    .cart-total-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 1.1rem; font-weight: 800;
+    }
+    .drawer-cta {
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; padding: 14px; border-radius: 14px; border: none;
+      font-size: 0.94rem; font-weight: 700; text-align: center;
+    }
+    .cta-primary { background: var(--accent); color: #fff; }
+    .cta-secondary { background: var(--surface); color: var(--ink); }
+    .empty-msg { text-align: center; padding: 28px 0; color: var(--muted); font-size: 0.92rem; }
   </style>
 </head>
 <body>
-  <header class="sign-strip">
-    <div class="wrap sign-strip-inner">
-      <span>Иркутск · Байкальская улица, 265в · 2 этаж · уютный зал до 13 мест</span>
-      <span>Ежедневно 10:00–21:45</span>
-      <a href="https://2gis.ru/irkutsk/firm/70000001104623347" target="_blank" rel="noopener">4.9 ★ 2ГИС · 140 оценок</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <div class="brand-box">
+        <div class="brand-row">
+          <span class="brand-name">Kofeos</span>
+          <a class="rating-tag" href="https://2gis.ru/irkutsk/firm/70000001104623347" target="_blank" rel="noopener"><span>★</span> 4.9 · 2ГИС</a>
+        </div>
+        <span class="brand-addr">Байкальская ул., 265в · Ежедневно 10:00–21:45</span>
+      </div>
+      <div class="header-actions">
+        <a class="header-phone" href="tel:+79148929271">+7 914 892-92-71</a>
+        <button class="cart-top-btn" id="openCartTop" type="button">
+          Корзина <span class="cart-badge" id="topBadge">0</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main id="top">
-    <section class="poster-hero">
+  <main>
+    <section class="stories-sec">
       <div class="wrap">
-        <div class="masthead">
-          <div>
-            <h1>Kofeos</h1>
-            <div class="masthead-sub">Кофейня · Средний чек 450 ₽</div>
-          </div>
-          <div class="masthead-right">
-            <p class="masthead-lead">Ароматный кофе, айс-напитки, Bubble Tea, свежие вафли и сытные завтраки в уютной кофейне на Байкальской.</p>
-            <div class="masthead-links">
-              <a class="link-terra" href="#menu">Смотреть меню</a>
-              <a class="link-ink" href="tel:+79148929271">+7 914 892-92-71</a>
-              <a class="text-link link-subtle link-ink" href="https://t.me/+79501207533" target="_blank" rel="noopener">Telegram →</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="triptych">
-          <figure class="tri-shot"><img src="img/hero.jpg" alt="Kofeos — интерьер"></figure>
-          <figure class="tri-shot"><img src="img/work1.jpg" alt="Сытные вафли и сэндвич в Kofeos"></figure>
-          <figure class="tri-shot"><img src="img/work2.jpg" alt="Завтрак и капучино в кофейне Kofeos"></figure>
-        </div>
+        <div class="stories-track" id="storiesTrack"></div>
       </div>
     </section>
 
-    <section id="menu" class="menu-sec">
+    <nav class="cats-bar" aria-label="Категории меню">
       <div class="wrap">
-        <div class="menu-board">
-          <div class="menu-board-head">
-            <h2>Что попробовать в Kofeos</h2>
-            <span class="menu-meta">Средний чек 450 ₽ · Ежедневно 10:00–21:45</span>
-          </div>
-          <div class="menu-columns">
-            <div><div class="menu-col-title">Кофе и напитки</div><div class="bistro-item"><div class="bistro-line"><span class="bistro-name">Классический кофе</span><span class="bistro-dots"></span><span class="bistro-price">в кофейне</span></div><p class="bistro-desc">Эспрессо, американо, капучино, латте и флэт уайт на свежеобжаренном зерне.</p></div>
-<div class="bistro-item"><div class="bistro-line"><span class="bistro-name">Айс-кофе и холодные напитки</span><span class="bistro-dots"></span><span class="bistro-price">в кофейне</span></div><p class="bistro-desc">Освежающие кофейные миксы со льдом, сиропами и нежной пенкой.</p></div>
-<div class="bistro-item"><div class="bistro-line"><span class="bistro-name">Bubble Tea</span><span class="bistro-dots"></span><span class="bistro-price">в кофейне</span></div><p class="bistro-desc">Яркие напитки с тапиокой и фруктовыми шариками на молочной или чайной основе.</p></div>
-<div class="bistro-item"><div class="bistro-line"><span class="bistro-name">Смузи и горячий шоколад</span><span class="bistro-dots"></span><span class="bistro-price">в кофейне</span></div><p class="bistro-desc">Натуральные ягодные смузи и густой согревающий шоколад.</p></div></div>
-            <div><div class="menu-col-title">Вафли и завтраки</div><div class="bistro-item"><div class="bistro-line"><span class="bistro-name">Сытные бельгийские вафли</span><span class="bistro-dots"></span><span class="bistro-price">в кофейне</span></div><p class="bistro-desc">С лососем, авокадо, беконом и свежей зеленью — подаём горячими.</p></div>
-<div class="bistro-item"><div class="bistro-line"><span class="bistro-name">Гонконгские десертные вафли</span><span class="bistro-dots"></span><span class="bistro-price">в кофейне</span></div><p class="bistro-desc">Хрустящие снаружи и мягкие внутри — с кремом, фруктами и топпингами.</p></div>
-<div class="bistro-item"><div class="bistro-line"><span class="bistro-name">Завтраки и сэндвичи</span><span class="bistro-dots"></span><span class="bistro-price">в кофейне</span></div><p class="bistro-desc">Сытные тарелки на завтрак, свежие тосты и удобные боксы с собой.</p></div>
-<div class="bistro-item"><div class="bistro-line"><span class="bistro-name">Смузи-боулы и гранола</span><span class="bistro-dots"></span><span class="bistro-price">в кофейне</span></div><p class="bistro-desc">Лёгкий и красивый завтрак с фруктами, ягодами и хрустящей гранолой.</p></div></div>
-          </div>
+        <div class="cats-scroll" id="catsBar"></div>
+      </div>
+    </nav>
+
+    <section class="catalog-sec">
+      <div class="wrap">
+        <div class="catalog-head">
+          <h1 class="catalog-title" id="catalogHeading">Популярное</h1>
+          <span class="catalog-note" id="priceNote"></span>
         </div>
+        <div class="products-grid" id="productsGrid"></div>
       </div>
     </section>
 
-    <section class="strip-sec">
-      <div class="wrap">
-        <div class="photo-strip">
-          <figure class="strip-shot"><img src="img/work3.jpg" alt="Кофе с латте-артом и завтрак у окна" loading="lazy"></figure>
-          <figure class="strip-shot"><img src="img/work4.jpg" alt="Гонконгская вафля Kofeos" loading="lazy"></figure>
-          <figure class="strip-shot"><img src="img/work5.jpg" alt="Кофе и еда с собой в крафтовой упаковке" loading="lazy"></figure>
-          <figure class="strip-shot"><img src="img/work6.jpg" alt="Смузи-боул с гранолой и фруктами" loading="lazy"></figure>
+    <section class="info-sec">
+      <div class="wrap info-grid">
+        <div>
+          <div class="info-h">Kofeos · Кофейня</div>
+          <p class="info-p">Уютный зал до 13 мест на 2 этаже, быстрая подача с собой. Средний чек — 450 ₽.</p>
         </div>
-      </div>
-    </section>
-
-    <section id="contacts" class="find-us">
-      <div class="wrap">
-        <div class="find-grid">
-          <div>
-            <h2>Как нас найти</h2>
-            <p class="find-desc">Заходите на неспешный завтрак, берите кофе с собой по дороге или заказывайте напитки заранее. Уютный зал до 13 мест на 2 этаже.</p>
-            <div class="find-actions">
-              <a class="link-terra" href="https://2gis.ru/irkutsk/firm/70000001104623347" target="_blank" rel="noopener">Открыть в 2ГИС</a>
-              <a class="find-link" href="tel:+79148929271">+7 914 892-92-71</a>
-              <a class="find-link" href="https://t.me/+79501207533" target="_blank" rel="noopener">Telegram</a>
-              <a class="find-link" href="https://wa.me/79501207533" target="_blank" rel="noopener">WhatsApp</a>
-            </div>
-          </div>
-          <div class="find-list">
-            <div class="find-row">
-              <span class="find-k">Адрес</span>
-              <span class="find-v">Иркутск, Байкальская улица, 265в · 2 этаж · уютный зал до 13 мест</span>
-            </div>
-            <div class="find-row">
-              <span class="find-k">Часы работы</span>
-              <span class="find-v">Ежедневно 10:00–21:45</span>
-            </div>
-            <div class="find-row">
-              <span class="find-k">Оплата</span>
-              <span class="find-v">Оплата картой · Оплата по QR-коду · Наличный расчёт</span>
-            </div>
-          </div>
+        <div>
+          <div class="info-h">Адрес и часы работы</div>
+          <p class="info-p">Иркутск, Байкальская ул., 265в (2 этаж · до 13 мест)<br>Ежедневно 10:00–21:45</p>
         </div>
-        <div class="find-foot">
-          <span>Kofeos · Кофейня, Иркутск</span>
-          <a href="https://2gis.ru/irkutsk/firm/70000001104623347" target="_blank" rel="noopener">2ГИС · 4.9 ★ (140 оценок)</a>
+        <div>
+          <div class="info-h">Связаться</div>
+          <p class="info-p"><a href="tel:+79148929271"><strong>+7 914 892-92-71</strong></a></p>
+          <div class="info-links">
+            <a class="info-pill" href="https://2gis.ru/irkutsk/firm/70000001104623347" target="_blank" rel="noopener">2ГИС (140 оценок)</a>
+            <a class="info-pill" href="https://t.me/+79501207533" target="_blank" rel="noopener">Telegram</a>
+            <a class="info-pill" href="https://wa.me/79501207533" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <div class="lightbox" id="lightbox" aria-hidden="true">
-    <button class="lightbox-close" id="lightboxClose" aria-label="Закрыть">×</button>
-    <img id="lightboxImg" src="" alt="">
+  <button class="sticky-bar" id="stickyBar" type="button">
+    <span class="sticky-left" id="stickySummary">Корзина</span>
+    <span class="sticky-right" id="stickyTotal">0 ₽</span>
+  </button>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true">
+    <div class="drawer" role="dialog" aria-label="Корзина заказа">
+      <div class="drawer-head">
+        <div class="drawer-title">Ваш заказ</div>
+        <button class="drawer-close" id="closeDrawer" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="mode-switch">
+        <button class="mode-btn active" type="button" data-mode="С собой">С собой</button>
+        <button class="mode-btn" type="button" data-mode="В зале (2 этаж)">В зале</button>
+      </div>
+      <div class="cart-list" id="cartList"></div>
+      <div class="cart-total-row" id="cartTotalRow">
+        <span>Итого</span>
+        <span id="drawerTotal">0 ₽</span>
+      </div>
+      <a class="drawer-cta cta-primary" id="orderWa" href="#" target="_blank" rel="noopener">Отправить заказ в WhatsApp</a>
+      <a class="drawer-cta cta-secondary" id="orderTg" href="#" target="_blank" rel="noopener">Написать в Telegram</a>
+    </div>
   </div>
 
+  <script id="store-data" type="application/json">{"slug": "kofeos", "theme": "coffee", "name": "Kofeos", "subtitle": "Кофейня", "tagline": "Свежесваренный кофе, айс-напитки, Bubble Tea, горячие вафли и сытные завтраки на Байкальской.", "description": "Уютный зал до 13 мест на 2 этаже, быстрая подача с собой. Средний чек — 450 ₽.", "city": "Иркутск", "address": "Байкальская ул., 265в", "address_note": "2 этаж · до 13 мест", "hours": "Ежедневно 10:00–21:45", "rating": "4.9", "reviews_count": 140, "reviews_text": "140 оценок", "rating_note": "Средний чек 450 ₽", "twogis_id": "70000001104623347", "twogis_url": "https://2gis.ru/irkutsk/firm/70000001104623347", "phone": "+7 914 892-92-71", "phone_raw": "+79148929271", "whatsapp_url": "https://wa.me/79501207533", "telegram_url": "https://t.me/+79501207533", "hero_image": "img/hero.jpg", "price_disclaimer": "Ориентировочные цены для предзаказа — наличие сезонных позиций подтвердим в мессенджере.", "stories": [{"title": "Сытные вафли и завтраки", "sub": "Готовим горячими весь день", "img": "img/work1.jpg", "target_cat": "waffles"}, {"title": "Кофе и латте с собой", "sub": "Соберём заказ за 3–5 минут", "img": "img/work3.jpg", "target_cat": "coffee"}, {"title": "Уютный зал на 2 этаже", "sub": "Байкальская, 265в · до 21:45", "img": "img/hero.jpg", "target_cat": "breakfast"}], "categories": [{"id": "coffee", "title": "Кофе"}, {"id": "cold", "title": "Айс и Bubble Tea"}, {"id": "waffles", "title": "Вафли"}, {"id": "breakfast", "title": "Завтраки и боулы"}], "items": [{"id": "cappuccino", "cat": "coffee", "name": "Капучино", "desc": "Двойной эспрессо на свежеобжаренном зерне и бархатистая молочная пена.", "img": "img/work3.jpg", "popular": true, "variants": [{"label": "250 мл", "price": 240}, {"label": "350 мл", "price": 290}]}, {"id": "latte", "cat": "coffee", "name": "Сливочный латте", "desc": "Мягкий кофейный вкус, можно на альтернативном молоке.", "img": "img/work2.jpg", "popular": true, "variants": [{"label": "300 мл", "price": 270}, {"label": "400 мл", "price": 320}]}, {"id": "hot-choc", "cat": "coffee", "name": "Горячий шоколад", "desc": "Густой, насыщенный какао-шоколад с нежной пенкой.", "img": "img/work5.jpg", "popular": false, "variants": [{"label": "250 мл", "price": 260}, {"label": "350 мл", "price": 310}]}, {"id": "bubble-tea", "cat": "cold", "name": "Bubble Tea", "desc": "Фирменный напиток с жемчужинами тапиоки или фруктовыми шариками.", "img": "img/work5.jpg", "popular": true, "variants": [{"label": "Молочный", "price": 340}, {"label": "Фруктовый", "price": 340}]}, {"id": "ice-coffee", "cat": "cold", "name": "Айс-латте / Эспрессо-тоник", "desc": "Освежающий холодный кофе со льдом и сиропом на выбор.", "img": "img/work3.jpg", "popular": false, "variants": [{"label": "Айс-латте", "price": 290}, {"label": "Тоник", "price": 310}]}, {"id": "waffle-salmon", "cat": "waffles", "name": "Бельгийская вафля с лососем", "desc": "Тёплая хрустящая вафля, слабосолёный лосось, творожный сыр и зелень.", "img": "img/work1.jpg", "popular": true, "variants": [{"label": "С лососем", "price": 460}, {"label": "С беконом", "price": 390}]}, {"id": "waffle-hk", "cat": "waffles", "name": "Гонконгская десертная вафля", "desc": "Хрустящая вафля-рожок с воздушным кремом, ягодами и топпингом.", "img": "img/work4.jpg", "popular": true, "variants": [{"label": "Ягоды и крем", "price": 360}, {"label": "Шоколад-банан", "price": 350}]}, {"id": "breakfast-plate", "cat": "breakfast", "name": "Большой завтрак Kofeos", "desc": "Скрэмбл, свежий салат, тёплый тост и добавка на выбор.", "img": "img/work2.jpg", "popular": true, "variants": [{"label": "В зале", "price": 480}, {"label": "В боксе с собой", "price": 480}]}, {"id": "smoothie-bowl", "cat": "breakfast", "name": "Смузи-боул с гранолой", "desc": "Ягодный смузи, хрустящая гранола, фрукты и семена чиа.", "img": "img/work6.jpg", "popular": false, "variants": [{"label": "Стандарт", "price": 370}]}], "payment_methods": ["Картой", "QR-код", "Наличные"]}</script>
   <script>
     (function() {
-      const lb = document.getElementById('lightbox');
-      const lbImg = document.getElementById('lightboxImg');
-      document.querySelectorAll('.tri-shot img, .strip-shot img').forEach(img => {
-        img.addEventListener('click', () => {
-          lbImg.src = img.src; lbImg.alt = img.alt;
-          lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false');
+      const DATA = JSON.parse(document.getElementById('store-data').textContent);
+      let activeCat = 'popular';
+      let diningMode = 'С собой';
+      const selectedVar = {};
+      const cart = {};
+
+      DATA.items.forEach(it => { selectedVar[it.id] = 0; });
+
+      const fmt = n => n.toLocaleString('ru-RU') + ' ₽';
+
+      // Render story banners
+      const storiesEl = document.getElementById('storiesTrack');
+      (DATA.stories || []).forEach(st => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'story-card';
+        btn.innerHTML =
+          '<div class="story-thumb"><img src="' + st.img + '" alt=""></div>' +
+          '<div><div class="story-title">' + st.title + '</div><div class="story-sub">' + st.sub + '</div></div>';
+        btn.addEventListener('click', () => {
+          activeCat = st.target_cat || 'all';
+          renderCats();
+          renderProducts();
+          document.getElementById('catalogHeading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        storiesEl.appendChild(btn);
+      });
+
+      document.getElementById('priceNote').textContent = DATA.price_disclaimer || '';
+
+      function renderCats() {
+        const bar = document.getElementById('catsBar');
+        const allCats = [{ id: 'popular', title: 'Популярное' }, { id: 'all', title: 'Всё меню' }].concat(DATA.categories);
+        bar.innerHTML = '';
+        allCats.forEach(c => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'cat-chip' + (activeCat === c.id ? ' active' : '');
+          b.textContent = c.title;
+          b.addEventListener('click', () => {
+            activeCat = c.id;
+            renderCats();
+            renderProducts();
+          });
+          bar.appendChild(b);
+        });
+        const cur = allCats.find(c => c.id === activeCat);
+        document.getElementById('catalogHeading').textContent = cur ? cur.title : 'Меню';
+      }
+
+      function cartKey(itemId, varIdx) { return itemId + '::' + varIdx; }
+
+      function updateCart(itemId, varIdx, delta) {
+        const key = cartKey(itemId, varIdx);
+        const next = (cart[key] || 0) + delta;
+        if (next <= 0) delete cart[key];
+        else cart[key] = next;
+        renderProducts();
+        renderCartSummary();
+        if (document.getElementById('drawerBackdrop').classList.contains('open')) renderDrawer();
+      }
+
+      function renderProducts() {
+        const grid = document.getElementById('productsGrid');
+        const list = DATA.items.filter(it => {
+          if (activeCat === 'popular') return it.popular;
+          if (activeCat === 'all') return true;
+          return it.cat === activeCat;
+        });
+        grid.innerHTML = '';
+        list.forEach(it => {
+          const vIdx = selectedVar[it.id] || 0;
+          const variant = it.variants[vIdx] || it.variants[0];
+          const qty = cart[cartKey(it.id, vIdx)] || 0;
+
+          const card = document.createElement('article');
+          card.className = 'p-card';
+
+          let varHtml = '';
+          if (it.variants.length > 1) {
+            varHtml = '<div class="var-group">' + it.variants.map((v, idx) =>
+              '<button type="button" class="var-btn' + (idx === vIdx ? ' active' : '') + '" data-item="' + it.id + '" data-v="' + idx + '">' + v.label + '</button>'
+            ).join('') + '</div>';
+          }
+
+          const actionHtml = qty > 0
+            ? '<div class="stepper">' +
+                '<button type="button" class="step-btn" data-act="dec" data-item="' + it.id + '">−</button>' +
+                '<span class="step-qty">' + qty + '</span>' +
+                '<button type="button" class="step-btn" data-act="inc" data-item="' + it.id + '">+</button>' +
+              '</div>'
+            : '<button type="button" class="btn-add" data-act="inc" data-item="' + it.id + '">+ Выбрать</button>';
+
+          card.innerHTML =
+            '<div class="p-media"><img src="' + it.img + '" alt="' + it.name + '" loading="lazy"></div>' +
+            '<div class="p-body">' +
+              '<div class="p-name">' + it.name + '</div>' +
+              '<p class="p-desc">' + it.desc + '</p>' +
+              varHtml +
+              '<div class="p-foot">' +
+                '<span class="p-price">' + fmt(variant.price) + '</span>' +
+                actionHtml +
+              '</div>' +
+            '</div>';
+          grid.appendChild(card);
+        });
+
+        grid.querySelectorAll('.var-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedVar[btn.dataset.item] = Number(btn.dataset.v);
+            renderProducts();
+          });
+        });
+        grid.querySelectorAll('[data-act]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.item;
+            const vIdx = selectedVar[id] || 0;
+            updateCart(id, vIdx, btn.dataset.act === 'inc' ? 1 : -1);
+          });
+        });
+      }
+
+      function getCartEntries() {
+        const entries = [];
+        Object.keys(cart).forEach(key => {
+          const parts = key.split('::');
+          const item = DATA.items.find(i => i.id === parts[0]);
+          if (!item) return;
+          const vIdx = Number(parts[1]);
+          const variant = item.variants[vIdx] || item.variants[0];
+          entries.push({ key, item, vIdx, variant, qty: cart[key], sum: variant.price * cart[key] });
+        });
+        return entries;
+      }
+
+      function renderCartSummary() {
+        const entries = getCartEntries();
+        const totalQty = entries.reduce((s, e) => s + e.qty, 0);
+        const totalSum = entries.reduce((s, e) => s + e.sum, 0);
+        document.getElementById('topBadge').textContent = String(totalQty);
+        const bar = document.getElementById('stickyBar');
+        if (totalQty > 0) {
+          bar.classList.add('visible');
+          document.getElementById('stickySummary').textContent = 'Корзина · ' + totalQty + ' поз.';
+          document.getElementById('stickyTotal').textContent = fmt(totalSum);
+        } else {
+          bar.classList.remove('visible');
+        }
+      }
+
+      function renderDrawer() {
+        const entries = getCartEntries();
+        const listEl = document.getElementById('cartList');
+        const totalSum = entries.reduce((s, e) => s + e.sum, 0);
+        document.getElementById('drawerTotal').textContent = fmt(totalSum);
+
+        if (!entries.length) {
+          listEl.innerHTML = '<div class="empty-msg">Корзина пока пуста — выберите напитки или вафли из меню.</div>';
+          document.getElementById('cartTotalRow').style.display = 'none';
+          document.getElementById('orderWa').style.display = 'none';
+          document.getElementById('orderTg').style.display = 'none';
+          return;
+        }
+        document.getElementById('cartTotalRow').style.display = 'flex';
+        document.getElementById('orderWa').style.display = 'flex';
+        document.getElementById('orderTg').style.display = 'flex';
+
+        listEl.innerHTML = '';
+        entries.forEach(e => {
+          const row = document.createElement('div');
+          row.className = 'cart-row';
+          row.innerHTML =
+            '<div><div class="cart-row-name">' + e.item.name + '</div>' +
+            '<div class="cart-row-sub">' + e.variant.label + ' · ' + fmt(e.sum) + '</div></div>' +
+            '<div class="stepper">' +
+              '<button type="button" class="step-btn" data-dact="dec">−</button>' +
+              '<span class="step-qty">' + e.qty + '</span>' +
+              '<button type="button" class="step-btn" data-dact="inc">+</button>' +
+            '</div>';
+          row.querySelector('[data-dact="dec"]').addEventListener('click', () => updateCart(e.item.id, e.vIdx, -1));
+          row.querySelector('[data-dact="inc"]').addEventListener('click', () => updateCart(e.item.id, e.vIdx, 1));
+          listEl.appendChild(row);
+        });
+
+        const msg = 'Здравствуйте! Заказ в ' + DATA.name + ' (' + diningMode + '):\n' +
+          entries.map(e => '- ' + e.item.name + ' (' + e.variant.label + ') × ' + e.qty + ' — ' + fmt(e.sum)).join('\n') +
+          '\nИтого: ' + fmt(totalSum);
+        const enc = encodeURIComponent(msg);
+        if (DATA.whatsapp_url) {
+          document.getElementById('orderWa').href = DATA.whatsapp_url + '?text=' + enc;
+        }
+        if (DATA.telegram_url) {
+          document.getElementById('orderTg').href = DATA.telegram_url;
+        }
+      }
+
+      function openDrawer() {
+        renderDrawer();
+        const bd = document.getElementById('drawerBackdrop');
+        bd.classList.add('open');
+        bd.setAttribute('aria-hidden', 'false');
+      }
+      function closeDrawer() {
+        const bd = document.getElementById('drawerBackdrop');
+        bd.classList.remove('open');
+        bd.setAttribute('aria-hidden', 'true');
+      }
+
+      document.getElementById('openCartTop').addEventListener('click', openDrawer);
+      document.getElementById('stickyBar').addEventListener('click', openDrawer);
+      document.getElementById('closeDrawer').addEventListener('click', closeDrawer);
+      document.getElementById('drawerBackdrop').addEventListener('click', e => { if (e.target.id === 'drawerBackdrop') closeDrawer(); });
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          diningMode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderDrawer();
         });
       });
-      const closeLb = () => { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); };
-      document.getElementById('lightboxClose').addEventListener('click', closeLb);
-      lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+
+      renderCats();
+      renderProducts();
+      renderCartSummary();
     })();
-  <\/script>
+  </script>
 </body>
 </html>
