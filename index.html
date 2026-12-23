@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<script>document.documentElement.classList.add("mode-3d");</script>
 <title>Lev — сайты для бизнеса в Иркутске</title>
 <meta name="description" content="Сайты для локального бизнеса в Иркутске: заявки, калькуляторы и 3D. Действующая зоогостиница «Теремок» и демо автосервиса, салона красоты и кофейни. Запуск за 2–3 дня." />
 <meta property="og:type" content="website" />
@@ -14,315 +13,402 @@
 <meta property="og:image" content="https://lewontiocyber.github.io/irkutsk-portfolio/teremok/animalsinboxes.jpg" />
 <meta property="og:image:alt" content="Портфолио Lev — сайты для бизнеса в Иркутске" />
 <meta property="og:locale" content="ru_RU" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230b0b0d'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%23d3122a'%3EL%3C/text%3E%3C/svg%3E" />
-<meta name="theme-color" content="#0b0b0d" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305080f'/%3E%3Cpath d='M16 5 L25 16 L16 27 L7 16 Z' fill='none' stroke='%239ccdff' stroke-width='1.8'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#05080f" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Onest:wght@400;500;600;700&family=Prata&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@300;400;500;600&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="home.css" />
 </head>
 <body>
-<a class="skip" href="#works">К работам</a>
+<a class="skip" href="#works">К проектам</a>
 
-<nav class="pf-switch" aria-label="Навигация по портфолио">
-  <div class="pf-switch__inner">
-    <a class="logo" href="index.html" aria-label="Lev, на главную">
-      <span class="logo__name">Lev</span>
-      <svg class="logo__line" viewBox="0 0 80 10" aria-hidden="true"><path d="M2 6.5 C 18 2, 36 9, 78 3.5" fill="none" stroke="#d3122a" stroke-width="1.4" stroke-linecap="round"/></svg>
+<!-- Fixed 3D WebGL Glacial World -->
+<div class="stage" aria-hidden="true">
+  <canvas id="iceCanvas"></canvas>
+  <div class="stage__fallback"></div>
+  <div class="stage__vignette"></div>
+</div>
+
+<!-- Architectural Viewport HUD (igloo.inc × hinderer-wolff) -->
+<div class="hud" aria-hidden="true">
+  <span class="hud__corner hud__corner--tl"></span>
+  <span class="hud__corner hud__corner--tr"></span>
+  <span class="hud__corner hud__corner--bl"></span>
+  <span class="hud__corner hud__corner--br"></span>
+
+  <div class="hud__coords">52.2869° N · 104.2807° E <span>// IRKUTSK</span></div>
+
+  <div class="hud__telemetry">
+    <span id="hudSec">SEC 01 / 05</span>
+    <span class="hud__sep">·</span>
+    <span id="hudZ">Z +07.60</span>
+  </div>
+
+  <div class="hud__rail">
+    <div class="hud__rail-fill" id="hudProgress"></div>
+  </div>
+</div>
+
+<!-- Top Navigation -->
+<header class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="index.html" aria-label="Lev, на главную">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__name">LEV</span>
+      <span class="brand__code">// 38</span>
     </a>
-    <div class="pf-switch__links">
+
+    <nav class="nav__links" aria-label="Навигация по портфолио">
       <a href="index.html" class="is-current" aria-current="page">Все проекты</a>
       <a href="avtopraktik/index.html">Автосервис</a>
       <a href="beauty.html">Салон красоты</a>
       <a href="coffee.html">Кофейня</a>
       <a href="gulchin-nails/index.html">Gulchin_nails</a>
-    </div>
-    <button type="button" class="pf-switch__cta" id="openOrder">Заказать сайт</button>
-  </div>
-</nav>
+    </nav>
 
-<section class="signature" id="signature" aria-label="Главный экран">
-  <div class="signature__pin">
-    <canvas id="figureCanvas" aria-hidden="true"></canvas>
-    <header class="hero">
-  <div class="hero__grid">
-    <div class="hero__copy">
-      <p class="kicker">Сайты · Дизайн · 3D</p>
-      <h1>Делаю сайты для бизнеса.<span class="hero__more">С заявками, калькуляторами и 3D.</span></h1>
-      <p class="lede">Действующая зоогостиница «Теремок», студия маникюра и три демо: автосервис, салон красоты и кофейня. Запуск за 2–3 дня.</p>
-      <div class="hero__actions">
-        <a class="btn btn--red" href="#works">Смотреть работы</a>
-        <button class="btn btn--ghost" type="button" data-order-open>Обсудить сайт</button>
+    <div class="nav__actions">
+      <button type="button" class="sound-btn" id="soundToggle" aria-pressed="false">
+        <span class="sound-btn__dot" aria-hidden="true"></span>
+        <span id="soundLabel">ЗВУК: ВЫКЛ</span>
+      </button>
+      <button type="button" class="nav__cta" data-order-open>Обсудить сайт</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <!-- 01 / HERO -->
+  <section class="sec hero" id="hero" data-sec="01" aria-label="Главный экран">
+    <div class="grid-wrap hero__grid">
+      <div class="hero__copy">
+        <div class="eyebrow">
+          <span class="eyebrow__idx">01</span>
+          <span>ВЕБ-РАЗРАБОТКА · ДИЗАЙН · 3D · ИРКУТСК</span>
+        </div>
+
+        <h1 class="hero__title">
+          Делаю сайты<br />
+          для бизнеса<br />
+          <em>с характером.</em>
+        </h1>
+
+        <p class="hero__lede">
+          С заявками, калькуляторами и живой 3D-графикой. Действующая зоогостиница «Теремок» и четыре демо под локальные ниши Иркутска. Запуск за 2–3 дня.
+        </p>
+
+        <div class="hero__cta">
+          <button type="button" class="btn btn--ice" data-order-open>Обсудить сайт</button>
+          <a class="btn btn--ghost" href="#works">Смотреть работы</a>
+        </div>
+
+        <dl class="hero__facts">
+          <div>
+            <dt>ЗАПУСК</dt>
+            <dd>2–3 дня</dd>
+          </div>
+          <div>
+            <dt>ПРОДАНО</dt>
+            <dd>Теремок · 2ГИС 5.0</dd>
+          </div>
+          <div>
+            <dt>ФОРМАТ</dt>
+            <dd>Под ключ · Адаптив</dd>
+          </div>
+        </dl>
       </div>
-      <p class="hero__meta">Иркутск</p>
-    </div>
-  </div>
-    </header>
-  </div>
-</section>
 
-<section class="terms" id="order">
-  <div class="wrap">
-    <h2>Условия для бизнеса в Иркутске</h2>
-    <div class="terms__grid">
-      <article class="term"><b>01</b><h3>Запуск за 2–3 дня</h3><p>Одна страница, которая открывается с телефона: услуги, цены, адрес и кнопка записи.</p></article>
-      <article class="term"><b>02</b><h3>Заявки и запись</h3><p>Онлайн-запись, калькуляторы и кнопки мессенджеров под задачи бизнеса.</p>
-        <button class="more" type="button" data-order-open>Обсудить</button></article>
-      <article class="term"><b>03</b><h3>Живой кейс в 2ГИС</h3><p>Зоогостиница «Теремок» уже принимает гостей: рейтинг 5.0 и отзывы хозяев на карте города.</p>
-        <a class="more" href="https://2gis.ru/irkutsk/firm/70000001057734790" target="_blank" rel="noopener">Открыть в 2ГИС</a></article>
-    </div>
-  </div>
-</section>
-
-<section class="works" id="works" aria-label="Проекты">
-  <div class="mill" id="mill" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Проекты: стрелки, свайп или прокрутка вниз вращают карусель">
-    <div class="wrap mill__head"><h2>Проекты</h2><span id="cnt">01 / 05</span></div>
-    <div class="ring" id="ring">
-      <a class="card" href="https://teremok38.ru" target="_blank" rel="noopener" draggable="false">
-        <img src="teremok/animalsinboxes.jpg" alt="Питомцы зоогостиницы «Теремок»" width="800" height="800" decoding="async" loading="lazy" draggable="false" onerror="this.style.display='none'" />
-        <span class="live">Действующий сайт</span>
-        <div class="card__meta"><small>Мой действующий сайт · 2ГИС 5.0</small><h3>Зоогостиница «Теремок»</h3><p>Калькулятор цены, отзывы, запись в мессенджеры. +7 (914) 885-86-05 · г. Иркутск, мкр-н Ершовский, 128</p><em>Открыть сайт</em></div>
-      </a>
-      <a class="card" href="avtopraktik/index.html" draggable="false">
-        <img src="images/avtoservice1.jpg" alt="Бокс автосервиса «АвтоПрактик»" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
-        <div class="card__meta"><small>Демо · автосервис</small><h3>Автосервис «АвтоПрактик»</h3><p>Обслуживание, тюнинг, детейлинг и запись в сервис.</p><em>Смотреть страницу</em></div>
-      </a>
-      <a class="card" href="beauty.html" draggable="false">
-        <img src="images/hair2.jpg" alt="Окрашивание в салоне красоты «Люмьер»" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
-        <div class="card__meta"><small>Демо · салон красоты</small><h3>Салон «Люмьер»</h3><p>Журнальная вёрстка, прайс и свободные окна.</p><em>Смотреть страницу</em></div>
-      </a>
-      <a class="card" href="coffee.html" draggable="false">
-        <img src="images/coffee1.jpg" alt="Напитки кофейни «Тёплый край»" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
-        <div class="card__meta"><small>Демо · кофейня</small><h3>Кофейня «Тёплый край»</h3><p>План зала, меню и бронь столика.</p><em>Смотреть страницу</em></div>
-      </a>
-      <a class="card" href="gulchin-nails/index.html" draggable="false">
-        <img src="gulchin-nails/beatifulnails.webp" alt="Маникюр студии Gulchin_nails" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
-        <div class="card__meta"><small>Демо · маникюр</small><h3>Gulchin_nails</h3><p>Студия на Байкальской: прайс, работы и запись в Telegram.</p><em>Смотреть страницу</em></div>
-      </a>
-    </div>
-    <div class="mill__info" id="info" aria-live="polite">
-      <div class="sw">
-        <small id="iS">Мой действующий сайт · 2ГИС 5.0</small>
-        <h3 id="iT">Зоогостиница «Теремок»</h3>
-        <p id="iP">Калькулятор цены, отзывы, запись в мессенджеры. +7 (914) 885-86-05 · г. Иркутск, мкр-н Ершовский, 128</p>
+      <div class="hero__stage-hint" id="dragHint" aria-hidden="true">
+        <span class="hero__stage-pulse"></span>
+        <span>ПОТЯНИ КРИСТАЛЛ</span>
       </div>
-      <a class="go" id="iGo" href="https://teremok38.ru" target="_blank" rel="noopener">Открыть сайт</a>
     </div>
-    <button type="button" class="exit exit--prev" id="exPrev" aria-label="Предыдущий проект"><b>←</b> <span>Назад</span></button>
-    <button type="button" class="exit exit--next" id="exNext" aria-label="Следующий проект"><b>→</b> <span>Далее</span></button>
-    <button type="button" class="up" id="toTop" aria-label="Наверх, к началу страницы" tabindex="-1"><b aria-hidden="true">↑</b> <span>Наверх</span></button>
-  </div>
-  <footer class="foot" id="contacts">
-    <div class="wrap foot__inner">
-      <span class="logo__name">Lev</span>
-      <span>Иркутск</span>
-      <a href="https://github.com/lewontiocyber" target="_blank" rel="noopener">GitHub</a>
-    </div>
-  </footer>
-</section>
+  </section>
 
-<dialog id="dlg" aria-labelledby="dt">
-  <h2 id="dt">Обсудить сайт</h2>
-  <p>Напишите в удобный мессенджер. Запуск за 2–3 дня.</p>
-  <div class="msgs">
-    <a href="https://web.max.ru/" target="_blank" rel="noopener" aria-label="MAX: поиск по номеру +7 950 081-17-35">MAX: +7 950 081-17-35</a>
-    <a href="https://t.me/LEVOUY" target="_blank" rel="noopener">Telegram</a>
-    <a href="https://wa.me/79500811735" target="_blank" rel="noopener">WhatsApp</a>
+  <!-- 02 / LIVE COMMERCIAL CASE: TEREMOK -->
+  <section class="sec case" id="case" data-sec="02" aria-labelledby="caseTitle">
+    <div class="grid-wrap">
+      <div class="sec__head reveal">
+        <div class="eyebrow">
+          <span class="eyebrow__idx">02</span>
+          <span>КОММЕРЧЕСКИЙ КЕЙС · ДЕЙСТВУЮЩИЙ ПРОЕКТ</span>
+        </div>
+        <h2 class="sec__title" id="caseTitle">Зоогостиница «Теремок»</h2>
+      </div>
+
+      <div class="case__layout reveal">
+        <div class="case__visual">
+          <a class="case__frame" href="https://teremok38.ru" target="_blank" rel="noopener">
+            <img src="teremok/animalsinboxes.jpg" alt="Питомцы зоогостиницы «Теремок»" width="800" height="800" decoding="async" loading="lazy" />
+            <span class="case__badge">LIVE · TEREMOK38.RU</span>
+          </a>
+        </div>
+
+        <div class="case__body">
+          <p class="case__lead">
+            Живой коммерческий сайт для зоогостиницы в Иркутске. Занимает верхние строчки поисковой выдачи сразу после 2ГИС и стабильно приводит заявки от хозяев питомцев.
+          </p>
+
+          <ul class="spec-list">
+            <li>
+              <span>РЕЙТИНГ В ГОРОДЕ</span>
+              <strong>2ГИС 5.0 · реальные отзывы</strong>
+            </li>
+            <li>
+              <span>ФУНКЦИОНАЛ</span>
+              <strong>Калькулятор цены, номера, запись в мессенджеры</strong>
+            </li>
+            <li>
+              <span>АДРЕС КЛИЕНТА</span>
+              <strong>г. Иркутск, мкр-н Ершовский, 128 · +7 (914) 885-86-05</strong>
+            </li>
+          </ul>
+
+          <div class="case__links">
+            <a class="btn btn--ice" href="https://teremok38.ru" target="_blank" rel="noopener">Открыть teremok38.ru</a>
+            <a class="btn btn--ghost" href="https://t.me/ter_emok" target="_blank" rel="noopener">Telegram @ter_emok</a>
+            <a class="text-link" href="https://2gis.ru/irkutsk/firm/70000001057734790" target="_blank" rel="noopener">Карточка в 2ГИС ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 / APPROACH & STUDIO DEMO INDEX -->
+  <section class="sec approach" id="approach" data-sec="03" aria-labelledby="approachTitle">
+    <div class="grid-wrap">
+      <div class="sec__head reveal">
+        <div class="eyebrow">
+          <span class="eyebrow__idx">03</span>
+          <span>ПОДХОД И ДЕМО-ПРОЕКТЫ</span>
+        </div>
+        <h2 class="sec__title" id="approachTitle">Спокойная архитектура<br />без шаблонов</h2>
+      </div>
+
+      <div class="principles reveal">
+        <article class="principle">
+          <span class="principle__num">01</span>
+          <h3>Запуск за 2–3 дня</h3>
+          <p>Без затянутых согласований: собираю рабочую страницу с прайсом, адресом и записью под ваш бизнес.</p>
+        </article>
+        <article class="principle">
+          <span class="principle__num">02</span>
+          <h3>Дизайн под нишу</h3>
+          <p>Никаких одинаковых конструкторов — каждая страница передаёт атмосферу и уровень конкретного бренда.</p>
+        </article>
+        <article class="principle">
+          <span class="principle__num">03</span>
+          <h3>Телефон в приоритете</h3>
+          <p>Большинство клиентов открывают сайт из 2ГИС и Telegram — интерфейс идеально работает на смартфоне.</p>
+        </article>
+        <article class="principle">
+          <span class="principle__num">04</span>
+          <h3>Заявки под ключ</h3>
+          <p>Калькуляторы, онлайн-запись, кнопки Telegram / WhatsApp / MAX и публикация на ваш домен.</p>
+        </article>
+      </div>
+
+      <div class="demo-index reveal">
+        <div class="demo-index__head">
+          <span>КАТАЛОГ ДЕМО-РАБОТ</span>
+          <span>04 НИШИ</span>
+        </div>
+        <div class="demo-rows">
+          <a class="demo-row" href="avtopraktik/index.html">
+            <span class="demo-row__idx">01</span>
+            <span class="demo-row__name">Автосервис «АвтоПрактик»</span>
+            <span class="demo-row__desc">Обслуживание, тюнинг, детейлинг и запись в сервис</span>
+            <span class="demo-row__tag">ДЕМО · АВТО ↗</span>
+          </a>
+          <a class="demo-row" href="beauty.html">
+            <span class="demo-row__idx">02</span>
+            <span class="demo-row__name">Салон «Люмьер»</span>
+            <span class="demo-row__desc">Журнальная вёрстка, прайс и свободные окна</span>
+            <span class="demo-row__tag">ДЕМО · БЬЮТИ ↗</span>
+          </a>
+          <a class="demo-row" href="coffee.html">
+            <span class="demo-row__idx">03</span>
+            <span class="demo-row__name">Кофейня «Тёплый край»</span>
+            <span class="demo-row__desc">План зала, меню и бронь столика</span>
+            <span class="demo-row__tag">ДЕМО · КОФЕ ↗</span>
+          </a>
+          <a class="demo-row" href="gulchin-nails/index.html">
+            <span class="demo-row__idx">04</span>
+            <span class="demo-row__name">Gulchin_nails</span>
+            <span class="demo-row__desc">Студия на Байкальской: прайс, работы и запись в Telegram</span>
+            <span class="demo-row__tag">ДЕМО · МАНИКЮР ↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 / GLACIAL MILL CAROUSEL -->
+  <section class="sec works" id="works" data-sec="04" aria-label="Мельница проектов">
+    <div class="mill" id="mill" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Проекты: стрелки, перетаскивание или прокрутка вращают мельницу">
+      <div class="grid-wrap mill__head">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow__idx">04</span>
+            <span>ИНТЕРАКТИВНАЯ ВИТРИНА</span>
+          </div>
+          <h2 class="sec__title">Все работы</h2>
+        </div>
+        <div class="mill__counter">
+          <span id="millCnt">01 / 05</span>
+          <small>КРУТИ ИЛИ ТЯНИ</small>
+        </div>
+      </div>
+
+      <div class="mill__stage">
+        <div class="ring" id="ring">
+          <a class="card" href="https://teremok38.ru" target="_blank" rel="noopener" draggable="false">
+            <div class="card__media">
+              <img src="teremok/animalsinboxes.jpg" alt="Питомцы зоогостиницы «Теремок»" width="800" height="800" decoding="async" loading="lazy" draggable="false" />
+              <span class="card__pill card__pill--live">ДЕЙСТВУЮЩИЙ САЙТ</span>
+            </div>
+            <div class="card__meta">
+              <small>Мой действующий сайт · 2ГИС 5.0</small>
+              <h3>Зоогостиница «Теремок»</h3>
+              <p>Калькулятор цены, отзывы, запись в мессенджеры. +7 (914) 885-86-05 · г. Иркутск, мкр-н Ершовский, 128</p>
+              <em>Открыть сайт ↗</em>
+            </div>
+          </a>
+
+          <a class="card" href="avtopraktik/index.html" draggable="false">
+            <div class="card__media">
+              <img src="images/avtoservice1.jpg" alt="Бокс автосервиса «АвтоПрактик»" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
+              <span class="card__pill">ДЕМО · АВТОСЕРВИС</span>
+            </div>
+            <div class="card__meta">
+              <small>Демо · автосервис</small>
+              <h3>Автосервис «АвтоПрактик»</h3>
+              <p>Обслуживание, тюнинг, детейлинг и запись в сервис.</p>
+              <em>Смотреть страницу ↗</em>
+            </div>
+          </a>
+
+          <a class="card" href="beauty.html" draggable="false">
+            <div class="card__media">
+              <img src="images/hair2.jpg" alt="Окрашивание в салоне красоты «Люмьер»" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
+              <span class="card__pill">ДЕМО · САЛОН</span>
+            </div>
+            <div class="card__meta">
+              <small>Демо · салон красоты</small>
+              <h3>Салон «Люмьер»</h3>
+              <p>Журнальная вёрстка, прайс и свободные окна.</p>
+              <em>Смотреть страницу ↗</em>
+            </div>
+          </a>
+
+          <a class="card" href="coffee.html" draggable="false">
+            <div class="card__media">
+              <img src="images/coffee1.jpg" alt="Напитки кофейни «Тёплый край»" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
+              <span class="card__pill">ДЕМО · КОФЕЙНЯ</span>
+            </div>
+            <div class="card__meta">
+              <small>Демо · кофейня</small>
+              <h3>Кофейня «Тёплый край»</h3>
+              <p>План зала, меню и бронь столика.</p>
+              <em>Смотреть страницу ↗</em>
+            </div>
+          </a>
+
+          <a class="card" href="gulchin-nails/index.html" draggable="false">
+            <div class="card__media">
+              <img src="gulchin-nails/beatifulnails.webp" alt="Маникюр студии Gulchin_nails" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
+              <span class="card__pill">ДЕМО · МАНИКЮР</span>
+            </div>
+            <div class="card__meta">
+              <small>Демо · маникюр</small>
+              <h3>Gulchin_nails</h3>
+              <p>Студия на Байкальской: прайс, работы и запись в Telegram.</p>
+              <em>Смотреть страницу ↗</em>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="grid-wrap mill__bar">
+        <div class="mill__info" aria-live="polite">
+          <small id="millSub">Мой действующий сайт · 2ГИС 5.0</small>
+          <h3 id="millTitle">Зоогостиница «Теремок»</h3>
+          <p id="millDesc">Калькулятор цены, отзывы, запись в мессенджеры. +7 (914) 885-86-05 · г. Иркутск, мкр-н Ершовский, 128</p>
+        </div>
+
+        <div class="mill__controls">
+          <button type="button" class="mill__btn" id="millPrev" aria-label="Предыдущий проект">← Назад</button>
+          <button type="button" class="mill__btn" id="millNext" aria-label="Следующий проект">Далее →</button>
+          <a class="btn btn--ice" id="millGo" href="https://teremok38.ru" target="_blank" rel="noopener">Открыть сайт</a>
+          <button type="button" class="mill__btn mill__btn--top" id="toTop" aria-label="Наверх, к началу страницы">↑ Наверх</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 / CONTACTS & CTA -->
+  <section class="sec contacts" id="contacts" data-sec="05" aria-labelledby="contactsTitle">
+    <div class="grid-wrap contacts__wrap reveal">
+      <div class="eyebrow">
+        <span class="eyebrow__idx">05</span>
+        <span>СВЯЗЬ И ЗАПУСК</span>
+      </div>
+
+      <h2 class="contacts__title" id="contactsTitle">
+        Нужен сайт, который<br />выделяется в городе?
+      </h2>
+
+      <p class="contacts__sub">
+        Напишите в удобный мессенджер — обсудим задачу, покажу концепт и запустим за 2–3 дня.
+      </p>
+
+      <div class="contacts__links">
+        <a class="contact-card" href="https://t.me/LEVOUY" target="_blank" rel="noopener">
+          <span>TELEGRAM</span>
+          <strong>@LEVOUY ↗</strong>
+        </a>
+        <a class="contact-card" href="https://wa.me/79500811735" target="_blank" rel="noopener">
+          <span>WHATSAPP</span>
+          <strong>+7 950 081-17-35 ↗</strong>
+        </a>
+        <a class="contact-card" href="https://web.max.ru/" target="_blank" rel="noopener" aria-label="MAX: поиск по номеру +7 950 081-17-35">
+          <span>MAX</span>
+          <strong>+7 950 081-17-35 ↗</strong>
+        </a>
+      </div>
+
+      <footer class="foot">
+        <div class="foot__left">
+          <span class="brand__name">LEV</span>
+          <span>Иркутск · 52.2869° N, 104.2807° E</span>
+        </div>
+        <div class="foot__right">
+          <a href="https://teremok38.ru" target="_blank" rel="noopener">teremok38.ru</a>
+          <a href="https://github.com/lewontiocyber" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<!-- Frosted Glacial Order Modal -->
+<dialog class="modal" id="dlg" aria-labelledby="dlgTitle">
+  <div class="modal__inner">
+    <div class="eyebrow">
+      <span class="eyebrow__idx">CTA</span>
+      <span>ОБСУДИТЬ ПРОЕКТ</span>
+    </div>
+    <h2 id="dlgTitle">Обсудить сайт</h2>
+    <p>Напишите в удобный мессенджер. Запуск за 2–3 дня.</p>
+    <div class="modal__links">
+      <a href="https://t.me/LEVOUY" target="_blank" rel="noopener"><span>Telegram</span><b>@LEVOUY ↗</b></a>
+      <a href="https://wa.me/79500811735" target="_blank" rel="noopener"><span>WhatsApp</span><b>+7 950 081-17-35 ↗</b></a>
+      <a href="https://web.max.ru/" target="_blank" rel="noopener" aria-label="MAX: поиск по номеру +7 950 081-17-35"><span>MAX</span><b>+7 950 081-17-35 ↗</b></a>
+    </div>
+    <button type="button" class="modal__close" id="dlgX" aria-label="Закрыть">×</button>
   </div>
-  <button type="button" class="dlg__x" id="dlgX" aria-label="Закрыть">×</button>
 </dialog>
 
-<script>
-(function(){
-  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var is3d=function(){return document.documentElement.classList.contains("mode-3d")};
-
-  var dlg=document.getElementById("dlg");
-  function openOrder(){if(!dlg.open)dlg.showModal()}
-  document.querySelectorAll("#openOrder,[data-order-open]").forEach(function(b){b.addEventListener("click",openOrder)});
-  document.getElementById("dlgX").onclick=function(){dlg.close()};
-  dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});
-  if(location.hash==="#order")openOrder();
-  addEventListener("hashchange",function(){if(location.hash==="#order")openOrder()});
-
-  /* mill: independent 3D carousel; the page scrolls past it, cards loop forever */
-  (function(){
-    var mill=document.getElementById("mill"),ring=document.getElementById("ring"),
-        cards=[].slice.call(ring.children),N=cards.length,
-        iS=document.getElementById("iS"),iT=document.getElementById("iT"),iP=document.getElementById("iP"),iGo=document.getElementById("iGo"),
-        info=document.getElementById("info"),cnt=document.getElementById("cnt"),
-        STEP=22*Math.PI/180,R=900,gap=300,pos=0,target=0,raf=0,
-        down=false,moved=false,shown=-1,infoAnimation,
-        axis=null,dragFrom=0,pointerId=null,sx=0,sy=0;
-    function cardIndex(t){return((Math.round(t)%N)+N)%N}
-    function rel(i,p){var d=i-p;return((d+N/2)%N+N)%N-N/2}
-    function layout(){
-      R=Math.min(Math.max(innerWidth*.9,520),1000);gap=R*Math.sin(STEP);paint();
-    }
-    function paint(){
-      if(!is3d()){
-        ring.style.transform="";
-        cards.forEach(function(c){c.style.transform="";c.style.opacity="";c.style.zIndex="";c.style.pointerEvents="";c.style.removeProperty("--dim");c.inert=false;var im=c.querySelector("img");if(im)im.style.transform=""});
-        return;
-      }
-      var lead=Math.max(-1.5,Math.min(1.5,target-pos));
-      ring.style.transform="rotateX("+(Math.abs(lead)*-2).toFixed(2)+"deg) rotateY("+(lead*-7).toFixed(2)+"deg)";
-      cards.forEach(function(c,i){
-        var d=rel(i,pos),a=Math.abs(d),t=d*STEP,im=c.querySelector("img");
-        c.style.transform="translate3d("+(R*Math.sin(t)).toFixed(1)+"px,"+(R*(1-Math.cos(t))).toFixed(1)+"px,"+(-a*140).toFixed(1)+"px) rotateZ("+t.toFixed(4)+"rad) rotateY("+(d*9).toFixed(2)+"deg) scale("+(1-Math.min(a,2)*.04).toFixed(3)+")";
-        c.style.opacity=Math.max(0,1-a*.5).toFixed(2);
-        c.style.setProperty("--dim",Math.min(.7,a*.36).toFixed(2));
-        c.style.zIndex=10-Math.round(a*2);
-        c.style.pointerEvents=a<1.95?"auto":"none";
-        c.inert=a>=1.95;
-        if(im)im.style.transform="translateX("+(-d*18).toFixed(1)+"px) scale(1.2)";
-      });
-      var k=cardIndex(pos);
-      if(k!==shown){shown=k;setInfo(k)}
-    }
-    function setInfo(k){
-      var c=cards[k];
-      iS.textContent=c.querySelector("small").textContent;
-      iT.textContent=c.querySelector("h3").textContent;
-      iP.textContent=c.querySelector("p").textContent;
-      iGo.href=c.getAttribute("href");iGo.textContent=c.querySelector("em").textContent;
-      if(c.target){iGo.target="_blank";iGo.rel="noopener"}else{iGo.removeAttribute("target");iGo.removeAttribute("rel")}
-      cnt.textContent="0"+(k+1)+" / 0"+N;
-      if(!reduce&&info.animate){
-        if(infoAnimation)infoAnimation.cancel();
-        infoAnimation=info.querySelector(".sw").animate(
-          [{opacity:.45,transform:"translateY(6px)"},{opacity:1,transform:"translateY(0)"}],
-          {duration:220,easing:"ease-out"}
-        );
-      }
-    }
-    function loop(){
-      raf=0;pos+=(target-pos)*(reduce?1:.075);
-      if(Math.abs(target-pos)<.0005)pos=target;
-      paint();if(pos!==target)raf=requestAnimationFrame(loop);
-    }
-    function go(t){
-      target=t;if(!raf)raf=requestAnimationFrame(loop);
-    }
-    function stepCard(dir){
-      go(Math.round(target)+dir);
-    }
-
-    document.getElementById("exPrev").onclick=function(e){e.preventDefault();if(is3d())stepCard(-1)};
-    document.getElementById("exNext").onclick=function(e){e.preventDefault();if(is3d())stepCard(1)};
-
-    mill.addEventListener("keydown",function(e){
-      if(!is3d()||dlg.open)return;
-      if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();stepCard(-1)}
-      else if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();stepCard(1)}
-    });
-
-    function release(e){
-      if(!down)return;
-      if(e&&pointerId!=null&&mill.releasePointerCapture){
-        try{mill.releasePointerCapture(pointerId)}catch(_){}
-      }
-      down=false;axis=null;pointerId=null;mill.classList.remove("drag");
-      if(moved){go(Math.round(target));setTimeout(function(){moved=false},60)}
-    }
-    mill.addEventListener("pointerdown",function(e){
-      if(!is3d()||e.button>0||e.target.closest(".exit,.go,.up"))return;
-      down=true;moved=false;axis=null;pointerId=e.pointerId;dragFrom=e.clientX;
-      sx=e.clientX;sy=e.clientY;
-    });
-    mill.addEventListener("pointermove",function(e){
-      if(!down||e.pointerId!==pointerId)return;
-      var dx=e.clientX-sx,dy=e.clientY-sy;
-      if(!axis&&(Math.abs(dx)>9||Math.abs(dy)>9)){
-        axis=Math.abs(dx)>Math.abs(dy)?"x":"y";
-        if(axis==="x"&&mill.setPointerCapture){
-          try{mill.setPointerCapture(pointerId)}catch(_){}
-        }
-      }
-      if(axis!=="x")return;
-      moved=true;mill.classList.add("drag");
-      var shift=dragFrom-e.clientX;
-      if(shift>gap*0.32){stepCard(1);dragFrom=e.clientX}
-      else if(shift<-gap*0.32){stepCard(-1);dragFrom=e.clientX}
-    });
-    mill.addEventListener("pointerup",release);
-    mill.addEventListener("pointercancel",release);
-    mill.addEventListener("lostpointercapture",function(){if(down)release()});
-    window.addEventListener("pointerup",function(e){if(down&&e.pointerId===pointerId)release(e)},{passive:true});
-    window.addEventListener("pointercancel",function(e){if(down&&e.pointerId===pointerId)release(e)},{passive:true});
-
-    cards.forEach(function(c){
-      c.addEventListener("click",function(e){if(moved)e.preventDefault()});
-    });
-
-    /* The mill is the last screen. At the very end of the page, further DOWN scrolling
-       (wheel, trackpad, touch swipe up) turns the mill one card per gesture and loops 05 -> 01.
-       Scrolling UP is never touched, so the page leaves the mill normally. */
-    var toTop=document.getElementById("toTop"),works=document.getElementById("works"),
-        root=document.documentElement;
-    function atBottom(){
-      return window.scrollY+window.innerHeight>=Math.max(root.scrollHeight,document.body.scrollHeight)-2;
-    }
-    /* real height of the sticky nav (wraps on phones); measured on resize only, never on scroll */
-    var navEl=document.querySelector(".pf-switch");
-    function measureNav(){root.style.setProperty("--nav-live",Math.ceil(navEl.getBoundingClientRect().height)+"px")}
-    measureNav();addEventListener("resize",measureNav,{passive:true});addEventListener("load",measureNav);
-    if(window.ResizeObserver)new ResizeObserver(measureNav).observe(navEl);
-    function canTrap(){return is3d()&&!dlg.open&&atBottom()}
-
-    var wLast=0,wStart=false,wStepAt=-1e9;
-    addEventListener("wheel",function(e){
-      if(e.ctrlKey||e.deltaY===0||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
-      var now=performance.now(),fresh=now-wLast>140;
-      wLast=now;
-      if(fresh)wStart=canTrap(); /* a gesture only counts if it began at the bottom */
-      if(e.deltaY<0||!wStart||!canTrap())return;
-      if(e.cancelable)e.preventDefault();
-      if(fresh&&now-wStepAt>350){
-        wStepAt=now;stepCard(1);
-      }
-    },{passive:false});
-
-    var tY=0,tX=0,tOn=false,tDone=false;
-    addEventListener("touchstart",function(e){
-      if(e.touches.length!==1){tOn=false;return}
-      tY=e.touches[0].clientY;tX=e.touches[0].clientX;tDone=false;
-      tOn=canTrap()&&!e.target.closest(".exit,.go,.up,dialog");
-    },{passive:true});
-    addEventListener("touchmove",function(e){
-      if(!tOn||e.touches.length!==1)return;
-      var dy=tY-e.touches[0].clientY,dx=tX-e.touches[0].clientX;
-      if(dy<0&&Math.abs(dy)>8){tOn=false;return} /* swipe down = leave, never trap */
-      if(dy>0&&e.cancelable)e.preventDefault();
-      if(!tDone&&dy>28&&dy>Math.abs(dx)*1.2){tDone=true;stepCard(1)}
-    },{passive:false});
-    addEventListener("touchend",function(){tOn=false},{passive:true});
-    addEventListener("touchcancel",function(){tOn=false},{passive:true});
-
-    /* Up arrow: shown only while the mill screen is in view (IntersectionObserver, no scroll listener). */
-    function setUp(on){
-      toTop.classList.toggle("on",on);
-      if(on)toTop.removeAttribute("tabindex");else toTop.setAttribute("tabindex","-1");
-    }
-    if("IntersectionObserver" in window){
-      new IntersectionObserver(function(en){
-        setUp(en[en.length-1].intersectionRatio>=.6);
-      },{threshold:[0,.3,.6,.9,1]}).observe(works);
-    }else setUp(true);
-    toTop.addEventListener("click",function(e){
-      e.preventDefault();
-      window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
-    });
-
-    addEventListener("resize",layout,{passive:true});
-    document.addEventListener("sitemode",function(){shown=-1;layout()});
-    layout();
-  })();
-
-})();
-</script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-<script src="home3d.js"></script>
+<script type="module" src="home3d.js"></script>
 </body>
 </html>
