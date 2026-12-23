@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{NAME}} — {{SUBTITLE}} в Иркутске</title>
+  <meta name="description" content="{{NAME}} — {{SUBTITLE}}. {{ADDRESS}}, {{CITY}}. Рейтинг {{RATING}} в 2ГИС. Ежедневно {{HOURS}}.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f4ede3;
+      --paper-deep: #eadfd0;
+      --espresso: #1e1612;
+      --muted: #66564b;
+      --terra: #b3542d;
+      --forest: #3f5746;
+      --rule: rgba(30, 22, 18, 0.18);
+      --max: 1220px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--paper);
+      color: var(--espresso);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+    @media (max-width: 640px) { .wrap { padding: 0 16px; } }
+
+    /* Real cafe sign top strip */
+    .sign-strip {
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.76rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .sign-strip-inner {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 8px 20px; padding: 13px 0;
+    }
+    .sign-strip a:hover { color: var(--terra); }
+
+    /* Poster-style masthead hero */
+    .poster-hero { padding: 34px 0 64px; border-bottom: 1px solid var(--rule); }
+    .masthead {
+      display: grid; grid-template-columns: 1fr; gap: 20px;
+      align-items: end; margin-bottom: 30px;
+    }
+    @media (min-width: 860px) {
+      .poster-hero { padding: 42px 0 72px; }
+      .masthead { grid-template-columns: 1.25fr 0.75fr; gap: 36px; margin-bottom: 36px; }
+    }
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(3.3rem, 8.6vw, 6.8rem);
+      font-weight: 700; line-height: 0.9; letter-spacing: -0.03em;
+      color: var(--espresso);
+    }
+    .masthead-sub {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic; font-size: clamp(1.15rem, 2vw, 1.45rem);
+      color: var(--terra); margin-top: 8px;
+    }
+    .masthead-right {
+      display: flex; flex-direction: column; gap: 16px;
+      padding-bottom: 6px;
+    }
+    .masthead-lead { font-size: 0.98rem; color: var(--muted); max-width: 440px; }
+    .masthead-links {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 18px 24px;
+      font-size: 0.86rem; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .link-terra {
+      color: var(--paper); background: var(--terra);
+      padding: 12px 22px; border-radius: 3px;
+      transition: background 0.18s;
+    }
+    .link-terra:hover { background: var(--espresso); }
+    .link-ink {
+      color: var(--espresso);
+      border-bottom: 1.5px solid var(--espresso); padding-bottom: 2px;
+    }
+    .link-ink:hover { color: var(--terra); border-color: var(--terra); }
+
+    /* 3-photo editorial triptych strip right in hero */
+    .triptych {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .triptych .tri-shot:first-child { grid-column: span 2; aspect-ratio: 16 / 10; }
+    .triptych .tri-shot { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: var(--paper-deep); cursor: pointer; }
+    @media (min-width: 760px) {
+      .triptych { grid-template-columns: 1.35fr 1fr 1fr; gap: 12px; }
+      .triptych .tri-shot:first-child { grid-column: span 1; aspect-ratio: auto; height: 470px; }
+      .triptych .tri-shot { aspect-ratio: auto; height: 470px; }
+    }
+    .tri-shot img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .tri-shot:hover img { transform: scale(1.03); }
+
+    /* Authentic two-column cafe menu board */
+    .menu-sec { padding: 76px 0; border-bottom: 1px solid var(--rule); }
+    @media (max-width: 640px) { .menu-sec { padding: 54px 0; } }
+    .menu-board {
+      border-top: 2px solid var(--espresso);
+      border-bottom: 2px solid var(--espresso);
+      padding: 40px 0 46px;
+    }
+    .menu-board-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: baseline; gap: 14px;
+      padding-bottom: 28px; border-bottom: 1px solid var(--rule);
+      margin-bottom: 36px;
+    }
+    h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      font-weight: 700; line-height: 1.05; color: var(--espresso);
+    }
+    .menu-meta {
+      font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--forest);
+    }
+    .menu-columns {
+      display: grid; grid-template-columns: 1fr; gap: 44px;
+    }
+    @media (min-width: 820px) {
+      .menu-columns { grid-template-columns: 1fr 1fr; gap: 60px; }
+    }
+    .menu-col-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic; font-size: 1.55rem; font-weight: 600;
+      color: var(--terra); margin-bottom: 22px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--rule);
+    }
+    .bistro-item { margin-bottom: 22px; }
+    .bistro-line {
+      display: flex; align-items: baseline; gap: 10px;
+      margin-bottom: 4px;
+    }
+    .bistro-name { font-weight: 700; font-size: 1.02rem; color: var(--espresso); }
+    .bistro-dots {
+      flex: 1; border-bottom: 1px dotted rgba(30, 22, 18, 0.35);
+      transform: translateY(-3px); min-width: 24px;
+    }
+    .bistro-price {
+      font-size: 0.84rem; font-weight: 600; color: var(--muted); white-space: nowrap;
+    }
+    .bistro-desc { font-size: 0.88rem; color: var(--muted); }
+
+    /* Secondary photo strip */
+    .strip-sec { padding: 64px 0; }
+    .photo-strip {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    @media (min-width: 760px) { .photo-strip { grid-template-columns: repeat(4, 1fr); gap: 12px; } }
+    .strip-shot { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: var(--paper-deep); cursor: pointer; }
+    .strip-shot img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .strip-shot:hover img { transform: scale(1.03); }
+
+    /* Dark roasted espresso find-us block */
+    .find-us {
+      background: var(--espresso); color: var(--paper);
+      padding: 72px 0 40px;
+    }
+    .find-grid {
+      display: grid; grid-template-columns: 1fr; gap: 36px;
+      padding-bottom: 44px; border-bottom: 1px solid rgba(244,237,227,0.16);
+    }
+    @media (min-width: 820px) { .find-grid { grid-template-columns: 1.1fr 0.9fr; gap: 60px; align-items: end; } }
+    .find-us h2 { color: var(--paper); margin-bottom: 12px; }
+    .find-desc { color: rgba(244,237,227,0.75); font-size: 0.96rem; max-width: 460px; margin-bottom: 24px; }
+    .find-actions { display: flex; flex-wrap: wrap; gap: 18px 24px; align-items: center; }
+    .find-link {
+      color: var(--paper); font-size: 0.86rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      border-bottom: 1px solid rgba(244,237,227,0.45); padding-bottom: 3px;
+    }
+    .find-link:hover { color: #f0b28e; border-color: #f0b28e; }
+
+    .find-list { display: flex; flex-direction: column; gap: 14px; }
+    .find-row {
+      display: flex; justify-content: space-between; gap: 18px;
+      padding-bottom: 12px; border-bottom: 1px solid rgba(244,237,227,0.14);
+      font-size: 0.92rem;
+    }
+    .find-k { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(244,237,227,0.58); }
+    .find-v { text-align: right; font-weight: 500; }
+
+    .find-foot {
+      padding-top: 22px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+      font-size: 0.82rem; color: rgba(244,237,227,0.58);
+    }
+
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100; background: rgba(18, 12, 9, 0.94);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-height: 90vh; max-width: 92vw; object-fit: contain; }
+    .lightbox-close {
+      position: absolute; top: 18px; right: 20px;
+      background: none; color: #fff; border: 1px solid rgba(255,255,255,0.28);
+      width: 44px; height: 44px; font-size: 1.5rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="sign-strip">
+    <div class="wrap sign-strip-inner">
+      <span>{{CITY}} · {{ADDRESS}}{{ADDRESS_NOTE_INLINE}}</span>
+      <span>{{HOURS}}</span>
+      <a href="{{TWOGIS_URL}}" target="_blank" rel="noopener">{{RATING}} ★ 2ГИС · {{REVIEWS_TEXT}}</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="poster-hero">
+      <div class="wrap">
+        <div class="masthead">
+          <div>
+            <h1>{{NAME}}</h1>
+            <div class="masthead-sub">{{SUBTITLE}} · {{RATING_NOTE}}</div>
+          </div>
+          <div class="masthead-right">
+            <p class="masthead-lead">{{TAGLINE}}</p>
+            <div class="masthead-links">
+              <a class="link-terra" href="#menu">Смотреть меню</a>
+              <a class="link-ink" href="tel:{{PHONE_RAW}}">{{PHONE}}</a>
+              {{HERO_SECONDARY_LINK}}
+            </div>
+          </div>
+        </div>
+
+        <div class="triptych">
+          {{COFFEE_TRIPTYCH_HTML}}
+        </div>
+      </div>
+    </section>
+
+    <section id="menu" class="menu-sec">
+      <div class="wrap">
+        <div class="menu-board">
+          <div class="menu-board-head">
+            <h2>{{MENU_TITLE}}</h2>
+            <span class="menu-meta">{{RATING_NOTE}} · {{HOURS}}</span>
+          </div>
+          <div class="menu-columns">
+            {{COFFEE_MENU_COLUMNS_HTML}}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="strip-sec">
+      <div class="wrap">
+        <div class="photo-strip">
+          {{COFFEE_STRIP_HTML}}
+        </div>
+      </div>
+    </section>
+
+    <section id="contacts" class="find-us">
+      <div class="wrap">
+        <div class="find-grid">
+          <div>
+            <h2>Как нас найти</h2>
+            <p class="find-desc">{{DESCRIPTION}}</p>
+            <div class="find-actions">
+              <a class="link-terra" href="{{TWOGIS_URL}}" target="_blank" rel="noopener">Открыть в 2ГИС</a>
+              <a class="find-link" href="tel:{{PHONE_RAW}}">{{PHONE}}</a>
+              {{COFFEE_CONTACT_LINKS}}
+            </div>
+          </div>
+          <div class="find-list">
+            <div class="find-row">
+              <span class="find-k">Адрес</span>
+              <span class="find-v">{{CITY}}, {{ADDRESS}}{{ADDRESS_NOTE_INLINE}}</span>
+            </div>
+            <div class="find-row">
+              <span class="find-k">Часы работы</span>
+              <span class="find-v">{{HOURS}}</span>
+            </div>
+            <div class="find-row">
+              <span class="find-k">Оплата</span>
+              <span class="find-v">{{PAYMENT_TEXT}}</span>
+            </div>
+          </div>
+        </div>
+        <div class="find-foot">
+          <span>{{NAME}} · {{SUBTITLE}}, {{CITY}}</span>
+          <a href="{{TWOGIS_URL}}" target="_blank" rel="noopener">2ГИС · {{RATING}} ★ ({{REVIEWS_TEXT}})</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Закрыть">×</button>
+    <img id="lightboxImg" src="" alt="">
+  </div>
+
+  <script>
+    (function() {
+      const lb = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightboxImg');
+      document.querySelectorAll('.tri-shot img, .strip-shot img').forEach(img => {
+        img.addEventListener('click', () => {
+          lbImg.src = img.src; lbImg.alt = img.alt;
+          lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false');
+        });
+      });
+      const closeLb = () => { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); };
+      document.getElementById('lightboxClose').addEventListener('click', closeLb);
+      lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+    })();
+  <\/script>
+</body>
+</html>
