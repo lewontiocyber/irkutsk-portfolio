@@ -1,409 +1,1189 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ballery — Студия красоты, Иркутск</title>
-  <meta name="description" content="Ballery — Студия красоты. Байкальская ул., 346/1, Иркутск. Рейтинг 5.0 в 2ГИС. Онлайн-запись.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #ffffff;
-      --surface: #f6f4f2;
-      --border: #e8e3de;
-      --ink: #1d1b1a;
-      --muted: #6f6762;
-      --accent: #9a6b5c;
-      --accent-hover: #815648;
-      --accent-soft: #f5ebe7;
-      --radius: 16px;
-      --max: 1140px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-      padding-bottom: 92px;
-    }
-    a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; cursor: pointer; }
-    img { display: block; max-width: 100%; }
-    .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 16px; }
-    @media (min-width: 768px) { .wrap { padding: 0 24px; } }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ballery — Студия красоты в г. Иркутск</title>
+<meta name="description" content="Ballery — Студия красоты в г. Иркутск. Байкальская ул., 346/1. Ежедневно 09:00–21:00.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ffffff;
+  --surface: #f6f6f9;
+  --border: #ececf1;
+  --border-strong: #d8d8e2;
+  --text: #18181b;
+  --text-2: #52525b;
+  --text-3: #8a8a98;
+  --accent: #6b5ce7;
+  --accent-hover: #5848d6;
+  --accent-soft: #f3f1fd;
+  --accent-border: #d7d0fa;
+  --discount: #d6336c;
+  --star: #f5a623;
+  --radius: 6px;
+  --radius-lg: 10px;
+}
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-x: hidden;
+  padding-bottom: 84px;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+img { display: block; max-width: 100%; }
 
-    /* Clean official header */
-    .header {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .header-inner {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; height: 64px;
-    }
-    .brand-col { display: flex; flex-direction: column; min-width: 0; }
-    .brand-row { display: flex; align-items: center; gap: 8px; }
-    .brand-name { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
-    .rating-tag {
-      font-size: 0.76rem; font-weight: 700; background: var(--surface);
-      padding: 3px 8px; border-radius: 999px; white-space: nowrap;
-    }
-    .rating-tag span { color: var(--accent); }
-    .brand-sub { font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .top-book-btn {
-      background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px;
-      font-size: 0.84rem; font-weight: 700; white-space: nowrap; transition: background 0.15s;
-    }
-    .top-book-btn:hover { background: var(--accent); }
+.top-strip {
+  background: var(--accent-soft);
+  border-bottom: 1px solid #e6e1fb;
+  color: #4338ca;
+  font-size: 12px;
+  line-height: 1.3;
+  padding: 7px 16px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-    /* Compact swipeable studio photo strip (no raw text on photos) */
-    .gallery-sec { padding: 16px 0 8px; }
-    .gal-track {
-      display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none;
-    }
-    .gal-track::-webkit-scrollbar { display: none; }
-    @media (min-width: 820px) {
-      .gal-track { display: grid; grid-template-columns: repeat(5, 1fr); overflow: visible; gap: 12px; }
-    }
-    .gal-shot {
-      flex: 0 0 156px; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden;
-      background: var(--surface);
-    }
-    @media (min-width: 820px) { .gal-shot { flex: auto; aspect-ratio: 1 / 1; } }
-    .gal-shot img { width: 100%; height: 100%; object-fit: cover; }
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255,255,255,0.97);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  height: 54px;
+  padding: 0 12px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.header-left, .header-right { display: flex; align-items: center; gap: 2px; }
+.header-right { justify-content: flex-end; }
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  position: relative;
+  transition: background .15s;
+}
+.icon-btn:hover { background: var(--surface); }
+.brand-logo {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text);
+  white-space: nowrap;
+}
+.desktop-nav {
+  display: none;
+  align-items: center;
+  gap: 24px;
+  margin-left: 28px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.desktop-nav a:hover { color: var(--accent); }
+.badge-count {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.badge-count.show { display: inline-flex; }
 
-    /* Sticky category tabs */
-    .cats-bar {
-      position: sticky; top: 64px; z-index: 30;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 0;
-    }
-    .cats-scroll { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-    .cats-scroll::-webkit-scrollbar { display: none; }
-    .cat-chip {
-      flex-shrink: 0; border: none; background: var(--surface); color: var(--ink);
-      padding: 9px 16px; border-radius: 999px;
-      font-size: 0.85rem; font-weight: 600; transition: all 0.15s;
-    }
-    .cat-chip.active { background: var(--ink); color: #fff; }
+.search-bar-wrap { display: none; border-top: 1px solid var(--border); background: #fff; }
+.search-bar-wrap.open { display: block; }
+.search-bar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.search-input-box { flex: 1; position: relative; display: flex; align-items: center; }
+.search-input-box svg { position: absolute; left: 12px; color: var(--text-3); pointer-events: none; }
+.search-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+}
+.search-input:focus { background: #fff; border-color: var(--accent); }
+.search-clear {
+  position: absolute;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+}
+.search-clear.show { display: inline-flex; }
+.search-close-btn { font-size: 13px; font-weight: 500; color: var(--text-2); padding: 6px 8px; }
 
-    /* Service Catalog */
-    .catalog-sec { padding: 18px 0 36px; }
-    .catalog-head {
-      display: flex; flex-wrap: wrap; justify-content: space-between;
-      align-items: baseline; gap: 8px; margin-bottom: 14px;
-    }
-    .catalog-title { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
-    .catalog-note { font-size: 0.78rem; color: var(--muted); }
+.container { max-width: 1120px; margin: 0 auto; padding: 12px 16px 32px; }
 
-    .svc-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 720px) { .svc-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
-    .svc-card {
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px;
-      display: flex; gap: 14px; align-items: stretch;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .svc-card.selected { border-color: var(--accent); background: #fdfbfa; box-shadow: 0 6px 18px rgba(154, 107, 92, 0.1); }
-    .svc-thumb {
-      width: 92px; height: 92px; border-radius: 12px; overflow: hidden;
-      flex-shrink: 0; background: var(--surface);
-    }
-    @media (min-width: 640px) { .svc-thumb { width: 108px; height: 108px; } }
-    .svc-thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .svc-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-    .svc-name { font-size: 0.96rem; font-weight: 700; color: var(--ink); line-height: 1.25; }
-    .svc-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.35; flex: 1; }
-    .svc-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 4px; }
-    .svc-price-col { display: flex; flex-direction: column; }
-    .svc-price { font-size: 1rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
-    .svc-dur { font-size: 0.74rem; color: var(--muted); }
-    .btn-pick {
-      border: none; background: var(--surface); color: var(--ink);
-      padding: 9px 15px; border-radius: 999px;
-      font-size: 0.82rem; font-weight: 700; transition: all 0.15s; white-space: nowrap;
-    }
-    .btn-pick:hover { background: var(--accent-soft); color: var(--accent); }
-    .btn-pick.active { background: var(--accent); color: #fff; }
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-3);
+  margin-bottom: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.breadcrumb span.sep { color: #cbd5e1; }
 
-    /* Footer */
-    .info-sec { border-top: 1px solid var(--border); background: var(--surface); padding: 28px 0 36px; }
-    .info-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
-    @media (min-width: 768px) { .info-grid { grid-template-columns: 1.2fr 1fr 1fr; } }
-    .info-h { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
-    .info-p { font-size: 0.88rem; color: var(--ink); }
-    .info-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .info-pill {
-      padding: 8px 14px; background: #fff; border: 1px solid var(--border);
-      border-radius: 10px; font-size: 0.82rem; font-weight: 600;
-    }
+.title-block { margin-bottom: 14px; }
+.title-h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--text); }
+.title-sub { font-size: 14px; color: var(--text-2); margin-top: 2px; }
+.rating-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
+.stars { color: var(--star); letter-spacing: 1px; font-size: 14px; line-height: 1; }
+.rating-val { font-weight: 600; color: var(--text); }
+.rating-link { color: var(--text-2); border-bottom: 1px dashed var(--border-strong); }
+.rating-link:hover { color: var(--accent); border-color: var(--accent); }
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
 
-    /* Sticky booking bar */
-    .sticky-bar {
-      position: fixed; left: 16px; right: 16px; bottom: 14px; z-index: 50;
-      max-width: 560px; margin: 0 auto; width: calc(100% - 32px);
-      background: var(--ink); color: #fff; border: none;
-      border-radius: 16px; padding: 14px 18px;
-      display: none; align-items: center; justify-content: space-between; gap: 12px;
-      box-shadow: 0 12px 32px rgba(29, 27, 26, 0.28);
-    }
-    .sticky-bar.visible { display: flex; }
-    .sticky-left { font-size: 0.88rem; font-weight: 600; text-align: left; }
-    .sticky-cta {
-      background: var(--accent); color: #fff; font-weight: 700; font-size: 0.84rem;
-      padding: 8px 14px; border-radius: 999px; white-space: nowrap;
-    }
+.product-grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+.product-grid > * { min-width: 0; max-width: 100%; }
 
-    /* Drawer */
-    .drawer-backdrop {
-      position: fixed; inset: 0; z-index: 90; background: rgba(29, 27, 26, 0.5);
-      display: none; align-items: flex-end; justify-content: center;
-    }
-    .drawer-backdrop.open { display: flex; }
-    @media (min-width: 640px) { .drawer-backdrop { align-items: center; padding: 20px; } }
-    .drawer {
-      background: #fff; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
-      border-radius: 22px 22px 0 0; padding: 20px; display: flex; flex-direction: column; gap: 14px;
-    }
-    @media (min-width: 640px) { .drawer { border-radius: 22px; } }
-    .drawer-head { display: flex; justify-content: space-between; align-items: center; }
-    .drawer-title { font-size: 1.15rem; font-weight: 800; }
-    .drawer-close { width: 34px; height: 34px; border-radius: 50%; border: none; background: var(--surface); font-size: 1.2rem; }
-    .pick-list { display: flex; flex-direction: column; gap: 10px; }
-    .pick-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding-bottom: 10px; border-bottom: 1px solid var(--border); font-size: 0.88rem;
-    }
-    .pick-rm { border: none; background: none; color: var(--muted); font-size: 1.1rem; padding: 2px 6px; }
-    .pick-total { display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 800; }
-    .drawer-btn {
-      display: flex; align-items: center; justify-content: center;
-      padding: 14px; border-radius: 14px; font-weight: 700; font-size: 0.92rem; text-align: center;
-    }
-    .btn-main { background: var(--accent); color: #fff; }
-    .btn-sub { background: var(--surface); color: var(--ink); }
-  </style>
+/* Gallery */
+.gallery-wrap { width: 100%; }
+.gallery-main {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 320px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.gallery-main img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.gal-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.92);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+.gal-prev { left: 10px; }
+.gal-next { right: 10px; }
+.gal-counter {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: rgba(24,24,27,0.72);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.gal-caption {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 80px);
+  background: rgba(255,255,255,0.92);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.thumbs-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.thumbs-row::-webkit-scrollbar { display: none; }
+.thumb-btn {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: var(--surface);
+  opacity: 0.72;
+  transition: opacity .15s, border-color .15s;
+}
+.thumb-btn img { width: 100%; height: 100%; object-fit: cover; }
+.thumb-btn.active { border-color: var(--accent); opacity: 1; }
+
+/* Combos horizontal rail */
+.combos-block { margin-bottom: 18px; }
+.block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.block-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.block-sub { font-size: 12px; color: var(--text-3); }
+.combos-rail {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.combos-rail::-webkit-scrollbar { display: none; }
+.combo-card {
+  flex: 0 0 248px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 10px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.combo-top { display: flex; gap: 10px; align-items: flex-start; }
+.combo-img {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius);
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+.combo-name { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+.combo-desc { font-size: 11px; color: var(--text-2); margin-top: 2px; line-height: 1.3; }
+.combo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.price-stack { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.disc-tag { font-size: 12px; font-weight: 600; color: var(--discount); }
+.old-price { font-size: 12px; color: var(--text-3); text-decoration: line-through; font-variant-numeric: tabular-nums; }
+.new-price { font-size: 14px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.mini-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mini-btn:hover { background: var(--accent-hover); }
+.mini-btn.selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+}
+
+/* Tabs */
+.tabs-scroll {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+.tabs-scroll::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  transition: all .15s;
+}
+.tab-btn:hover { border-color: var(--border-strong); color: var(--text); }
+.tab-btn.active { background: var(--text); border-color: var(--text); color: #fff; }
+
+/* Commercial procedure rows */
+.search-status { display: none; font-size: 12px; color: var(--text-2); padding: 8px 0 4px; }
+.search-status.show { display: block; }
+.service-list { display: flex; flex-direction: column; }
+.service-row {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+.service-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius);
+  object-fit: cover;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.service-info { min-width: 0; }
+.service-name { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.3; }
+.service-meta {
+  font-size: 12px;
+  color: var(--text-2);
+  margin-top: 3px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.service-price-line { display: flex; align-items: baseline; gap: 8px; margin-top: 5px; }
+.service-price { font-size: 15px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.service-dur { font-size: 12px; color: var(--text-3); }
+.row-btn {
+  height: 36px;
+  min-width: 96px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.row-btn:hover { background: var(--accent-hover); }
+.row-btn.selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+}
+.empty-state { padding: 28px 16px; text-align: center; color: var(--text-2); font-size: 14px; }
+.price-note { margin-top: 10px; font-size: 12px; color: var(--text-3); }
+
+/* Trust card */
+.trust-card {
+  margin-top: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  background: #fff;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.trust-item { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--text-2); }
+.trust-icon {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.trust-item strong { display: block; color: var(--text); font-weight: 600; font-size: 13px; }
+
+.site-footer {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.footer-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.footer-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  background: #fff;
+}
+.footer-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Sticky bar */
+.sticky-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  background: #fff;
+  border-top: 1px solid var(--border-strong);
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+  transform: translateY(110%);
+  transition: transform .2s ease;
+}
+.sticky-bar.show { transform: translateY(0); }
+.sticky-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sticky-meta { font-size: 12px; color: var(--text-2); }
+.sticky-total { font-size: 17px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.sticky-cta {
+  height: 42px;
+  padding: 0 20px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sticky-cta:hover { background: var(--accent-hover); }
+
+/* Drawers & Sheet */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+.backdrop.open { opacity: 1; pointer-events: auto; }
+
+.nav-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(310px, 86vw);
+  z-index: 65;
+  background: #fff;
+  transform: translateX(-100%);
+  transition: transform .22s ease;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  overflow-y: auto;
+}
+.nav-drawer.open { transform: translateX(0); }
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.drawer-links { display: flex; flex-direction: column; gap: 2px; }
+.drawer-link {
+  text-align: left;
+  padding: 10px 8px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+.drawer-link:hover { background: var(--surface); }
+.drawer-info {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 65;
+  background: #fff;
+  border-radius: 14px 14px 0 0;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(100%);
+  transition: transform .22s ease;
+}
+.sheet.open { transform: translateY(0); }
+.sheet-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sheet-title { font-size: 16px; font-weight: 700; }
+.sheet-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+.sheet-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.sheet-item-name { font-size: 14px; font-weight: 500; }
+.sheet-item-price { font-size: 14px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sheet-rm {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  color: var(--text-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sheet-rm:hover { background: var(--surface); color: var(--text); }
+.sheet-foot {
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: #fff;
+}
+.sheet-total-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.sheet-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.action-btn {
+  height: 42px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.action-primary { background: var(--accent); color: #fff; }
+.action-primary:hover { background: var(--accent-hover); }
+.action-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
+.action-secondary:hover { background: #e9e9f0; }
+
+@media (min-width: 900px) {
+  .header-inner { height: 60px; padding: 0 24px; }
+  .desktop-nav { display: flex; }
+  .tabs-scroll { flex-wrap: wrap; overflow-x: visible; }
+  .container { padding: 18px 24px 48px; }
+  .title-h1 { font-size: 26px; }
+  .product-grid { grid-template-columns: 440px 1fr; gap: 36px; }
+  .gallery-wrap { position: sticky; top: 76px; }
+  .gallery-main { aspect-ratio: 4 / 4; max-height: 440px; }
+  .service-row { grid-template-columns: 64px 1fr auto; gap: 14px; padding: 14px 0; }
+  .service-thumb { width: 64px; height: 64px; }
+  .trust-card { grid-template-columns: repeat(3, 1fr); }
+  .sheet {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    width: 480px;
+    border-radius: 12px;
+    transform: translate(-50%, -46%) scale(0.97);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .sheet.open {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+</style>
 </head>
 <body>
-  <header class="header">
-    <div class="wrap header-inner">
-      <div class="brand-col">
-        <div class="brand-row">
-          <span class="brand-name">Ballery</span>
-          <a class="rating-tag" href="https://2gis.ru/irkutsk/firm/70000001068997526" target="_blank" rel="noopener"><span>★</span> 5.0 · 2ГИС</a>
-        </div>
-        <span class="brand-sub">Байкальская ул., 346/1 · Ежедневно 09:00–21:00</span>
-      </div>
-      <a class="top-book-btn" href="https://n726797.yclients.com/" target="_blank" rel="noopener">Онлайн-запись</a>
+
+<div class="top-strip">Байкальская, 346/1 · 09:00–21:00 · Онлайн-запись 24/7</div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <button class="icon-btn" id="menuBtn" aria-label="Открыть меню">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <button class="icon-btn" id="searchToggle" aria-label="Поиск процедур">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <nav class="desktop-nav" aria-label="Навигация">
+        <a href="#combos">Комплексы</a>
+        <a href="#catalog">Процедуры</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
     </div>
-  </header>
 
-  <main>
-    <section class="gallery-sec">
-      <div class="wrap">
-        <div class="gal-track" id="galTrack"></div>
-      </div>
-    </section>
+    <a href="#" class="brand-logo">Ballery</a>
 
-    <nav class="cats-bar" aria-label="Категории процедур">
-      <div class="wrap">
-        <div class="cats-scroll" id="catsBar"></div>
-      </div>
-    </nav>
-
-    <section class="catalog-sec">
-      <div class="wrap">
-        <div class="catalog-head">
-          <h1 class="catalog-title" id="catalogHeading">Услуги студии</h1>
-          <span class="catalog-note" id="priceNote"></span>
-        </div>
-        <div class="svc-grid" id="svcGrid"></div>
-      </div>
-    </section>
-
-    <footer class="info-sec">
-      <div class="wrap info-grid">
-        <div>
-          <div class="info-h">Ballery · Студия красоты</div>
-          <p class="info-p">Студия на Байкальской, 346/1 (1 этаж). Принимаем ежедневно с 09:00 до 21:00. Быстрая онлайн-запись к мастерам через YClients.</p>
-        </div>
-        <div>
-          <div class="info-h">Адрес и режим</div>
-          <p class="info-p">Иркутск, Байкальская ул., 346/1 (1 этаж)<br>Ежедневно 09:00–21:00</p>
-        </div>
-        <div>
-          <div class="info-h">Контакты</div>
-          <p class="info-p"><a href="tel:+79087777140"><strong>+7 908 777-71-40</strong></a></p>
-          <div class="info-links">
-            <a class="info-pill" href="https://n726797.yclients.com/" target="_blank" rel="noopener">Онлайн-запись YClients</a>
-            <a class="info-pill" href="https://2gis.ru/irkutsk/firm/70000001068997526" target="_blank" rel="noopener">2ГИС (271 оценка)</a>
-            <a class="info-pill" href="https://t.me/+79087777140" target="_blank" rel="noopener">Telegram</a>
-          </div>
-        </div>
-      </div>
-    </footer>
-  </main>
-
-  <button class="sticky-bar" id="stickyBar" type="button">
-    <span class="sticky-left" id="stickySummary">Выбрано: 0</span>
-    <span class="sticky-cta">Записаться</span>
-  </button>
-
-  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true">
-    <div class="drawer" role="dialog" aria-label="Выбранные процедуры">
-      <div class="drawer-head">
-        <div class="drawer-title">Выбранные процедуры</div>
-        <button class="drawer-close" id="closeDrawer" type="button" aria-label="Закрыть">×</button>
-      </div>
-      <div class="pick-list" id="pickList"></div>
-      <div class="pick-total">
-        <span id="drawerDur">~0 мин</span>
-        <span id="drawerSum">от 0 ₽</span>
-      </div>
-      <a class="drawer-btn btn-main" href="https://n726797.yclients.com/" target="_blank" rel="noopener">Записаться онлайн (YClients)</a>
-      <a class="drawer-btn btn-sub" id="sendTg" href="https://t.me/+79087777140" target="_blank" rel="noopener">Написать в Telegram</a>
-      <a class="drawer-btn btn-sub" href="tel:+79087777140">Позвонить · +7 908 777-71-40</a>
+    <div class="header-right">
+      <a class="icon-btn" href="tel:+79087777140" aria-label="Позвонить">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </a>
+      <button class="icon-btn" id="openBagBtn" aria-label="Открыть запись">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="badge-count" id="bagBadge">0</span>
+      </button>
     </div>
   </div>
 
-  <script id="store-data" type="application/json">{"slug": "ballery", "theme": "beauty", "name": "Ballery", "subtitle": "Студия красоты", "tagline": "Маникюр, педикюр, брови, ресницы, макияж и услуги загара — выберите нужные процедуры и запишитесь онлайн.", "description": "Студия на Байкальской, 346/1 (1 этаж). Принимаем ежедневно с 09:00 до 21:00. Быстрая онлайн-запись к мастерам через YClients.", "city": "Иркутск", "address": "Байкальская ул., 346/1", "address_note": "1 этаж", "hours": "Ежедневно 09:00–21:00", "rating": "5.0", "reviews_count": 271, "reviews_text": "271 оценка", "rating_note": "Подтверждённый рейтинг 2ГИС", "twogis_id": "70000001068997526", "twogis_url": "https://2gis.ru/irkutsk/firm/70000001068997526", "phone": "+7 908 777-71-40", "phone_raw": "+79087777140", "phone_extra": "+7 (3952) 67-71-40", "telegram_url": "https://t.me/+79087777140", "whatsapp_url": "", "booking_url": "https://n726797.yclients.com/", "booking_label": "Онлайн-запись", "hero_image": "img/hero.jpg", "price_disclaimer": "Ориентировочные цены — актуальный прайс и свободные окошки мастеров открываются в YClients.", "gallery": [{"src": "img/hero.jpg", "alt": "Студия красоты Ballery на Байкальской"}, {"src": "img/work1.jpg", "alt": "Аппаратный маникюр с покрытием"}, {"src": "img/work2.jpg", "alt": "Дизайн и укрепление ногтей"}, {"src": "img/work3.jpg", "alt": "Педикюр в студии Ballery"}, {"src": "img/work4.jpg", "alt": "Уход за руками и стопами"}], "categories": [{"id": "nails", "title": "Ногтевой сервис"}, {"id": "brows", "title": "Брови и ресницы"}, {"id": "style", "title": "Макияж и укладки"}, {"id": "tan", "title": "Солярий и загар"}], "items": [{"id": "manicure-gel", "cat": "nails", "name": "Аппаратный маникюр + гель-лак", "desc": "Снятие, бережная обработка, выравнивание и стойкое покрытие.", "img": "img/work1.jpg", "price": 2200, "duration_min": 90, "popular": true}, {"id": "nails-ext", "cat": "nails", "name": "Наращивание ногтей гелем", "desc": "Создание идеальной формы и длины, укрепление и однотонное покрытие.", "img": "img/work2.jpg", "price": 3400, "duration_min": 150, "popular": true}, {"id": "pedicure-full", "cat": "nails", "name": "Комплексный педикюр + покрытие", "desc": "Обработка стоп и пальчиков, уход и покрытие гель-лаком.", "img": "img/work3.jpg", "price": 2800, "duration_min": 90, "popular": true}, {"id": "manicure-jp", "cat": "nails", "name": "Японский маникюр + парафинотерапия", "desc": "Восстановление натуральной пластины и глубокое увлажнение кожи рук.", "img": "img/work4.jpg", "price": 1900, "duration_min": 60, "popular": false}, {"id": "brows-complex", "cat": "brows", "name": "Архитектура и окрашивание бровей", "desc": "Подбор формы, бережная коррекция и стойкое окрашивание.", "img": "img/hero.jpg", "price": 1400, "duration_min": 45, "popular": true}, {"id": "brows-lami", "cat": "brows", "name": "Ламинирование бровей + уход", "desc": "Долговременная укладка, окрашивание и питание волосков.", "img": "img/hero.jpg", "price": 2100, "duration_min": 60, "popular": false}, {"id": "lashes-lami", "cat": "brows", "name": "Ламинирование и окрашивание ресниц", "desc": "Выразительный изгиб и глубокий оттенок своих ресниц на 5–6 недель.", "img": "img/work1.jpg", "price": 2300, "duration_min": 75, "popular": false}, {"id": "makeup-evening", "cat": "style", "name": "Вечерний или дневной макияж", "desc": "Стойкий образ от визажиста студии для мероприятия или съёмки.", "img": "img/hero.jpg", "price": 3200, "duration_min": 75, "popular": false}, {"id": "hair-style", "cat": "style", "name": "Вечерняя или свадебная причёска", "desc": "Локоны, собранный пучок или укладка с подбором под образ.", "img": "img/work2.jpg", "price": 3000, "duration_min": 75, "popular": false}, {"id": "auto-tan", "cat": "tan", "name": "Моментальный автозагар", "desc": "Ровный бронзовый оттенок без ультрафиолета за 20 минут.", "img": "img/work3.jpg", "price": 2400, "duration_min": 30, "popular": false}, {"id": "solarium", "cat": "tan", "name": "Горизонтальный солярий", "desc": "Комфортный сеанс загара с подбором крема и времени.", "img": "img/work4.jpg", "price": 500, "duration_min": 15, "popular": false}], "payment_methods": ["Картой", "QR-код", "Перевод", "Наличные"]}</script>
-  <script>
-    (function() {
-      const DATA = JSON.parse(document.getElementById('store-data').textContent);
-      let activeCat = 'all';
-      const picked = new Set();
+  <div class="search-bar-wrap" id="searchWrap">
+    <div class="search-bar-inner">
+      <div class="search-input-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="searchInput" class="search-input" placeholder="Поиск процедур: маникюр, брови, педикюр, макияж..." autocomplete="off">
+        <button class="search-clear" id="searchClear" aria-label="Очистить поиск">✕</button>
+      </div>
+      <button class="search-close-btn" id="searchClose">Закрыть</button>
+    </div>
+  </div>
+</header>
 
-      const fmtPrice = n => 'от ' + n.toLocaleString('ru-RU') + ' ₽';
-      const fmtDur = mins => {
-        if (mins < 60) return mins + ' мин';
-        const h = Math.floor(mins / 60);
-        const m = mins % 60;
-        return m ? (h + ' ч ' + m + ' мин') : (h + ' ч');
-      };
+<main class="container">
+  <div class="breadcrumb">
+    <span>Иркутск</span>
+    <span class="sep">/</span>
+    <span>Салон красоты</span>
+    <span class="sep">/</span>
+    <span>Ballery</span>
+  </div>
 
-      document.getElementById('priceNote').textContent = DATA.price_disclaimer || '';
+  <div class="title-block">
+    <h1 class="title-h1">Ballery</h1>
+    <div class="title-sub">Студия красоты · Байкальская ул., 346/1</div>
+    <div class="rating-row">
+      <span class="stars" aria-label="Рейтинг 5 из 5">★★★★★</span>
+      <span class="rating-val">5.0</span>
+      <a href="https://2gis.ru/irkutsk/firm/70000001068997526" target="_blank" rel="noopener" class="rating-link">271 оценка в 2ГИС</a>
+      <span class="meta-pill">Онлайн-запись YClients</span>
+    </div>
+  </div>
 
-      const gal = document.getElementById('galTrack');
-      (DATA.gallery || []).forEach(g => {
-        const fig = document.createElement('figure');
-        fig.className = 'gal-shot';
-        fig.innerHTML = '<img src="' + g.src + '" alt="' + g.alt + '">';
-        gal.appendChild(fig);
-      });
+  <div class="product-grid">
+    <div class="gallery-wrap">
+      <div class="gallery-main" id="galleryStage">
+        <img id="galleryImg" src="img/hero.jpg" alt="Ballery">
+        <button class="gal-nav gal-prev" id="galPrev" aria-label="Предыдущее фото">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="gal-nav gal-next" id="galNext" aria-label="Следующее фото">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="gal-caption" id="galCaption"></div>
+        <div class="gal-counter" id="galCounter">1 / 5</div>
+      </div>
+      <div class="thumbs-row" id="thumbsRow"></div>
+    </div>
 
-      function renderCats() {
-        const bar = document.getElementById('catsBar');
-        const list = [{ id: 'all', title: 'Все услуги' }].concat(DATA.categories);
-        bar.innerHTML = '';
-        list.forEach(c => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'cat-chip' + (c.id === activeCat ? ' active' : '');
-          b.textContent = c.title;
-          b.addEventListener('click', () => {
-            activeCat = c.id;
-            renderCats();
-            renderServices();
-          });
-          bar.appendChild(b);
-        });
-        const cur = list.find(c => c.id === activeCat);
-        document.getElementById('catalogHeading').textContent = cur ? cur.title : 'Услуги';
-      }
+    <div>
+      <section class="combos-block" id="combos">
+        <div class="block-head">
+          <h2 class="block-title">Готовые комплексы</h2>
+          <span class="block-sub">Выгоднее в один визит</span>
+        </div>
+        <div class="combos-rail" id="combosRail"></div>
+      </section>
 
-      function renderServices() {
-        const grid = document.getElementById('svcGrid');
-        const list = DATA.items.filter(it => activeCat === 'all' || it.cat === activeCat);
-        grid.innerHTML = '';
-        list.forEach(it => {
-          const isSel = picked.has(it.id);
-          const card = document.createElement('article');
-          card.className = 'svc-card' + (isSel ? ' selected' : '');
-          card.innerHTML =
-            '<div class="svc-thumb"><img src="' + it.img + '" alt="' + it.name + '" loading="lazy"></div>' +
-            '<div class="svc-body">' +
-              '<div class="svc-name">' + it.name + '</div>' +
-              '<p class="svc-desc">' + it.desc + '</p>' +
-              '<div class="svc-meta">' +
-                '<div class="svc-price-col"><span class="svc-price">' + fmtPrice(it.price) + '</span><span class="svc-dur">' + fmtDur(it.duration_min) + '</span></div>' +
-                '<button type="button" class="btn-pick' + (isSel ? ' active' : '') + '">' + (isSel ? '✓ Выбрано' : 'Выбрать') + '</button>' +
-              '</div>' +
-            '</div>';
-          card.querySelector('.btn-pick').addEventListener('click', () => {
-            if (picked.has(it.id)) picked.delete(it.id);
-            else picked.add(it.id);
-            renderServices();
-            renderSticky();
-          });
-          grid.appendChild(card);
-        });
-      }
+      <section id="catalog">
+        <div class="tabs-scroll" id="catTabs" role="tablist" aria-label="Категории процедур"></div>
+        <div class="search-status" id="searchStatus"></div>
+        <div class="service-list" id="serviceList"></div>
+        <p class="price-note" id="priceDisclaimer"></p>
+      </section>
+    </div>
+  </div>
 
-      function getSelected() { return DATA.items.filter(it => picked.has(it.id)); }
+  <section class="trust-card" aria-label="Преимущества и контакты">
+    <div class="trust-item">
+      <span class="trust-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </span>
+      <div>
+        <strong>Онлайн-запись 24/7</strong>
+        Выбор мастера и свободного окна в YClients за 30 секунд
+      </div>
+    </div>
+    <div class="trust-item">
+      <span class="trust-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      </span>
+      <div>
+        <strong>Стерильность по СанПиН</strong>
+        Инструменты в крафт-пакетах, одноразовые расходники
+      </div>
+    </div>
+    <div class="trust-item">
+      <span class="trust-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </span>
+      <div>
+        <strong>Байкальская ул., 346/1 (1 этаж)</strong>
+        Ежедневно 09:00–21:00 · Оплата картой, СБП или наличными
+      </div>
+    </div>
+  </section>
 
-      function renderSticky() {
-        const sel = getSelected();
-        const bar = document.getElementById('stickyBar');
-        if (!sel.length) { bar.classList.remove('visible'); return; }
-        const sum = sel.reduce((s, x) => s + x.price, 0);
-        const dur = sel.reduce((s, x) => s + x.duration_min, 0);
-        bar.classList.add('visible');
-        document.getElementById('stickySummary').textContent =
-          'Выбрано: ' + sel.length + ' · ~' + fmtDur(dur) + ' · ' + fmtPrice(sum);
-      }
+  <footer class="site-footer" id="contacts">
+    <div>
+      <strong style="color:var(--text);display:block;margin-bottom:4px;">Ballery · Иркутск</strong>
+      <div>Байкальская ул., 346/1 · Ежедневно 09:00–21:00</div>
+    </div>
+    <div class="footer-links">
+      <a class="footer-btn" href="https://n726797.yclients.com/" target="_blank" rel="noopener">YClients 24/7</a>
+      <a class="footer-btn" href="https://t.me/+79087777140" target="_blank" rel="noopener">Telegram</a>
+      <a class="footer-btn" href="tel:+79087777140">+7 908 777-71-40</a>
+      <a class="footer-btn" href="https://2gis.ru/irkutsk/firm/70000001068997526" target="_blank" rel="noopener">2ГИС</a>
+    </div>
+  </footer>
+</main>
 
-      function renderDrawer() {
-        const sel = getSelected();
-        const listEl = document.getElementById('pickList');
-        listEl.innerHTML = '';
-        let sum = 0, dur = 0;
-        sel.forEach(x => {
-          sum += x.price; dur += x.duration_min;
-          const r = document.createElement('div');
-          r.className = 'pick-row';
-          r.innerHTML = '<div><strong>' + x.name + '</strong><div style="font-size:0.78rem;color:var(--muted);">' + fmtDur(x.duration_min) + ' · ' + fmtPrice(x.price) + '</div></div>' +
-            '<button type="button" class="pick-rm" aria-label="Убрать">×</button>';
-          r.querySelector('.pick-rm').addEventListener('click', () => {
-            picked.delete(x.id);
-            renderServices();
-            renderSticky();
-            if (!picked.size) closeDrawer();
-            else renderDrawer();
-          });
-          listEl.appendChild(r);
-        });
-        document.getElementById('drawerDur').textContent = 'Длительность: ~' + fmtDur(dur);
-        document.getElementById('drawerSum').textContent = fmtPrice(sum);
-      }
+<div class="sticky-bar" id="stickyBar">
+  <div class="sticky-inner">
+    <div>
+      <div class="sticky-meta" id="stickyMeta">Выбрано 0 процедур</div>
+      <div class="sticky-total" id="stickyTotal">0 ₽</div>
+    </div>
+    <button class="sticky-cta" id="openSheetBtn">Оформить запись</button>
+  </div>
+</div>
 
-      function openDrawer() {
-        renderDrawer();
-        const bd = document.getElementById('drawerBackdrop');
-        bd.classList.add('open');
-        bd.setAttribute('aria-hidden', 'false');
-      }
-      function closeDrawer() {
-        const bd = document.getElementById('drawerBackdrop');
-        bd.classList.remove('open');
-        bd.setAttribute('aria-hidden', 'true');
-      }
+<div class="backdrop" id="backdrop"></div>
 
-      document.getElementById('stickyBar').addEventListener('click', openDrawer);
-      document.getElementById('closeDrawer').addEventListener('click', closeDrawer);
-      document.getElementById('drawerBackdrop').addEventListener('click', e => { if (e.target.id === 'drawerBackdrop') closeDrawer(); });
+<aside class="nav-drawer" id="navDrawer" aria-label="Меню">
+  <div class="drawer-head">
+    <span class="brand-logo">Ballery</span>
+    <button class="icon-btn" id="closeDrawerBtn" aria-label="Закрыть меню">✕</button>
+  </div>
+  <div class="drawer-links" id="drawerLinks"></div>
+  <div class="drawer-info">
+    <strong style="color:var(--text);">Байкальская ул., 346/1</strong>
+    <span>Ежедневно 09:00–21:00</span>
+    <a href="tel:+79087777140" style="color:var(--accent);font-weight:600;">+7 908 777-71-40</a>
+    <a href="https://n726797.yclients.com/" target="_blank" rel="noopener" style="text-decoration:underline;">Онлайн-запись YClients</a>
+  </div>
+</aside>
 
-      renderCats();
+<div class="sheet" id="bookingSheet" role="dialog" aria-modal="true" aria-label="Ваш визит">
+  <div class="sheet-head">
+    <div class="sheet-title">Ваш визит в Ballery</div>
+    <button class="icon-btn" id="closeSheetBtn" aria-label="Закрыть">✕</button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+  <div class="sheet-foot">
+    <div class="sheet-total-row">
+      <span style="color:var(--text-2);font-size:13px;" id="sheetDurLabel">Длительность: 0 мин</span>
+      <span class="sticky-total" id="sheetTotal">0 ₽</span>
+    </div>
+    <div class="sheet-actions">
+      <a class="action-btn action-primary" href="https://n726797.yclients.com/" target="_blank" rel="noopener">Выбрать время в YClients</a>
+      <a class="action-btn action-secondary" id="tgSendBtn" href="https://t.me/+79087777140" target="_blank" rel="noopener">Записаться в Telegram</a>
+      <a class="action-btn action-secondary" href="tel:+79087777140">Позвонить +7 908 777-71-40</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORE = {"slug": "ballery", "theme": "beauty", "name": "Ballery", "subtitle": "Студия красоты", "tagline": "Маникюр, педикюр, брови, ресницы, макияж и услуги загара — выберите нужные процедуры и запишитесь онлайн.", "description": "Студия на Байкальской, 346/1 (1 этаж). Принимаем ежедневно с 09:00 до 21:00. Быстрая онлайн-запись к мастерам через YClients.", "city": "Иркутск", "address": "Байкальская ул., 346/1", "address_note": "1 этаж", "hours": "Ежедневно 09:00–21:00", "rating": "5.0", "reviews_count": 271, "reviews_text": "271 оценка", "rating_note": "Подтверждённый рейтинг 2ГИС", "twogis_id": "70000001068997526", "twogis_url": "https://2gis.ru/irkutsk/firm/70000001068997526", "phone": "+7 908 777-71-40", "phone_raw": "+79087777140", "phone_extra": "+7 (3952) 67-71-40", "telegram_url": "https://t.me/+79087777140", "whatsapp_url": "", "booking_url": "https://n726797.yclients.com/", "booking_label": "Онлайн-запись", "hero_image": "img/hero.jpg", "price_disclaimer": "Ориентировочные цены — актуальный прайс и свободные окошки мастеров открываются в YClients.", "gallery": [{"src": "img/hero.jpg", "alt": "Студия красоты Ballery на Байкальской"}, {"src": "img/work1.jpg", "alt": "Аппаратный маникюр с покрытием"}, {"src": "img/work2.jpg", "alt": "Дизайн и укрепление ногтей"}, {"src": "img/work3.jpg", "alt": "Педикюр в студии Ballery"}, {"src": "img/work4.jpg", "alt": "Уход за руками и стопами"}], "categories": [{"id": "nails", "title": "Ногтевой сервис"}, {"id": "brows", "title": "Брови и ресницы"}, {"id": "style", "title": "Макияж и укладки"}, {"id": "tan", "title": "Солярий и загар"}], "items": [{"id": "manicure-gel", "cat": "nails", "name": "Аппаратный маникюр + гель-лак", "desc": "Снятие, бережная обработка, выравнивание и стойкое покрытие.", "img": "img/work1.jpg", "price": 2200, "duration_min": 90, "popular": true}, {"id": "nails-ext", "cat": "nails", "name": "Наращивание ногтей гелем", "desc": "Создание идеальной формы и длины, укрепление и однотонное покрытие.", "img": "img/work2.jpg", "price": 3400, "duration_min": 150, "popular": true}, {"id": "pedicure-full", "cat": "nails", "name": "Комплексный педикюр + покрытие", "desc": "Обработка стоп и пальчиков, уход и покрытие гель-лаком.", "img": "img/work3.jpg", "price": 2800, "duration_min": 90, "popular": true}, {"id": "manicure-jp", "cat": "nails", "name": "Японский маникюр + парафинотерапия", "desc": "Восстановление натуральной пластины и глубокое увлажнение кожи рук.", "img": "img/work4.jpg", "price": 1900, "duration_min": 60, "popular": false}, {"id": "brows-complex", "cat": "brows", "name": "Архитектура и окрашивание бровей", "desc": "Подбор формы, бережная коррекция и стойкое окрашивание.", "img": "img/hero.jpg", "price": 1400, "duration_min": 45, "popular": true}, {"id": "brows-lami", "cat": "brows", "name": "Ламинирование бровей + уход", "desc": "Долговременная укладка, окрашивание и питание волосков.", "img": "img/hero.jpg", "price": 2100, "duration_min": 60, "popular": false}, {"id": "lashes-lami", "cat": "brows", "name": "Ламинирование и окрашивание ресниц", "desc": "Выразительный изгиб и глубокий оттенок своих ресниц на 5–6 недель.", "img": "img/work1.jpg", "price": 2300, "duration_min": 75, "popular": false}, {"id": "makeup-evening", "cat": "style", "name": "Вечерний или дневной макияж", "desc": "Стойкий образ от визажиста студии для мероприятия или съёмки.", "img": "img/hero.jpg", "price": 3200, "duration_min": 75, "popular": false}, {"id": "hair-style", "cat": "style", "name": "Вечерняя или свадебная причёска", "desc": "Локоны, собранный пучок или укладка с подбором под образ.", "img": "img/work2.jpg", "price": 3000, "duration_min": 75, "popular": false}, {"id": "auto-tan", "cat": "tan", "name": "Моментальный автозагар", "desc": "Ровный бронзовый оттенок без ультрафиолета за 20 минут.", "img": "img/work3.jpg", "price": 2400, "duration_min": 30, "popular": false}, {"id": "solarium", "cat": "tan", "name": "Горизонтальный солярий", "desc": "Комфортный сеанс загара с подбором крема и времени.", "img": "img/work4.jpg", "price": 500, "duration_min": 15, "popular": false}], "payment_methods": ["Картой", "QR-код", "Перевод", "Наличные"], "combos": [{"id": "combo-mani-pedi", "name": "Маникюр + педикюр с гель-лаком", "desc": "Снятие, обработка и стойкое покрытие за один визит", "img": "img/work1.jpg", "duration_min": 160, "old_price": 5000, "price": 4500, "discount": "-10%"}, {"id": "combo-brows-lashes", "name": "Брови + ламинирование ресниц", "desc": "Архитектура, окрашивание бровей и изгиб ресниц", "img": "img/hero.jpg", "duration_min": 105, "old_price": 3700, "price": 3200, "discount": "-14%"}, {"id": "combo-event-look", "name": "Образ на мероприятие", "desc": "Вечерний макияж и укладка от мастеров студии", "img": "img/work2.jpg", "duration_min": 130, "old_price": 6200, "price": 5500, "discount": "-11%"}]};
+function fmt(n) {
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+}
+function fmtMin(m) {
+  if (m < 60) return m + ' мин';
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  return rem ? (h + ' ч ' + rem + ' мин') : (h + ' ч');
+}
+function escHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+const combos = STORE.combos || [];
+const allSelectable = combos.concat(STORE.items);
+const gallery = (STORE.gallery && STORE.gallery.length)
+  ? STORE.gallery
+  : [{ src: STORE.hero_image, alt: STORE.name }];
+
+const state = {
+  cat: 'all',
+  query: '',
+  selected: new Set(),
+  galIdx: 0
+};
+
+function renderGallery() {
+  const g = gallery[state.galIdx];
+  const img = document.getElementById('galleryImg');
+  img.src = g.src;
+  img.alt = g.alt || STORE.name;
+  document.getElementById('galCaption').textContent = g.alt || STORE.name;
+  document.getElementById('galCounter').textContent = (state.galIdx + 1) + ' / ' + gallery.length;
+
+  const row = document.getElementById('thumbsRow');
+  row.innerHTML = gallery.map(function(item, i) {
+    return '<button class="thumb-btn ' + (i === state.galIdx ? 'active' : '') + '" data-idx="' + i + '" aria-label="Фото ' + (i + 1) + '">' +
+      '<img src="' + escHtml(item.src) + '" alt="' + escHtml(item.alt || '') + '">' +
+      '</button>';
+  }).join('');
+  row.querySelectorAll('.thumb-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      state.galIdx = Number(btn.dataset.idx);
+      renderGallery();
+    });
+  });
+}
+
+document.getElementById('galPrev').addEventListener('click', function() {
+  state.galIdx = (state.galIdx - 1 + gallery.length) % gallery.length;
+  renderGallery();
+});
+document.getElementById('galNext').addEventListener('click', function() {
+  state.galIdx = (state.galIdx + 1) % gallery.length;
+  renderGallery();
+});
+
+let touchX = 0;
+const stage = document.getElementById('galleryStage');
+stage.addEventListener('touchstart', function(e) { touchX = e.changedTouches[0].clientX; }, { passive: true });
+stage.addEventListener('touchend', function(e) {
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 40) {
+    state.galIdx = dx < 0
+      ? (state.galIdx + 1) % gallery.length
+      : (state.galIdx - 1 + gallery.length) % gallery.length;
+    renderGallery();
+  }
+}, { passive: true });
+
+function renderCombos() {
+  const rail = document.getElementById('combosRail');
+  if (!combos.length) {
+    document.getElementById('combos').style.display = 'none';
+    return;
+  }
+  rail.innerHTML = combos.map(function(c) {
+    const sel = state.selected.has(c.id);
+    return '<div class="combo-card">' +
+      '<div class="combo-top">' +
+        '<img class="combo-img" src="' + escHtml(c.img) + '" alt="' + escHtml(c.name) + '">' +
+        '<div>' +
+          '<div class="combo-name">' + escHtml(c.name) + '</div>' +
+          '<div class="combo-desc">' + escHtml(c.desc) + ' · ' + fmtMin(c.duration_min) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="combo-foot">' +
+        '<div class="price-stack">' +
+          '<span class="disc-tag">' + escHtml(c.discount || '') + '</span>' +
+          '<span class="old-price">' + fmt(c.old_price) + '</span>' +
+          '<span class="new-price">' + fmt(c.price) + '</span>' +
+        '</div>' +
+        '<button class="mini-btn ' + (sel ? 'selected' : '') + '" data-id="' + escHtml(c.id) + '">' +
+          (sel ? 'Выбрано ✓' : 'Выбрать') +
+        '</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  rail.querySelectorAll('.mini-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const id = btn.dataset.id;
+      if (state.selected.has(id)) state.selected.delete(id);
+      else state.selected.add(id);
+      renderCombos();
+      updateSummary();
+    });
+  });
+}
+
+function renderTabs() {
+  const tabs = [{ id: 'all', title: 'Все процедуры' }].concat(STORE.categories);
+  const el = document.getElementById('catTabs');
+  el.innerHTML = tabs.map(function(t) {
+    const active = t.id === state.cat;
+    return '<button class="tab-btn ' + (active ? 'active' : '') + '" data-cat="' + escHtml(t.id) + '" role="tab" aria-selected="' + active + '">' +
+      escHtml(t.title) +
+      '</button>';
+  }).join('');
+  el.querySelectorAll('.tab-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      state.cat = btn.dataset.cat;
+      renderTabs();
       renderServices();
-    })();
-  </script>
+    });
+  });
+}
+
+function renderServices() {
+  const q = state.query.trim().toLowerCase();
+  const list = STORE.items.filter(function(it) {
+    const matchCat = state.cat === 'all' || it.cat === state.cat;
+    const matchQ = !q || (it.name + ' ' + it.desc).toLowerCase().indexOf(q) !== -1;
+    return matchCat && matchQ;
+  });
+
+  const statusEl = document.getElementById('searchStatus');
+  if (q) {
+    statusEl.textContent = 'Найдено процедур: ' + list.length + ' по запросу «' + state.query.trim() + '»';
+    statusEl.classList.add('show');
+  } else {
+    statusEl.classList.remove('show');
+  }
+
+  const container = document.getElementById('serviceList');
+  if (!list.length) {
+    container.innerHTML = '<div class="empty-state">По запросу «' + escHtml(state.query.trim()) + '» ничего не найдено.</div>';
+    return;
+  }
+
+  container.innerHTML = list.map(function(it) {
+    const sel = state.selected.has(it.id);
+    return '<div class="service-row">' +
+      '<img class="service-thumb" src="' + escHtml(it.img) + '" alt="' + escHtml(it.name) + '">' +
+      '<div class="service-info">' +
+        '<div class="service-name">' + escHtml(it.name) + '</div>' +
+        '<div class="service-meta">' + escHtml(it.desc) + '</div>' +
+        '<div class="service-price-line">' +
+          '<span class="service-price">' + fmt(it.price) + '</span>' +
+          '<span class="service-dur">· ' + fmtMin(it.duration_min) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<button class="row-btn ' + (sel ? 'selected' : '') + '" data-id="' + escHtml(it.id) + '">' +
+        (sel ? 'В записи ✓' : 'В запись') +
+      '</button>' +
+    '</div>';
+  }).join('');
+
+  container.querySelectorAll('.row-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const id = btn.dataset.id;
+      if (state.selected.has(id)) state.selected.delete(id);
+      else state.selected.add(id);
+      renderServices();
+      updateSummary();
+    });
+  });
+}
+
+function updateSummary() {
+  const chosen = allSelectable.filter(function(it) { return state.selected.has(it.id); });
+  const total = chosen.reduce(function(s, it) { return s + it.price; }, 0);
+  const mins = chosen.reduce(function(s, it) { return s + (it.duration_min || 0); }, 0);
+  const count = chosen.length;
+
+  const badge = document.getElementById('bagBadge');
+  badge.textContent = count;
+  badge.classList.toggle('show', count > 0);
+
+  const bar = document.getElementById('stickyBar');
+  bar.classList.toggle('show', count > 0);
+  const word = count === 1 ? 'процедура' : (count < 5 ? 'процедуры' : 'процедур');
+  document.getElementById('stickyMeta').textContent = count + ' ' + word + ' · ~' + fmtMin(mins);
+  document.getElementById('stickyTotal').textContent = fmt(total);
+
+  renderSheet(chosen, total, mins);
+}
+
+function renderSheet(chosen, total, mins) {
+  const body = document.getElementById('sheetBody');
+  if (!chosen.length) {
+    body.innerHTML = '<div class="empty-state">Выберите процедуры или готовый комплекс, чтобы рассчитать время и стоимость визита.</div>';
+  } else {
+    body.innerHTML = chosen.map(function(it) {
+      return '<div class="sheet-item">' +
+        '<div>' +
+          '<div class="sheet-item-name">' + escHtml(it.name) + '</div>' +
+          '<div style="font-size:12px;color:var(--text-3);">' + fmtMin(it.duration_min) + '</div>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;">' +
+          '<span class="sheet-item-price">' + fmt(it.price) + '</span>' +
+          '<button class="sheet-rm" data-rm="' + escHtml(it.id) + '" aria-label="Убрать">✕</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    body.querySelectorAll('.sheet-rm').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        state.selected.delete(btn.dataset.rm);
+        renderCombos();
+        renderServices();
+        updateSummary();
+      });
+    });
+  }
+
+  document.getElementById('sheetDurLabel').textContent = 'Длительность: ~' + fmtMin(mins);
+  document.getElementById('sheetTotal').textContent = fmt(total);
+  document.getElementById('tgSendBtn').href = STORE.telegram_url || '#';
+}
+
+function renderDrawer() {
+  const links = document.getElementById('drawerLinks');
+  const cats = [{ id: 'all', title: 'Все процедуры' }].concat(STORE.categories);
+  links.innerHTML = '<a class="drawer-link" href="#combos">Готовые комплексы</a>' +
+    cats.map(function(c) {
+      return '<button class="drawer-link" data-cat="' + escHtml(c.id) + '">' + escHtml(c.title) + '</button>';
+    }).join('') +
+    '<a class="drawer-link" href="#contacts">Контакты и адрес</a>';
+  links.querySelectorAll('button.drawer-link').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      state.cat = btn.dataset.cat;
+      renderTabs();
+      renderServices();
+      closeOverlays();
+      document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+  links.querySelectorAll('a.drawer-link').forEach(function(a) {
+    a.addEventListener('click', closeOverlays);
+  });
+}
+
+const searchWrap = document.getElementById('searchWrap');
+const searchInput = document.getElementById('searchInput');
+const searchClear = document.getElementById('searchClear');
+
+document.getElementById('searchToggle').addEventListener('click', function() {
+  const open = searchWrap.classList.toggle('open');
+  if (open) searchInput.focus();
+});
+document.getElementById('searchClose').addEventListener('click', function() {
+  searchWrap.classList.remove('open');
+  state.query = '';
+  searchInput.value = '';
+  searchClear.classList.remove('show');
+  renderServices();
+});
+searchInput.addEventListener('input', function() {
+  state.query = searchInput.value;
+  searchClear.classList.toggle('show', state.query.length > 0);
+  if (state.query.trim()) state.cat = 'all';
+  renderTabs();
+  renderServices();
+});
+searchClear.addEventListener('click', function() {
+  state.query = '';
+  searchInput.value = '';
+  searchClear.classList.remove('show');
+  renderServices();
+  searchInput.focus();
+});
+
+const backdrop = document.getElementById('backdrop');
+const navDrawer = document.getElementById('navDrawer');
+const bookingSheet = document.getElementById('bookingSheet');
+
+function closeOverlays() {
+  backdrop.classList.remove('open');
+  navDrawer.classList.remove('open');
+  bookingSheet.classList.remove('open');
+}
+document.getElementById('menuBtn').addEventListener('click', function() {
+  closeOverlays();
+  backdrop.classList.add('open');
+  navDrawer.classList.add('open');
+});
+document.getElementById('closeDrawerBtn').addEventListener('click', closeOverlays);
+document.getElementById('openBagBtn').addEventListener('click', function() {
+  closeOverlays();
+  backdrop.classList.add('open');
+  bookingSheet.classList.add('open');
+});
+document.getElementById('openSheetBtn').addEventListener('click', function() {
+  closeOverlays();
+  backdrop.classList.add('open');
+  bookingSheet.classList.add('open');
+});
+document.getElementById('closeSheetBtn').addEventListener('click', closeOverlays);
+backdrop.addEventListener('click', closeOverlays);
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeOverlays(); });
+
+document.getElementById('priceDisclaimer').textContent = STORE.price_disclaimer || '';
+renderGallery();
+renderCombos();
+renderTabs();
+renderServices();
+renderDrawer();
+updateSummary();
+</script>
 </body>
 </html>
