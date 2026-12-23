@@ -421,11 +421,11 @@ function createCrystalPrism(opts) {
   const crystalUniforms = {
     uTime: { value: 0 },
     uEnergy: { value: 0 },
-    uMobileDim: { value: window.innerWidth < 860 ? 0.68 : 1.0 },
-    uLightDir: { value: new THREE.Vector3(0.52, 0.68, 0.74).normalize() },
-    uDeepColor: { value: new THREE.Color(0x050e1c) },
-    uMidColor: { value: new THREE.Color(0x163f73) },
-    uRimColor: { value: new THREE.Color(0xb8dcff) },
+    uMobileDim: { value: window.innerWidth < 860 ? 0.86 : 1.0 },
+    uLightDir: { value: new THREE.Vector3(0.52, 0.68, 0.78).normalize() },
+    uDeepColor: { value: new THREE.Color(0x10284a) },
+    uMidColor: { value: new THREE.Color(0x3478c8) },
+    uRimColor: { value: new THREE.Color(0xe6f4ff) },
   };
 
   const crystalMat = new THREE.ShaderMaterial({
@@ -537,24 +537,24 @@ function createCrystalPrism(opts) {
 
         vec3 dispCold = mix(vec3(0.38, 0.80, 0.98), vec3(0.24, 0.42, 0.88), clamp(N.y * 0.5 + 0.5, 0.0, 1.0));
 
-        // Soft subsurface core luminance
+        // Luminous foreground subsurface core
         float coreDist = length(vLocalPos);
-        float innerGlow = exp(-coreDist * 1.05) * (0.36 + 0.10 * sin(uTime * 1.1) + uEnergy * 0.25);
+        float innerGlow = exp(-coreDist * 0.92) * (0.58 + 0.12 * sin(uTime * 1.1) + uEnergy * 0.28);
 
-        vec3 col = mix(uDeepColor, uMidColor, diff1 * 0.58 + diff2 * 0.20 + diff3 * 0.14);
-        col += dispCold * (innerGlow * 0.55 + n1 * 0.10);
-        col += vec3(0.55, 0.82, 1.0) * (vein * 0.12 + cracks * 0.18);
-        col += mix(dispCold, uRimColor, 0.55) * fresnel * (0.62 + uEnergy * 0.25);
-        col += uRimColor * (spec1 * 0.58 + spec2 * 0.22 + spec3 * 0.26 + fresnelSharp * 0.34);
+        vec3 col = mix(uDeepColor, uMidColor, diff1 * 0.68 + diff2 * 0.26 + diff3 * 0.20);
+        col += dispCold * (innerGlow * 0.82 + n1 * 0.18);
+        col += vec3(0.72, 0.90, 1.0) * (vein * 0.20 + cracks * 0.26);
+        col += mix(dispCold, uRimColor, 0.62) * fresnel * (0.92 + uEnergy * 0.28);
+        col += uRimColor * (spec1 * 0.86 + spec2 * 0.38 + spec3 * 0.42 + fresnelSharp * 0.54);
 
         // Razor-crisp architectural facet edge highlights
         vec3 dB = fwidth(vBary);
-        vec3 a3 = smoothstep(vec3(0.0), dB * 1.35, vBary);
+        vec3 a3 = smoothstep(vec3(0.0), dB * 1.4, vBary);
         float edge = 1.0 - min(min(a3.x, a3.y), a3.z);
-        col += vec3(0.68, 0.88, 1.0) * edge * (0.30 + fresnel * 0.26 + uEnergy * 0.18);
+        col += vec3(0.82, 0.95, 1.0) * edge * (0.48 + fresnel * 0.36 + uEnergy * 0.22);
 
-        // Soft highlight roll-off so facets stay silky-icy without harsh white clipping
-        col = col / (vec3(1.0) + col * 0.28);
+        // Gentle highlight roll-off keeping luminous icy brilliance
+        col = col / (vec3(1.0) + col * 0.17);
         col *= uMobileDim;
 
         float alpha = clamp(0.84 + fresnel * 0.14 + edge * 0.08, 0.78, 0.96) * (0.82 + 0.18 * uMobileDim);
@@ -584,12 +584,12 @@ function createCrystalPrism(opts) {
   const innerCoreGeo = new THREE.OctahedronGeometry(0.34, 1);
   const innerCoreMat = new THREE.MeshStandardMaterial({
     color: 0x6cb8ff,
-    emissive: 0x1c66c8,
-    emissiveIntensity: 1.05,
-    roughness: 0.25,
-    metalness: 0.15,
+    emissive: 0x3b96ff,
+    emissiveIntensity: 1.65,
+    roughness: 0.20,
+    metalness: 0.12,
     transparent: true,
-    opacity: 0.48,
+    opacity: 0.66,
     depthWrite: false,
   });
   const innerCore = new THREE.Mesh(innerCoreGeo, innerCoreMat);
@@ -617,14 +617,14 @@ function createCrystalPrism(opts) {
       opacity: 0.46,
     })
   );
-  glowSprite.scale.set(4.1, 4.9, 1);
+  glowSprite.scale.set(4.8, 5.6, 1);
   clusterGroup.add(glowSprite);
 
   // Precision Engineering Telemetry Rings + Tick Nodes
   const techGroup = new THREE.Group();
   monolithGroup.add(techGroup);
 
-  const ringMat1 = new THREE.MeshBasicMaterial({ color: 0x9ccdff, transparent: true, opacity: 0.24 });
+  const ringMat1 = new THREE.MeshBasicMaterial({ color: 0xbce0ff, transparent: true, opacity: 0.34 });
   const eqRing1 = new THREE.Mesh(new THREE.TorusGeometry(2.38, 0.006, 8, 160), ringMat1);
   eqRing1.rotation.set(Math.PI * 0.44, 0.22, 0);
   techGroup.add(eqRing1);
@@ -655,7 +655,7 @@ function createCrystalPrism(opts) {
   // Refined Architectural Geodesic Halo
   const cageMesh = new THREE.LineSegments(
     new THREE.EdgesGeometry(new THREE.OctahedronGeometry(2.52, 1)),
-    new THREE.LineBasicMaterial({ color: 0x9ccdff, transparent: true, opacity: 0.10 })
+    new THREE.LineBasicMaterial({ color: 0xbce0ff, transparent: true, opacity: 0.17 })
   );
   techGroup.add(cageMesh);
 
@@ -664,8 +664,8 @@ function createCrystalPrism(opts) {
   scene.add(shardGroup);
   const shardMat = new THREE.MeshStandardMaterial({
     color: 0xaad7ff,
-    emissive: 0x163864,
-    emissiveIntensity: 0.72,
+    emissive: 0x2b6cb8,
+    emissiveIntensity: 1.05,
     roughness: 0.14,
     metalness: 0.38,
     flatShading: true,
@@ -805,7 +805,7 @@ function createCrystalPrism(opts) {
 
   function getCameraTarget(t, isMobile) {
     const stops = [
-      { t: 0.0, cam: [isMobile ? 0.0 : 0.32, 0.18, isMobile ? 11.4 : 8.6], objX: isMobile ? 0.55 : 2.28, objY: isMobile ? -0.45 : 0.04 },
+      { t: 0.0, cam: [isMobile ? 0.0 : 0.24, 0.16, isMobile ? 10.6 : 8.0], objX: isMobile ? 0.42 : 2.32, objY: isMobile ? -0.35 : 0.04 },
       { t: 0.26, cam: [isMobile ? 0.0 : -1.25, 0.45, 5.9], objX: isMobile ? 0.0 : -1.85, objY: -0.1 },
       { t: 0.54, cam: [0.55, -0.35, 5.1], objX: isMobile ? 0.0 : 1.45, objY: 0.15 },
       { t: 0.78, cam: [0.0, 0.65, 8.9], objX: 0.0, objY: -0.3 },
@@ -863,9 +863,9 @@ function createCrystalPrism(opts) {
     camera.position.y += (target.cy + smoothPtrY * 0.3 - camera.position.y) * 0.07;
     camera.position.z += (target.cz - camera.position.z) * 0.07;
     const isMobile = window.innerWidth < 860;
-    const targetScale = isMobile ? 0.72 : 0.88;
+    const targetScale = isMobile ? 0.92 : 1.22;
     monolithGroup.scale.setScalar(monolithGroup.scale.x + (targetScale - monolithGroup.scale.x) * 0.08);
-    crystalUniforms.uMobileDim.value += ((isMobile ? 0.68 : 1.0) - crystalUniforms.uMobileDim.value) * 0.08;
+    crystalUniforms.uMobileDim.value += ((isMobile ? 0.86 : 1.0) - crystalUniforms.uMobileDim.value) * 0.08;
     camera.lookAt(monolithGroup.position.x * 0.22, monolithGroup.position.y * 0.28, 0);
 
     monolithGroup.position.x += (target.ox - monolithGroup.position.x) * 0.065;
@@ -887,7 +887,7 @@ function createCrystalPrism(opts) {
     clusterGroup.rotation.x = spinRotX - smoothPtrY * 0.24;
 
     innerCore.rotation.y = -baseSpin * 1.6;
-    glowSprite.material.opacity = (isMobile ? 0.26 : 0.42) + 0.08 * Math.sin(elapsed * 1.15) + energy * 0.14;
+    glowSprite.material.opacity = (isMobile ? 0.42 : 0.62) + 0.10 * Math.sin(elapsed * 1.15) + energy * 0.16;
 
     eqRing1.rotation.z = elapsed * 0.16;
     eqRing2.rotation.z = -elapsed * 0.11;
