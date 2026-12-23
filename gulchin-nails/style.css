@@ -1125,6 +1125,26 @@ button, input {
 
   .hdr-in {
     height: 62px;
+    gap: 10px;
+  }
+
+  .hdr-left {
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .brand {
+    font-size: 16px;
+  }
+
+  .hdr-right {
+    flex: 0 0 auto;
+  }
+
+  .hdr-right .btn-sm {
+    padding: 8px 12px;
+    font-size: 12px;
   }
 
   .hdr-addr {
