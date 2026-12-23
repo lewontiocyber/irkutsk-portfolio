@@ -8,15 +8,15 @@
   --bg: #05080f;
   --bg-deep: #080f1d;
   --ink: #edf4ff;
-  --ink-soft: #9fb4ce;
-  --ink-muted: #657c9b;
+  --ink-soft: #ccddf2;
+  --ink-muted: #93aecf;
   --ice: #9ccdff;
   --ice-bright: #cce6ff;
   --ice-core: #5aa2f0;
-  --line: rgba(156, 205, 255, 0.13);
-  --line-strong: rgba(156, 205, 255, 0.28);
-  --glass: rgba(8, 15, 28, 0.56);
-  --glass-strong: rgba(8, 15, 28, 0.78);
+  --line: rgba(156, 205, 255, 0.18);
+  --line-strong: rgba(156, 205, 255, 0.36);
+  --glass: rgba(6, 11, 22, 0.82);
+  --glass-strong: rgba(6, 11, 22, 0.90);
   --font-display: "Unbounded", "Onest", sans-serif;
   --font-body: "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -139,7 +139,7 @@ html.webgl-fallback .stage__fallback {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.12em;
-  color: rgba(156, 205, 255, 0.68);
+  color: rgba(186, 221, 255, 0.88);
 }
 
 .hud__corner {
@@ -375,9 +375,11 @@ html.webgl-fallback .stage__fallback {
   align-items: center;
   gap: 12px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
+  font-weight: 500;
   letter-spacing: 0.14em;
-  color: var(--ice);
+  color: var(--ice-bright);
+  text-shadow: 0 2px 14px rgba(5, 8, 15, 0.9);
   text-transform: uppercase;
   margin-bottom: 22px;
 }
@@ -528,17 +530,19 @@ html.webgl-fallback .stage__fallback {
 
 .hero__facts dt {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.14em;
-  color: var(--ink-muted);
+  color: var(--ice);
+  text-shadow: 0 2px 12px rgba(5, 8, 15, 0.92);
   margin-bottom: 6px;
 }
 
 .hero__facts dd {
   margin: 0;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
-  color: var(--ink);
+  color: #f4f9ff;
+  text-shadow: 0 2px 14px rgba(5, 8, 15, 0.92);
 }
 
 .hero__stage-hint {
@@ -652,15 +656,15 @@ html.webgl-fallback .stage__fallback {
 
 .spec-list span {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.12em;
-  color: var(--ink-muted);
+  color: var(--ice);
 }
 
 .spec-list strong {
-  font-weight: 400;
-  font-size: 14.5px;
-  color: var(--ink-soft);
+  font-weight: 500;
+  font-size: 15px;
+  color: #e8f2ff;
 }
 
 .case__links {
@@ -678,7 +682,7 @@ html.webgl-fallback .stage__fallback {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  background: rgba(6, 11, 21, 0.52);
+  background: rgba(6, 11, 22, 0.80);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   margin-bottom: 56px;
@@ -730,12 +734,14 @@ html.webgl-fallback .stage__fallback {
 .demo-index__head {
   display: flex;
   justify-content: space-between;
-  padding: 16px 28px;
-  border-bottom: 1px solid var(--line);
+  padding: 18px 28px;
+  border-bottom: 1px solid var(--line-strong);
+  background: rgba(12, 22, 40, 0.65);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
+  font-weight: 500;
   letter-spacing: 0.14em;
-  color: var(--ink-muted);
+  color: var(--ice-bright);
 }
 
 .demo-row {
@@ -771,15 +777,16 @@ html.webgl-fallback .stage__fallback {
 }
 
 .demo-row__desc {
-  font-size: 14px;
-  color: var(--ink-soft);
+  font-size: 14.5px;
+  color: #d6e6fa;
 }
 
 .demo-row__tag {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
+  font-weight: 500;
   letter-spacing: 0.12em;
-  color: var(--ice-bright);
+  color: #e4f3ff;
   white-space: nowrap;
 }
 
@@ -817,9 +824,9 @@ html.webgl-fallback .stage__fallback {
 }
 
 .mill__counter small {
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.16em;
-  color: var(--ink-muted);
+  color: var(--ice);
 }
 
 .mill__stage {
@@ -850,7 +857,7 @@ html.webgl-fallback .stage__fallback {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--line);
-  background: rgba(8, 15, 29, 0.78);
+  background: rgba(6, 11, 22, 0.88);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   overflow: hidden;
@@ -981,8 +988,9 @@ html.webgl-fallback .stage__fallback {
 
 .mill__info p {
   margin: 0;
-  font-size: 14px;
-  color: var(--ink-soft);
+  font-size: 14.5px;
+  color: #d6e6fa;
+  text-shadow: 0 2px 12px rgba(5, 8, 15, 0.92);
 }
 
 .mill__controls {
