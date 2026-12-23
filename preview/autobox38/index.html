@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>АвтоБокс38 — Студия тонировки и детейлинга в Иркутске</title>
+  <meta name="description" content="АвтоБокс38 — Студия тонировки и детейлинга. улица Маршала Конева, 92Б/3, Иркутск. Рейтинг 5.0 в 2ГИС. Телефон +7 924 608-22-25.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111114;
+      --line: #26262a;
+      --line-light: rgba(255, 255, 255, 0.14);
+      --text: #f5f5f5;
+      --muted: #9898a0;
+      --accent: #e59a24;
+      --accent-hover: #f2ae3d;
+      --max: 1280px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+    @media (max-width: 640px) { .wrap { padding: 0 18px; } }
+
+    /* Minimal overlaid topbar */
+    .topbar {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 30;
+      border-bottom: 1px solid var(--line-light);
+    }
+    .topbar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px; gap: 20px;
+    }
+    .brand {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 0.92rem; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; color: #fff;
+    }
+    .nav {
+      display: none; gap: 32px;
+      font-size: 0.82rem; font-weight: 500; letter-spacing: 0.08em;
+      text-transform: uppercase; color: rgba(255,255,255,0.72);
+    }
+    .nav a:hover { color: #fff; }
+    .top-phone {
+      font-size: 0.88rem; font-weight: 600; letter-spacing: 0.02em;
+      color: #fff; white-space: nowrap;
+      border-bottom: 1px solid rgba(255,255,255,0.35); padding-bottom: 2px;
+    }
+    .top-phone:hover { color: var(--accent); border-color: var(--accent); }
+    @media (min-width: 860px) { .nav { display: flex; } }
+
+    /* Full-bleed edge-to-edge dark hero */
+    .hero {
+      position: relative;
+      min-height: clamp(620px, 88svh, 860px);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center 48%;
+      filter: brightness(0.76) contrast(1.06);
+    }
+    .hero-shade {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(9, 9, 11, 0.65) 0%,
+        rgba(9, 9, 11, 0.18) 38%,
+        rgba(9, 9, 11, 0.78) 76%,
+        rgba(9, 9, 11, 0.97) 100%
+      );
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 112px 0 44px;
+    }
+    .hero-bottom {
+      display: grid; grid-template-columns: 1fr; gap: 28px;
+      align-items: end;
+      border-top: 1px solid var(--line-light);
+      padding-top: 28px;
+    }
+    @media (min-width: 900px) {
+      .hero-content { padding: 120px 0 54px; }
+      .hero-bottom { grid-template-columns: 1.35fr 0.65fr; gap: 40px; }
+    }
+    .hero-kicker {
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(2.15rem, 6.2vw, 4.9rem);
+      font-weight: 700; line-height: 0.98; letter-spacing: -0.03em;
+      text-transform: uppercase; color: #fff;
+      margin-bottom: 14px;
+    }
+    .hero-sub {
+      font-size: clamp(0.96rem, 1.8vw, 1.1rem);
+      color: rgba(245, 245, 245, 0.8); max-width: 560px;
+    }
+
+    .hero-aside {
+      display: flex; flex-direction: column; gap: 18px;
+      align-items: flex-start;
+    }
+    @media (min-width: 900px) { .hero-aside { align-items: flex-end; text-align: right; } }
+    .hero-meta {
+      font-size: 0.88rem; color: rgba(245, 245, 245, 0.78);
+      line-height: 1.65;
+    }
+    .hero-meta strong { color: #fff; font-weight: 600; }
+    .hero-rating-link {
+      color: rgba(245,245,245,0.72);
+      border-bottom: 1px solid rgba(255,255,255,0.25);
+      padding-bottom: 1px;
+    }
+    .hero-rating-link:hover { color: var(--accent); border-color: var(--accent); }
+
+    .hero-cta-wrap {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 18px;
+    }
+    .btn-sharp {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--accent); color: #09090b;
+      font-weight: 700; font-size: 0.9rem; letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 15px 30px; border-radius: 2px;
+      transition: background 0.18s;
+    }
+    .btn-sharp:hover { background: var(--accent-hover); }
+    .text-link {
+      font-size: 0.88rem; font-weight: 600; letter-spacing: 0.04em;
+      text-transform: uppercase; color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.4); padding-bottom: 3px;
+    }
+    .text-link:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* Architectural service table */
+    .sec { padding: 84px 0; border-bottom: 1px solid var(--line); }
+    @media (max-width: 640px) { .sec { padding: 56px 0; } }
+    .sec-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: flex-end; gap: 20px; margin-bottom: 40px;
+    }
+    .sec-num {
+      font-size: 0.76rem; font-weight: 600; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 10px;
+    }
+    h2 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(1.5rem, 3.3vw, 2.4rem);
+      font-weight: 600; letter-spacing: -0.02em; text-transform: uppercase;
+      color: #fff; line-height: 1.1;
+    }
+    .sec-note { font-size: 0.92rem; color: var(--muted); max-width: 440px; }
+
+    .index-tabs {
+      display: flex; gap: 28px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--line); margin-bottom: 8px;
+    }
+    .tab-btn {
+      background: none; border: none; border-bottom: 2px solid transparent;
+      padding: 0 0 14px; margin-bottom: -1px;
+      font-family: inherit; font-size: 0.88rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); cursor: pointer; transition: color 0.18s, border-color 0.18s;
+    }
+    .tab-btn.active, .tab-btn:hover { color: #fff; border-bottom-color: var(--accent); }
+
+    .svc-table { width: 100%; }
+    .svc-row {
+      display: grid; grid-template-columns: 44px 1fr auto;
+      gap: 12px 24px; align-items: baseline;
+      padding: 24px 8px;
+      border-bottom: 1px solid var(--line);
+      transition: background 0.18s;
+    }
+    .svc-row:hover { background: var(--surface); }
+    @media (max-width: 640px) {
+      .svc-row { grid-template-columns: 34px 1fr; padding: 18px 0; gap: 6px 14px; }
+      .svc-price { grid-column: 2; }
+    }
+    .svc-idx {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 0.78rem; color: var(--accent); font-weight: 600;
+    }
+    .svc-name { font-size: 1.08rem; font-weight: 600; color: #fff; margin-bottom: 4px; }
+    .svc-desc { font-size: 0.9rem; color: var(--muted); max-width: 620px; }
+    .svc-price {
+      font-size: 0.86rem; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; color: rgba(255,255,255,0.82); white-space: nowrap;
+    }
+
+    /* Full-bleed asymmetric gallery */
+    .gallery-sec { padding: 84px 0 0; border-bottom: 1px solid var(--line); }
+    @media (max-width: 640px) { .gallery-sec { padding: 56px 0 0; } }
+    .gallery-mosaic {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;
+      margin-top: 32px;
+    }
+    @media (min-width: 900px) {
+      .gallery-mosaic { grid-template-columns: repeat(4, 1fr); }
+      .gallery-mosaic .g-cell:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+    }
+    .g-cell {
+      aspect-ratio: 4 / 5; overflow: hidden; background: var(--surface); cursor: pointer;
+    }
+    .g-cell img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s ease, filter 0.3s ease;
+    }
+    .g-cell:hover img { transform: scale(1.03); filter: brightness(1.06); }
+
+    /* Industrial ledger contacts */
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr; gap: 40px; align-items: start;
+    }
+    @media (min-width: 860px) { .contact-grid { grid-template-columns: 1fr 1fr; gap: 64px; } }
+    .ledger { border-top: 1px solid var(--line); }
+    .ledger-row {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 20px;
+      padding: 18px 0; border-bottom: 1px solid var(--line);
+      font-size: 0.95rem;
+    }
+    .ledger-k {
+      font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.12em;
+      color: var(--muted); flex-shrink: 0;
+    }
+    .ledger-v { color: #fff; font-weight: 500; text-align: right; }
+
+    .big-phone {
+      display: inline-block;
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(1.35rem, 3.2vw, 2.2rem);
+      font-weight: 600; color: #fff; margin: 12px 0 22px;
+      letter-spacing: -0.02em;
+    }
+    .big-phone:hover { color: var(--accent); }
+    .contact-links { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 8px; }
+
+    footer {
+      padding: 26px 0; font-size: 0.82rem; color: var(--muted);
+    }
+    .footer-inner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100; background: rgba(5,5,7,0.95);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-height: 90vh; max-width: 94vw; object-fit: contain; }
+    .lightbox-close {
+      position: absolute; top: 18px; right: 20px;
+      background: none; color: #fff; border: 1px solid var(--line-light);
+      width: 44px; height: 44px; font-size: 1.5rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#top" class="brand">АвтоБокс38</a>
+      <nav class="nav">
+        <a href="#services">Услуги</a>
+        <a href="#gallery">Работы</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+      <a href="tel:+79246082225" class="top-phone">+7 924 608-22-25</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <img class="hero-bg" src="img/hero.jpg" alt="АвтоБокс38 — Студия тонировки и детейлинга">
+      <div class="hero-shade"></div>
+      <div class="wrap hero-content">
+        <div class="hero-bottom">
+          <div>
+            <div class="hero-kicker">Студия тонировки и детейлинга · Иркутск</div>
+            <h1>АвтоБокс38</h1>
+            <p class="hero-sub">Тонирование автостёкол, оклейка защитными плёнками, шумоизоляция салона и профессиональный детейлинг в Иркутске.</p>
+          </div>
+          <div class="hero-aside">
+            <div class="hero-meta">
+              <strong>улица Маршала Конева, 92Б/3</strong><br>
+              Ежедневно 10:00–20:00 · <a class="hero-rating-link" href="https://2gis.ru/irkutsk/firm/70000001057649053" target="_blank" rel="noopener">5.0 в 2ГИС (189 оценок)</a>
+            </div>
+            <div class="hero-cta-wrap">
+              <a class="btn-sharp" href="tel:+79246082225">Записаться</a>
+              <a class="text-link link-subtle link-ink" href="https://t.me/+79246082225" target="_blank" rel="noopener">Telegram →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="services" class="sec">
+      <div class="wrap">
+        <div class="sec-top">
+          <div>
+            <span class="sec-num">01 / Направления</span>
+            <h2>Основные направления студии</h2>
+          </div>
+          <p class="sec-note">Точная стоимость зависит от класса автомобиля и выбранных материалов — рассчитаем за пару минут по телефону или в Telegram.</p>
+        </div>
+
+        <div class="index-tabs" role="tablist">
+          <button class="tab-btn active" type="button" data-tab="tinting" role="tab">Тонировка и плёнка</button>
+          <button class="tab-btn" type="button" data-tab="detailing" role="tab">Детейлинг и салон</button>
+        </div>
+        <div id="service-panels">
+          <div class="svc-table service-panel" data-panel="tinting" style="display:block;"><div class="svc-row"><div class="svc-idx">01</div><div><div class="svc-name">Тонирование автостёкол</div><div class="svc-desc">Задняя полусфера, боковые стёкла и атермальная защита от жары и ультрафиолета.</div></div><div class="svc-price">По расчёту</div></div>
+<div class="svc-row"><div class="svc-idx">02</div><div><div class="svc-name">Антигравийная оклейка кузова</div><div class="svc-desc">Защита зон риска (бампер, капот, фары, стойки) или полная оклейка полиуретановой плёнкой.</div></div><div class="svc-price">По расчёту</div></div>
+<div class="svc-row"><div class="svc-idx">03</div><div><div class="svc-name">Бронирование и полировка фар</div><div class="svc-desc">Восстановление прозрачности оптики и защита от сколов и пескоструя.</div></div><div class="svc-price">По расчёту</div></div>
+<div class="svc-row"><div class="svc-idx">04</div><div><div class="svc-name">Антихром и стайлинг</div><div class="svc-desc">Аккуратная оклейка молдингов, решёток и элементов кузова в глянец или мат.</div></div><div class="svc-price">По расчёту</div></div></div>
+          <div class="svc-table service-panel" data-panel="detailing" style="display:none;"><div class="svc-row"><div class="svc-idx">01</div><div><div class="svc-name">Комплексный детейлинг</div><div class="svc-desc">Глубокая очистка кузова, полировка лакокрасочного покрытия и защитные составы.</div></div><div class="svc-price">По расчёту</div></div>
+<div class="svc-row"><div class="svc-idx">02</div><div><div class="svc-name">Шумоизоляция салона</div><div class="svc-desc">Снижение дорожного шума и вибраций: двери, арки, пол, багажник или полный комплекс.</div></div><div class="svc-price">По расчёту</div></div>
+<div class="svc-row"><div class="svc-idx">03</div><div><div class="svc-name">Устранение запахов и озонирование</div><div class="svc-desc">Обработка салона сухим туманом и озоном — свежесть без маскировки запахов.</div></div><div class="svc-price">По расчёту</div></div>
+<div class="svc-row"><div class="svc-idx">04</div><div><div class="svc-name">Обслуживание автокондиционеров</div><div class="svc-desc">Диагностика, заправка и профилактика климатической системы автомобиля.</div></div><div class="svc-price">По расчёту</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="gallery-sec">
+      <div class="wrap">
+        <div class="sec-top">
+          <div>
+            <span class="sec-num">02 / Работы</span>
+            <h2>В боксе и после выдачи</h2>
+          </div>
+          <p class="sec-note">Реальные автомобили из студии на улица Маршала Конева, 92Б/3.</p>
+        </div>
+      </div>
+      <div class="gallery-mosaic">
+        <figure class="g-cell"><img src="img/work1.jpg" alt="Полировка и защита оптики в АвтоБокс38" loading="lazy"></figure>
+        <figure class="g-cell"><img src="img/work2.jpg" alt="Автомобиль после детейлинга в АвтоБокс38" loading="lazy"></figure>
+        <figure class="g-cell"><img src="img/work3.jpg" alt="Работа с внедорожником в боксе АвтоБокс38" loading="lazy"></figure>
+        <figure class="g-cell"><img src="img/work4.jpg" alt="Атермальная тонировка лобового стекла" loading="lazy"></figure>
+        <figure class="g-cell"><img src="img/work5.jpg" alt="Тонирование задней полусферы кроссовера" loading="lazy"></figure>
+      </div>
+    </section>
+
+    <section id="contacts" class="sec">
+      <div class="wrap">
+        <div class="contact-grid">
+          <div>
+            <span class="sec-num">03 / Контакты</span>
+            <h2>Запись в студию</h2>
+            <a class="big-phone" href="tel:+79246082225">+7 924 608-22-25</a>
+            <p class="sec-note">Работаем по предварительной записи без очередей. Подберём оптимальный комплекс работ под ваш автомобиль и рассчитаем точную стоимость до начала работ.</p>
+            <div class="contact-links">
+              <a class="text-link" href="https://t.me/+79246082225" target="_blank" rel="noopener">Telegram →</a>
+              <a class="text-link" href="https://wa.me/79246082225" target="_blank" rel="noopener">WhatsApp →</a>
+              <a class="text-link" href="https://2gis.ru/irkutsk/firm/70000001057649053" target="_blank" rel="noopener">Маршрут в 2ГИС →</a>
+            </div>
+          </div>
+          <div class="ledger">
+            <div class="ledger-row">
+              <span class="ledger-k">Адрес</span>
+              <span class="ledger-v">Иркутск, улица Маршала Конева, 92Б/3</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-k">Режим работы</span>
+              <span class="ledger-v">Ежедневно 10:00–20:00</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-k">Рейтинг 2ГИС</span>
+              <span class="ledger-v">5.0 ★ · 189 оценок</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-k">Оплата</span>
+              <span class="ledger-v">Наличный расчёт · Перевод с карты</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>АвтоБокс38 · Иркутск, улица Маршала Конева, 92Б/3</span>
+      <a href="https://2gis.ru/irkutsk/firm/70000001057649053" target="_blank" rel="noopener">2ГИС · 5.0 ★ (189 оценок)</a>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Закрыть">×</button>
+    <img id="lightboxImg" src="" alt="">
+  </div>
+
+  <script>
+    (function() {
+      const tabs = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.service-panel');
+      tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          tabs.forEach(t => t.classList.toggle('active', t === btn));
+          panels.forEach(p => { p.style.display = p.dataset.panel === target ? 'block' : 'none'; });
+        });
+      });
+
+      const lb = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightboxImg');
+      document.querySelectorAll('.g-cell img').forEach(img => {
+        img.addEventListener('click', () => {
+          lbImg.src = img.src; lbImg.alt = img.alt;
+          lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false');
+        });
+      });
+      const closeLb = () => { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); };
+      document.getElementById('lightboxClose').addEventListener('click', closeLb);
+      lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+    })();
+  <\/script>
+</body>
+</html>
