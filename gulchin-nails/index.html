@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gulchin Nails — Бутик-студия маникюра и педикюра в Иркутске</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23281b24'/><text x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' fill='%23f2dbd3' font-size='32' font-family='serif'>G</text></svg>" />
-  <meta name="description" content="Студия маникюра Gulchin Nails в Иркутске, ул. Байкальская, 244/2. Галерея работ, подбор маникюра по чипсам и запись в Telegram и MAX." />
+  <title>Gulchin Nails — Студия маникюра и педикюра в Иркутске</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%239b2346'/><text x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' fill='%23ffffff' font-size='32' font-family='sans-serif' font-weight='700'>G</text></svg>" />
+  <meta name="description" content="Студия маникюра и педикюра Gulchin Nails в Иркутске, ул. Байкальская, 244/2. Визуальный конструктор маникюра, галерея работ и запись в Telegram и MAX." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tenor+Sans&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body id="top">
   <header class="hdr">
     <div class="wrap hdr-in">
       <div class="hdr-left">
@@ -19,239 +19,408 @@
         <a class="brand" href="#top">Gulchin <span>Nails</span></a>
       </div>
       <nav class="nav" aria-label="Навигация">
-        <a href="#gallery">Галерея</a>
-        <a href="#picker">Подбор маникюра</a>
-        <a href="#prices">Прайс</a>
-        <a href="#studio">Студия</a>
+        <a href="#builder">Конструктор</a>
+        <a href="#gallery">Работы</a>
+        <a href="#prices">Прайс и СЭС</a>
         <a href="#contacts">Контакты</a>
       </nav>
       <div class="hdr-right">
         <span class="hdr-addr">Иркутск · Байкальская, 244/2</span>
-        <a class="btn btn-sm" href="#picker">Записаться</a>
+        <a class="btn btn-primary btn-sm" href="#builder">Собрать маникюр</a>
       </div>
     </div>
   </header>
 
-  <main id="top">
-    <!-- Split-Arch Hero -->
+  <main>
+    <!-- HERO -->
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <p class="eyebrow">Камерная студия маникюра · Иркутск</p>
-          <h1>Чистая архитектура ногтей и <em>стойкое покрытие</em> на Байкальской</h1>
+          <span class="eyebrow">Студия маникюра · Иркутск</span>
+          <h1>Чистый маникюр и <em>идеальное покрытие</em> на Байкальской</h1>
           <p class="hero-lead">
-            Бережный маникюр и педикюр в уютном пространстве на 1 этаже с отдельным входом. Снятие чужого покрытия, ремонт и укрепление уже входят в стоимость.
+            Бережный уход за руками и ногами в светлой камерной студии на 1 этаже с отдельным входом.
+            Снятие чужого покрытия, ремонт 1–2 ногтей и укрепление уже включены в стоимость.
           </p>
           <div class="hero-actions">
-            <a class="btn" href="#picker">Подобрать маникюр</a>
-            <a class="btn btn-ghost" href="https://t.me/Gulchin_nails" target="_blank" rel="noopener">Telegram</a>
-            <a class="btn btn-ghost" href="https://max.ru/Gulchin_nails" target="_blank" rel="noopener">MAX</a>
+            <a class="btn btn-primary" href="#builder">Собрать маникюр</a>
+            <a class="btn btn-soft" href="https://t.me/Gulchin_nails" target="_blank" rel="noopener">Написать в Telegram</a>
+            <a class="btn btn-outline" href="https://max.ru/Gulchin_nails" target="_blank" rel="noopener">MAX</a>
           </div>
-          <ul class="hero-perks">
-            <li><strong>Стерильно по СЭС</strong>Крафт-пакет вскрывается при вас</li>
-            <li><strong>Укрепление в подарок</strong>Снятие и ремонт без доплат</li>
+          <ul class="hero-facts">
             <li><strong>Байкальская, 244/2</strong>1 этаж, отдельный тихий вход</li>
+            <li><strong>Стерильно по СЭС</strong>Крафт-пакет вскрываем при вас</li>
+            <li><strong>Всё включено</strong>Снятие, ремонт и укрепление — 0 ₽</li>
           </ul>
         </div>
 
-        <div class="arch-stage">
-          <div class="arch-main">
-            <img src="beatifulnails.webp" alt="Матовый нюдовый маникюр с жемчужным акцентом в Gulchin Nails" />
+        <div class="hero-collage" aria-label="Примеры работ студии">
+          <div class="collage-card collage-card--tall">
+            <img src="french.jpg" alt="Классический белый френч в студии Gulchin Nails" />
+            <div class="collage-badge">
+              <strong>Маникюр + гель-лак</strong>
+              <span>2 000 ₽</span>
+            </div>
           </div>
-          <div class="arch-mini">
-            <img src="nails2.webp" alt="Нежный нюдовый маникюр квадратной формы" />
+          <div class="collage-card">
+            <img src="cherry-gloss.jpg" alt="Глянцевый вишнёвый маникюр гель-лаком" />
           </div>
-          <div class="arch-badge">
-            <strong>Маникюр + гель-лак · 2 000 ₽</strong>
-            <span>Снятие, укрепление и ремонт уже включены</span>
+          <div class="collage-card">
+            <img src="nude-pearl.jpg" alt="Нежный жемчужный маникюр на миндальной форме" />
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Filterable Portfolio Gallery -->
-    <section class="sec sec--elev" id="gallery">
+    <!-- VISUAL BUILDER -->
+    <section class="sec builder-sec" id="builder">
       <div class="wrap">
         <div class="sec-head">
           <div>
-            <p class="eyebrow">Портфолио</p>
-            <h2 class="sec-title">Галерея реальных работ</h2>
+            <span class="sec-kicker">Онлайн-конструктор</span>
+            <h2 class="sec-title">Соберите свой маникюр</h2>
           </div>
-          <p class="sec-note">Отфильтруйте по настроению и нажмите на любую работу, чтобы рассмотреть блик и чистоту кутикулы.</p>
+          <p class="sec-sub">
+            Выбирайте покрытие, форму и дизайн по фото — сразу увидите готовый образ, точную стоимость и время в студии.
+          </p>
         </div>
 
-        <div class="filter-bar" id="filterBar" role="tablist">
-          <button class="filter-btn is-active" data-filter="all" role="tab">Все работы</button>
-          <button class="filter-btn" data-filter="nude" role="tab">Нюд</button>
-          <button class="filter-btn" data-filter="french" role="tab">Френч</button>
-          <button class="filter-btn" data-filter="design" role="tab">Дизайн</button>
-          <button class="filter-btn" data-filter="pedicure" role="tab">Педикюр</button>
-        </div>
+        <div class="builder-layout">
+          <div class="builder-steps">
+            <!-- STEP 1: COVERAGE -->
+            <div class="step-block" data-group="base">
+              <div class="step-header">
+                <h3 class="step-title"><span class="step-num">1</span> Покрытие и уход</h3>
+                <span class="step-hint">Выберите основную услугу</span>
+              </div>
+              <div class="visual-grid">
+                <button type="button" class="opt-card is-active" data-group="base" data-label="Маникюр + гель-лак" data-price="2000" data-mins="90" data-img="cherry-gloss.jpg">
+                  <div class="opt-media">
+                    <img src="cherry-gloss.jpg" alt="Маникюр с покрытием гель-лак" />
+                    <span class="opt-check" aria-hidden="true">✓</span>
+                  </div>
+                  <div class="opt-body">
+                    <span class="opt-name">Маникюр + гель-лак</span>
+                    <span class="opt-meta">2 000 ₽ · 1 ч 30 мин</span>
+                  </div>
+                </button>
 
-        <div class="gallery-grid" id="galleryGrid">
-          <figure class="work-card" data-cat="nude">
-            <img src="nails2.webp" alt="Нежный розовый нюд квадратной формы" loading="lazy" />
-            <figcaption class="work-meta"><span class="work-tag">Нюд</span><p>Пудровый нюд · мягкий квадрат</p></figcaption>
-          </figure>
-          <figure class="work-card" data-cat="french">
-            <img src="french.jpg" alt="Классический белый френч с чистой линией улыбки" loading="lazy" />
-            <figcaption class="work-meta"><span class="work-tag">Френч</span><p>Классический белый френч</p></figcaption>
-          </figure>
-          <figure class="work-card" data-cat="design">
-            <img src="beatifulnails.webp" alt="Матовый пудровый маникюр с жемчужным акцентом" loading="lazy" />
-            <figcaption class="work-meta"><span class="work-tag">Дизайн</span><p>Матовый нюд + жемчужный акцент</p></figcaption>
-          </figure>
-          <figure class="work-card" data-cat="pedicure">
-            <img src="pedicur.webp" alt="Педикюр с глянцевым чёрным покрытием" loading="lazy" />
-            <figcaption class="work-meta"><span class="work-tag">Педикюр</span><p>Педикюр · глубокий чёрный глянец</p></figcaption>
-          </figure>
-          <figure class="work-card" data-cat="nude">
-            <img src="nude-pearl.jpg" alt="Перламутровый нюдовый маникюр миндаль" loading="lazy" />
-            <figcaption class="work-meta"><span class="work-tag">Нюд</span><p>Жемчужная втирка · миндаль</p></figcaption>
-          </figure>
-          <figure class="work-card" data-cat="french">
-            <img src="nails.webp" alt="Молочный шиммер на коротком квадрате" loading="lazy" />
-            <figcaption class="work-meta"><span class="work-tag">Френч · Молочный</span><p>Молочный шиммер · чистый квадрат</p></figcaption>
-          </figure>
-          <figure class="work-card" data-cat="design">
-            <img src="blacknails.webp" alt="Глянцевый чёрный маникюр" loading="lazy" />
-            <figcaption class="work-meta"><span class="work-tag">Дизайн</span><p>Ультра-глянцевый чёрный</p></figcaption>
-          </figure>
-          <figure class="work-card" data-cat="design">
-            <img src="nails3.webp" alt="Сочный оливковый маникюр с идеальным бликом" loading="lazy" />
-            <figcaption class="work-meta"><span class="work-tag">Дизайн</span><p>Оливковый акцент · идеальная арка</p></figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
+                <button type="button" class="opt-card" data-group="base" data-label="Гигиенический маникюр" data-price="900" data-mins="45" data-img="hygienic-clean.jpg">
+                  <div class="opt-media">
+                    <img src="hygienic-clean.jpg" alt="Чистый гигиенический маникюр без покрытия" />
+                    <span class="opt-check" aria-hidden="true">✓</span>
+                  </div>
+                  <div class="opt-body">
+                    <span class="opt-name">Гигиенический</span>
+                    <span class="opt-meta">900 ₽ · 45 мин</span>
+                  </div>
+                </button>
 
-    <!-- Interactive Chip-based Manicure Picker -->
-    <section class="sec" id="picker">
-      <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <p class="eyebrow">Онлайн-подбор</p>
-            <h2 class="sec-title">Подбор маникюра по чипсам</h2>
-          </div>
-          <p class="sec-note">Выберите покрытие, форму и дизайн — стоимость и длительность пересчитаются мгновенно.</p>
-        </div>
+                <button type="button" class="opt-card" data-group="base" data-label="Пальчики + гель-лак" data-price="2200" data-mins="80" data-img="pedicur.webp">
+                  <div class="opt-media">
+                    <img src="pedicur.webp" alt="Обработка пальчиков ног с покрытием гель-лак" />
+                    <span class="opt-check" aria-hidden="true">✓</span>
+                  </div>
+                  <div class="opt-body">
+                    <span class="opt-name">Пальчики + гель-лак</span>
+                    <span class="opt-meta">2 200 ₽ · 1 ч 20 мин</span>
+                  </div>
+                </button>
 
-        <div class="picker-layout">
-          <div class="picker-panel">
-            <div class="chip-group">
-              <p class="chip-group-label">1 · Покрытие и уход</p>
-              <div class="chips" id="baseChips">
-                <button type="button" class="chip is-active" data-label="Маникюр + гель-лак" data-price="2000" data-mins="90">Маникюр + гель-лак <small>2 000 ₽</small></button>
-                <button type="button" class="chip" data-label="Гигиенический маникюр" data-price="900" data-mins="45">Гигиенический <small>900 ₽</small></button>
-                <button type="button" class="chip" data-label="Пальчики + гель-лак" data-price="2200" data-mins="80">Пальчики + гель-лак <small>2 200 ₽</small></button>
-                <button type="button" class="chip" data-label="Педикюр + гель-лак" data-price="2500" data-mins="95">Педикюр + гель-лак <small>2 500 ₽</small></button>
+                <button type="button" class="opt-card" data-group="base" data-label="Педикюр + гель-лак" data-price="2500" data-mins="95" data-img="pedicure-spa.jpg">
+                  <div class="opt-media">
+                    <img src="pedicure-spa.jpg" alt="Полный эстетический педикюр с гель-лаком" />
+                    <span class="opt-check" aria-hidden="true">✓</span>
+                  </div>
+                  <div class="opt-body">
+                    <span class="opt-name">Педикюр + гель-лак</span>
+                    <span class="opt-meta">2 500 ₽ · 1 ч 35 мин</span>
+                  </div>
+                </button>
               </div>
             </div>
 
-            <div class="chip-group">
-              <p class="chip-group-label">2 · Форма и длина</p>
-              <div class="chips" id="shapeChips">
-                <button type="button" class="chip is-active" data-label="Короткие · мягкий квадрат" data-price="0" data-mins="0">Короткие · мягкий квадрат <small>включено</small></button>
-                <button type="button" class="chip" data-label="Средние · овал / миндаль" data-price="0" data-mins="5">Средние · миндаль <small>включено</small></button>
-                <button type="button" class="chip" data-label="Ремонт 1–2 ногтей" data-price="0" data-mins="10">Ремонт 1–2 ногтей <small>бесплатно</small></button>
-                <button type="button" class="chip" data-label="Удлинение / архитектура" data-price="700" data-mins="30">Удлинение / архитектура <small>+700 ₽</small></button>
+            <!-- STEP 2: SHAPE & LENGTH -->
+            <div class="step-block" data-group="shape">
+              <div class="step-header">
+                <h3 class="step-title"><span class="step-num">2</span> Форма и длина</h3>
+                <span class="step-hint">Наглядный силуэт ногтя</span>
+              </div>
+              <div class="visual-grid">
+                <button type="button" class="opt-card is-active" data-group="shape" data-label="Мягкий квадрат" data-price="0" data-mins="0">
+                  <div class="opt-svg-stage">
+                    <span class="opt-check" aria-hidden="true">✓</span>
+                    <svg class="nail-svg" viewBox="0 0 64 84" aria-hidden="true">
+                      <path class="finger" d="M14 84 V44 C14 26 22 18 32 18 C42 18 50 26 50 44 V84 Z"/>
+                      <rect class="plate" x="19" y="14" width="26" height="36" rx="6"/>
+                      <path class="gloss" d="M25 22 V39"/>
+                    </svg>
+                  </div>
+                  <div class="opt-body">
+                    <span class="opt-name">Мягкий квадрат</span>
+                    <span class="opt-meta">включено</span>
+                  </div>
+                </button>
+
+                <button type="button" class="opt-card" data-group="shape" data-label="Миндаль" data-price="0" data-mins="0">
+                  <div class="opt-svg-stage">
+                    <span class="opt-check" aria-hidden="true">✓</span>
+                    <svg class="nail-svg" viewBox="0 0 64 84" aria-hidden="true">
+                      <path class="finger" d="M14 84 V46 C14 28 22 20 32 20 C42 20 50 28 50 46 V84 Z"/>
+                      <path class="plate" d="M19 46 C19 30 24 10 32 8 C40 10 45 30 45 46 C45 53 39 56 32 56 C25 56 19 53 19 46 Z"/>
+                      <path class="gloss" d="M26 24 C25 32 25 39 26 44"/>
+                    </svg>
+                  </div>
+                  <div class="opt-body">
+                    <span class="opt-name">Миндаль</span>
+                    <span class="opt-meta">включено</span>
+                  </div>
+                </button>
+
+                <button type="button" class="opt-card" data-group="shape" data-label="Овал / балерина" data-price="0" data-mins="0">
+                  <div class="opt-svg-stage">
+                    <span class="opt-check" aria-hidden="true">✓</span>
+                    <svg class="nail-svg" viewBox="0 0 64 84" aria-hidden="true">
+                      <path class="finger" d="M14 84 V46 C14 28 22 20 32 20 C42 20 50 28 50 46 V84 Z"/>
+                      <path class="plate" d="M23 11 H41 L45 46 C45 53 39 56 32 56 C25 56 19 53 19 46 Z"/>
+                      <path class="gloss" d="M26 20 L25 43"/>
+                    </svg>
+                  </div>
+                  <div class="opt-body">
+                    <span class="opt-name">Овал / балерина</span>
+                    <span class="opt-meta">включено</span>
+                  </div>
+                </button>
+
+                <button type="button" class="opt-card" data-group="shape" data-label="Удлинение / архитектура" data-price="700" data-mins="30">
+                  <div class="opt-svg-stage">
+                    <span class="opt-check" aria-hidden="true">✓</span>
+                    <svg class="nail-svg" viewBox="0 0 64 84" aria-hidden="true">
+                      <path class="finger" d="M14 84 V50 C14 34 22 26 32 26 C42 26 50 34 50 50 V84 Z"/>
+                      <line class="ext-mark" x1="10" y1="24" x2="54" y2="24"/>
+                      <path class="plate" d="M22 4 H42 L45 49 C45 55 39 58 32 58 C25 58 19 55 19 49 Z"/>
+                      <path class="gloss" d="M26 12 L25 44"/>
+                    </svg>
+                  </div>
+                  <div class="opt-body">
+                    <span class="opt-name">Удлинение / архитектура</span>
+                    <span class="opt-meta">+700 ₽ · +30 мин</span>
+                  </div>
+                </button>
               </div>
             </div>
 
-            <div class="chip-group">
-              <p class="chip-group-label">3 · Дизайн</p>
-              <div class="chips" id="designChips">
-                <button type="button" class="chip is-active" data-label="Однотонное покрытие" data-price="0" data-mins="0">Однотон без дизайна <small>0 ₽</small></button>
-                <button type="button" class="chip" data-label="Акцент на 2 ногтя" data-price="100" data-mins="10">Акцент на 2 ногтя <small>+100 ₽</small></button>
-                <button type="button" class="chip" data-label="Френч или втирка" data-price="300" data-mins="15">Френч / втирка <small>+300 ₽</small></button>
-                <button type="button" class="chip" data-label="Сложный дизайн / стразы" data-price="400" data-mins="20">Сложный дизайн <small>+400 ₽</small></button>
+            <!-- STEP 3: DESIGN -->
+            <div class="step-block" data-group="design">
+              <div class="step-header">
+                <h3 class="step-title"><span class="step-num">3</span> Дизайн</h3>
+                <span class="step-hint">Выберите финиш по фото</span>
+              </div>
+              <div class="visual-grid">
+                <button type="button" class="opt-card is-active" data-group="design" data-label="Однотон / Нюд" data-price="0" data-mins="0" data-img="nails2.webp">
+                  <div class="opt-media">
+                    <img src="nails2.webp" alt="Однотонное нюдовое покрытие" />
+                    <span class="opt-check" aria-hidden="true">✓</span>
+                  </div>
+                  <div class="opt-body">
+                    <span class="opt-name">Однотон / Нюд</span>
+                    <span class="opt-meta">0 ₽</span>
+                  </div>
+                </button>
+
+                <button type="button" class="opt-card" data-group="design" data-label="Акцент на 2 ногтя" data-price="100" data-mins="10" data-img="beatifulnails.webp">
+                  <div class="opt-media">
+                    <img src="beatifulnails.webp" alt="Деликатный акцент на два ногтя" />
+                    <span class="opt-check" aria-hidden="true">✓</span>
+                  </div>
+                  <div class="opt-body">
+                    <span class="opt-name">Акцент на 2 ногтя</span>
+                    <span class="opt-meta">+100 ₽ · +10 мин</span>
+                  </div>
+                </button>
+
+                <button type="button" class="opt-card" data-group="design" data-label="Френч / втирка" data-price="300" data-mins="15" data-img="french.jpg">
+                  <div class="opt-media">
+                    <img src="french.jpg" alt="Классический френч или жемчужная втирка" />
+                    <span class="opt-check" aria-hidden="true">✓</span>
+                  </div>
+                  <div class="opt-body">
+                    <span class="opt-name">Френч / втирка</span>
+                    <span class="opt-meta">+300 ₽ · +15 мин</span>
+                  </div>
+                </button>
+
+                <button type="button" class="opt-card" data-group="design" data-label="Сложный дизайн" data-price="400" data-mins="20" data-img="nude-pearl.jpg">
+                  <div class="opt-media">
+                    <img src="nude-pearl.jpg" alt="Сложный дизайн со стразами и жемчужным блеском" />
+                    <span class="opt-check" aria-hidden="true">✓</span>
+                  </div>
+                  <div class="opt-body">
+                    <span class="opt-name">Сложный дизайн</span>
+                    <span class="opt-meta">+400 ₽ · +20 мин</span>
+                  </div>
+                </button>
               </div>
             </div>
           </div>
 
-          <aside class="result-card">
-            <div class="result-top">
-              <p class="eyebrow" style="margin-bottom:8px">Ваш расчёт</p>
-              <div class="result-price" id="resPrice">2 000 ₽</div>
-              <div class="result-time" id="resTime">Время в студии: 1 ч 30 мин</div>
+          <!-- SUMMARY CARD -->
+          <aside class="summary-card" aria-label="Ваш образ и запись">
+            <div class="summary-preview">
+              <img id="previewImg" src="nails2.webp" alt="Превью выбранного образа" />
+              <span class="summary-pill" id="previewBadge">Мягкий квадрат · Однотон / Нюд</span>
             </div>
-            <ul class="result-lines" id="resLines"></ul>
-            <div class="result-bonus">Снятие чужого покрытия, ремонт и укрепление — бесплатно при покрытии гель-лаком.</div>
 
-            <form class="mini-form" id="nailsForm">
-              <input type="text" id="clientName" placeholder="Ваше имя" required />
-              <input type="tel" id="clientPhone" placeholder="+7 (999) 000-00-00" required />
-              <button type="submit" class="btn btn-rose" style="width:100%">Отправить заявку</button>
+            <div class="summary-top">
+              <div>
+                <div class="summary-kicker">Ваш образ</div>
+                <div class="summary-price" id="resPrice">2 000 ₽</div>
+              </div>
+              <div class="summary-time" id="resTime">1 ч 30 мин</div>
+            </div>
+
+            <ul class="summary-list">
+              <li><span>Покрытие</span><strong id="resBase">Маникюр + гель-лак</strong></li>
+              <li><span>Форма</span><strong id="resShape">Мягкий квадрат</strong></li>
+              <li><span>Дизайн</span><strong id="resDesign">Однотон / Нюд</strong></li>
+            </ul>
+
+            <div class="summary-note">
+              Снятие чужого покрытия, ремонт 1–2 ногтей и укрепление — <strong>бесплатно</strong> при покрытии гель-лаком.
+            </div>
+
+            <form class="booking-form" id="bookingForm">
+              <input type="text" id="clientName" name="name" placeholder="Ваше имя" required />
+              <input type="tel" id="clientPhone" name="phone" placeholder="+7 (999) 000-00-00" required />
+              <button type="submit" class="btn btn-primary">Записаться с этим образом</button>
             </form>
-            <div class="form-status" id="formStatus"></div>
-
-            <div class="msg-links">
-              <a class="btn btn-ghost btn-sm" id="tgQuickLink" href="https://t.me/Gulchin_nails" target="_blank" rel="noopener">В Telegram</a>
-              <a class="btn btn-ghost btn-sm" href="https://max.ru/Gulchin_nails" target="_blank" rel="noopener">В MAX</a>
+            <div class="summary-messengers">
+              <a class="btn btn-soft btn-sm" id="tgQuickLink" href="https://t.me/Gulchin_nails" target="_blank" rel="noopener">В Telegram</a>
+              <a class="btn btn-outline btn-sm" href="https://max.ru/Gulchin_nails" target="_blank" rel="noopener">В MAX</a>
             </div>
+            <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
           </aside>
         </div>
       </div>
     </section>
 
-    <!-- Full Price List -->
-    <section class="sec sec--elev" id="prices">
+    <!-- GALLERY -->
+    <section class="sec" id="gallery">
       <div class="wrap">
         <div class="sec-head">
           <div>
-            <p class="eyebrow">Прозрачный прайс</p>
-            <h2 class="sec-title">Стоимость услуг без скрытых доплат</h2>
+            <span class="sec-kicker">Портфолио</span>
+            <h2 class="sec-title">Работы студии</h2>
           </div>
-          <p class="sec-note">Все инструменты проходят полную трёхэтапную стерилизацию в сухожаре.</p>
+          <div class="filter-bar" id="filterBar" role="tablist" aria-label="Фильтр галереи">
+            <button type="button" class="filter-btn is-active" data-filter="all">Все</button>
+            <button type="button" class="filter-btn" data-filter="nude">Нюд</button>
+            <button type="button" class="filter-btn" data-filter="french">Френч</button>
+            <button type="button" class="filter-btn" data-filter="design">Дизайн</button>
+            <button type="button" class="filter-btn" data-filter="pedicure">Педикюр</button>
+          </div>
         </div>
 
-        <div class="price-grid">
-          <div class="price-row is-hit">
-            <div><h3>Маникюр + гель-лак</h3><p>Снятие, ремонт ногтей и укрепление бесплатно</p></div>
-            <span class="price-val">2 000 ₽</span>
-          </div>
-          <div class="price-row">
-            <div><h3>Педикюр + гель-лак</h3><p>Полная обработка стоп и пальчиков, снятие бесплатно</p></div>
-            <span class="price-val">2 500 ₽</span>
-          </div>
-          <div class="price-row">
-            <div><h3>Пальчики + гель-лак</h3><p>Обработка только пальчиков + покрытие, снятие бесплатно</p></div>
-            <span class="price-val">2 200 ₽</span>
-          </div>
-          <div class="price-row">
-            <div><h3>Маникюр гигиенический</h3><p>Чистая обработка кутикулы и придание формы</p></div>
-            <span class="price-val">900 ₽</span>
-          </div>
-          <div class="price-row">
-            <div><h3>Педикюр гигиенический</h3><p>Бережная обработка стоп и пальчиков без покрытия</p></div>
-            <span class="price-val">1 700 ₽</span>
-          </div>
-          <div class="price-row">
-            <div><h3>Дизайн 1 ногтя</h3><p>Фольга, слайдеры, тонкие линии, жемчуг</p></div>
-            <span class="price-val">50 ₽</span>
-          </div>
+        <div class="gallery-grid" id="galleryGrid">
+          <article class="work-card" data-cat="nude">
+            <div class="work-thumb"><img src="nails2.webp" alt="Нежный пастельный нюд" loading="lazy" /></div>
+            <div class="work-cap"><strong>Пастельный нюд</strong><span class="work-tag">Нюд</span></div>
+          </article>
+          <article class="work-card" data-cat="french">
+            <div class="work-thumb"><img src="french.jpg" alt="Классический белый френч" loading="lazy" /></div>
+            <div class="work-cap"><strong>Классический френч</strong><span class="work-tag">Френч</span></div>
+          </article>
+          <article class="work-card" data-cat="design">
+            <div class="work-thumb"><img src="cherry-gloss.jpg" alt="Спелая вишня глянец" loading="lazy" /></div>
+            <div class="work-cap"><strong>Спелая вишня</strong><span class="work-tag">Дизайн</span></div>
+          </article>
+          <article class="work-card" data-cat="design">
+            <div class="work-thumb"><img src="nude-pearl.jpg" alt="Жемчужная втирка и акцент" loading="lazy" /></div>
+            <div class="work-cap"><strong>Жемчужная втирка</strong><span class="work-tag">Дизайн</span></div>
+          </article>
+          <article class="work-card" data-cat="nude">
+            <div class="work-thumb"><img src="nails.webp" alt="Молочная база мягкий квадрат" loading="lazy" /></div>
+            <div class="work-cap"><strong>Молочный квадрат</strong><span class="work-tag">Нюд</span></div>
+          </article>
+          <article class="work-card" data-cat="design">
+            <div class="work-thumb"><img src="beatifulnails.webp" alt="Пыльная роза с акцентом" loading="lazy" /></div>
+            <div class="work-cap"><strong>Пыльная роза · акцент</strong><span class="work-tag">Дизайн</span></div>
+          </article>
+          <article class="work-card" data-cat="design">
+            <div class="work-thumb"><img src="blacknails.webp" alt="Глубокий чёрный глянец" loading="lazy" /></div>
+            <div class="work-cap"><strong>Глубокий чёрный</strong><span class="work-tag">Дизайн</span></div>
+          </article>
+          <article class="work-card" data-cat="pedicure">
+            <div class="work-thumb"><img src="pedicur.webp" alt="Эстетичный педикюр с гель-лаком" loading="lazy" /></div>
+            <div class="work-cap"><strong>Педикюр + гель-лак</strong><span class="work-tag">Педикюр</span></div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Studio Space -->
-    <section class="sec" id="studio">
+    <!-- PRICING & STERILITY -->
+    <section class="sec" id="prices">
       <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <p class="eyebrow">Пространство</p>
-            <h2 class="sec-title">Камерная студия на Байкальской</h2>
+        <div class="two-col">
+          <div class="card-box">
+            <span class="sec-kicker">Прозрачный прайс</span>
+            <h2 class="sec-title">Стоимость услуг</h2>
+            <ul class="price-list">
+              <li>
+                <div><span class="price-name">Маникюр + гель-лак</span><span class="price-desc">Снятие, ремонт, укрепление и однотонное покрытие</span></div>
+                <span class="price-val">2 000 ₽</span>
+              </li>
+              <li>
+                <div><span class="price-name">Педикюр полный + гель-лак</span><span class="price-desc">Обработка стоп, пальчиков и стойкое покрытие</span></div>
+                <span class="price-val">2 500 ₽</span>
+              </li>
+              <li>
+                <div><span class="price-name">Пальчики + гель-лак</span><span class="price-desc">Эстетика пальчиков ног без обработки стоп</span></div>
+                <span class="price-val">2 200 ₽</span>
+              </li>
+              <li>
+                <div><span class="price-name">Гигиенический маникюр</span><span class="price-desc">Комбинированная чистая обработка и уход маслом</span></div>
+                <span class="price-val">900 ₽</span>
+              </li>
+              <li>
+                <div><span class="price-name">Гигиенический педикюр</span><span class="price-desc">Полная обработка стоп и пальчиков без покрытия</span></div>
+                <span class="price-val">1 700 ₽</span>
+              </li>
+              <li>
+                <div><span class="price-name">Дизайн 1 ногтя</span><span class="price-desc">Стемпинг, слайдер, фольга, деликатный акцент</span></div>
+                <span class="price-val">от 50 ₽</span>
+              </li>
+            </ul>
           </div>
-          <p class="sec-note">Уютный кабинет на первом этаже с отдельным входом, ортопедическим креслом и большой палитрой оттенков.</p>
+
+          <div class="card-box">
+            <span class="sec-kicker">Безопасность</span>
+            <h2 class="sec-title">Стерильность по СЭС</h2>
+            <ul class="sterility-list">
+              <li>
+                <span class="sterility-icon">01</span>
+                <div><strong>3 этапа обработки инструментов</strong><span>Дезинфекция в растворе, ПСО в ультразвуковой мойке и сухожар ГП-10 при 180 °C.</span></div>
+              </li>
+              <li>
+                <span class="sterility-icon">02</span>
+                <div><strong>Крафт-пакет вскрывается при вас</strong><span>Индикатор стерильности на пакете меняет цвет — вы сами видите, что инструмент стерилен.</span></div>
+              </li>
+              <li>
+                <span class="sterility-icon">03</span>
+                <div><strong>Одноразовые расходники</strong><span>Пилки, бафы, апельсиновые палочки и салфетки — индивидуально для каждого клиента.</span></div>
+              </li>
+            </ul>
+          </div>
         </div>
+
         <div class="studio-grid">
           <figure class="studio-card">
-            <img src="worktable.webp" alt="Рабочее место мастера Gulchin Nails" loading="lazy" />
+            <img src="worktable.webp" alt="Светлое рабочее место мастера Gulchin Nails" loading="lazy" />
             <figcaption>Рабочее место с мощной вытяжкой и палитрой</figcaption>
           </figure>
           <figure class="studio-card">
-            <img src="chair.webp" alt="Педикюрное кресло в студии Gulchin Nails" loading="lazy" />
-            <figcaption>Мягкое кресло-реклайнер для педикюра</figcaption>
+            <img src="chair.webp" alt="Удобное педикюрное кресло в студии" loading="lazy" />
+            <figcaption>Ортопедическое кресло для комфортного педикюра</figcaption>
           </figure>
           <figure class="studio-card">
             <img src="entrance.webp" alt="Отдельный вход студии на Байкальской, 244/2" loading="lazy" />
@@ -261,80 +430,61 @@
       </div>
     </section>
 
-    <!-- Contacts -->
-    <section class="sec sec--elev" id="contacts">
+    <!-- CONTACTS -->
+    <section class="sec" id="contacts">
       <div class="wrap">
         <div class="contacts-box">
           <div>
-            <p class="eyebrow">Контакты</p>
+            <span class="sec-kicker">Ждём вас</span>
             <h2 class="sec-title">Запись в Gulchin Nails</h2>
-            <dl class="contacts-meta">
-              <div><dt>Адрес</dt><dd>Иркутск, ул. Байкальская, 244/2</dd></div>
+            <dl class="contacts-dl">
+              <div><dt>Адрес</dt><dd>Иркутск, ул. Байкальская, 244/2 (1 этаж, отдельный вход)</dd></div>
               <div><dt>Телефон</dt><dd><a href="tel:+79293559055">+7 (929) 355-90-55</a></dd></div>
               <div><dt>Мессенджеры</dt><dd>Telegram и MAX · @Gulchin_nails</dd></div>
-              <div><dt>Как найти</dt><dd><a href="https://yandex.ru/maps/?text=Иркутск, улица Байкальская, 244/2" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--champagne)">Открыть на Яндекс Картах ↗</a></dd></div>
+              <div><dt>Карта</dt><dd><a href="https://yandex.ru/maps/?text=Иркутск, улица Байкальская, 244/2" target="_blank" rel="noopener">Открыть на Яндекс Картах ↗</a></dd></div>
             </dl>
           </div>
-          <div class="contacts-cta">
-            <a class="btn" href="https://t.me/Gulchin_nails" target="_blank" rel="noopener">Написать в Telegram</a>
-            <a class="btn btn-rose" href="https://max.ru/Gulchin_nails" target="_blank" rel="noopener">Написать в MAX</a>
-            <a class="btn btn-ghost" href="tel:+79293559055">Позвонить +7 (929) 355-90-55</a>
+          <div class="contacts-actions">
+            <a class="btn btn-primary" href="https://t.me/Gulchin_nails" target="_blank" rel="noopener">Написать в Telegram</a>
+            <a class="btn btn-soft" href="https://max.ru/Gulchin_nails" target="_blank" rel="noopener">Написать в MAX</a>
+            <a class="btn btn-outline" href="tel:+79293559055">Позвонить +7 (929) 355-90-55</a>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="wrap foot-in">
+  <footer class="ftr">
+    <div class="wrap ftr-in">
       <span>© 2026 Gulchin Nails · Иркутск, ул. Байкальская, 244/2</span>
-      <a href="../index.html">← Все проекты портфолио</a>
+      <a href="../index.html">← Вернуться в портфолио</a>
     </div>
   </footer>
 
-  <!-- Lightbox -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр работы">
-    <button class="lightbox-close" id="lbClose" aria-label="Закрыть">×</button>
-    <img id="lbImg" src="" alt="" />
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фото">
+    <button type="button" class="lb-close" id="lbClose" aria-label="Закрыть">×</button>
+    <img id="lbImg" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%271%27 height=%271%27/%3E" alt="Просмотр работы" />
   </div>
 
   <script>
     (function () {
-      // Gallery filter
-      const filterBar = document.getElementById('filterBar');
-      const cards = Array.from(document.querySelectorAll('.work-card'));
-      filterBar.addEventListener('click', (e) => {
-        const btn = e.target.closest('.filter-btn');
-        if (!btn) return;
-        const f = btn.dataset.filter;
-        filterBar.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('is-active', b === btn));
-        cards.forEach(c => c.classList.toggle('is-hidden', f !== 'all' && c.dataset.cat !== f));
-      });
-
-      // Lightbox
-      const lb = document.getElementById('lightbox');
-      const lbImg = document.getElementById('lbImg');
-      cards.forEach(c => {
-        c.addEventListener('click', () => {
-          const img = c.querySelector('img');
-          lbImg.src = img.src;
-          lbImg.alt = img.alt;
-          lb.classList.add('is-open');
-        });
-      });
-      document.getElementById('lbClose').addEventListener('click', () => lb.classList.remove('is-open'));
-      lb.addEventListener('click', (e) => { if (e.target === lb) lb.classList.remove('is-open'); });
-
-      // Chip picker
+      // Visual Builder state
       const state = {
-        base: { label: 'Маникюр + гель-лак', price: 2000, mins: 90 },
-        shape: { label: 'Короткие · мягкий квадрат', price: 0, mins: 0 },
-        design: { label: 'Однотонное покрытие', price: 0, mins: 0 }
+        base: { label: 'Маникюр + гель-лак', price: 2000, mins: 90, img: 'cherry-gloss.jpg' },
+        shape: { label: 'Мягкий квадрат', price: 0, mins: 0 },
+        design: { label: 'Однотон / Нюд', price: 0, mins: 0, img: 'nails2.webp' },
+        lastPhotoGroup: 'design'
       };
 
       const resPrice = document.getElementById('resPrice');
       const resTime = document.getElementById('resTime');
-      const resLines = document.getElementById('resLines');
+      const resBase = document.getElementById('resBase');
+      const resShape = document.getElementById('resShape');
+      const resDesign = document.getElementById('resDesign');
+      const previewImg = document.getElementById('previewImg');
+      const previewBadge = document.getElementById('previewBadge');
+      const tgQuickLink = document.getElementById('tgQuickLink');
 
       function fmtMins(m) {
         const h = Math.floor(m / 60);
@@ -343,47 +493,94 @@
         return r ? h + ' ч ' + r + ' мин' : h + ' ч';
       }
 
-      function renderResult() {
+      function renderBuilder() {
         const total = state.base.price + state.shape.price + state.design.price;
         const mins = state.base.mins + state.shape.mins + state.design.mins;
+
         resPrice.textContent = total.toLocaleString('ru-RU') + ' ₽';
-        resTime.textContent = 'Время в студии: ' + fmtMins(mins);
-        resLines.innerHTML =
-          '<li>• Покрытие: <strong>' + state.base.label + '</strong></li>' +
-          '<li>• Форма: <strong>' + state.shape.label + '</strong></li>' +
-          '<li>• Дизайн: <strong>' + state.design.label + '</strong></li>';
+        resTime.textContent = fmtMins(mins);
+        resBase.textContent = state.base.label;
+        resShape.textContent = state.shape.label;
+        resDesign.textContent = state.design.label;
+
+        // Show the photo from whichever visual step (base or design) was selected last
+        const nextImg = state.lastPhotoGroup === 'base' ? state.base.img : state.design.img;
+        if (previewImg.getAttribute('src') !== nextImg) {
+          previewImg.setAttribute('src', nextImg);
+        }
+        previewBadge.textContent = state.shape.label + ' · ' + state.design.label;
+
+        const msg = encodeURIComponent(
+          'Здравствуйте! Хочу записаться в Gulchin Nails: ' +
+          state.base.label + ', форма: ' + state.shape.label +
+          ', дизайн: ' + state.design.label + ' (' + total.toLocaleString('ru-RU') + ' ₽).'
+        );
+        tgQuickLink.href = 'https://t.me/Gulchin_nails?text=' + msg;
       }
 
-      function bindChips(containerId, key) {
-        const el = document.getElementById(containerId);
-        el.addEventListener('click', (e) => {
-          const chip = e.target.closest('.chip');
-          if (!chip) return;
-          el.querySelectorAll('.chip').forEach(c => c.classList.toggle('is-active', c === chip));
-          state[key] = {
-            label: chip.dataset.label,
-            price: Number(chip.dataset.price),
-            mins: Number(chip.dataset.mins)
+      document.querySelectorAll('.opt-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          const group = card.dataset.group;
+          document.querySelectorAll('.opt-card[data-group="' + group + '"]').forEach(function (el) {
+            el.classList.toggle('is-active', el === card);
+          });
+          state[group] = {
+            label: card.dataset.label,
+            price: Number(card.dataset.price || 0),
+            mins: Number(card.dataset.mins || 0),
+            img: card.dataset.img || (state[group] && state[group].img) || ''
           };
-          renderResult();
+          if (group === 'base' || group === 'design') {
+            state.lastPhotoGroup = group;
+          }
+          renderBuilder();
         });
-      }
+      });
 
-      bindChips('baseChips', 'base');
-      bindChips('shapeChips', 'shape');
-      bindChips('designChips', 'design');
-      renderResult();
+      renderBuilder();
 
-      // Quick booking form
-      const form = document.getElementById('nailsForm');
+      // Booking form
+      const form = document.getElementById('bookingForm');
       const status = document.getElementById('formStatus');
-      form.addEventListener('submit', (e) => {
+      form.addEventListener('submit', function (e) {
         e.preventDefault();
         const name = document.getElementById('clientName').value.trim();
         const total = state.base.price + state.shape.price + state.design.price;
-        status.textContent = name + ', заявка на «' + state.base.label + '» (' + total.toLocaleString('ru-RU') + ' ₽) принята! Мастер напишет вам для выбора удобного окна.';
-        status.classList.add('is-show');
+        status.textContent = name + ', заявка на «' + state.base.label + '» (' + total.toLocaleString('ru-RU') + ' ₽) отправлена! Мастер напишет вам для выбора удобного окна.';
         form.reset();
+      });
+
+      // Gallery filter
+      const filterBar = document.getElementById('filterBar');
+      const cards = Array.from(document.querySelectorAll('#galleryGrid .work-card'));
+      filterBar.addEventListener('click', function (e) {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+        const f = btn.dataset.filter;
+        filterBar.querySelectorAll('.filter-btn').forEach(function (b) {
+          b.classList.toggle('is-active', b === btn);
+        });
+        cards.forEach(function (c) {
+          c.classList.toggle('is-hidden', f !== 'all' && c.dataset.cat !== f);
+        });
+      });
+
+      // Lightbox
+      const lb = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lbImg');
+      cards.forEach(function (c) {
+        c.addEventListener('click', function () {
+          const img = c.querySelector('img');
+          lbImg.src = img.src;
+          lbImg.alt = img.alt;
+          lb.classList.add('is-open');
+        });
+      });
+      document.getElementById('lbClose').addEventListener('click', function () {
+        lb.classList.remove('is-open');
+      });
+      lb.addEventListener('click', function (e) {
+        if (e.target === lb) lb.classList.remove('is-open');
       });
     })();
   </script>
