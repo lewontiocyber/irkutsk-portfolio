@@ -421,10 +421,11 @@ function createCrystalPrism(opts) {
   const crystalUniforms = {
     uTime: { value: 0 },
     uEnergy: { value: 0 },
-    uLightDir: { value: new THREE.Vector3(0.55, 0.65, 0.78).normalize() },
-    uDeepColor: { value: new THREE.Color(0x071326) },
-    uMidColor: { value: new THREE.Color(0x2867ad) },
-    uRimColor: { value: new THREE.Color(0xd8eeff) },
+    uMobileDim: { value: window.innerWidth < 860 ? 0.68 : 1.0 },
+    uLightDir: { value: new THREE.Vector3(0.52, 0.68, 0.74).normalize() },
+    uDeepColor: { value: new THREE.Color(0x050e1c) },
+    uMidColor: { value: new THREE.Color(0x163f73) },
+    uRimColor: { value: new THREE.Color(0xb8dcff) },
   };
 
   const crystalMat = new THREE.ShaderMaterial({
@@ -432,19 +433,143 @@ function createCrystalPrism(opts) {
     transparent: true,
     depthWrite: true,
     side: THREE.FrontSide,
-    vertexShader: "attribute vec3 aBary;\nuniform float uTime;\nuniform float uEnergy;\nvarying vec3 vNormalW;\nvarying vec3 vWorldPos;\nvarying vec3 vLocalPos;\nvarying vec3 vViewDir;\nvarying vec3 vBary;\n\nvoid main() {\n  vec3 pos = position;\n  float breath = sin(uTime * 1.15 + pos.y * 0.9) * 0.018 * (1.0 + uEnergy * 0.8);\n  pos += normalize(normal) * breath;\n  vec4 worldPos = modelMatrix * vec4(pos, 1.0);\n  vWorldPos = worldPos.xyz;\n  vLocalPos = pos;\n  vNormalW = normalize(mat3(modelMatrix) * normal);\n  vViewDir = normalize(cameraPosition - worldPos.xyz);\n  vBary = aBary;\n  gl_Position = projectionMatrix * viewMatrix * worldPos;\n}",
-    fragmentShader: "uniform float uTime;\nuniform float uEnergy;\nuniform vec3 uLightDir;\nuniform vec3 uDeepColor;\nuniform vec3 uMidColor;\nuniform vec3 uRimColor;\nvarying vec3 vNormalW;\nvarying vec3 vWorldPos;\nvarying vec3 vLocalPos;\nvarying vec3 vViewDir;\nvarying vec3 vBary;\n\nfloat hash31(vec3 p) {\n  p = fract(p * 0.1031);\n  p += dot(p, p.yzx + 33.33);\n  return fract((p.x + p.y) * p.z);\n}\n\nfloat noise3(vec3 p) {\n  vec3 i = floor(p);\n  vec3 f = fract(p);\n  f = f * f * (3.0 - 2.0 * f);\n  float n000 = hash31(i + vec3(0.0, 0.0, 0.0));\n  float n100 = hash31(i + vec3(1.0, 0.0, 0.0));\n  float n010 = hash31(i + vec3(0.0, 1.0, 0.0));\n  float n110 = hash31(i + vec3(1.0, 1.0, 0.0));\n  float n001 = hash31(i + vec3(0.0, 0.0, 1.0));\n  float n101 = hash31(i + vec3(1.0, 0.0, 1.0));\n  float n011 = hash31(i + vec3(0.0, 1.0, 1.0));\n  float n111 = hash31(i + vec3(1.0, 1.0, 1.0));\n  float nx00 = mix(n000, n100, f.x);\n  float nx10 = mix(n010, n110, f.x);\n  float nx01 = mix(n001, n101, f.x);\n  float nx11 = mix(n011, n111, f.x);\n  float nxy0 = mix(nx00, nx10, f.y);\n  float nxy1 = mix(nx01, nx11, f.y);\n  return mix(nxy0, nxy1, f.z);\n}\n\nfloat fbm(vec3 p) {\n  float v = 0.0;\n  float a = 0.52;\n  for (int i = 0; i < 4; i++) {\n    v += a * noise3(p);\n    p = p * 2.08 + vec3(13.1, 7.7, 5.3);\n    a *= 0.48;\n  }\n  return v;\n}\n\nvoid main() {\n  vec3 flatN = normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)));\n  vec3 N = normalize(mix(normalize(vNormalW), flatN, 0.90));\n  vec3 V = normalize(vViewDir);\n  vec3 L = normalize(uLightDir);\n  vec3 L2 = normalize(vec3(-0.78, -0.35, 0.52));\n  vec3 L3 = normalize(vec3(0.15, 0.92, -0.36));\n\n  // Procedural internal ice veins & frost fractures (parallax-shifted along view ray)\n  vec3 refrP = vLocalPos * 2.15 - V * 0.42;\n  float n1 = fbm(refrP + vec3(0.0, uTime * 0.04, 0.0));\n  float n2 = fbm(refrP * 2.4 - vec3(uTime * 0.03, 0.0, 0.0));\n  float vein = smoothstep(0.46, 0.51, abs(n1 - 0.5) * 2.0);\n  float cracks = pow(1.0 - clamp(abs(n2 - 0.5) * 3.8, 0.0, 1.0), 3.0);\n\n  float ndotv = clamp(dot(N, V), 0.0, 1.0);\n  float fresnel = pow(1.0 - ndotv, 2.45);\n  float fresnelSharp = pow(1.0 - ndotv, 4.6);\n\n  // Multi-light speculars for razor-sharp cut crystal\n  float diff1 = max(dot(N, L), 0.0);\n  float diff2 = max(dot(N, L2), 0.0);\n  float diff3 = max(dot(N, L3), 0.0);\n  float spec1 = pow(max(dot(N, normalize(L + V)), 0.0), 110.0);\n  float spec2 = pow(max(dot(N, normalize(L2 + V)), 0.0), 54.0);\n  float spec3 = pow(max(dot(N, normalize(L3 + V)), 0.0), 80.0);\n\n  // Cold chromatic dispersion at grazing angles (arctic cyan -> silver white -> deep indigo)\n  vec3 dispCold = mix(vec3(0.42, 0.88, 1.0), vec3(0.32, 0.48, 0.96), clamp(N.y * 0.5 + 0.5, 0.0, 1.0));\n\n  // Core subsurface luminance strongest near the center of the cluster\n  float coreDist = length(vWorldPos);\n  float innerGlow = exp(-coreDist * 0.85) * (0.55 + 0.18 * sin(uTime * 1.25) + uEnergy * 0.35);\n\n  vec3 col = mix(uDeepColor, uMidColor, diff1 * 0.62 + n1 * 0.35);\n  col += vec3(0.22, 0.56, 0.95) * diff2 * 0.40;\n  col += vec3(0.68, 0.88, 1.0) * diff3 * 0.28;\n  col += vec3(0.55, 0.86, 1.0) * cracks * 0.36;\n  col += vec3(0.20, 0.50, 0.88) * (1.0 - vein) * 0.16;\n  col += vec3(0.38, 0.76, 1.0) * innerGlow * 0.78;\n\n  // Layered Fresnel + chromatic edge\n  col = mix(col, uRimColor, fresnel * (0.68 + uEnergy * 0.18));\n  col += dispCold * fresnelSharp * 0.62;\n\n  // Micro-bevel crystal edge gleam via barycentric screen-space derivative\n  vec3 dB = fwidth(vBary);\n  vec3 a3 = smoothstep(vec3(0.0), dB * 1.45, vBary);\n  float edge = 1.0 - min(min(a3.x, a3.y), a3.z);\n  col += vec3(0.78, 0.93, 1.0) * edge * (0.28 + fresnel * 0.38);\n\n  // Crisp specular diamond flashes\n  col += vec3(0.97, 0.99, 1.0) * (spec1 * 1.45 + spec2 * 0.52 + spec3 * 0.62);\n\n  float alpha = clamp(0.76 + fresnel * 0.22 + edge * 0.08, 0.0, 0.97);\n  gl_FragColor = vec4(col, alpha);\n}",
+    vertexShader: `
+      attribute vec3 aBary;
+      uniform float uTime;
+      uniform float uEnergy;
+      varying vec3 vNormalW;
+      varying vec3 vWorldPos;
+      varying vec3 vLocalPos;
+      varying vec3 vViewDir;
+      varying vec3 vBary;
+
+      void main() {
+        vec3 pos = position;
+        float breath = sin(uTime * 1.05 + pos.y * 0.85) * 0.012 * (1.0 + uEnergy * 0.6);
+        pos += normalize(normal) * breath;
+        vec4 worldPos = modelMatrix * vec4(pos, 1.0);
+        vWorldPos = worldPos.xyz;
+        vLocalPos = pos;
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vViewDir = normalize(cameraPosition - worldPos.xyz);
+        vBary = aBary;
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uEnergy;
+      uniform float uMobileDim;
+      uniform vec3 uLightDir;
+      uniform vec3 uDeepColor;
+      uniform vec3 uMidColor;
+      uniform vec3 uRimColor;
+      varying vec3 vNormalW;
+      varying vec3 vWorldPos;
+      varying vec3 vLocalPos;
+      varying vec3 vViewDir;
+      varying vec3 vBary;
+
+      float hash31(vec3 p) {
+        p = fract(p * 0.1031);
+        p += dot(p, p.yzx + 33.33);
+        return fract((p.x + p.y) * p.z);
+      }
+
+      float noise3(vec3 p) {
+        vec3 i = floor(p);
+        vec3 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
+        float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
+        float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
+        float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
+        float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
+        float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
+        float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
+        float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
+        float nx00 = mix(n000, n100, f.x);
+        float nx10 = mix(n010, n110, f.x);
+        float nx01 = mix(n001, n101, f.x);
+        float nx11 = mix(n011, n111, f.x);
+        float nxy0 = mix(nx00, nx10, f.y);
+        float nxy1 = mix(nx01, nx11, f.y);
+        return mix(nxy0, nxy1, f.z);
+      }
+
+      float fbm(vec3 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 4; i++) {
+          v += a * noise3(p);
+          p = p * 2.04 + vec3(13.1, 7.7, 5.3);
+          a *= 0.48;
+        }
+        return v;
+      }
+
+      void main() {
+        vec3 flatN = normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)));
+        vec3 N = normalize(mix(normalize(vNormalW), flatN, 0.92));
+        vec3 V = normalize(vViewDir);
+        vec3 L = normalize(uLightDir);
+        vec3 L2 = normalize(vec3(-0.76, -0.32, 0.54));
+        vec3 L3 = normalize(vec3(0.18, 0.90, -0.38));
+
+        // Refined, silkier internal glacial depth & subtle fractures
+        vec3 refrP = vLocalPos * 1.75 - V * 0.36;
+        float n1 = fbm(refrP + vec3(0.0, uTime * 0.025, 0.0));
+        float n2 = fbm(refrP * 2.2 - vec3(uTime * 0.02, 0.0, 0.0));
+        float vein = smoothstep(0.45, 0.52, abs(n1 - 0.5) * 2.0);
+        float cracks = pow(1.0 - clamp(abs(n2 - 0.5) * 4.4, 0.0, 1.0), 4.0);
+
+        float ndotv = clamp(dot(N, V), 0.0, 1.0);
+        float fresnel = pow(1.0 - ndotv, 2.7);
+        float fresnelSharp = pow(1.0 - ndotv, 5.2);
+
+        float diff1 = max(dot(N, L), 0.0);
+        float diff2 = max(dot(N, L2), 0.0);
+        float diff3 = max(dot(N, L3), 0.0);
+
+        float spec1 = pow(max(dot(N, normalize(L + V)), 0.0), 120.0);
+        float spec2 = pow(max(dot(N, normalize(L2 + V)), 0.0), 64.0);
+        float spec3 = pow(max(dot(N, normalize(L3 + V)), 0.0), 90.0);
+
+        vec3 dispCold = mix(vec3(0.38, 0.80, 0.98), vec3(0.24, 0.42, 0.88), clamp(N.y * 0.5 + 0.5, 0.0, 1.0));
+
+        // Soft subsurface core luminance
+        float coreDist = length(vLocalPos);
+        float innerGlow = exp(-coreDist * 1.05) * (0.36 + 0.10 * sin(uTime * 1.1) + uEnergy * 0.25);
+
+        vec3 col = mix(uDeepColor, uMidColor, diff1 * 0.58 + diff2 * 0.20 + diff3 * 0.14);
+        col += dispCold * (innerGlow * 0.55 + n1 * 0.10);
+        col += vec3(0.55, 0.82, 1.0) * (vein * 0.12 + cracks * 0.18);
+        col += mix(dispCold, uRimColor, 0.55) * fresnel * (0.62 + uEnergy * 0.25);
+        col += uRimColor * (spec1 * 0.58 + spec2 * 0.22 + spec3 * 0.26 + fresnelSharp * 0.34);
+
+        // Razor-crisp architectural facet edge highlights
+        vec3 dB = fwidth(vBary);
+        vec3 a3 = smoothstep(vec3(0.0), dB * 1.35, vBary);
+        float edge = 1.0 - min(min(a3.x, a3.y), a3.z);
+        col += vec3(0.68, 0.88, 1.0) * edge * (0.30 + fresnel * 0.26 + uEnergy * 0.18);
+
+        // Soft highlight roll-off so facets stay silky-icy without harsh white clipping
+        col = col / (vec3(1.0) + col * 0.28);
+        col *= uMobileDim;
+
+        float alpha = clamp(0.84 + fresnel * 0.14 + edge * 0.08, 0.78, 0.96) * (0.82 + 0.18 * uMobileDim);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
   });
 
-  // Sculptural Cluster Specs: central obelisk + 6 interlocking angled prisms
+  // Refined Architectural Sculpture: slender central obelisk + 4 harmonious companion prisms
   const prismSpecs = [
-    { sides: 6, rBot: 0.56, rMid: 0.84, rTop: 0.44, height: 2.85, tipTop: 1.08, tipBot: 0.86, twist: 0.16, asym: 0.10, seed: 1.1, pos: [0, 0.05, 0], rot: [0.06, 0.25, -0.08] },
-    { sides: 6, rBot: 0.34, rMid: 0.50, rTop: 0.26, height: 2.15, tipTop: 0.82, tipBot: 0.58, twist: -0.18, asym: 0.13, seed: 2.4, pos: [0.72, -0.22, 0.34], rot: [0.24, 0.45, -0.46] },
-    { sides: 5, rBot: 0.32, rMid: 0.46, rTop: 0.24, height: 2.00, tipTop: 0.78, tipBot: 0.52, twist: 0.20, asym: 0.14, seed: 3.7, pos: [-0.74, -0.16, -0.22], rot: [-0.22, -0.50, 0.52] },
-    { sides: 6, rBot: 0.26, rMid: 0.38, rTop: 0.20, height: 1.62, tipTop: 0.66, tipBot: 0.44, twist: 0.12, asym: 0.12, seed: 4.9, pos: [-0.46, -0.34, 0.62], rot: [0.46, 0.20, 0.34] },
-    { sides: 5, rBot: 0.28, rMid: 0.40, rTop: 0.22, height: 1.75, tipTop: 0.70, tipBot: 0.48, twist: -0.15, asym: 0.13, seed: 6.2, pos: [0.42, 0.18, -0.64], rot: [-0.42, 0.65, -0.28] },
-    { sides: 5, rBot: 0.20, rMid: 0.30, rTop: 0.15, height: 1.24, tipTop: 0.50, tipBot: 0.34, twist: 0.22, asym: 0.15, seed: 7.5, pos: [0.92, -0.58, -0.18], rot: [0.18, -0.30, -0.82] },
-    { sides: 6, rBot: 0.19, rMid: 0.28, rTop: 0.14, height: 1.18, tipTop: 0.48, tipBot: 0.32, twist: -0.20, asym: 0.14, seed: 8.8, pos: [-0.88, -0.52, 0.28], rot: [-0.30, 0.40, 0.84] },
+    { sides: 6, rBot: 0.44, rMid: 0.64, rTop: 0.34, height: 2.65, tipTop: 0.96, tipBot: 0.74, twist: 0.11, asym: 0.06, seed: 1.1, pos: [0, 0.04, 0], rot: [0.05, 0.28, -0.06] },
+    { sides: 6, rBot: 0.28, rMid: 0.42, rTop: 0.22, height: 1.98, tipTop: 0.72, tipBot: 0.50, twist: -0.12, asym: 0.07, seed: 2.4, pos: [0.54, -0.18, 0.26], rot: [0.16, 0.42, -0.28] },
+    { sides: 6, rBot: 0.26, rMid: 0.38, rTop: 0.20, height: 1.84, tipTop: 0.68, tipBot: 0.46, twist: 0.13, asym: 0.07, seed: 3.7, pos: [-0.52, -0.16, -0.18], rot: [-0.14, -0.44, 0.30] },
+    { sides: 6, rBot: 0.22, rMid: 0.32, rTop: 0.16, height: 1.48, tipTop: 0.54, tipBot: 0.38, twist: 0.09, asym: 0.06, seed: 4.9, pos: [-0.30, -0.34, 0.44], rot: [0.28, 0.18, 0.20] },
+    { sides: 6, rBot: 0.22, rMid: 0.33, rTop: 0.17, height: 1.58, tipTop: 0.58, tipBot: 0.40, twist: -0.10, asym: 0.06, seed: 6.2, pos: [0.30, 0.12, -0.44], rot: [-0.26, 0.55, -0.18] },
   ];
 
   prismSpecs.forEach((sp) => {
@@ -455,18 +580,20 @@ function createCrystalPrism(opts) {
     clusterGroup.add(mesh);
   });
 
-  // Inner Luminous Core Crystal + Soft Volumetric Halo Sprite
-  const innerCoreGeo = new THREE.OctahedronGeometry(0.62, 0);
+  // Subtle Internal Sapphire Core (strictly inside the obelisk, never poking through)
+  const innerCoreGeo = new THREE.OctahedronGeometry(0.34, 1);
   const innerCoreMat = new THREE.MeshStandardMaterial({
-    color: 0xa6dcff,
-    emissive: 0x3b96ff,
-    emissiveIntensity: 1.85,
-    roughness: 0.15,
-    metalness: 0.2,
-    flatShading: true,
+    color: 0x6cb8ff,
+    emissive: 0x1c66c8,
+    emissiveIntensity: 1.05,
+    roughness: 0.25,
+    metalness: 0.15,
+    transparent: true,
+    opacity: 0.48,
+    depthWrite: false,
   });
   const innerCore = new THREE.Mesh(innerCoreGeo, innerCoreMat);
-  innerCore.scale.set(0.82, 1.75, 0.82);
+  innerCore.scale.set(0.68, 1.45, 0.68);
   clusterGroup.add(innerCore);
 
   const glowCanvas = document.createElement("canvas");
@@ -475,8 +602,8 @@ function createCrystalPrism(opts) {
   const gctx = glowCanvas.getContext("2d");
   if (gctx) {
     const gr = gctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gr.addColorStop(0, "rgba(180, 232, 255, 0.78)");
-    gr.addColorStop(0.35, "rgba(90, 168, 255, 0.28)");
+    gr.addColorStop(0, "rgba(130, 205, 255, 0.52)");
+    gr.addColorStop(0.4, "rgba(56, 130, 235, 0.18)");
     gr.addColorStop(1, "rgba(5, 8, 15, 0)");
     gctx.fillStyle = gr;
     gctx.fillRect(0, 0, 128, 128);
@@ -487,23 +614,23 @@ function createCrystalPrism(opts) {
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      opacity: 0.62,
+      opacity: 0.46,
     })
   );
-  glowSprite.scale.set(4.6, 5.4, 1);
+  glowSprite.scale.set(4.1, 4.9, 1);
   clusterGroup.add(glowSprite);
 
   // Precision Engineering Telemetry Rings + Tick Nodes
   const techGroup = new THREE.Group();
   monolithGroup.add(techGroup);
 
-  const ringMat1 = new THREE.MeshBasicMaterial({ color: 0x9ccdff, transparent: true, opacity: 0.28 });
-  const eqRing1 = new THREE.Mesh(new THREE.TorusGeometry(2.75, 0.007, 8, 160), ringMat1);
+  const ringMat1 = new THREE.MeshBasicMaterial({ color: 0x9ccdff, transparent: true, opacity: 0.24 });
+  const eqRing1 = new THREE.Mesh(new THREE.TorusGeometry(2.38, 0.006, 8, 160), ringMat1);
   eqRing1.rotation.set(Math.PI * 0.44, 0.22, 0);
   techGroup.add(eqRing1);
 
-  const ringMat2 = new THREE.MeshBasicMaterial({ color: 0x7bc2ff, transparent: true, opacity: 0.18 });
-  const eqRing2 = new THREE.Mesh(new THREE.TorusGeometry(3.26, 0.005, 8, 160), ringMat2);
+  const ringMat2 = new THREE.MeshBasicMaterial({ color: 0x7bc2ff, transparent: true, opacity: 0.14 });
+  const eqRing2 = new THREE.Mesh(new THREE.TorusGeometry(2.84, 0.0045, 8, 160), ringMat2);
   eqRing2.rotation.set(Math.PI * 0.34, -0.44, 0.22);
   techGroup.add(eqRing2);
 
@@ -512,7 +639,7 @@ function createCrystalPrism(opts) {
   const tickPos = new Float32Array(tickCount * 3);
   for (let i = 0; i < tickCount; i++) {
     const a = (i / tickCount) * Math.PI * 2;
-    const rad = i % 6 === 0 ? 2.84 : 2.75;
+    const rad = i % 6 === 0 ? 2.46 : 2.38;
     tickPos[i * 3] = Math.cos(a) * rad;
     tickPos[i * 3 + 1] = Math.sin(a) * rad;
     tickPos[i * 3 + 2] = 0;
@@ -521,14 +648,14 @@ function createCrystalPrism(opts) {
   tickGeo.setAttribute("position", new THREE.BufferAttribute(tickPos, 3));
   const tickPoints = new THREE.Points(
     tickGeo,
-    new THREE.PointsMaterial({ color: 0xcce8ff, size: 0.045, transparent: true, opacity: 0.65 })
+    new THREE.PointsMaterial({ color: 0xcce8ff, size: 0.038, transparent: true, opacity: 0.52 })
   );
   eqRing1.add(tickPoints);
 
   // Refined Architectural Geodesic Halo
   const cageMesh = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.OctahedronGeometry(2.92, 1)),
-    new THREE.LineBasicMaterial({ color: 0x9ccdff, transparent: true, opacity: 0.14 })
+    new THREE.EdgesGeometry(new THREE.OctahedronGeometry(2.52, 1)),
+    new THREE.LineBasicMaterial({ color: 0x9ccdff, transparent: true, opacity: 0.10 })
   );
   techGroup.add(cageMesh);
 
@@ -678,7 +805,7 @@ function createCrystalPrism(opts) {
 
   function getCameraTarget(t, isMobile) {
     const stops = [
-      { t: 0.0, cam: [isMobile ? 0.0 : 0.85, 0.25, isMobile ? 10.6 : 7.8], objX: isMobile ? 0.3 : 1.78, objY: isMobile ? -0.35 : 0.05 },
+      { t: 0.0, cam: [isMobile ? 0.0 : 0.32, 0.18, isMobile ? 11.4 : 8.6], objX: isMobile ? 0.55 : 2.28, objY: isMobile ? -0.45 : 0.04 },
       { t: 0.26, cam: [isMobile ? 0.0 : -1.25, 0.45, 5.9], objX: isMobile ? 0.0 : -1.85, objY: -0.1 },
       { t: 0.54, cam: [0.55, -0.35, 5.1], objX: isMobile ? 0.0 : 1.45, objY: 0.15 },
       { t: 0.78, cam: [0.0, 0.65, 8.9], objX: 0.0, objY: -0.3 },
@@ -735,7 +862,11 @@ function createCrystalPrism(opts) {
     camera.position.x += (target.cx + smoothPtrX * 0.45 - camera.position.x) * 0.07;
     camera.position.y += (target.cy + smoothPtrY * 0.3 - camera.position.y) * 0.07;
     camera.position.z += (target.cz - camera.position.z) * 0.07;
-    camera.lookAt(monolithGroup.position.x * 0.35, monolithGroup.position.y * 0.35, 0);
+    const isMobile = window.innerWidth < 860;
+    const targetScale = isMobile ? 0.72 : 0.88;
+    monolithGroup.scale.setScalar(monolithGroup.scale.x + (targetScale - monolithGroup.scale.x) * 0.08);
+    crystalUniforms.uMobileDim.value += ((isMobile ? 0.68 : 1.0) - crystalUniforms.uMobileDim.value) * 0.08;
+    camera.lookAt(monolithGroup.position.x * 0.22, monolithGroup.position.y * 0.28, 0);
 
     monolithGroup.position.x += (target.ox - monolithGroup.position.x) * 0.065;
     monolithGroup.position.y += (target.oy + Math.sin(elapsed * 0.85) * 0.14 - monolithGroup.position.y) * 0.065;
@@ -756,7 +887,7 @@ function createCrystalPrism(opts) {
     clusterGroup.rotation.x = spinRotX - smoothPtrY * 0.24;
 
     innerCore.rotation.y = -baseSpin * 1.6;
-    glowSprite.material.opacity = 0.54 + 0.12 * Math.sin(elapsed * 1.25) + energy * 0.18;
+    glowSprite.material.opacity = (isMobile ? 0.26 : 0.42) + 0.08 * Math.sin(elapsed * 1.15) + energy * 0.14;
 
     eqRing1.rotation.z = elapsed * 0.16;
     eqRing2.rotation.z = -elapsed * 0.11;

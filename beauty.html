@@ -1,705 +1,1086 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Студия красоты «Люмьер» — Иркутск, ул. Примерная, 12</title>
-<meta name="description" content="Студия красоты «Люмьер» в Иркутске: стрижки, окрашивание, маникюр, уход за лицом. Запись в WhatsApp и Telegram. Ежедневно 10:00–20:00." />
-<link rel="canonical" href="https://lewontiocyber.github.io/irkutsk-portfolio/beauty.html" />
-<meta property="og:type" content="website" />
-<meta property="og:locale" content="ru_RU" />
-<meta property="og:title" content="Студия красоты «Люмьер» — Иркутск" />
-<meta property="og:description" content="Студия красоты в Иркутске: стрижки, окрашивание, маникюр и уход. Запись в WhatsApp и Telegram." />
-<meta property="og:url" content="https://lewontiocyber.github.io/irkutsk-portfolio/beauty.html" />
-<meta property="og:image" content="https://lewontiocyber.github.io/irkutsk-portfolio/images/hair2.jpg" />
-<meta property="og:image:alt" content="Окрашивание в студии красоты «Люмьер», Иркутск" />
-<style>
-/* ============================================================
-   СТУДИЯ КРАСОТЫ «Люмьер» — журнально-редакционный стиль
-   ============================================================ */
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  overflow-x: hidden;
-}
-a { text-decoration: none; color: inherit; }
-ul { list-style: none; }
-.wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
-section { scroll-margin-top: 132px; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Люмьер — бьюти-студия в Иркутске</title>
+  <meta name="description" content="Бьюти-студия «Люмьер» в Иркутске: стрижки и окрашивание, маникюр, архитектура бровей и уход за лицом. Онлайн-подбор услуг и запись." />
+  <meta name="theme-color" content="#f7f4ef" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f7f4ef'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%231c1a17'%3E%D0%9B%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --surface: #fbf9f6;
+      --surface-alt: #f0ebe3;
+      --ink: #1c1a17;
+      --muted: #686058;
+      --taupe: #8c7a6b;
+      --taupe-dark: #6e5e51;
+      --line: rgba(28, 26, 23, 0.12);
+      --line-strong: rgba(28, 26, 23, 0.24);
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 44px;
-  padding: 15px 26px;
-  border-radius: 999px;
-  font-size: 16px;
-  font-weight: 700;
-  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
-}
-.btn:hover { transform: translateY(-2px); }
-.btn svg { width: 19px; height: 19px; flex-shrink: 0; }
-.btn--wa { background: #25d366; color: #fff; box-shadow: 0 12px 26px -12px rgba(37,211,102,.65); }
-.btn--wa:hover { background: #1eb856; }
-.btn--tg { background: #229ed9; color: #fff; box-shadow: 0 12px 26px -12px rgba(34,158,217,.65); }
-.btn--tg:hover { background: #1a8ac0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); }
+    body {
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
 
-body.theme-beauty {
-  --bg: #FAF7F4;
-  --paper: #ffffff;
-  --ink: #2c241f;
-  --soft: #8a7568;
-  --accent: #c4a27a;
-  --accent-ink: #8d6b45;
-  --gold: #b08958;
-  --line: #eadfd4;
-  background: var(--bg);
-  color: var(--ink);
-}
-h2, h3, .b-serif { font-family: Georgia, "Times New Roman", serif; }
+    .wrap {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
 
-/* ---------- Шапка ---------- */
-.back {
-  position: fixed;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
-  z-index: 70;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: rgba(255,253,251,.92);
-  border: 1px solid var(--line);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-.b-header, .b-topbar { display: none; }
-.b-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: rgba(255,253,251,.92);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
-}
-.b-header__inner { display: flex; align-items: center; gap: 24px; padding: 13px 0; }
-.b-logo {
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-size: 27px;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.b-logo span { color: var(--accent); }
-.b-logo small {
-  display: block;
-  font-family: -apple-system, "Segoe UI", sans-serif;
-  font-style: normal;
-  font-size: 10.5px;
-  letter-spacing: .28em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-top: -4px;
-}
-.b-nav { display: none; gap: 24px; margin-left: auto; }
-.b-nav a {
-  font-size: 15px;
-  color: var(--soft);
-  position: relative;
-  transition: color .25s ease;
-}
-.b-nav a::after {
-  content: "";
-  position: absolute;
-  left: 0; bottom: -4px;
-  width: 0; height: 1.5px;
-  background: var(--accent);
-  transition: width .3s ease;
-}
-.b-nav a:hover { color: var(--accent-ink); }
-.b-nav a:hover::after { width: 100%; }
-.b-header .btn { margin-left: auto; padding: 11px 20px; font-size: 14px; }
-@media (min-width: 760px) {
-  .b-nav { display: flex; }
-  .b-header .btn { margin-left: 0; }
-}
+    /* Header */
+    .hdr {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(247, 244, 239, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .hdr-in {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      height: 74px;
+    }
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .back-link {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .back-link:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .brand {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .brand span {
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--taupe);
+      margin-left: 10px;
+      vertical-align: middle;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .nav a { transition: color 0.2s; }
+    .nav a:hover { color: var(--ink); }
+    .hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .hdr-phone {
+      font-size: 13px;
+      color: var(--ink);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 26px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .btn:hover {
+      background: var(--taupe-dark);
+      border-color: var(--taupe-dark);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+    .btn-outline:hover {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .btn-sm {
+      padding: 9px 18px;
+      font-size: 12px;
+    }
 
-/* ---------- Верхняя инфо-полоска ---------- */
-.b-topbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 22px;
-  padding: 12px 20px;
-  font-size: 13px;
-  color: var(--soft);
-  border-bottom: 1px solid var(--line);
-  background: var(--paper);
-}
-.b-topbar strong { color: var(--ink); font-weight: 600; }
+    /* Hero */
+    .hero {
+      padding: 56px 0 72px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 56px;
+      align-items: center;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--taupe);
+      margin-bottom: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: var(--taupe);
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(46px, 5.4vw, 72px);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+      margin-bottom: 24px;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--taupe-dark);
+    }
+    .hero-lead {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 470px;
+      margin-bottom: 34px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 44px;
+    }
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+    .hero-meta dt {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--taupe);
+      margin-bottom: 4px;
+    }
+    .hero-meta dd {
+      font-size: 14px;
+      color: var(--ink);
+      font-weight: 400;
+    }
+    .hero-media {
+      position: relative;
+    }
+    .hero-frame {
+      aspect-ratio: 4 / 3.35;
+      overflow: hidden;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+    }
+    .hero-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    .hero-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
 
-/* ---------- Hero ---------- */
-.b-hero { padding: clamp(42px,8vw,104px) 0 52px; overflow:clip; background:radial-gradient(ellipse at 82% 34%,#f0d7dc 0,transparent 58%); }
-.b-hero__grid { display: grid; gap: 40px; align-items: center; }
-.b-hero__kicker {
-  font-size: 13px;
-  letter-spacing: .3em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 18px;
-}
-.b-hero h1 {
-  font-size: clamp(42px, 8vw, 98px);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -.01em;
-  margin-bottom: 22px;
-}
-.b-hero h1 em {
-  font-style: italic;
-  color: var(--accent);
-  text-decoration: underline var(--gold) 1px;
-  text-underline-offset: .15em;
-}
-.b-hero__lead { color: var(--soft); font-size: 17.5px; max-width: 46ch; margin-bottom: 30px; }
-.b-hero__cta { display: flex; flex-wrap: wrap; gap: 12px; }
+    /* Section chrome */
+    .sec {
+      padding: 84px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 42px;
+    }
+    .sec-title {
+      font-family: var(--serif);
+      font-size: clamp(34px, 3.8vw, 50px);
+      font-weight: 400;
+      line-height: 1.08;
+    }
+    .sec-note {
+      max-width: 380px;
+      font-size: 14px;
+      color: var(--muted);
+    }
 
-.b-book {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 30px 26px;
-  box-shadow: 0 30px 60px -35px rgba(150,71,95,.45);
-  position: relative;
-}
-.b-book::before {
-  content: "";
-  position: absolute;
-  inset: 10px;
-  border: 1px solid var(--line);
-  pointer-events: none;
-}
-.b-book h3 { font-size: 22px; font-weight: 400; font-style: italic; margin-bottom: 4px; }
-.b-book > p { color: var(--soft); font-size: 14px; margin-bottom: 18px; }
-.b-slots { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.b-slots span {
-  font-size: 13.5px;
-  font-weight: 600;
-  padding: 7px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  color: var(--accent-ink);
-  background: var(--bg);
-}
-.b-slots span,
-.b-slots button {
-  border: 1px solid var(--line);
-  background: #fff;
-  color: var(--ink);
-  border-radius: 999px;
-  padding: 8px 12px;
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-.b-slots button.is-on { background: #2c241f; color: #FAF7F4; border-color: #2c241f; }
-.b-shades { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
-.b-shades span { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--soft); margin-right: 4px; }
-.b-shades button { width: 36px; height: 36px; border-radius: 50%; border: 5px solid var(--paper); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
-.b-shades button.is-on { box-shadow: 0 0 0 2px var(--ink); }
-.b-slots span.is-busy, .b-slots button:disabled { color: #c4aeb5; text-decoration: line-through; background: transparent; cursor: default; }
-.b-gallery {
-  display: grid;
-  grid-template-columns: 1.2fr .8fr .8fr;
-  gap: 12px;
-  margin-top: 28px;
-}
-.b-gallery figure { margin: 0; border-radius: 18px; overflow: hidden; background: #fff; }
-.b-gallery img { width: 100%; height: 240px; object-fit: cover; display: block; }
-.b-gallery figcaption { padding: 10px 12px; font-size: 13px; color: var(--soft); }
-@media (max-width: 760px) {
-  .b-gallery { grid-template-columns: 1fr 1fr; }
-}
-.b-hero .deck { position:relative;cursor:pointer;width:100%;height:clamp(270px,37vw,510px);margin:0; }
-.b-hero .b-book { grid-column:1/-1;width:min(100%,760px);justify-self:center;margin-top:8px; }
-.deck__card {
-  position: absolute;
-  border: 0;
-  padding: 0;
-  background: none;
-  width: 46%;
-  height: 78%;
-  left: 6%;
-  top: 14%;
-  cursor: pointer;
-  transition: transform .8s cubic-bezier(.2,.75,.2,1), width .8s cubic-bezier(.2,.75,.2,1), height .8s cubic-bezier(.2,.75,.2,1), left .8s cubic-bezier(.2,.75,.2,1), top .8s cubic-bezier(.2,.75,.2,1);
-}
-.deck__card img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius:4px;box-shadow: 0 18px 30px rgba(40,24,20,.18), 0 40px 60px rgba(40,24,20,.16); }
-.deck__card.is-front img { outline:4px solid var(--shade,#fdf5ec); }
-.deck__card.is-back { z-index: 1; transform: rotate(-12deg); }
-.deck__card.is-front {
-  z-index: 2;
-  left: 34%;
-  top: 6%;
-  width: 62%;
-  height: 88%;
-  transform: rotate(7deg);
-}
-.b-book .btn { width: 100%; }
-@media (prefers-reduced-motion: reduce) {
-.deck__card { transition: none; }
-}
+    /* Interactive Price + Visit Builder */
+    .booking-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 44px;
+      align-items: start;
+    }
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 8px;
+    }
+    .cat-tab {
+      background: transparent;
+      border: 1px solid var(--line);
+      padding: 10px 18px;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cat-tab:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .cat-tab.is-active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .svc-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .svc-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 20px;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+      transition: background 0.15s;
+    }
+    .svc-name {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+    .svc-desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .svc-meta {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .svc-price {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .svc-dur {
+      font-size: 12px;
+      color: var(--taupe);
+    }
+    .svc-add {
+      min-width: 112px;
+      padding: 9px 14px;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .svc-add:hover {
+      border-color: var(--ink);
+      background: var(--surface-alt);
+    }
+    .svc-add.is-selected {
+      background: var(--taupe-dark);
+      border-color: var(--taupe-dark);
+      color: #fff;
+    }
 
-/* ---------- Бегущая строка ---------- */
-.b-marquee {
-  overflow: hidden;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  background: var(--paper);
-  padding: 14px 0;
-}
-.b-marquee__track {
-  display: flex;
-  gap: 42px;
-  width: max-content;
-  animation: b-scroll 26s linear infinite;
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-size: 19px;
-  color: var(--accent-ink);
-  white-space: nowrap;
-}
-.b-marquee__track i { font-style: normal; color: var(--gold); }
-@media (prefers-reduced-motion: reduce) {
-  .b-marquee__track { animation: none; }
-}
-@keyframes b-scroll { to { transform: translateX(-50%); } }
+    /* Sticky Visit Receipt */
+    .visit-card {
+      position: sticky;
+      top: 96px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      padding: 28px;
+    }
+    .visit-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .visit-top h3 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 500;
+    }
+    .visit-count {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--taupe);
+    }
+    .visit-empty {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 14px 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .visit-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .visit-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .visit-item-name { color: var(--ink); flex: 1; }
+    .visit-item-price { color: var(--muted); white-space: nowrap; }
+    .visit-rm {
+      background: none;
+      border: none;
+      color: var(--taupe);
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 2px 6px;
+    }
+    .visit-rm:hover { color: var(--ink); }
+    .visit-totals {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .visit-total-sum {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1;
+    }
+    .visit-total-time {
+      font-size: 13px;
+      color: var(--taupe-dark);
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--taupe);
+      margin-bottom: 6px;
+    }
+    .field select,
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field select:focus,
+    .field input:focus {
+      border-color: var(--ink);
+    }
+    .slot-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .slot-btn {
+      padding: 7px 11px;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .slot-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .slot-btn.is-active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+    .visit-submit {
+      width: 100%;
+      margin-top: 6px;
+    }
+    .visit-confirm {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--taupe);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .visit-confirm.is-show { display: block; }
+    .visit-confirm strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .visit-wa {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 2px;
+    }
 
-/* ---------- Секции ---------- */
-.b-section { padding: 64px 0; }
-.b-section__head { text-align: center; margin-bottom: 42px; }
-.b-section__head .over {
-  font-size: 12.5px;
-  letter-spacing: .3em;
-  text-transform: uppercase;
-  color: var(--gold);
-  display: block;
-  margin-bottom: 10px;
-}
-.b-section__head h3 { font-size: clamp(28px, 5vw, 44px); font-weight: 400; }
+    /* About Studio */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 56px;
+      align-items: center;
+    }
+    .about-img {
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+    }
+    .about-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .about-text p {
+      color: var(--muted);
+      margin-bottom: 28px;
+      max-width: 520px;
+    }
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding-top: 26px;
+      border-top: 1px solid var(--line);
+    }
+    .principles span {
+      display: block;
+      font-family: var(--serif);
+      font-size: 26px;
+      color: var(--taupe);
+      margin-bottom: 6px;
+    }
+    .principles h4 {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .principles p {
+      font-size: 13px;
+      margin: 0;
+    }
 
-/* ---------- Услуги-аккордеоны ---------- */
-.b-acc { max-width: 720px; margin: 0 auto; display: grid; gap: 14px; }
-.b-acc details {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  overflow: hidden;
-  transition: box-shadow .3s ease;
-}
-.b-acc details[open] { box-shadow: 0 24px 50px -30px rgba(150,71,95,.4); }
-.b-acc summary {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 22px 24px;
-  cursor: pointer;
-  list-style: none;
-}
-.b-acc summary::-webkit-details-marker { display: none; }
-.b-acc summary .num {
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-size: 24px;
-  color: var(--gold);
-  min-width: 34px;
-}
-.b-acc summary h4 { font-family: Georgia, serif; font-weight: 400; font-size: 21px; }
-.b-acc summary p { color: var(--soft); font-size: 13.5px; }
-.b-acc summary .plus {
-  margin-left: auto;
-  width: 34px; height: 34px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  color: var(--accent);
-  font-size: 19px;
-  transition: transform .3s ease, background .3s ease;
-  flex-shrink: 0;
-}
-.b-acc details[open] summary .plus { transform: rotate(45deg); background: var(--bg); }
-.b-acc__body { padding: 0 24px 8px 74px; }
-.b-acc__body li {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 13px 0;
-  border-top: 1px dashed var(--line);
-  font-size: 15.5px;
-}
-.b-acc__body .dots { flex: 1; border-bottom: 2px dotted #e3c3cd; transform: translateY(-4px); }
-.b-acc__body .price { font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
-@media (max-width: 520px) { .b-acc__body { padding-left: 24px; } }
+    /* Gallery */
+    .gal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .gal-card figure {
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      margin-bottom: 10px;
+    }
+    .gal-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .gal-card:hover img { transform: scale(1.03); }
+    .gal-cap {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .gal-cap span { color: var(--taupe); font-size: 12px; }
 
-/* ---------- Преимущества ---------- */
-.b-why { display: grid; gap: 16px; max-width: 900px; margin: 0 auto; }
-.b-why article {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 6px 20px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 26px 26px 26px 20px;
-  border-left: 3px solid var(--gold);
-  transition: transform .3s ease, box-shadow .3s ease;
-}
-.b-why article:hover { transform: translateX(6px); box-shadow: 0 20px 40px -28px rgba(150,71,95,.45); }
-.b-why .big {
-  grid-row: span 2;
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-size: 52px;
-  line-height: 1;
-  color: var(--accent);
-}
-.b-why h4 { font-family: Georgia, serif; font-weight: 400; font-size: 21px; }
-.b-why p { color: var(--soft); font-size: 14.5px; }
+    /* Footer */
+    .ftr {
+      padding: 56px 0 40px;
+    }
+    .ftr-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 36px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 24px;
+    }
+    .ftr h4 {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--taupe);
+      margin-bottom: 12px;
+    }
+    .ftr p, .ftr a {
+      display: block;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .ftr a:hover { color: var(--ink); }
+    .ftr-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
 
-/* ---------- Отзыв ---------- */
-.b-quote { max-width: 720px; margin: 10px auto 0; text-align: center; padding: 0 10px; }
-.b-quote blockquote {
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-size: clamp(20px, 3.6vw, 28px);
-  line-height: 1.45;
-}
-.b-quote cite { display: block; margin-top: 14px; font-style: normal; color: var(--soft); font-size: 14px; }
-.b-quote .stars { color: var(--gold); letter-spacing: 4px; margin-bottom: 14px; }
-
-/* ---------- Контакты ---------- */
-.b-contacts { padding-bottom: 76px; }
-.b-contacts__card {
-  display: grid;
-  gap: 28px;
-  background: linear-gradient(130deg, var(--paper), #fbeff0);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 40px 30px;
-}
-.b-contacts__card h3 { font-size: clamp(24px, 4vw, 32px); font-weight: 400; }
-.b-contacts__card .rows { display: grid; gap: 12px; color: var(--soft); font-size: 15.5px; }
-.b-contacts__card .rows strong { color: var(--ink); font-weight: 600; }
-.b-contacts__cta { display: flex; flex-direction: column; gap: 12px; align-self: center; }
-.b-contacts__cta .note { text-align: center; font-size: 13px; color: var(--soft); }
-
-/* ---------- Подвал ---------- */
-.b-footer {
-  border-top: 1px solid var(--line);
-  background: var(--paper);
-  padding: 26px 20px;
-  text-align: center;
-  font-size: 13.5px;
-  color: var(--soft);
-}
-.b-footer .b-logo { font-size: 20px; }
-
-@media (min-width: 760px) {
-  .b-hero__grid { grid-template-columns: 1.2fr .8fr; }
-  .b-contacts__card { grid-template-columns: 1.3fr .7fr; padding: 48px 44px; }
-}
-/* Панель переключения портфолио — общая для трёх страниц */
-.pf-switch {
-  position: sticky;
-  top: 0;
-  z-index: 90;
-  height: 46px;
-  background: #111114;
-  color: #f4f4f5;
-  border-bottom: 1px solid rgba(255,255,255,.08);
-  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-}
-.pf-switch__inner {
-  height: 100%;
-  width: min(1120px, calc(100% - 20px));
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.pf-switch__links {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.pf-switch__links::-webkit-scrollbar { display: none; }
-.pf-switch a {
-  color: #d4d4d8;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  padding: 7px 11px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.pf-switch a:hover { color: #fff; background: rgba(255,255,255,.08); }
-.pf-switch a.is-current { color: #111114; background: #fafafa; }
-.pf-switch a.pf-switch__cta {
-  margin-left: auto;
-  flex-shrink: 0;
-  background: #fbbf24;
-  color: #1c1404;
-  font-weight: 800;
-}
-.pf-switch a.pf-switch__cta:hover { background: #fcd34d; color: #1c1404; }
-@media (max-width: 720px) {
-  .b-hero { padding-top: clamp(54px, 16vw, 72px); }
-  .pf-switch { height: 91px; }
-  .pf-switch__inner { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 40px 42px; gap: 2px 8px; padding: 3px 0; }
-  .pf-switch__links { grid-column: 1 / -1; }
-  .pf-switch__links a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 8px; }
-  .pf-switch .mode-switch { margin-left: 0; justify-self: start; }
-  .b-header { top: 0; }
-  section { scroll-margin-top: 156px; }
-}
-</style>
+    @media (max-width: 980px) {
+      .hero-grid, .booking-layout, .about-grid { grid-template-columns: 1fr; gap: 36px; }
+      .visit-card { position: static; }
+      .gal-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav, .hdr-phone { display: none; }
+    }
+    @media (max-width: 620px) {
+      .wrap { padding: 0 20px; }
+      .hdr-in { height: 64px; }
+      .brand { font-size: 24px; }
+      .brand span { display: none; }
+      .hero { padding: 36px 0 52px; }
+      .hero-meta, .principles, .ftr-grid { grid-template-columns: 1fr; gap: 16px; }
+      .sec { padding: 56px 0; }
+      .sec-head { flex-direction: column; align-items: flex-start; }
+      .svc-row { grid-template-columns: 1fr auto; gap: 12px; }
+      .svc-add { grid-column: 1 / -1; width: 100%; }
+      .gal-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
-<body class="theme-beauty">
-
-<a class="back" href="index.html">Все проекты</a>
-
-<header class="b-header">
-  <div class="wrap b-header__inner">
-    <a class="b-logo" href="#top">Люмьер<span>.</span><small>Студия красоты</small></a>
-    <nav class="b-nav">
-      <a href="#services">Услуги</a>
-      <a href="#why">О студии</a>
-      <a href="#reviews">Отзывы</a>
-      <a href="#contacts">Контакты</a>
-    </nav>
-    <a class="btn btn--wa" href="https://wa.me/73952000000" target="_blank" rel="noopener">Записаться</a>
-  </div>
-</header>
-
-<main id="top">
-
-  <div class="b-topbar">
-    <span>📍 <strong>Иркутск, ул. Примерная, 12</strong></span>
-    <span>🕙 <strong>10:00–20:00</strong> ежедневно</span>
-    <span>📞 <strong>+7 (3952) 00-00-00</strong></span>
-  </div>
-
-  <section class="b-hero">
-    <div class="wrap b-hero__grid">
-      <div>
-        <p class="b-hero__kicker">Студия красоты «Люмьер»</p>
-        <h1>Искусство<br>быть <em>собой</em></h1>
-        <p class="b-hero__lead">Стрижки, окрашивание, маникюр и уход за лицом в светлой студии у сквера. Первый визит — с комплиментом от мастера.</p>
-        <div class="b-hero__cta">
-          <a class="btn btn--wa" href="https://wa.me/73952000000" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.6-5.9c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 .9-1 2.3s1 2.7 1.2 2.8c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>
-            Записаться в WhatsApp
-          </a>
-          <a class="btn btn--tg" href="tel:+73952000000">Позвонить в студию</a>
-        </div>
+<body>
+  <header class="hdr">
+    <div class="wrap hdr-in">
+      <div class="hdr-left">
+        <a class="back-link" href="index.html">← Портфолио</a>
+        <a class="brand" href="#top">Люмьер <span>Иркутск</span></a>
       </div>
-      <div class="vitrine deck" id="bDeck" aria-label="Примеры работ">
-        <button type="button" class="deck__card is-back" aria-label="Показать волосы"><img src="images/hair2.jpg" alt="Окрашивание" /></button>
-        <button type="button" class="deck__card is-front" aria-label="Показать ногти"><img src="images/nails1.jpg" alt="Маникюр" /></button>
-      </div>
-      <aside class="b-book">
-        <h3>Ближайшая запись</h3>
-        <p>Свободные окна на этой неделе</p>
-        <div class="b-slots" id="bSlots">
-          <button type="button" disabled>Ср 11:00</button>
-          <button type="button" data-slot="Чт 14:30">Чт 14:30</button>
-          <button type="button" data-slot="Пт 10:00">Пт 10:00</button>
-          <button type="button" disabled>Пт 16:00</button>
-          <button type="button" data-slot="Сб 12:15">Сб 12:15</button>
-          <button type="button" data-slot="Вс 17:40">Вс 17:40</button>
-        </div>
-        <a class="btn btn--wa" id="bBook" href="https://wa.me/73952000000" target="_blank" rel="noopener">Занять окно</a>
-        <div class="b-shades" id="bShades">
-          <span>Оттенок</span>
-          <button type="button" data-shade="#c9a27a" style="background:#c9a27a" aria-label="Песок"></button>
-          <button type="button" data-shade="#d7a3b0" style="background:#d7a3b0" aria-label="Пудра"></button>
-          <button type="button" data-shade="#8d6b45" style="background:#8d6b45" aria-label="Какао"></button>
-          <button type="button" data-shade="#2c241f" style="background:#2c241f" aria-label="Графит"></button>
-        </div>
-      </aside>
-    </div>
-  </section>
-
-  <div class="wrap b-gallery" data-depth>
-    <figure data-tilt><img src="images/hair2.jpg" alt="Окрашивание" loading="lazy" /><figcaption>Окрашивание</figcaption></figure>
-    <figure data-tilt><img src="images/hair1.jpg" alt="Укладка" loading="lazy" /><figcaption>Стрижка и укладка</figcaption></figure>
-    <figure data-tilt><img src="images/nails1.jpg" alt="Маникюр" loading="lazy" /><figcaption>Маникюр</figcaption></figure>
-    <figure data-tilt><img src="images/nicenails.jpg" alt="Нюдовый маникюр" loading="lazy" /><figcaption>Нюд</figcaption></figure>
-    <figure data-tilt><img src="images/pinknails.jpg" alt="Розовый маникюр" loading="lazy" /><figcaption>Цветное покрытие</figcaption></figure>
-  </div>
-
-  <div class="b-marquee" aria-hidden="true">
-    <div class="b-marquee__track">
-      <span>Стрижки</span><i>✦</i><span>Окрашивание</span><i>✦</i><span>Маникюр</span><i>✦</i><span>Брови</span><i>✦</i><span>Уход за лицом</span><i>✦</i><span>Укладки</span><i>✦</i>
-      <span>Стрижки</span><i>✦</i><span>Окрашивание</span><i>✦</i><span>Маникюр</span><i>✦</i><span>Брови</span><i>✦</i><span>Уход за лицом</span><i>✦</i><span>Укладки</span><i>✦</i>
-    </div>
-  </div>
-
-  <section class="b-section" id="services">
-    <div class="wrap">
-      <div class="b-section__head">
-        <span class="over">Прайс</span>
-        <h3>Услуги и цены</h3>
-      </div>
-      <div class="b-acc rise" data-tilt>
-        <details open>
-          <summary>
-            <span class="num">I.</span>
-            <div><h4>Волосы</h4><p>Стрижки, окрашивание, уходы</p></div>
-            <span class="plus">+</span>
-          </summary>
-          <ul class="b-acc__body">
-            <li><span>Женская стрижка + укладка</span><span class="dots"></span><span class="price">1 800 ₽</span></li>
-            <li><span>Окрашивание в один тон</span><span class="dots"></span><span class="price">от 4 500 ₽</span></li>
-            <li><span>Сложное окрашивание (airtouch, шатуш)</span><span class="dots"></span><span class="price">от 8 000 ₽</span></li>
-            <li><span>Холодное восстановление волос</span><span class="dots"></span><span class="price">3 500 ₽</span></li>
-          </ul>
-        </details>
-        <details>
-          <summary>
-            <span class="num">II.</span>
-            <div><h4>Ногти</h4><p>Маникюр, педикюр, укрепление</p></div>
-            <span class="plus">+</span>
-          </summary>
-          <ul class="b-acc__body">
-            <li><span>Маникюр с гель-лаком</span><span class="dots"></span><span class="price">2 000 ₽</span></li>
-            <li><span>Педикюр с покрытием</span><span class="dots"></span><span class="price">2 500 ₽</span></li>
-            <li><span>Укрепление ногтей</span><span class="dots"></span><span class="price">400 ₽</span></li>
-          </ul>
-        </details>
-        <details>
-          <summary>
-            <span class="num">III.</span>
-            <div><h4>Лицо и брови</h4><p>Уходы, брови, ресницы</p></div>
-            <span class="plus">+</span>
-          </summary>
-          <ul class="b-acc__body">
-            <li><span>Уход за лицом, 60 минут</span><span class="dots"></span><span class="price">2 800 ₽</span></li>
-            <li><span>Коррекция и окрашивание бровей</span><span class="dots"></span><span class="price">1 200 ₽</span></li>
-            <li><span>Ламинирование ресниц</span><span class="dots"></span><span class="price">2 200 ₽</span></li>
-          </ul>
-        </details>
+      <nav class="nav" aria-label="Навигация">
+        <a href="#services">Услуги и прайс</a>
+        <a href="#studio">О студии</a>
+        <a href="#gallery">Галерея</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+      <div class="hdr-right">
+        <a class="hdr-phone" href="tel:+73952000000">+7 (3952) 00-00-00</a>
+        <a class="btn btn-sm" href="#services">Записаться</a>
       </div>
     </div>
-  </section>
+  </header>
 
-  <section class="b-section" id="why">
-    <div class="wrap">
-      <div class="b-section__head">
-        <span class="over">Философия</span>
-        <h3>Почему к нам возвращаются</h3>
-      </div>
-      <div class="b-why">
-        <article data-tilt class="rise">
-          <span class="big">1</span>
-          <h4>Мастера, а не «операторы»</h4>
-          <p>Каждый специалист — от 5 лет в профессии, с регулярным повышением квалификации и своим портфолио.</p>
-        </article>
-        <article data-tilt class="rise">
-          <span class="big">2</span>
-          <h4>Стерильность как в клинике</h4>
-          <p>Крафт-пакеты вскрываем при вас, автоклав класса B, одноразовые пилки и файлы для каждого гостя.</p>
-        </article>
-        <article data-tilt class="rise">
-          <span class="big">3</span>
-          <h4>Время — только ваше</h4>
-          <p>Никаких параллельных записей: мастер занят только вами от первой минуты до последней.</p>
-        </article>
-      </div>
-
-      <div class="b-quote" id="reviews">
-        <div class="stars">★★★★★</div>
-        <blockquote>«Впервые ушла из салона с тем цветом, о котором просила. Теперь только сюда — и маму привела».</blockquote>
-        <cite>— Анна, гость студии с 2023 года</cite>
-      </div>
-    </div>
-  </section>
-
-  <section class="b-contacts" id="contacts">
-    <div class="wrap">
-      <div class="b-contacts__card">
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
         <div>
-          <p class="b-hero__kicker">Контакты</p>
-          <h3 class="b-serif">Ждем вас в «Люмьер»</h3>
-          <div class="rows" style="margin-top:16px">
-            <p>📍 <strong>г. Иркутск, ул. Примерная, 12</strong> — 2 этаж, вход с торца здания</p>
-            <p>🕙 Ежедневно <strong>10:00–20:00</strong>, без перерыва и выходных</p>
-            <p>📞 <strong>+7 (3952) 00-00-00</strong> — звоните или пишите в мессенджеры</p>
+          <p class="eyebrow">Бьюти-студия · Иркутск</p>
+          <h1>Тихая роскошь <em>ухода</em> без спешки и лишнего шума</h1>
+          <p class="hero-lead">
+            Стрижки, сложное окрашивание, аккуратный маникюр, архитектура бровей и эстетический уход за кожей.
+            Соберите свой визит онлайн — сразу увидите точную стоимость и длительность.
+          </p>
+          <div class="hero-actions">
+            <a class="btn" href="#services">Собрать визит</a>
+            <a class="btn btn-outline" href="#gallery">Смотреть работы</a>
+          </div>
+          <dl class="hero-meta">
+            <div>
+              <dt>Адрес</dt>
+              <dd>ул. Примерная, 12</dd>
+            </div>
+            <div>
+              <dt>График</dt>
+              <dd>Ежедневно, 10:00 — 21:00</dd>
+            </div>
+            <div>
+              <dt>Косметика</dt>
+              <dd>Lebel · Davines · Luxio</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="hero-media">
+          <div class="hero-frame">
+            <img src="images/beauty/hero-salon.jpg" alt="Интерьер бьюти-студии Люмьер в Иркутске" width="1400" height="1050" />
+          </div>
+          <div class="hero-caption">
+            <span>Зал стилистов и колористики</span>
+            <span>01 / Люмьер</span>
           </div>
         </div>
-        <div class="b-contacts__cta">
-          <a class="btn btn--wa" href="https://wa.me/73952000000" target="_blank" rel="noopener">Записаться в WhatsApp</a>
-          <a class="btn btn--tg" href="tel:+73952000000">Позвонить в студию</a>
-          <span class="note">Отвечаем в течение 10 минут</span>
+      </div>
+    </section>
+
+    <section class="sec" id="services">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow">Прайс-лист и запись</p>
+            <h2 class="sec-title">Выберите услуги для вашего визита</h2>
+          </div>
+          <p class="sec-note">
+            Добавляйте процедуры в карточку справа — система сразу посчитает итоговую стоимость и время в студии.
+          </p>
+        </div>
+
+        <div class="booking-layout">
+          <div>
+            <div class="cat-tabs" role="tablist" aria-label="Категории услуг" id="catTabs">
+              <button class="cat-tab is-active" type="button" data-cat="hair">Волосы</button>
+              <button class="cat-tab" type="button" data-cat="nails">Ногти</button>
+              <button class="cat-tab" type="button" data-cat="brows">Брови и ресницы</button>
+              <button class="cat-tab" type="button" data-cat="care">Уход за лицом</button>
+            </div>
+            <div class="svc-list" id="svcList"></div>
+          </div>
+
+          <aside class="visit-card" aria-label="Ваш визит">
+            <div class="visit-top">
+              <h3>Ваш визит</h3>
+              <span class="visit-count" id="visitCount">0 услуг</span>
+            </div>
+
+            <div id="visitEmpty" class="visit-empty">
+              Выберите одну или несколько услуг слева, чтобы увидеть расчёт и забронировать время.
+            </div>
+            <ul id="visitItems" class="visit-items" hidden></ul>
+
+            <div class="visit-totals">
+              <div>
+                <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--taupe);margin-bottom:4px;">Итого</div>
+                <div class="visit-total-sum" id="visitSum">0 ₽</div>
+              </div>
+              <div class="visit-total-time" id="visitTime">0 мин</div>
+            </div>
+
+            <form id="bookingForm">
+              <div class="field">
+                <label for="masterSel">Мастер</label>
+                <select id="masterSel">
+                  <option value="Любой свободный мастер">Любой свободный мастер</option>
+                  <option value="Анна Соколова (стилист)">Анна Соколова · стилист</option>
+                  <option value="Мария Белова (нейл-мастер)">Мария Белова · нейл-мастер</option>
+                  <option value="Елена Громова (бровист-косметолог)">Елена Громова · брови и уход</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>День визита</label>
+                <div class="slot-row" id="daySlots">
+                  <button type="button" class="slot-btn is-active" data-day="Сегодня">Сегодня</button>
+                  <button type="button" class="slot-btn" data-day="Завтра">Завтра</button>
+                  <button type="button" class="slot-btn" data-day="Суббота">Суббота</button>
+                  <button type="button" class="slot-btn" data-day="Воскресенье">Воскресенье</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Свободное время</label>
+                <div class="slot-row" id="timeSlots">
+                  <button type="button" class="slot-btn" data-time="11:00">11:00</button>
+                  <button type="button" class="slot-btn is-active" data-time="13:00">13:00</button>
+                  <button type="button" class="slot-btn" data-time="15:30">15:30</button>
+                  <button type="button" class="slot-btn" data-time="17:00">17:00</button>
+                  <button type="button" class="slot-btn" data-time="19:00">19:00</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="clientName">Ваше имя</label>
+                <input id="clientName" type="text" placeholder="Алина" required />
+              </div>
+
+              <div class="field">
+                <label for="clientPhone">Телефон</label>
+                <input id="clientPhone" type="tel" placeholder="+7 (999) 123-45-67" required />
+              </div>
+
+              <button class="btn visit-submit" type="submit">Подтвердить запись</button>
+            </form>
+
+            <div class="visit-confirm" id="visitConfirm" role="status"></div>
+          </aside>
         </div>
       </div>
+    </section>
+
+    <section class="sec" id="studio">
+      <div class="wrap about-grid">
+        <div class="about-img">
+          <img src="images/beauty/interior.jpg" alt="Спокойный интерьер студии Люмьер" width="1000" height="667" />
+        </div>
+        <div class="about-text">
+          <p class="eyebrow">О пространстве</p>
+          <h2 class="sec-title" style="margin-bottom:20px;">Место, где о вас заботятся деликатно</h2>
+          <p>
+            В «Люмьер» нет суеты и потоковой работы. Мы закладываем честный запас времени на каждую процедуру,
+            используем сертифицированные японские и итальянские составы, угощаем листовым чаем и сохраняем
+            историю ваших формул окрашивания и ухода.
+          </p>
+          <div class="principles">
+            <div>
+              <span>01</span>
+              <h4>Стерильность</h4>
+              <p>Трёхэтапная обработка инструментов по СанПиН и крафт-пакеты при вас.</p>
+            </div>
+            <div>
+              <span>02</span>
+              <h4>Прозрачный прайс</h4>
+              <p>Стоимость фиксируется до начала работы — без скрытых доплат за материалы.</p>
+            </div>
+            <div>
+              <span>03</span>
+              <h4>Уют и тишина</h4>
+              <p>Приглушённый свет, естественная палитра и отдельные кресла для отдыха.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="gallery">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow">Атмосфера и работы</p>
+            <h2 class="sec-title">Эстетика в деталях</h2>
+          </div>
+          <p class="sec-note">Естественный оттенок волос, чистый маникюр, мягкие линии бровей и ухоженная кожа.</p>
+        </div>
+        <div class="gal-grid">
+          <article class="gal-card">
+            <figure><img src="images/beauty/hair-styling.jpg" alt="Укладка и окрашивание волос" width="1000" height="668" /></figure>
+            <div class="gal-cap"><strong>Окрашивание и уход</strong><span>Волосы</span></div>
+          </article>
+          <article class="gal-card">
+            <figure><img src="images/beauty/manicure.jpg" alt="Нюдовый маникюр Luxio" width="1000" height="1500" /></figure>
+            <div class="gal-cap"><strong>Чистый маникюр</strong><span>Ногти</span></div>
+          </article>
+          <article class="gal-card">
+            <figure><img src="images/beauty/brows.jpg" alt="Естественная архитектура бровей" width="1000" height="1000" /></figure>
+            <div class="gal-cap"><strong>Брови и ресницы</strong><span>Взгляд</span></div>
+          </article>
+          <article class="gal-card">
+            <figure><img src="images/beauty/skincare.jpg" alt="Эстетический уход за кожей лица" width="1000" height="667" /></figure>
+            <div class="gal-cap"><strong>Уход и массаж лица</strong><span>Кожа</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ftr" id="contacts">
+    <div class="wrap">
+      <div class="ftr-grid">
+        <div>
+          <div class="brand" style="margin-bottom:12px;">Люмьер</div>
+          <p>Бьюти-студия в Иркутске. Деликатный сервис, прозрачные цены и комфортная онлайн-запись.</p>
+        </div>
+        <div>
+          <h4>Адрес и часы</h4>
+          <p>Иркутск, ул. Примерная, 12</p>
+          <p>Ежедневно, 10:00 — 21:00</p>
+          <p>Бесплатная парковка у входа</p>
+        </div>
+        <div>
+          <h4>Контакты (демо)</h4>
+          <a href="tel:+73952000000">+7 (3952) 00-00-00</a>
+          <a href="https://wa.me/73952000000" target="_blank" rel="noopener noreferrer">Написать в WhatsApp</a>
+          <a href="index.html">← Вернуться в портфолио Льва</a>
+        </div>
+      </div>
+      <div class="ftr-bottom">
+        <span>© Люмьер, Иркутск · Демо-сайт из портфолио</span>
+        <a href="index.html">Все проекты портфолио ↗</a>
+      </div>
     </div>
-  </section>
+  </footer>
 
-</main>
+  <script>
+    (function () {
+      const SERVICES = [
+        // Волосы
+        { id: "h1", cat: "hair", name: "Женская стрижка и укладка", desc: "Мытьё, уход Davines, форма по типу лица и лёгкая укладка брашингом", price: 2400, dur: 60 },
+        { id: "h2", cat: "hair", name: "Окрашивание в один тон", desc: "Щадящий краситель, защита структуры волос и тонирующий блеск", price: 4600, dur: 110 },
+        { id: "h3", cat: "hair", name: "Сложное окрашивание Airtouch", desc: "Мягкий рельефный переход без резкой границы при отрастании", price: 7900, dur: 180 },
+        { id: "h4", cat: "hair", name: "Японский уход «Счастье для волос»", desc: "Глубокое восстановление Lebel с термошапкой и массажем головы", price: 3200, dur: 50 },
+        { id: "h5", cat: "hair", name: "Вечерняя укладка или локоны", desc: "Стойкий объём и естественная текстура без склеивания", price: 2600, dur: 55 },
+        // Ногти
+        { id: "n1", cat: "nails", name: "Маникюр с покрытием Luxio", desc: "Комбинированная обработка, выравнивание базой и стойкий нюд или цвет", price: 2300, dur: 80 },
+        { id: "n2", cat: "nails", name: "Японский эко-маникюр P.Shine", desc: "Полировка минеральной пастой для естественного здорового глянца", price: 1900, dur: 55 },
+        { id: "n3", cat: "nails", name: "Педикюр с покрытием гель-лак", desc: "Деликатная обработка стоп, пальцев и стойкое покрытие", price: 2900, dur: 90 },
+        { id: "n4", cat: "nails", name: "Укрепление ногтей гелем", desc: "Тонкая архитектура для прочности и идеальной формы", price: 2700, dur: 95 },
+        // Брови и ресницы
+        { id: "b1", cat: "brows", name: "Архитектура и окрашивание бровей", desc: "Подбор формы, бережная коррекция воском/пинцетом и краска Bronsun", price: 1400, dur: 40 },
+        { id: "b2", cat: "brows", name: "Долговременная укладка бровей", desc: "Мягкое ламинирование, окрашивание и питательный ботокс", price: 2100, dur: 50 },
+        { id: "b3", cat: "brows", name: "Ламинирование и окрашивание ресниц", desc: "Естественный изгиб, насыщенный цвет и уход на 6–8 недель", price: 2400, dur: 60 },
+        // Уход за лицом
+        { id: "c1", cat: "care", name: "Скульптурный массаж лица", desc: "Снятие отёчности, чёткий овал и глубокое расслабление мышц", price: 2800, dur: 60 },
+        { id: "c2", cat: "care", name: "Атравматическая чистка и пилинг", desc: "Бережное очищение пор, успокаивающая маска и SPF-защита", price: 3600, dur: 75 },
+        { id: "c3", cat: "care", name: "Увлажняющий ритуал сияния", desc: "Ферментативный пилинг, сыворотка с гиалуроновой кислотой и альгинат", price: 3100, dur: 60 },
+      ];
 
-<footer class="b-footer">
-  <p><span class="b-logo">Люмьер<span>.</span></span></p>
-  <p>© <span id="year">2026</span> Студия красоты «Люмьер» · Демо для портфолио, контакты вымышленные.</p>
-</footer>
+      let activeCat = "hair";
+      const selected = new Set(["h1"]); // Pre-select 1 signature service so user immediately sees live receipt
+      let chosenDay = "Сегодня";
+      let chosenTime = "13:00";
 
-<script>
-  document.getElementById('year').textContent = new Date().getFullYear();
-  (function () {
-    var book = document.getElementById('bBook');
-    var slots = document.querySelectorAll('#bSlots button[data-slot]');
-    slots.forEach(function (btn) {
-      btn.setAttribute('aria-pressed', 'false');
-      btn.addEventListener('click', function () {
-        slots.forEach(function (b) { b.classList.remove('is-on'); b.setAttribute('aria-pressed', 'false'); });
-        btn.classList.add('is-on');
-        btn.setAttribute('aria-pressed', 'true');
-        var slot = btn.getAttribute('data-slot');
-        book.textContent = 'Занять ' + slot;
-        book.href = 'https://wa.me/73952000000?text=' + encodeURIComponent('Здравствуйте! Хочу записаться в «Люмьер» на ' + slot);
+      const svcList = document.getElementById("svcList");
+      const catTabs = document.getElementById("catTabs");
+      const visitCount = document.getElementById("visitCount");
+      const visitEmpty = document.getElementById("visitEmpty");
+      const visitItems = document.getElementById("visitItems");
+      const visitSum = document.getElementById("visitSum");
+      const visitTime = document.getElementById("visitTime");
+      const bookingForm = document.getElementById("bookingForm");
+      const visitConfirm = document.getElementById("visitConfirm");
+
+      function fmtPrice(n) {
+        return n.toLocaleString("ru-RU") + " ₽";
+      }
+      function fmtDur(mins) {
+        if (mins <= 0) return "0 мин";
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h === 0) return m + " мин";
+        if (m === 0) return h + " ч";
+        return h + " ч " + m + " мин";
+      }
+      function pluralSvc(n) {
+        if (n % 10 === 1 && n % 100 !== 11) return n + " услуга";
+        if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) return n + " услуги";
+        return n + " услуг";
+      }
+
+      function renderServices() {
+        const list = SERVICES.filter((s) => s.cat === activeCat);
+        svcList.innerHTML = list
+          .map((s) => {
+            const isSel = selected.has(s.id);
+            return (
+              '<div class="svc-row">' +
+                '<div>' +
+                  '<div class="svc-name">' + s.name + '</div>' +
+                  '<div class="svc-desc">' + s.desc + '</div>' +
+                '</div>' +
+                '<div class="svc-meta">' +
+                  '<div class="svc-price">' + fmtPrice(s.price) + '</div>' +
+                  '<div class="svc-dur">' + fmtDur(s.dur) + '</div>' +
+                '</div>' +
+                '<button type="button" class="svc-add' + (isSel ? ' is-selected' : '') + '" data-id="' + s.id + '">' +
+                  (isSel ? '✓ В визите' : '+ Добавить') +
+                '</button>' +
+              '</div>'
+            );
+          })
+          .join("");
+      }
+
+      function renderVisit() {
+        const items = SERVICES.filter((s) => selected.has(s.id));
+        const totalSum = items.reduce((acc, s) => acc + s.price, 0);
+        const totalDur = items.reduce((acc, s) => acc + s.dur, 0);
+
+        visitCount.textContent = pluralSvc(items.length);
+        visitSum.textContent = fmtPrice(totalSum);
+        visitTime.textContent = "Время: " + fmtDur(totalDur);
+
+        if (items.length === 0) {
+          visitEmpty.hidden = false;
+          visitItems.hidden = true;
+          visitItems.innerHTML = "";
+        } else {
+          visitEmpty.hidden = true;
+          visitItems.hidden = false;
+          visitItems.innerHTML = items
+            .map(
+              (s) =>
+                '<li class="visit-item">' +
+                  '<span class="visit-item-name">' + s.name + '</span>' +
+                  '<span class="visit-item-price">' + fmtPrice(s.price) + '</span>' +
+                  '<button type="button" class="visit-rm" data-rm="' + s.id + '" aria-label="Удалить">×</button>' +
+                '</li>'
+            )
+            .join("");
+        }
+      }
+
+      catTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-cat]");
+        if (!btn) return;
+        activeCat = btn.dataset.cat;
+        catTabs.querySelectorAll(".cat-tab").forEach((b) => b.classList.toggle("is-active", b === btn));
+        renderServices();
       });
-    });
-    var deck = document.getElementById('bDeck');
-    if (deck) {
-      deck.addEventListener('click', function () {
-        deck.querySelectorAll('.deck__card').forEach(function (card) {
-          card.classList.toggle('is-front');
-          card.classList.toggle('is-back');
-        });
+
+      svcList.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-id]");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (selected.has(id)) selected.delete(id);
+        else selected.add(id);
+        visitConfirm.classList.remove("is-show");
+        renderServices();
+        renderVisit();
       });
-    }
-    var shades = document.querySelectorAll('#bShades button');
-    shades.forEach(function (btn) {
-      btn.setAttribute('aria-pressed', 'false');
-      btn.addEventListener('click', function () {
-        shades.forEach(function (b) { b.classList.remove('is-on'); b.setAttribute('aria-pressed', 'false'); });
-        btn.classList.add('is-on');
-        btn.setAttribute('aria-pressed', 'true');
-        document.documentElement.style.setProperty('--shade', btn.getAttribute('data-shade'));
+
+      visitItems.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-rm]");
+        if (!btn) return;
+        selected.delete(btn.dataset.rm);
+        visitConfirm.classList.remove("is-show");
+        renderServices();
+        renderVisit();
       });
-    });
-  })();
-</script>
+
+      document.getElementById("daySlots").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-day]");
+        if (!btn) return;
+        chosenDay = btn.dataset.day;
+        e.currentTarget.querySelectorAll(".slot-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+      });
+
+      document.getElementById("timeSlots").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-time]");
+        if (!btn) return;
+        chosenTime = btn.dataset.time;
+        e.currentTarget.querySelectorAll(".slot-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+      });
+
+      bookingForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const items = SERVICES.filter((s) => selected.has(s.id));
+        const name = document.getElementById("clientName").value.trim();
+        const phone = document.getElementById("clientPhone").value.trim();
+        const master = document.getElementById("masterSel").value;
+        const totalSum = items.reduce((acc, s) => acc + s.price, 0);
+        const totalDur = items.reduce((acc, s) => acc + s.dur, 0);
+        const svcNames = items.length ? items.map((s) => s.name).join(", ") : "Консультация мастера";
+
+        const waText =
+          "Здравствуйте! Хочу записаться в студию Люмьер.\n" +
+          "Имя: " + name + "\n" +
+          "Телефон: " + phone + "\n" +
+          "Услуги: " + svcNames + "\n" +
+          "Мастер: " + master + "\n" +
+          "Время: " + chosenDay + ", " + chosenTime + "\n" +
+          "Итого: " + fmtPrice(totalSum) + " (" + fmtDur(totalDur) + ")";
+        const waUrl = "https://wa.me/73952000000?text=" + encodeURIComponent(waText);
+
+        visitConfirm.innerHTML =
+          "<strong>Заявка принята, " + name + "</strong>" +
+          "Ждём вас: " + chosenDay + " в " + chosenTime + " · " + master + ".<br>" +
+          "Выбрано: " + svcNames + " — <b>" + fmtPrice(totalSum) + "</b> (" + fmtDur(totalDur) + ").<br>" +
+          '<a class="visit-wa" href="' + waUrl + '" target="_blank" rel="noopener noreferrer">Отправить копию в WhatsApp ↗</a>';
+        visitConfirm.classList.add("is-show");
+      });
+
+      renderServices();
+      renderVisit();
+    })();
+  </script>
 </body>
 </html>
