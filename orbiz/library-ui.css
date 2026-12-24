@@ -289,8 +289,9 @@
   & .reel:hover:enabled {background:var(--control-hover);color:var(--accent);border-color:var(--stroke)}
   & #nextGame {margin-left:-5px}
   & #featured, & #games, & #cards {gap:var(--card-gap)}
+  & #featured {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   & #games {padding:4px 0 12px;margin-block:-4px -12px}
-  & #games .card {flex:0 0 calc((100% - 3 * var(--card-gap))/4)}
+  & #games .card {flex:0 0 calc((100% - 2 * var(--card-gap))/3)}
   & main .card {
     min-width:0;isolation:isolate;position:relative;
     background:var(--plate);border:var(--surface-border);
@@ -641,7 +642,7 @@
     & #picks {animation:orbiz-arrive .44s .08s var(--ease) backwards}
     & #toTop {animation:orbiz-fade .2s ease-out}
     & :is(.card,body,.top) {transition:var(--ui-transition)}
-    & #cards>.card:nth-child(-n+8) {animation:orbiz-fade .18s ease-out}
+    & #cards>.card:nth-child(-n+8) {animation:none}
     & #dialog[open] #dialogBody {animation:orbiz-fade .2s ease-out}
   }
   @media (prefers-reduced-motion:reduce) {
@@ -827,4 +828,29 @@
     grid-column:1/-1
   }
 
+}
+
+/* Keep the restored 3D showcase and catalog visually stable. */
+#orbiz-library #islandStill,
+#orbiz-library #island,
+#orbiz-library #island canvas {
+  transition: none;
+}
+#orbiz-library #island canvas {
+  opacity: 1;
+  background: transparent;
+}
+#orbiz-library .card,
+#orbiz-library .card .preview img {
+  backface-visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  #orbiz-library .card,
+  #orbiz-library .card .preview img,
+  #orbiz-library #welcome,
+  #orbiz-library .reel {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
 }

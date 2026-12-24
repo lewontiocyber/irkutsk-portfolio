@@ -142,8 +142,7 @@ const libraryUI=(()=>{
    $('heroActions').replaceChildren(play(slide,'Играть','button primary'),button('Подробнее',()=>detail(slide),'button outline'),book(slide));
    if(scene&&!failed)scene.select(id,paused);
    setLens(1);
-   if(!paused&&heading.animate)for(const el of [heading.parentElement,$('heroActions'),$('island')])
-    el.animate([{opacity:.32,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'})
+   if(!paused&&heading.animate)heading.parentElement.animate([{opacity:.82},{opacity:1}],{duration:180,easing:'ease-out'})
   }
   if(!scene&&!paused)requestAnimationFrame(loadStage)
  }

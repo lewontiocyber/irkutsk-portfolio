@@ -636,17 +636,38 @@ function card(item){
 }
 const archivedExamples=new Set(['example-park']);
 function showcase(projects){libraryUI.show(projects)}
+function shelfStamp(list){
+ return list.map(item=>[item.id,item.stars||0,item.downloads||0,item.title||'',item.state||'',item.removed?1:0].join(':')).join('|')+'|'+(managing?1:0)+'|'+(user?.role||'')+'|'+(user?.nick||'')
+}
+function fillShelf(host,list,allowAppend=false){
+ if(!host)return;
+ const stamp=shelfStamp(list);
+ if(host.dataset.shelf===stamp)return;
+ const next=list.map(item=>item.id);
+ const prev=[...host.querySelectorAll(':scope > .card')].map(node=>node.dataset.assetId);
+ if(allowAppend&&prev.length&&next.length>prev.length&&prev.every((id,i)=>id===next[i])&&host.dataset.shelfBase===shelfStamp(list.slice(0,prev.length))){
+  host.append(...list.slice(prev.length).map(card));
+  host.dataset.shelf=stamp;host.dataset.shelfBase=stamp;return
+ }
+ host.replaceChildren(...list.map(card));
+ host.dataset.shelf=stamp;host.dataset.shelfBase=stamp
+}
 function renderCatalog(){
  const phrase=normalizeCatalog($('search').value),words=[...new Set(phrase.split(' ').filter(Boolean))];
  const ranked=items.filter(item=>managing||!archivedExamples.has(item.id)&&libraryUI.visible(item)).map(item=>({item,rank:searchRank(item,words,phrase)})).filter(row=>row.rank>=0);
  const counts={all:ranked.length};
  for(const {item} of ranked)counts[item.kind]=(counts[item.kind]||0)+1;
- const filter=$('filters');filter.replaceChildren();
- for(const [key,[label,symbol]] of Object.entries(types)){
-  if(libraryUI.scope==='assets'&&key==='project'&&!managing)continue;
-  const b=button(label,()=>{kind=key;modelSet='all';libraryUI.format='all';catalogChanged();filter.querySelector('[aria-pressed=true]')?.focus()},'filter',symbol);
-  const number=document.createElement('span');number.className='count';number.textContent=counts[key]||0;
-  b.setAttribute('aria-pressed',String(kind===key));b.dataset.kind=key;b.append(number);filter.append(b);
+ const filter=$('filters');
+ const filterKeys=Object.entries(types).filter(([key])=>!(libraryUI.scope==='assets'&&key==='project'&&!managing));
+ const filterSig=filterKeys.map(([key])=>key+':'+(counts[key]||0)+':'+(kind===key?1:0)).join('|')+'|'+libraryUI.scope+'|'+(managing?1:0);
+ if(filter.dataset.sig!==filterSig){
+  filter.dataset.sig=filterSig;
+  filter.replaceChildren();
+  for(const [key,[label,symbol]] of filterKeys){
+   const b=button(label,()=>{kind=key;modelSet='all';libraryUI.format='all';catalogChanged();filter.querySelector('[aria-pressed=true]')?.focus()},'filter',symbol);
+   const number=document.createElement('span');number.className='count';number.textContent=counts[key]||0;
+   b.setAttribute('aria-pressed',String(kind===key));b.dataset.kind=key;b.append(number);filter.append(b);
+  }
  }
  const collections=$('modelCollections');collections.hidden=kind!=='model';collections.replaceChildren();
  if(kind==='model')for(const [key,label] of [['all','Все подборки'],...modelSets.map(s=>[s,s]),['community','От авторов']]){
@@ -674,15 +695,16 @@ function renderCatalog(){
  const games=projects.filter(item=>!selectedIds.has(item.id));
  $('picks').hidden=!picks.length;
  const summaries={'example-hornli':'Выбирай зацепы на отвесных скалах и сверяй маршрут с часами экспедиции.','example-district':'Лети над крышами, пройди 14 колец и обгони свой лучший заезд.','example-below':'Строй насосные станции и управляй целым заводом из диспетчерской.'};
- $('featured').replaceChildren(...picks.map(p=>card({...p,description:summaries[p.id]})));
+ fillShelf($('featured'),picks.map(p=>({...p,description:summaries[p.id]})));
  $('welcome').hidden=!home||!picks.length;
  $('latest').hidden=!games.length;
- $('games').replaceChildren(...games.map(card));
+ fillShelf($('games'),games);
  requestAnimationFrame(syncReel);
  const promoted=new Set([...games,...picks]);
  const rest=list.filter(item=>!promoted.has(item));
  if(home)$('resultsCount').textContent=String(rest.length);
- $('cards').replaceChildren(...rest.slice(0,shown).map(card));
+ fillShelf($('cards'),rest.slice(0,shown),true);
+ $('cards').querySelectorAll(':scope > .catalog-empty').forEach(node=>node.remove());
  if(!list.length&&catalogLoading){
   $('resultsCount').textContent='Поиск…';
   $('cards').append(paragraph('Загружаем каталог…','catalog-empty'));
