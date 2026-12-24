@@ -1,10 +1,27 @@
 'use strict';
 const gamesTogether={below:'Ниже отметки',exile:'Изгнанник'};
 const socialCall=(action,data={})=>rpc(['inbox','dismiss'].includes(action)?'orbiz_mail':'orbiz_social',{p_token:sessionToken(),p_action:action,p_data:data});
-function friendRow(host,nick,desc){
- const el=document.createElement('section'),info=document.createElement('div'),avatar=document.createElement('b');
- el.className='friend-row';avatar.textContent=Array.from(nick)[0].toUpperCase();
- info.append(profileLink(nick,nick,'text-link'),paragraph(desc));el.append(avatar,info);host.append(el);return el
+const avatarOk=src=>typeof src==='string'&&src.startsWith('data:image/jpeg;base64,');
+function personNick(person){return typeof person==='string'?person:person?.nick||''}
+function paintFriendAvatar(host,person){
+ const nick=personNick(person),avatar=document.createElement('b');
+ avatar.setAttribute('aria-hidden','true');
+ avatar.textContent=Array.from(nick).slice(0,2).join('').toUpperCase()||'?';
+ const src=typeof person==='object'?person.avatar:'';
+ if(avatarOk(src)){
+  const image=new Image();
+  image.alt='';image.decoding='async';image.src=src;
+  image.onload=()=>{avatar.replaceChildren(image);avatar.classList.add('has-photo')};
+  image.onerror=()=>image.remove();
+ }
+ host.append(avatar);return avatar
+}
+function friendRow(host,person,desc){
+ const nick=personNick(person),el=document.createElement('section'),info=document.createElement('div');
+ el.className='friend-row';
+ const title=typeof person==='object'&&person.display_name&&person.display_name!==nick?person.display_name:nick;
+ info.append(profileLink(nick,title,'text-link'),paragraph(desc));
+ paintFriendAvatar(el,person);el.append(info);host.append(el);return el
 }
 function relation(row,nick,state,reload){
  function act(label,action){
@@ -40,7 +57,7 @@ async function openFriends(){
    for(const p of people){
     const status=byName.get(p.nick),title=gamesTogether[status?.game]||status?.title
     const text=status?.online?'Онлайн'+(title?' · '+title:' · В библиотеке')+(status.full?' · Комната заполнена':''):'Офлайн'
-    const row=friendRow(list,p.nick,{received:'Хочет добавить тебя',sent:'Заявка отправлена',friend:text}[p.state])
+    const row=friendRow(list,p,{received:'Хочет добавить тебя',sent:'Заявка отправлена',friend:text}[p.state])
     if(p.state==='friend'){
      row.dataset.status=status?.online?'online':'offline'
      if(status?.joinable)row.append(button('Подключиться',async e=>{
@@ -56,7 +73,7 @@ async function openFriends(){
     relation(row,p.nick,p.state,openFriends)
    }
   }catch(err){list.textContent=err.message;last=''}
-  finally{if(list.isConnected&&$('dialog').open)setTimeout(update,4500)}
+  finally{if(list.isConnected&&$('dialog').open)setTimeout(update,document.hidden?12000:4500)}
  }
  await update()
 }
@@ -108,9 +125,12 @@ function renderInbox(host,data){
  host.replaceChildren();
  const empty=$('mailEmpty');if(empty)empty.hidden=!!(data.invites.length||data.requests.length);
  for(const inv of data.invites){
-  const row=friendRow(host,inv.nick,'Приглашает в «'+gamesTogether[inv.game]+'»');
+  const row=friendRow(host,inv,'Приглашает в «'+gamesTogether[inv.game]+'»');
   row.append(button('Принять',()=>{if(launchRoom(inv.game,{launch:'join',room:inv.room,code:inv.code}))socialCall('dismiss',{id:inv.id}).catch(()=>{})},'button primary'),
    button('Отклонить',async()=>{try{await socialCall('dismiss',{id:inv.id});row.remove();refreshSummary()}catch(err){toast(err.message)}}))
  }
- for(const nick of data.requests)relation(friendRow(host,nick,'Заявка в друзья'),nick,'received',openMessages)
+ for(const person of data.requests){
+  const nick=personNick(person);
+  relation(friendRow(host,person,'Заявка в друзья'),nick,'received',openMessages)
+ }
 }
