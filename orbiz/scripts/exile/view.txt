@@ -2,9 +2,9 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>PixelCraft — Изгнанник</title>
+<title>Орбиз — Изгнанник</title>
 <style>
-/* ================= PIXELCRAFT ИЗГНАННИК — UI ================= */
+/* ================= ОРБИЗ ИЗГНАННИК — UI ================= */
 /* ---- главное меню: стили вынесены в блок #menu ---- */
 :root{
   --gold:#ffcf5a; --gold2:#ff9c2e; --ink:#0b0e1e; --panel1:rgba(24,32,66,.96); --panel2:rgba(10,14,34,.98);

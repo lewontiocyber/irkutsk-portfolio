@@ -2,7 +2,70 @@
 // Compact catalog of every placeable 3D model the engine can show.
 // Geometry lives in GLB files or procedural builders; this file only names them.
 (function(){
- const glb=(id,title,category,file,source)=>({
+ const tags={
+  'model-people-runner':'человек персонаж игрок герой курьер runner character player люди',
+  'model-people-partner':'человек персонаж игрок герой альпинист partner character player люди',
+  'model-people-mechanic':'человек персонаж игрок герой механик mechanic character player люди',
+  'model-people-comet':'человек персонаж игрок герой звездочёт comet character player люди',
+  'model-people-sprout':'человек персонаж игрок герой садовник sprout character player люди',
+  'model-people-runner-hands':'руки кисти fpv first person hands персонаж',
+  'model-people-partner-hands':'руки кисти fpv first person hands персонаж',
+  'model-people-mechanic-hands':'руки кисти fpv first person hands персонаж',
+  'model-people-comet-hands':'руки кисти fpv first person hands персонаж',
+  'model-people-sprout-hands':'руки кисти fpv first person hands персонаж',
+  'model-rover':'машина тачка авто автомобиль ровер луноход car vehicle rover техника',
+  'model-rocket':'ракета космос rocket space корабль',
+  'model-satellite':'спутник космос satellite space связь',
+  'model-habitat':'дом здание постройка модуль habitat building house космос',
+  'model-drone':'дрон квадрокоптер drone техника космос',
+  'model-radar':'радар антенна станция radar связь космос',
+  'repo-car':'машина тачка авто автомобиль car vehicle auto техника седан',
+  'repo-coupe':'машина тачка авто автомобиль купе coupe car vehicle auto техника',
+  'model-pine':'дерево ёлка ель лес pine tree forest природа хвоя',
+  'model-palm':'дерево пальма лес palm tree forest природа остров',
+  'model-mushrooms':'гриб грибы поляна mushroom природа лес',
+  'model-crystals':'кристалл кристаллы камень crystal природа',
+  'model-cactus':'кактус пустыня cactus природа растение',
+  'model-rocks':'камни скалы осыпь rock terrain природа ландшафт',
+  'model-gate':'врата портал ворота gate portal постройка здание',
+  'model-tower':'башня вышка tower building постройка здание дом',
+  'model-bridge':'мост bridge постройка переправа',
+  'model-windmill':'мельница windmill постройка здание дом',
+  'model-hut':'дом домик хижина здание постройка hut house building лесник',
+  'model-well':'колодец well постройка вода',
+  'model-chest':'сундук ящик chest loot предмет prop',
+  'model-crate':'ящик контейнер crate box предмет prop груз',
+  'model-lantern':'фонарь лампа lantern light предмет prop',
+  'model-potion':'зелье флакон potion предмет prop оружие алхимия',
+  'model-barrel':'бочка barrel предмет prop',
+  'model-battery':'батарея аккумулятор battery питание предмет prop',
+  'pilot-third':'человек персонаж игрок герой character player пилот',
+  'pilot-first':'человек персонаж игрок герой character player fpv глаза',
+  'shape-box':'куб форма примитив box cube primitive',
+  'shape-sphere':'сфера шар форма примитив sphere primitive',
+  'shape-cylinder':'цилиндр форма примитив cylinder primitive',
+  'shape-capsule':'капсула форма примитив capsule primitive персонаж',
+  'shape-plane':'плоскость пол форма примитив plane primitive terrain ландшафт',
+  'shape-terrain':'ландшафт рельеф земля terrain landscape форма примитив холм',
+  'kit-Лестница':'лестница ступени stairs kit конструкция постройка',
+  'kit-Арка':'арка arch kit конструкция постройка здание',
+  'kit-Ограда':'ограда забор fence kit конструкция',
+  'kit-Мост':'мост bridge kit конструкция постройка',
+  'kit-Скамейка':'скамейка лавка bench kit конструкция мебель',
+  'kit-Фонарь':'фонарь lantern kit конструкция свет',
+  'kit-Сосна':'дерево ёлка сосна лес pine tree forest kit конструкция природа',
+  'kit-Стол':'стол table kit конструкция мебель',
+  'kit-Стул':'стул chair kit конструкция мебель',
+  'kit-Ворота':'ворота gate kit конструкция постройка',
+  'kit-Оконная стена':'стена окно wall window kit конструкция постройка здание дом',
+  'kit-Дверная стена':'стена дверь wall door kit конструкция постройка здание дом',
+  'kit-Клумба':'клумба цветы garden kit конструкция природа',
+  'kit-Указатель':'указатель знак sign kit конструкция',
+  'kit-Тумба':'тумба шкаф cabinet kit конструкция мебель',
+  'kit-Колонна':'колонна column kit конструкция постройка'
+ };
+ const withTags=entry=>({...entry,tags:tags[entry.id]||entry.tags||''});
+ const glb=(id,title,category,file,source)=>withTags({
   id,title,category,kind:'glb',source,file,
   url:()=>new URL(file,typeof orbizLibraryRoot!=='undefined'?orbizLibraryRoot:new URL('../',location.href)).href
  });
@@ -46,16 +109,16 @@
  ];
  const shapes=[
   ['box','Куб'],['sphere','Сфера'],['cylinder','Цилиндр'],['capsule','Капсула'],['plane','Плоскость'],['terrain','Ландшафт']
- ].map(([shape,title])=>({id:'shape-'+shape,title,category:'Формы',kind:'shape',shape,source:'Движок'}));
+ ].map(([shape,title])=>withTags({id:'shape-'+shape,title,category:'Формы',kind:'shape',shape,source:'Движок'}));
  const pilots=[
-  {id:'pilot-third',title:'Герой · со спины',category:'Персонажи',kind:'pilot',mode:'third',source:'Движок'},
-  {id:'pilot-first',title:'Герой · от глаз',category:'Персонажи',kind:'pilot',mode:'first',source:'Движок'}
+  withTags({id:'pilot-third',title:'Герой · со спины',category:'Персонажи',kind:'pilot',mode:'third',source:'Движок'}),
+  withTags({id:'pilot-first',title:'Герой · от глаз',category:'Персонажи',kind:'pilot',mode:'first',source:'Движок'})
  ];
- const kits=()=>Object.keys(typeof sceneKits==='object'?sceneKits:{}).map(name=>({
+ const kits=()=>Object.keys(typeof sceneKits==='object'?sceneKits:{}).map(name=>withTags({
   id:'kit-'+name,title:name,category:'Конструкции',kind:'kit',kit:name,source:'Конструктор сцены'
  }));
  window.OrbizModelCatalog={
-  builtin,shapes,pilots,kits,
+  builtin,shapes,pilots,kits,tags,
   categories:['Все','Персонажи','Космос','Техника','Природа','Постройки','Предметы','Конструкции','Формы','Проект','Библиотека'],
   local(){return [...builtin,...pilots,...shapes,...kits()]},
   async community(){
@@ -75,6 +138,7 @@
       out.push({
        id:'lib-'+id,libraryId:id,title:String(a.title||'Модель').slice(0,60),
        category:'Библиотека',kind:'library',source:'Каталог Orbiz',
+       tags:String(a.title||'')+' модель glb library catalog сообщество',
        url:()=>base+'/storage/v1/object/public/'+(cfg.bucket||'orbiz-library')+'/'+a.path
       });
      }
