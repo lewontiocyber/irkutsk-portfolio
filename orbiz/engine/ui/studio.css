@@ -775,6 +775,16 @@
       animation:orbiz-fade var(--speed) var(--ease)
     }
   }
+  @media (max-width:430px) {
+    & .project-bar {flex-wrap:wrap;align-items:flex-start;row-gap:6px}
+    & .project-identity {flex:1 1 100%;max-width:100%}
+    & .project-identity .title-row {min-width:0;width:100%}
+    & #projectTitle,& #projectTitle[data-wordmark] {
+      white-space:normal;overflow:visible;text-overflow:unset;
+      overflow-wrap:anywhere;line-height:1.25;max-width:100%
+    }
+    & .project-actions {margin-left:auto}
+  }
   @media (max-width:369px) {
     & .top-end #studioCreate {font-size:0;width:36px;gap:0;justify-content:center}
     & .topbar nav .nav-link {font-size:11.5px;letter-spacing:-.02em}

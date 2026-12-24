@@ -138,3 +138,14 @@ main.launch[hidden],#keyGuide[hidden]{display:none}
 #hud.racing #purse,#hud.racing #keyGuide,#hud.racing [data-k=KeyE],#hud.racing [data-k=KeyU]{display:none!important}
 @media(max-width:850px){#racePanel{top:8px;width:min(78vw,300px);padding:8px 11px}#hud.racing header{display:none}#racePanel small{font-size:12px}}
 
+#fiction{border:1px solid #627585;border-radius:20px;background:#10202c;color:#fff;padding:28px 24px;width:min(440px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);margin:auto;font:16px/1.5 system-ui;box-sizing:border-box;overflow:auto}
+#fiction::backdrop{background:#06111df2}
+#fiction b{color:#67ead7}
+#fiction h2{margin:8px 0 10px;font-size:clamp(22px,6vw,28px);line-height:1.2}
+#fiction p{margin:0 0 12px;max-width:none;color:#e8eef5;font-size:15px}
+#fiction progress{width:100%;accent-color:#67ead7}
+body:has(#fiction[open]) .launch,body:has(#fiction[open]) #hud{visibility:hidden}
+@media(max-width:520px){
+ #fiction{padding:22px 18px;border-radius:16px;width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
+}
+

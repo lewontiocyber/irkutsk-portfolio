@@ -19,7 +19,7 @@
   if(category!=='Все'&&entry.category!==category)return false;
   const words=query.trim().toLocaleLowerCase('ru').replaceAll('ё','е').split(/\s+/).filter(Boolean);
   if(!words.length)return true;
-  const hay=(entry.title+' '+entry.category+' '+entry.source+' '+entry.id).toLocaleLowerCase('ru').replaceAll('ё','е');
+  const hay=(entry.title+' '+entry.category+' '+entry.source+' '+entry.id+' '+(entry.tags||'')+' '+(entry.kit||'')).toLocaleLowerCase('ru').replaceAll('ё','е');
   return words.every(w=>hay.includes(w));
  }
  function visible(){return catalog().filter(matches)}
@@ -219,12 +219,43 @@
   box.querySelector('.mb-count').title='Показано '+items.length+' из '+catalog().length;
   grid.replaceChildren();
   if(!items.length){
-   const empty=document.createElement('p');empty.className='mb-empty';
-   empty.textContent=catalog().length?'Нет моделей по этому запросу. Смените категорию или очистите поиск.':'Каталог моделей пока пуст.';
-   grid.append(empty);return;
+   grid.append(emptyState());
+   return;
   }
   for(const entry of items)grid.append(card(entry));
   if(selectedId&&items.some(e=>e.id===selectedId))showInspect(find(selectedId));
+ }
+ function emptyState(){
+  const wrap=document.createElement('div');
+  wrap.className='mb-empty';
+  const title=document.createElement('strong');
+  const text=document.createElement('p');
+  const action=document.createElement('button');
+  action.type='button';
+  action.className='mb-empty-action';
+  if(query.trim()){
+   title.textContent='Ничего не найдено';
+   text.textContent='Нет моделей по запросу «'+query.trim()+'». Очистите поиск или выберите другую категорию.';
+   action.textContent='Очистить поиск';
+   action.onclick=()=>{query='';const input=root()?.querySelector('#modelBrowserSearch');if(input)input.value='';paintGrid()};
+  }else if(category==='Проект'){
+   title.textContent='В проекте пока нет своих моделей';
+   text.textContent='Импортируйте файл .glb в проект — он появится в этой вкладке, и его можно будет ставить на сцену.';
+   action.textContent='Импортировать GLB';
+   action.onclick=()=>$('modelFiles')?.click()||$('importModel')?.click();
+  }else if(category==='Библиотека'){
+   title.textContent='В библиотеке пока нет моделей сообщества';
+   text.textContent='Откройте каталог Orbiz, чтобы выбрать готовую модель, или загрузите свой GLB в библиотеку ассетов.';
+   action.textContent='Открыть каталог';
+   action.onclick=()=>window.open(new URL('../',location.href).href,'_blank','noopener');
+  }else{
+   title.textContent=catalog().length?'В этой категории пусто':'Каталог моделей пока пуст';
+   text.textContent=catalog().length?'Смените категорию или очистите поиск.':'Проверьте подключение и обновите страницу.';
+   action.textContent='Показать все модели';
+   action.onclick=()=>{category='Все';query='';const input=root()?.querySelector('#modelBrowserSearch');if(input)input.value='';paintPills();paintGrid()};
+  }
+  wrap.append(title,text,action);
+  return wrap;
  }
  function paintPills(){
   const bar=root()?.querySelector('.mb-pills');if(!bar)return;
