@@ -445,12 +445,12 @@ function damageHeldItem(n) {
 
 // ============ CANVAS ============
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-canvas.style.filter = 'saturate(.88) contrast(.98)';
+const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
 const ZOOMS = [1, 1.25, 1.5, 1.75, 2];
 let ZOOM = innerWidth >= 1500 ? 1.5 : 1.25, DPR = 1, VW = innerWidth, VH = innerHeight, SCALE = 1;
 function resize() {
-  DPR = Math.min(2, window.devicePixelRatio || 1);
+  DPR = Math.min(1.25, window.devicePixelRatio || 1);
+  if (innerWidth * DPR > 1920) DPR = Math.max(1, 1920 / innerWidth);
   canvas.width = Math.round(innerWidth * DPR); canvas.height = Math.round(innerHeight * DPR);
   canvas.style.width = innerWidth + 'px'; canvas.style.height = innerHeight + 'px';
   VW = innerWidth / ZOOM; VH = innerHeight / ZOOM; SCALE = DPR * ZOOM;
@@ -2558,7 +2558,7 @@ function drawBgLayers(bi, camX, hy, dayF, hor, alpha) {
   });
   ctx.globalAlpha = 1;
 }
-let skyCacheCv = null, skyCacheKey = '', skyCacheH = 0;
+let skyCacheCv = null, skyCacheKey = '', skyCacheH = 0, skyHaze = null;
 function drawSky(camX, camY) {
   if (!CLOUDS) mkSkyAssets();
   const [top, mid, hor] = skyColors(), now = performance.now(), nf = nightF(), dk = duskF(), dayF = Math.max(0, 1 - getDarkness() / 0.6);
@@ -2579,10 +2579,9 @@ function drawSky(camX, camY) {
   // звёзды и Млечный путь
   if (nf > 0.02 && weather !== 'storm' && weather !== 'rain') {
     ctx.globalAlpha = nf * 0.85; ctx.drawImage(MILKY, -((camX * 0.01) % 300) - 150, VH * 0.02, VW + 300, VH * 0.5); ctx.globalAlpha = 1;
-    for (const s of STARS) { const a = nf * (0.45 + 0.55 * Math.sin(now * 0.0016 * (0.5 + s.c) + s.ph)); if (a <= 0.03) continue;
+    for (let si = 0; si < STARS.length; si += 2) { const s = STARS[si]; const a = nf * (0.45 + 0.55 * Math.sin(now * 0.0016 * (0.5 + s.c) + s.ph)); if (a <= 0.03) continue;
       const x = ((s.x * (VW + 400) - camX * 0.02) % (VW + 400) + VW + 400) % (VW + 400) - 200, y = s.y * VH * 0.62;
-      ctx.globalAlpha = a; ctx.fillStyle = s.c < 0.15 ? '#ffd8b0' : s.c > 0.85 ? '#b8d0ff' : '#ffffff'; ctx.fillRect(x, y, s.s, s.s);
-      if (s.s > 2) { ctx.globalAlpha = a * 0.35; ctx.fillRect(x - 2, y + 0.6, 6, 1); ctx.fillRect(x + 0.6, y - 2, 1, 6); } }
+      ctx.globalAlpha = a; ctx.fillStyle = s.c < 0.15 ? '#ffd8b0' : s.c > 0.85 ? '#b8d0ff' : '#ffffff'; ctx.fillRect(x, y, s.s, s.s); }
     ctx.globalAlpha = 1;
     // северное сияние в снегах
     if (biomes[cxm] === 2 && nf > 0.3) { ctx.globalCompositeOperation = 'lighter';
@@ -2631,189 +2630,136 @@ function drawSky(camX, camY) {
   if (bgFade < 1) drawBgLayers(bgPrev, camX, hy, dayF, hor, 1);
   drawBgLayers(bgCur, camX, hy, dayF, hor, bgFade);
   // дымка у горизонта
-  const hz = ctx.createLinearGradient(0, hy - 140, 0, hy + 20); hz.addColorStop(0, rgbS(hor, 0)); hz.addColorStop(1, rgbS(hor, weather === 'fog' ? 0.6 : 0.25)); ctx.fillStyle = hz; ctx.fillRect(0, hy - 140, VW, 160);
+  if (!skyHaze || skyHaze.key !== ((hor[0] | 0) + ',' + (hor[1] | 0) + ',' + weather)) {
+    skyHaze = document.createElement('canvas'); skyHaze.width = 8; skyHaze.height = 160; skyHaze.key = (hor[0] | 0) + ',' + (hor[1] | 0) + ',' + weather;
+    const hg = skyHaze.getContext('2d'), hz = hg.createLinearGradient(0, 0, 0, 160);
+    hz.addColorStop(0, rgbS(hor, 0)); hz.addColorStop(1, rgbS(hor, weather === 'fog' ? 0.6 : 0.25)); hg.fillStyle = hz; hg.fillRect(0, 0, 8, 160);
+  }
+  ctx.drawImage(skyHaze, 0, hy - 140, VW, 160);
 }
 
-// ----- пышные кроны: листва рисуется круглыми «облачками», которые сливаются в крону -----
-let LEAF_SPR = null;
-// ============ v10: КРАСИВАЯ ЛИСТВА ============
-// Текстура листвы 64×64 на клетку (клетка 32px): плотная масса листьев,
-// объём (свет сверху-слева, тень снизу-справа), прожилки, редкие блики.
-// Края чуть выходят за клетку, поэтому крона сливается без «квадратов».
-function mkLeafSprites() {
-  LEAF_SPR = [];
-  const S = 32;   // ровно одна клетка — без масштабирования
-  for (let v = 0; v < 8; v++) {
-    const pine = v >= 4, r = rng(1500 + v * 31);
-    const cv = document.createElement('canvas'); cv.width = cv.height = S;
-    const g = cv.getContext('2d');
-    const sil = document.createElement('canvas'); sil.width = sil.height = S;
-    const sg = sil.getContext('2d');
-    g.fillStyle = pine ? '#2c6a52' : '#486041'; g.fillRect(0, 0, S, S);
-    const cols = pine
-      ? ['#123a2a', '#1a4b37', '#225b42', '#2b6d4f', '#37805e', '#47946e', '#5fae86', '#83c9a5']
-      : ['#273c34','#34483a','#3e5341','#4b5e46','#56694d','#667852','#78855d','#92956d'];
-    for (let i = 0; i < 82; i++) {
-      const x = r() * S, y = r() * S;
-      const lt = Math.max(0, Math.min(7, Math.round(2 + (1 - y/S) * 2.8 + (r() - 0.5) * 3)));
-      g.fillStyle = cols[lt];
-      const lw = 1.6 + r() * 1.7, lh = pine ? 0.7 + r() * 0.6 : 1.1 + r() * 1.0;
-      g.beginPath(); g.ellipse(x, y, lw, lh, (r() - 0.5) * (pine ? 1.2 : 3.0), 0, 7); g.fill();
-      if (r() < 0.34) { g.fillStyle = pine ? 'rgba(198,255,228,0.36)' : 'rgba(185,192,145,0.21)'; g.fillRect(x - lw * 0.5, y - lh * 0.6, lw * 0.8, 0.8); }
-    }
-    for (let i = 0; i < 22; i++) {
-      const x = r() * S, y = r() * S;
-      g.fillStyle = pine ? 'rgba(6,26,18,0.5)' : 'rgba(8,30,6,0.5)';
-      g.beginPath(); g.ellipse(x, y, 0.8 + r() * 1.1, 0.6 + r() * 0.8, r() * 3, 0, 7); g.fill();
-    }
-    g.strokeStyle = pine ? 'rgba(10,34,24,0.38)' : 'rgba(14,40,10,0.38)';
-    g.lineWidth = 1;
-    for (let i = 0; i < 3; i++) {
-      const a = r() * 6.283, x0 = S / 2 + Math.cos(a) * 3, y0 = S / 2 + Math.sin(a) * 3;
-      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + Math.cos(a) * 15, y0 + Math.sin(a) * 15); g.stroke();
-    }
-    if (v === 3 || v === 7) {
-      for (let i = 0; i < 3; i++) {
-        const x = 4 + r() * (S - 8), y = 4 + r() * (S - 8);
-        g.fillStyle = v === 3 ? '#92534a' : '#735f4a';
-        g.beginPath(); g.arc(x, y, 1.9, 0, 7); g.fill();
-        g.fillStyle = '#ffe3e9'; g.fillRect(x - 0.6, y - 1.4, 1.1, 1.1);
-      }
-    }
-    if (pine) {
-      for (let i = 0; i < 6; i++) {
-        const x = r() * S, y = r() * S;
-        g.fillStyle = 'rgba(255,255,255,' + (0.42 + r() * 0.3) + ')';
-        g.beginPath(); g.ellipse(x, y, 1.0 + r() * 1.4, 0.6 + r() * 0.6, 0, 0, 7); g.fill();
-      }
-    }
-    sg.drawImage(cv, 0, 0);
-    sg.globalCompositeOperation = 'source-in';
-    sg.fillStyle = pine ? 'rgba(8,30,22,0.9)' : 'rgba(10,32,6,0.9)';
-    sg.fillRect(0, 0, S, S);
-    LEAF_SPR.push({ c: cv, sil });
-  }
+// ----- cohesive canopies: connected leaf cells merge into one crown -----
+const CANOPY_CACHE = new Map();
+function canopyPalette(pine, autumn) {
+  if (pine) return { deep: '#12382e', mid: '#246650', lit: '#4f9a7c', hi: '#c5efdc', speck: '#8fd4b4' };
+  if (autumn === 1) return { deep: '#6a3410', mid: '#b86418', lit: '#e09830', hi: '#ffe08a', speck: '#f0c060' };
+  if (autumn === 2) return { deep: '#5c2014', mid: '#a83822', lit: '#dc6840', hi: '#ffc8a0', speck: '#f0a070' };
+  return { deep: '#164820', mid: '#2c7c30', lit: '#5cb040', hi: '#c8f08a', speck: '#8ed45a' };
 }
-// ===== маска краёв и рисование =====
-const LEAF_CACHE = {};
-function leafMasked(v, mask) {
-  const key = v + '_' + mask;
-  if (LEAF_CACHE[key]) return LEAF_CACHE[key];
-  const S = 32, base = LEAF_SPR[v].c;
-  const cv = document.createElement('canvas'); cv.width = cv.height = S;
+function paintCanopy(cells, pine, autumn, snow) {
+  let minX = cells[0][0], maxX = minX, minY = cells[0][1], maxY = minY;
+  for (const [x, y] of cells) {
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }
+  const pad = 22, R = pine ? 23 : 25;
+  const cv = document.createElement('canvas');
+  cv.width = (maxX - minX + 1) * TILE + pad * 2;
+  cv.height = (maxY - minY + 1) * TILE + pad * 2;
   const g = cv.getContext('2d');
-  g.drawImage(base, 0, 0);
-  if (!mask) return LEAF_CACHE[key] = cv;
-  const oT = mask & 1, oR = mask & 2, oB = mask & 4, oL = mask & 8;
-  const m = document.createElement('canvas'); m.width = m.height = S;
-  const mg = m.getContext('2d');
-  mg.fillStyle = '#fff'; mg.fillRect(0, 0, S, S);
-  const rnd = (k) => { const x = Math.sin(k * 91.7 + v * 31.3) * 43758.5453; return x - Math.floor(x); };
-  mg.clearRect(0, 0, S, S);
-  mg.fillStyle = '#fff'; mg.fillRect(0, 0, S, S);
-  mg.globalCompositeOperation = 'destination-out';
-  for (let t = 0; t < 12; t++) {
-    const p = (t / 12) * S;
-    const bite = 2.6 + rnd(t + v) * 3.4;
-    if (oT) { mg.beginPath(); mg.arc(p + rnd(t + 9) * 5, 0, bite, 0, 7); mg.fill(); }
-    if (oB) { mg.beginPath(); mg.arc(p + rnd(t + 3) * 5, S, bite, 0, 7); mg.fill(); }
-    if (oL) { mg.beginPath(); mg.arc(0, p + rnd(t + 5) * 5, bite, 0, 7); mg.fill(); }
-    if (oR) { mg.beginPath(); mg.arc(S, p + rnd(t + 7) * 5, bite, 0, 7); mg.fill(); }
+  const pal = canopyPalette(pine, autumn);
+  const cx = (x) => (x - minX) * TILE + TILE / 2 + pad;
+  const cy = (y) => (y - minY) * TILE + TILE / 2 + pad;
+
+  g.fillStyle = 'rgba(8,18,10,0.28)';
+  for (const [x, y] of cells) {
+    g.beginPath(); g.ellipse(cx(x) + 3, cy(y) + 6, R + 2, R - 1, 0, 0, 7); g.fill();
   }
-  for (const [cx, cy, on] of [[0, 0, oT && oL], [S, 0, oT && oR], [0, S, oB && oL], [S, S, oB && oR]]) {
-    if (!on) continue;
-    mg.beginPath(); mg.arc(cx, cy, 8.5, 0, 7); mg.fill();
+
+  g.fillStyle = pal.deep;
+  for (const [x, y] of cells) {
+    g.beginPath(); g.arc(cx(x), cy(y) + 1, R + 1.5, 0, Math.PI * 2); g.fill();
   }
-  mg.globalCompositeOperation = 'source-over';
-  g.globalCompositeOperation = 'destination-in';
-  g.drawImage(m, 0, 0);
-  g.globalCompositeOperation = 'source-over';
-  // затемнение открытых краёв — ТОЛЬКО внутри маски
-  if (v >= 4 && oT) {
-    // снег лежит только на кромке, открытой небу
-    g.globalCompositeOperation = 'source-atop';
-    const snow = g.createLinearGradient(0, 0, 0, 7);
-    snow.addColorStop(0, 'rgba(250,254,255,0.96)');
-    snow.addColorStop(0.55, 'rgba(236,247,255,0.7)');
-    snow.addColorStop(1, 'rgba(236,247,255,0)');
-    g.fillStyle = snow;
-    g.beginPath();
-    g.moveTo(0, 0); g.lineTo(S, 0); g.lineTo(S, 4 + rnd(3) * 2);
-    for (let i = 0; i <= 6; i++) g.lineTo(S - i * (S / 6), 4 + rnd(i + 12) * 3);
-    g.closePath(); g.fill();
-    g.globalCompositeOperation = 'source-over';
+  g.fillStyle = pal.mid;
+  for (const [x, y] of cells) {
+    g.beginPath(); g.arc(cx(x) - 1, cy(y) - 1, R - 1, 0, Math.PI * 2); g.fill();
+    if (world[x + 1] && world[x + 1][y] === 5) { g.beginPath(); g.arc(cx(x) + TILE / 2, cy(y), R * 0.72, 0, Math.PI * 2); g.fill(); }
+    if (world[x][y + 1] === 5) { g.beginPath(); g.arc(cx(x), cy(y) + TILE / 2, R * 0.72, 0, Math.PI * 2); g.fill(); }
   }
-  if (oT || oB || oL || oR) {
-    g.globalCompositeOperation = 'source-atop';
-    g.fillStyle = 'rgba(0,0,0,0.28)';
-    if (oT) g.fillRect(0, 0, S, 2);
-    if (oB) g.fillRect(0, S - 3, S, 3);
-    if (oL) g.fillRect(0, 0, 2, S);
-    if (oR) g.fillRect(S - 3, 0, 3, S);
-    g.globalCompositeOperation = 'source-over';
+  g.save();
+  g.beginPath();
+  for (const [x, y] of cells) {
+    g.moveTo(cx(x) + R, cy(y));
+    g.arc(cx(x), cy(y), R, 0, Math.PI * 2);
   }
-  return LEAF_CACHE[key] = cv;
+  g.clip();
+  for (const [x, y] of cells) {
+    const px = cx(x), py = cy(y);
+    g.fillStyle = pal.lit;
+    g.globalAlpha = 0.55;
+    g.beginPath(); g.ellipse(px - 5, py - 6, R * 0.7, R * 0.42, -0.35, 0, 7); g.fill();
+    g.globalAlpha = 1;
+    for (let i = 0; i < 5; i++) {
+      const sx = px + (hsh(x, y, 30 + i) - 0.5) * 22;
+      const sy = py + (hsh(x, y, 50 + i) - 0.5) * 20;
+      g.fillStyle = i % 2 ? pal.speck : pal.deep;
+      g.globalAlpha = 0.4;
+      g.beginPath(); g.ellipse(sx, sy, 2.2 + hsh(x, i, y) * 1.4, 1.2, hsh(x, y, i) * 2, 0, 7); g.fill();
+    }
+    g.globalAlpha = 1;
+    if (!pine && hsh(x, y, 21) < 0.16) {
+      g.fillStyle = '#d23a32';
+      g.beginPath(); g.arc(px + 4, py + 3, 2.3, 0, 7); g.fill();
+    }
+  }
+  if (snow) {
+    g.fillStyle = 'rgba(244,250,255,0.9)';
+    for (const [x, y] of cells) {
+      if (world[x] && world[x][y - 1] === 5) continue;
+      g.beginPath();
+      g.ellipse(cx(x), cy(y) - 11, 14, 5.4, 0, 0, 7);
+      g.fill();
+    }
+  }
+  g.restore();
+  return { cv, minX, minY, pad };
 }
-function leafToned(v, mask, shade, tint = 0) {
-  const lvl = shade > 0.08 ? 1 : (shade < -0.15 ? -2 : (shade < -0.04 ? -1 : 0));
-  if (!lvl && !tint) return leafMasked(v, mask);
-  const key = v + '_' + mask + '_' + lvl + '_' + tint;
-  if (LEAF_CACHE[key]) return LEAF_CACHE[key];
-  const cv = document.createElement('canvas'); cv.width = cv.height = 32;
-  const g = cv.getContext('2d');
-  g.drawImage(leafMasked(v, mask), 0, 0);
-  g.globalCompositeOperation = 'source-atop';
-  if (lvl) { g.fillStyle = lvl > 0 ? 'rgba(170,240,110,0.20)' : (lvl === -1 ? 'rgba(4,24,2,0.20)' : 'rgba(2,16,2,0.36)'); g.fillRect(0, 0, 32, 32); }
-  if (tint) { g.fillStyle = tint === 1 ? 'rgba(255,176,40,0.32)' : tint === 2 ? 'rgba(255,112,48,0.26)' : 'rgba(190,255,120,0.2)'; g.fillRect(0, 0, 32, 32); }
-  return LEAF_CACHE[key] = cv;
-}
-function leafMaskFor(x, y) {
-  const at = (xx, yy) => (world[xx] && world[xx][yy] === 5) ? 1 : 0;
-  return (at(x, y - 1) ? 0 : 1) | (at(x + 1, y) ? 0 : 2) | (at(x, y + 1) ? 0 : 4) | (at(x - 1, y) ? 0 : 8);
-}
-function leafShadeOf(x, y) {
-  let open = 0, closed = 0;
-  for (const [dx, dy] of [[0, -1], [-1, -1], [1, -1], [-1, 0], [1, 0], [0, 1]]) {
-    if (world[x + dx] && world[x + dx][y + dy] === 5) closed++; else open++;
+function canopyFor(cells) {
+  cells.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  let key = cells.length + '|';
+  let pineVotes = 0, snow = false;
+  for (const [x, y] of cells) {
+    key += x + ',' + y + ';';
+    if ((biomes[x] || 0) === 2) pineVotes++;
+    if ((biomes[x] || 0) === 2 || (world[x] && world[x][(heightmap[x] || 0)] === 15)) snow = true;
   }
-  return Math.max(-0.26, Math.min(0.16, open * 0.055 - closed * 0.030));
-}
-function drawLeaf(x, y, len, ang, c1, c2) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-  ctx.fillStyle = c1; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(len * 0.45, -len * 0.5, len, 0); ctx.quadraticCurveTo(len * 0.45, len * 0.45, 0, 0); ctx.fill();
-  ctx.fillStyle = c2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(len * 0.5, -len * 0.42, len, 0); ctx.quadraticCurveTo(len * 0.5, -len * 0.05, 0, 0); ctx.fill();
-  ctx.strokeStyle = 'rgba(20,50,10,0.55)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len * 0.9, 0); ctx.stroke();
-  ctx.restore();
+  const pine = pineVotes > cells.length * 0.45;
+  const autumnRoll = hsh(cells[0][0] >> 2, 3, 77);
+  const autumn = pine ? 0 : autumnRoll > 0.9 ? 1 : autumnRoll > 0.82 ? 2 : 0;
+  key += (pine ? 'p' : 'd') + autumn + (snow ? 's' : 'n');
+  let hit = CANOPY_CACHE.get(key);
+  if (!hit) {
+    hit = paintCanopy(cells, pine, autumn, snow && pine);
+    if (CANOPY_CACHE.size > 80) CANOPY_CACHE.clear();
+    CANOPY_CACHE.set(key, hit);
+  }
+  return hit;
 }
 function drawLeaves(list, time) {
-  if (!LEAF_SPR) mkLeafSprites();
-  const gust = weather === 'storm' ? 0.62 : 0.8;
-  const wind = 0.25 + Math.sin(time * 0.0007) * 0.2 + (weather === 'storm' ? 1.1 : weather === 'leaves' ? 0.7 : 0);
-  const shimmerOf = (x, y) => (Math.sin(time * 0.0015 + x * 0.5 + y * 0.33) + Math.sin(time * 0.0021 - x * 0.31 + y * 0.17) * 0.7) > gust ? 0.12 : 0;
-  const tintOf = (x) => { if (biomes[x] === 2) return 0; const t = hsh(x >> 3, 3, 77); return t > 0.88 ? 1 : t > 0.8 ? 2 : t < 0.1 ? 3 : 0; };
-  for (const [x, y, px, py] of list) {
-    const mk = leafMaskFor(x, y), v = Math.floor(hsh(x, y, 11) * 4) + (biomes[x] === 2 ? 4 : 0);
-    ctx.drawImage(leafToned(v, mk, leafShadeOf(x, y) + shimmerOf(x, y), tintOf(x)), Math.round(px), Math.round(py), 32, 32);
-  }
-  // отдельные качающиеся листья по краям кроны + падающие листья
-  for (const [x, y, px, py] of list) {
-    const mk = leafMaskFor(x, y); if (!mk) continue;
-    const pine = biomes[x] === 2, tn = tintOf(x), bits = [1, 2, 4, 8].filter(b => mk & b);
-    const c1 = pine ? '#2f6f55' : tn === 1 ? '#d98a22' : tn === 2 ? '#c4552a' : '#3f8f2a';
-    const c2 = pine ? '#5aa583' : tn === 1 ? '#f0b64a' : tn === 2 ? '#e8804a' : '#7cc653';
-    for (let i = 0; i < 3; i++) {
-      if (hsh(x, y, 40 + i) > 0.8) continue;
-      const side = bits[(i + x + y) % bits.length], t = hsh(x, i, y) * 28 + 2;
-      const sw = Math.sin(time * 0.0021 + x * 0.7 + i * 1.7 + y) * (0.22 + wind * 0.22);
-      const len = 6 + hsh(x, y, 50 + i) * 4;
-      if (side === 1) drawLeaf(px + t, py + 1, len, -1.57 + sw + (hsh(x, i, 9) - 0.5) * 0.9, c1, c2);
-      else if (side === 2) drawLeaf(px + 31, py + t, len, sw + (hsh(x, i, 8) - 0.5) * 0.9, c1, c2);
-      else if (side === 4) drawLeaf(px + t, py + 31, len, 1.57 + sw + (hsh(x, i, 7) - 0.5) * 0.9, c1, c2);
-      else drawLeaf(px + 1, py + t, len, 3.14 + sw + (hsh(x, i, 6) - 0.5) * 0.9, c1, c2);
+  const seen = new Set();
+  const wind = Math.sin(time * 0.0011) * (weather === 'storm' ? 2.2 : 1.1);
+  for (const [sx, sy] of list) {
+    if (!world[sx] || world[sx][sy] !== 5) continue;
+    const start = sx + ',' + sy;
+    if (seen.has(start)) continue;
+    const cells = [];
+    const q = [[sx, sy]];
+    seen.add(start);
+    while (q.length) {
+      const [x, y] = q.pop();
+      cells.push([x, y]);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
+        if (seen.has(k) || !world[nx] || world[nx][ny] !== 5) continue;
+        seen.add(k);
+        q.push([nx, ny]);
+      }
     }
-    if ((mk & 4) && y < (heightmap[x] || 0) && weatherParticles.length < 220 && Math.random() < 0.00012)
-      weatherParticles.push({ kind: 'leaf', x: px + 16 + camXr, y: py + 32 + camYr, vx: (Math.random() - 0.3) * 1.2, vy: 0.5 + Math.random() * 0.5, life: 280, phase: Math.random() * 6.28, hue: tn ? 0.9 : Math.random() });
-    if (!pine && hsh(x, y, 21) < 0.16) { const a = 0.18 + 0.16 * Math.sin(time * 0.002 + x * 1.3 + y); ctx.fillStyle = 'rgba(255,250,190,' + a + ')'; ctx.fillRect(px + 8 + hsh(x, y, 22) * 14, py + 6 + hsh(x, y, 23) * 14, 2, 2); }
+    const crown = canopyFor(cells);
+    const dx = crown.minX * TILE - camXr - crown.pad + wind;
+    const dy = crown.minY * TILE - camYr - crown.pad;
+    if (dx > VW + 40 || dy > VH + 40 || dx + crown.cv.width < -40 || dy + crown.cv.height < -40) continue;
+    ctx.drawImage(crown.cv, dx, dy);
   }
 }
 
@@ -4019,7 +3965,7 @@ function updateFallingTrees(dt) {
     const cx0 = tf.cells.reduce((s, c) => s + c.x, 0) / tf.cells.length;
     for (const c of tf.cells) {
       if (c.b === 4 && Math.random() < 0.55) spawnDrop('wood', 1, c.x * TILE + 16, c.y * TILE + 16);
-      else if (c.b === 5 && Math.random() < 0.1) spawnDrop(Math.random() < 0.5 ? 'seed' : 'leaves', 1, c.x * TILE + 16, c.y * TILE + 16);
+      else if (c.b === 5 && Math.random() < 0.16) spawnDrop(Math.random() < 0.45 ? 'apple' : Math.random() < 0.5 ? 'seed' : 'fiber', 1, c.x * TILE + 16, c.y * TILE + 16);
       if (Math.random() < 0.4) addParticle(c.x * TILE + 16, c.y * TILE + 16, c.b === 5 ? '#4aa032' : '#8a5a2e', 2, 3);
     }
     shakeCamera(1.6);
@@ -4031,11 +3977,18 @@ function drawFallingTrees(camX, camY) {
     const a = (tf.dir > 0 ? 1 : -1) * tf.t * tf.t * (Math.PI / 2) * 0.96;
     const ox = tf.bx * TILE + TILE / 2 - camX, oy = tf.by * TILE + TILE - camY;
     ctx.save(); ctx.translate(ox, oy); ctx.rotate(a); ctx.translate(-ox, -oy);
+    const fallenLeaves = [];
     for (const c of tf.cells) {
       const px = c.x * TILE - camX, py = c.y * TILE - camY;
       if (px < -60 || px > VW + 60 || py < -60 || py > VH + 60) continue;
       if (c.b === 4) ctx.drawImage(tileTex(4, c.x, c.y, 0), px, py);
-      else ctx.globalAlpha = 0.95, ctx.drawImage(tileTex(5, c.x, c.y, 0), px, py), ctx.globalAlpha = 1;
+      else fallenLeaves.push([c.x, c.y]);
+    }
+    if (fallenLeaves.length) {
+      const crown = canopyFor(fallenLeaves);
+      ctx.globalAlpha = 0.96;
+      ctx.drawImage(crown.cv, crown.minX * TILE - camX - crown.pad, crown.minY * TILE - camY - crown.pad);
+      ctx.globalAlpha = 1;
     }
     ctx.restore();
   }
@@ -4044,20 +3997,9 @@ function drawFallingTrees(camX, camY) {
 // ============================================================
 //  v8: СБОР РЕСУРСОВ НА ЗЕМЛЕ (веточки, волокно, кремень...)
 // ============================================================
-let gatherTimer = 3;
-const GATHER_ITEMS = [['sprig', 0.34], ['fiber', 0.3], ['flint', 0.22], ['petal', 0.1], ['apple', 0.04]];
-function trySpawnGather() {
-  const dir = Math.random() < 0.5 ? -1 : 1;
-  const gx = Math.floor((player.x + player.w / 2) / TILE) + dir * (5 + Math.floor(Math.random() * 9));
-  if (gx < 2 || gx >= WORLD_W - 2) return;
-  const gy = heightmap[gx];
-  if (!(world[gx][gy] === 2 || world[gx][gy] === 15 || world[gx][gy] === 14)) return;
-  if (world[gx][gy - 1] !== 0) return;
-  if (itemDrops.length > 120) return;
-  let r = Math.random(), id = 'sprig';
-  for (const [iid, ch] of GATHER_ITEMS) { if (r < ch) { id = iid; break; } r -= ch; }
-  itemDrops.push({ x: gx * TILE + 8, y: gy * TILE - 18, vx: 0, vy: 0, w: 16, h: 16, id, count: 1, age: 0.2, seed: Math.random() * 6.28, gather: true });
-}
+// Находки больше не появляются сами на земле: волокно, лепестки, веточки и яблоки
+// добываются рубкой, сбором травы и цветов и сразу попадают в инвентарь при подборе.
+function trySpawnGather() {}
 
 let physicsAcc = 0, physSteps = 0, waterTick = 0;
 function update(dt) {
@@ -4101,7 +4043,9 @@ function physicsStep(sdt) {
   const wSpan = VW * 1.5;
   if (weather === 'rain' || weather === 'storm') {
     const heavy = weather === 'storm';
-    for (let i = 0; i < (heavy ? 9 : 3); i++) {
+    const rainCap = heavy ? 96 : 56;
+    const rainN = weatherParticles.length < rainCap ? (heavy ? 3 : 1) : 0;
+    for (let i = 0; i < rainN; i++) {
       weatherParticles.push({
         kind: 'rain',
         x: player.x + (Math.random() - 0.5) * wSpan,
@@ -4112,7 +4056,7 @@ function physicsStep(sdt) {
     if (heavy && Math.random() < 0.012) lightningFlash = 0.35;
     else if (!heavy && Math.random() < 0.001) lightningFlash = 0.3;
   } else if (weather === 'snow') {
-    for (let i = 0; i < 3; i++) {
+    if (weatherParticles.length < 72) for (let i = 0; i < 1; i++) {
       weatherParticles.push({
         kind: 'snow',
         x: player.x + (Math.random() - 0.5) * wSpan,
@@ -4121,14 +4065,12 @@ function physicsStep(sdt) {
       });
     }
   } else if (weather === 'leaves' && player.y / TILE < (heightmap[Math.floor(player.x / TILE)] || 0) + 5) {
-    for (let i = 0; i < 2; i++) {
-      weatherParticles.push({
-        kind: 'leaf',
-        x: player.x + (Math.random() - 0.5) * wSpan,
-        y: player.y - VH / 2 - 30,
-        vx: (Math.random() - 0.5) * 1.8, vy: 0.9 + Math.random() * 0.9, life: 280, phase: Math.random() * 6.28, hue: Math.random(),
-      });
-    }
+    if (weatherParticles.length < 36) weatherParticles.push({
+      kind: 'leaf',
+      x: player.x + (Math.random() - 0.5) * wSpan,
+      y: player.y - VH / 2 - 30,
+      vx: (Math.random() - 0.5) * 1.8, vy: 0.9 + Math.random() * 0.9, life: 280, phase: Math.random() * 6.28, hue: Math.random(),
+    });
   }
   if (lightningFlash > 0) lightningFlash -= dt;
 
@@ -4358,8 +4300,7 @@ function physicsStep(sdt) {
   waterTick += sdt;
   if (waterTick >= 1 / 30) { updateWater(waterTick); waterTick = 0; }
   updateFallingTrees(sdt);
-  gatherTimer -= sdt;
-  if (gatherTimer <= 0) { gatherTimer = 1.6 + Math.random() * 2.4; trySpawnGather(); }
+  for (let i = itemDrops.length - 1; i >= 0; i--) if (itemDrops[i].gather) itemDrops.splice(i, 1);
 
   player.defense = 0;
   for (const k of ['head', 'body', 'legs']) {
@@ -4516,7 +4457,8 @@ function physicsStep(sdt) {
           startTreeFall(tileX, tileY, player.facing === 1 ? 1 : -1);
           for (const [id, n] of drops) spawnDrop(id, n, tileX * TILE + TILE / 2, tileY * TILE + TILE / 2);
           spawnDrop('sprig', 1 + (Math.random() < 0.5 ? 1 : 0), tileX * TILE + 10, tileY * TILE + 10);
-          if (Math.random() < 0.4) spawnDrop('fiber', 1, tileX * TILE + 22, tileY * TILE + 10);
+          spawnDrop('fiber', 1 + (Math.random() < 0.35 ? 1 : 0), tileX * TILE + 22, tileY * TILE + 10);
+          if (Math.random() < 0.28) spawnDrop('apple', 1, tileX * TILE + 16, tileY * TILE - 8);
         } else {
           const px0 = tileX * TILE + TILE / 2, py0 = tileY * TILE + TILE / 2;
           addParticle(px0, py0, BLOCKS[block].color || '#888', 12);
@@ -5200,10 +5142,11 @@ function updateWorldTick(dt) {
     p.life--;
     if (p.life <= 0) particles.splice(i, 1);
   }
-  for (let i = weatherParticles.length - 1; i >= 0; i--) {
+  let weatherKeep = 0;
+  for (let i = 0; i < weatherParticles.length; i++) {
     const p = weatherParticles[i];
     const surface = heightmap[Math.max(0, Math.min(WORLD_W - 1, Math.floor(p.x / TILE)))];
-    if (surface && p.y / TILE > surface + 4) { weatherParticles.splice(i, 1); continue; }
+    if (surface && p.y / TILE > surface + 4) continue;
     if (p.kind === 'snow' || p.kind === 'leaf') {
       p.phase += 0.045;
       p.vx += Math.sin(p.phase) * 0.03;
@@ -5211,8 +5154,10 @@ function updateWorldTick(dt) {
     }
     p.x += p.vx; p.y += p.vy;
     p.life--;
-    if (p.life <= 0) weatherParticles.splice(i, 1);
+    if (p.life <= 0) continue;
+    weatherParticles[weatherKeep++] = p;
   }
+  weatherParticles.length = weatherKeep;
   for (let i = fireflies.length - 1; i >= 0; i--) {
     const f = fireflies[i];
     f.x += f.vx + Math.sin(f.phase) * 0.2;
@@ -5395,7 +5340,7 @@ function getBlockDrops(block) {
   if (block === 36) return [['stone', 1]];
   if (block === 2) return [['dirt', 1]];
   if (block === 1) return [['dirt', 1]];
-  if (block === 3) return [['stone', 1]];
+  if (block === 3) return Math.random() < 0.22 ? [['stone', 1], ['flint', 1]] : [['stone', 1]];
   if (block === 4) return [['wood', 1]];
   if (block === 38) return [['wood', 1]];
   if (block === 5) {
@@ -5403,6 +5348,8 @@ function getBlockDrops(block) {
     if (r < 0.2) return [['seed', 1]];
     if (r < 0.4) return [['leaves', 1]];
     if (r < 0.45) return [['apple', 1]];
+    if (r < 0.62) return [['fiber', 1]];
+    if (r < 0.72) return [['petal', 1]];
     return [];
   }
   if (block === 6) return [['coal', 1]];
@@ -5420,11 +5367,12 @@ function getBlockDrops(block) {
   if (block === 21) return [['chest', 1]];
   if (block === 22) return [['glass', 1]];
   if (block === 23) return [['brick', 1]];
-  if (block === 24) return [['flower', 1]];
+  if (block === 24) return Math.random() < 0.7 ? [['flower', 1], ['petal', 1]] : [['flower', 1]];
   if (block === 25) return [['mushroom', 1]];
   if (block === 26) {
-    if (Math.random() < 0.3) return [['seed', 1]];
-    return [['tallgrass', 1]];
+    const grass = Math.random() < 0.3 ? [['seed', 1]] : [['tallgrass', 1]];
+    if (Math.random() < 0.55) grass.push(['fiber', 1]);
+    return grass;
   }
   if (block === 27) return [['torch', 1]];
   if (block === 29) return [['wheat', 1]];
@@ -6617,7 +6565,7 @@ const hudCache = { hp: -1, food: -1, mana: -1, xp: -1, lvl: -1 };
 function render_orig() {
   const camX = camXr, camY = camYr;
   ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingEnabled = false;
   frameLights = [];
   drawSky(camX, camY);
 
@@ -6679,7 +6627,7 @@ function render_orig() {
         if (world[x][y - 1] === 0) { ctx.fillStyle = 'rgba(120,220,120,0.5)'; ctx.beginPath(); ctx.ellipse(px + 8, py + 20, 3, 1.6, 0.4, 0, 7); ctx.fill(); }
         continue;
       }
-      if (TEXB.has(b)) { drawTexTile(b, x, y, px, py, time); if (b === 4 && world[x - 1]?.[y] === 5 && world[x + 1]?.[y] === 5) leafList.push([x, y, px, py]); continue; }
+      if (TEXB.has(b)) { drawTexTile(b, x, y, px, py, time); continue; }
       drawDecor(b, x, y, px, py, time);
     }
   }
@@ -7329,7 +7277,7 @@ function render_orig() {
       document.getElementById('bosshp').textContent = Math.max(0, Math.floor(boss.hp)) + ' / ' + boss.maxHp;
     } else bh.style.display = 'none'; }
 
-  if (showMinimap) renderMinimap();
+  if (showMinimap && ((mmFrame = (mmFrame + 1) & 1) === 0)) renderMinimap();
 
   if (hpbarW !== (player.hp / player.maxHp * 100)) { hpbarW = player.hp / player.maxHp * 100; document.getElementById('hpbar').style.width = hpbarW + '%'; }
   { const hn = document.getElementById('heroname'); if (hn && hn.textContent !== (player.name || 'Кай')) hn.textContent = player.name || 'Кай'; }
@@ -7339,16 +7287,21 @@ function render_orig() {
   if (hudCache.xp !== player.xp || hudCache.lvl !== player.level) { hudCache.xp = player.xp; hudCache.lvl = player.level; document.getElementById('xpbar').style.width = (player.xp / player.xpToNext * 100) + '%'; document.getElementById('xptext').textContent = `Ур.${player.level} · ${player.xp}/${player.xpToNext}`; }
   const heldHud = player.inv[player.hotbar];
   const dmgHud = heldHud ? ((ITEMS[heldHud.id]?.dmg || 0) + (player.buffs.strength > 0 ? player.buffs.strength : 0)) : 0;
-  document.getElementById('chipdef').textContent = player.defense;
-  document.getElementById('chipdmg').textContent = dmgHud;
-  document.getElementById('chipcoin').textContent = countItem('coin');
+  const coinsHud = countItem('coin');
+  if (hudCache.def !== player.defense) { hudCache.def = player.defense; document.getElementById('chipdef').textContent = player.defense; }
+  if (hudCache.dmg !== dmgHud) { hudCache.dmg = dmgHud; document.getElementById('chipdmg').textContent = dmgHud; }
+  if (hudCache.coin !== coinsHud) { hudCache.coin = coinsHud; document.getElementById('chipcoin').textContent = coinsHud; }
   const hour = Math.floor(gameTime * 24);
   const min = Math.floor((gameTime * 24 - hour) * 60);
   const wdNow = WEATHER_DEFS[weather] || WEATHER_DEFS.clear;
   const timeStr = `${hour.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}${weather === 'clear' ? '' : ' ' + wdNow.icon + ' ' + wdNow.name}`;
-  document.getElementById('time').textContent = timeStr;
-  document.getElementById('chiptime').textContent = `${gameTime > 0.25 && gameTime < 0.75 ? '☀' : '☾'} День ${dayCount} · ${timeStr}`;
-  document.getElementById('pos').textContent = `X ${Math.floor(player.x / TILE)} · Y ${Math.floor(player.y / TILE)}   ЗАЩ ${player.defense}   МОН ${countItem('coin')}`;
+  if (hudCache.time !== timeStr) {
+    hudCache.time = timeStr;
+    document.getElementById('time').textContent = timeStr;
+    document.getElementById('chiptime').textContent = `${gameTime > 0.25 && gameTime < 0.75 ? '☀' : '☾'} День ${dayCount} · ${timeStr}`;
+  }
+  const posStr = `X ${Math.floor(player.x / TILE)} · Y ${Math.floor(player.y / TILE)}   ЗАЩ ${player.defense}   МОН ${coinsHud}`;
+  if (hudCache.pos !== posStr) { hudCache.pos = posStr; document.getElementById('pos').textContent = posStr; }
   const pbiome = biomes[Math.floor((player.x + player.w / 2) / TILE)] || 0;
   const biomeNames = ['Лес', 'Пустыня', 'Снежные земли'];
   { const zx = Math.floor((player.x + player.w / 2) / TILE), zy = Math.floor((player.y + player.h / 2) / TILE);
@@ -7361,14 +7314,14 @@ function render_orig() {
       const inShaft2 = (Math.abs(zx - m.x2) <= 1 || Math.abs(zx - m.x2 - 1) <= 0) && zy <= m.depth + 1 && zy > 2;
       if (nearDrift || inShaft || inShaft2) { label = '⛏️ Шахта «' + m.name + '»'; break; }
     }
-    document.getElementById('biome').textContent = label;
+    if (hudCache.biome !== label) { hudCache.biome = label; document.getElementById('biome').textContent = label; }
     const mmb = document.getElementById('mmBiome');
     if (mmb) { const pure = label.replace(/^[^\p{L}]+/u, '').replace('Лиановая пещера', 'Пещера').replace('Шахта «', 'шахта ').replace('»', ''); mmb.textContent = pure.toUpperCase(); } }
 }
 
 // ================= v8: БЫСТРАЯ МИНИКАРТА =================
 // базовый слой 1px/тайл строится один раз, кадр = один drawImage + маркеры
-let mmZoom = 2;
+let mmZoom = 2, mmFrame = 0;
 var mmBase; // World generation can run before the first render.
 const MM_INK = 0x33261c;
 function mmColor(b, wx, wy) {
@@ -7425,29 +7378,31 @@ function mmWindow(left, top, w, h) {
   return mmBase = {canvas, ctx, x, y, width, height};
 }
 // ===== ГРАФИКА+: свет, лучи, свечение, виньетка, пылинки =====
-let _bl1 = null, _bl2 = null;
+let _bl1 = null, _bl2 = null, _fxVig = null, _fxKey = '';
 function postFX() {
-  const W = canvas.width, H = canvas.height, t = performance.now() / 1000;
-  const hr = (((gameTime % 1) + 1) % 1) * 24, day = Math.max(0, Math.sin(Math.PI * (hr - 6) / 12));
-  const surf = player.y / TILE < WORLD_H * 0.42;
+  const W = canvas.width, H = canvas.height;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (SETTINGS.bloom) {
     if (!_bl1) { _bl1 = document.createElement('canvas'); _bl2 = document.createElement('canvas'); }
-    const w1 = W >> 2, h1 = H >> 2, w2 = W >> 4, h2 = H >> 4;
+    const w1 = Math.max(1, W >> 3), h1 = Math.max(1, H >> 3), w2 = Math.max(1, W >> 5), h2 = Math.max(1, H >> 5);
     if (_bl1.width !== w1 || _bl1.height !== h1) { _bl1.width = w1; _bl1.height = h1; _bl2.width = w2; _bl2.height = h2; }
     const c1 = _bl1.getContext('2d'), c2 = _bl2.getContext('2d');
-    c1.globalCompositeOperation = 'copy'; c1.filter = 'brightness(1.2) contrast(1.6) saturate(1.3)'; c1.drawImage(canvas, 0, 0, w1, h1); c1.filter = 'none';
+    c1.globalCompositeOperation = 'copy'; c1.drawImage(canvas, 0, 0, w1, h1);
     c2.globalCompositeOperation = 'copy'; c2.drawImage(_bl1, 0, 0, w2, h2);
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.035; ctx.drawImage(_bl1, 0, 0, W, H);
-    ctx.globalAlpha = 0.045; ctx.drawImage(_bl2, 0, 0, W, H);
-    ctx.globalAlpha = 1;
+    ctx.imageSmoothingEnabled = true; ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.04; ctx.drawImage(_bl2, 0, 0, W, H);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.globalCompositeOperation = 'source-over';
-  const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.38, W / 2, H / 2, Math.max(W, H) * 0.8);
-  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(4,6,22,0.55)');
-  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  const key = W + 'x' + H;
+  if (!_fxVig || _fxKey !== key) {
+    _fxKey = key;
+    _fxVig = document.createElement('canvas'); _fxVig.width = W; _fxVig.height = H;
+    const vg = _fxVig.getContext('2d');
+    const v = vg.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.38, W / 2, H / 2, Math.max(W, H) * 0.8);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(4,6,22,0.55)');
+    vg.fillStyle = v; vg.fillRect(0, 0, W, H);
+  }
+  ctx.drawImage(_fxVig, 0, 0);
   ctx.restore();
 }
 function render() { render_orig(); try { postFX(); } catch (e) {} }
