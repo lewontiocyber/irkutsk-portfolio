@@ -9,7 +9,10 @@ import * as T from 'three';
 import {route,clamp} from './route.mjs';
 const $=id=>document.getElementById(id),canvas=$('scene'),panel=document.querySelector('main');
 const watch=navigatorPanel(),help=guide('alpine');help()
-const renderer=new T.WebGLRenderer({canvas,antialias:true}),camera=new T.PerspectiveCamera(73,1,.045,4400);
+let renderer;
+try{renderer=new T.WebGLRenderer({canvas,antialias:true})}
+catch(err){$('desc').textContent='Не удалось запустить 3D. Включите аппаратное ускорение и обновите страницу.';throw err}
+const camera=new T.PerspectiveCamera(73,1,.045,4400);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.8,devicePixelRatio));renderer.setSize(innerWidth,innerHeight)}
@@ -138,10 +141,12 @@ onkeyup=e=>{keys[mapped(e.code)]=false;if(mapped(e.code)==='KeyE'&&s){s.drill=0;
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&playing)pause()});onblur=()=>{if(playing)pause()};
 canvas.onclick=()=>{if(playing)canvas.requestPointerLock?.()?.catch(()=>{})};
 onmousemove=e=>{if(playing&&(document.pointerLockElement||e.buttons===1)){yaw-=e.movementX*.0022;pitch=clamp(pitch-e.movementY*.0022,-1.51,1.42)}};
+let raf=0,frames=0;
 function frame(now){
- requestAnimationFrame(frame);
+ raf=requestAnimationFrame(frame);
+ frames++;window.__orbizAlpineFrames=frames;
  let dt=Math.min(.06,(now-last)/1000);last=now;
- if(!s)return;
+ if(!s){renderer.setClearColor(0x091830,1);renderer.clear();return}
  if(playing){
   yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*dt*1.75;
   pitch=clamp(pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*dt*1.6,-1.51,1.42);
@@ -230,6 +235,20 @@ function frame(now){
  renderer.render(world,camera)
 }
 let last=performance.now();
+function startLoop(){
+ if(raf)return;
+ last=performance.now();
+ raf=requestAnimationFrame(frame);
+}
+function restartLoop(){
+ if(raf)cancelAnimationFrame(raf);
+ raf=0;startLoop();
+}
+startLoop();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)restartLoop()});
+window.addEventListener('pageshow',restartLoop);
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);raf=0});
+canvas.addEventListener('webglcontextrestored',restartLoop);
 (async()=>{try{dem=new Int16Array(await (await fetch(window.alpineFiles?.["relief.bin"]||"relief.bin")).arrayBuffer());let data
  if(location.search.includes('preview')&&parent!==window){
   data=await new Promise(resolve=>{
@@ -238,5 +257,5 @@ let last=performance.now();
   })
   document.querySelector('nav').hidden=true
  }else data=window.bundledProject||await(await fetch('matterhorn.orbiz')).json()
- make(data);requestAnimationFrame(frame)}catch(e){$('desc').textContent=e.message}})()
+ make(data);startLoop()}catch(e){$('desc').textContent=e.message}})()
 
