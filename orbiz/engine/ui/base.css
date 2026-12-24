@@ -112,6 +112,18 @@
 :is(#orbiz-library,#orbiz-studio):not([data-player]) :where(button,input,textarea,select) {
   font-family: var(--ui-font);
 }
+:is(#orbiz-library,#orbiz-studio):not([data-player]) select {
+  color-scheme: dark;
+  background-color: var(--surface);
+  color: var(--ink);
+}
+:is(#orbiz-library[data-theme=light],#orbiz-studio[data-appearance=classic]):not([data-player]) select {
+  color-scheme: light;
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) :is(option,optgroup) {
+  background-color: var(--surface);
+  color: var(--ink);
+}
 :is(#orbiz-library,#orbiz-studio):not([data-player]) :where(button,a,summary,select,[tabindex]):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;

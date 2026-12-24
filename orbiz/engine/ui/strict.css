@@ -100,11 +100,19 @@
   & .profile-form textarea {min-height:64px;resize:vertical}
   & .profile-form :is(input,textarea){background:var(--control);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:10px}
   & .profile-form .profile-colors {display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-  & .profile-form .banner-option {--fold:#c39751;cursor:pointer;color:#fff;min-height:54px;padding:0 4px;border:1px solid #ffffff27;border-radius:10px;background:linear-gradient(118deg,#080808 0%,var(--fold) 20%,#050506 35%,#08080abc 53%,var(--fold) 91%,#111),#000;font:550 12px/1 var(--ui-font);text-shadow:0 2px 6px black}
+  & .profile-form .banner-option {--fold:#c39751;cursor:pointer;color:#fff;min-height:64px;padding:0 4px 7px;border:1px solid #ffffff27;border-radius:10px;background:linear-gradient(118deg,#080808 0%,var(--fold) 20%,#050506 35%,#08080abc 53%,var(--fold) 91%,#111),#000;font:550 12px/1 var(--ui-font);text-shadow:0 2px 6px black}
   & .profile-form [data-banner=lagoon] {--fold:#254e82}
   & .profile-form [data-banner=dusk] {--fold:#831828}
   & .profile-form [data-banner=glacier] {--fold:#dfe3ec}
+  & .profile-form [data-banner=alpine] {background:radial-gradient(circle at 78% 28%,#f4e2b4 0 5px,transparent 6px),linear-gradient(180deg,#070b16,#15233c 62%,#0a1018)}
+  & .profile-form [data-banner=neon] {background:linear-gradient(115deg,transparent 42%,#3dffe066 43% 45%,transparent 46%),linear-gradient(70deg,transparent 58%,#ff4fd866 59% 61%,transparent 62%),linear-gradient(180deg,#061018,#0b2430)}
+  & .profile-form [data-banner=ocean] {background:radial-gradient(ellipse at 50% 120%,#1a6d78 0 42%,transparent 43%),linear-gradient(180deg,#031018,#063044)}
+  & .profile-form [data-banner=aurora] {background:radial-gradient(ellipse at 30% 20%,#f0c56a88 0 18%,transparent 42%),radial-gradient(ellipse at 70% 10%,#5dffc288 0 16%,transparent 40%),linear-gradient(180deg,#061018,#10261f)}
+  & .profile-form [data-banner=forest] {background:linear-gradient(180deg,#08160f,#123024)}
+  & .profile-form [data-banner=ember] {background:radial-gradient(ellipse at 50% 110%,#ff6a2a 0 28%,transparent 46%),linear-gradient(180deg,#120806,#2a100a)}
+  & .profile-form [data-banner=nebula] {background:radial-gradient(circle at 28% 36%,#7a4dff66 0 22%,transparent 46%),radial-gradient(circle at 74% 58%,#3d8cff55 0 20%,transparent 44%),linear-gradient(180deg,#090614,#1a1030)}
   & .profile-form .banner-option[aria-pressed=true]{outline:2px solid var(--tint);outline-offset:2px}
+  & .profile-form .choice-block > span {color:#d7dbe4}
   & .team {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:35px 0;border-top:1px solid var(--line);flex-wrap:wrap}
   & .team h2 {margin:0;font-size:21px;font-weight:540;letter-spacing:-.025em}
   & .team p {margin:5px 0 0;font-size:14px;color:var(--muted)}
@@ -118,7 +126,7 @@
   & #snowTip.visible {opacity:1;transform:translate(-50%,0)}
   & main footer{padding-bottom:42px}
   @media(max-width:500px){
-    & .profile-form .profile-colors {grid-template-columns:repeat(2,1fr)}
+    & .profile-form .profile-colors {grid-template-columns:repeat(3,1fr)}
     & #dialog:not(.party-stage):has(.identity){padding:14px}
   }
 }

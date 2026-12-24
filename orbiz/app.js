@@ -1010,11 +1010,28 @@ function openAdminMembers(queryNick=''){
  role.onchange=()=>{clearTimeout(timer);load(true)};
  load(true);
 }
-const banners={orbit:'Золото',lagoon:'Синий',dusk:'Бордовый',glacier:'Белый'};
+const banners={orbit:'Золото',lagoon:'Синий',dusk:'Бордовый',glacier:'Белый',alpine:'Маттерхорн',neon:'Неон',ocean:'Океан',aurora:'Аврора',forest:'Лес',ember:'Уголь',nebula:'Туманность'};
+const bannerInk={orbit:'#805425',dusk:'#8b213d',lagoon:'#2759a7',glacier:'#8c99ac',alpine:'#3a4d78',neon:'#1a6d78',ocean:'#0d4a62',aurora:'#3d6b4a',forest:'#1e4a32',ember:'#8a3a1c',nebula:'#4a2d78'};
+const avatarTones=[['none','Исходный'],['grayscale(1) contrast(1.12)','Монохром'],['sepia(.44) saturate(1.3)','Янтарь'],['saturate(.6) contrast(1.2)','Графит'],['sepia(.22) saturate(1.4) hue-rotate(-10deg)','Закат'],['saturate(1.38) contrast(1.08)','Сочный'],['grayscale(.4) contrast(1.16) brightness(1.05)','Иней'],['sepia(.72) saturate(.82)','Сепия'],['hue-rotate(168deg) saturate(.88)','Ночь'],['contrast(1.34) saturate(.86)','Контраст']];
+const avatarFrames=[['','Без рамки','#8b93a3',''],['gold','Золото','#f6ca7c',''],['platinum','Платина','#e7edff',''],['ruby','Рубин','#9d273f',''],['sapphire','Сапфир','#25569e',''],['emerald','Изумруд','#1f8a5b',''],['copper','Медь','#c46a32',''],['obsidian','Обсидиан','#2c3038',''],['ice','Лёд','#9ad8ff',''],['rose','Роза','#e38aa8',''],['amber','Янтарь','#e0a13a',''],['neon','Неон','#3dffe0','glow'],['orbit','Орбита','#d4b06a','double']];
+const framePaint={gold:'#f6ca7c',platinum:'#e7edff',ruby:'#9d273f',sapphire:'#25569e',emerald:'#1f8a5b',copper:'#c46a32',obsidian:'#2c3038',ice:'#9ad8ff',rose:'#e38aa8',amber:'#e0a13a',neon:'#3dffe0',orbit:'#d4b06a','#f6ca7c':'#f6ca7c','#e7edff':'#e7edff','#9d273f':'#9d273f','#25569e':'#25569e'};
+function knownBanner(value){return Object.hasOwn(banners,value)?value:'orbit'}
+function paintAvatarRim(ctx,rim){
+ const color=framePaint[rim];if(!color)return;
+ const metal=ctx.createLinearGradient(36,8,189,207);
+ [color,'#fff',color,'#111728',color].forEach((col,i)=>metal.addColorStop(i/4,col));
+ ctx.save();
+ if(rim==='neon'){ctx.shadowColor=color;ctx.shadowBlur=10}
+ ctx.strokeStyle=metal;
+ const rings=rim==='orbit'||rim==='neon'?[[108,3],[100,7],[93,2]]:[[106,8],[98,2]];
+ for(const [r,w] of rings){ctx.lineWidth=w;ctx.beginPath();ctx.arc(112,112,r,0,Math.PI*2);ctx.stroke()}
+ ctx.restore()
+}
+function choiceSync(group,value){for(const node of group.querySelectorAll('[data-value]'))node.setAttribute('aria-pressed',String(node.dataset.value===value))}
 function profileHero(profile){
  const hero=document.createElement('section');
  hero.className='identity';
- hero.dataset.banner=Object.hasOwn(banners,profile.banner)?profile.banner:'orbit';
+ hero.dataset.banner=knownBanner(profile.banner);
  const cover=document.createElement('div');cover.className='identity-cover';
  const avatar=document.createElement('div');avatar.className='identity-avatar';
  avatar.textContent=profile.nick.slice(0,2).toUpperCase();
@@ -1031,8 +1048,8 @@ function profileHero(profile){
  return hero
 }
 function editProfile(profile){
- const body=dialog('Настроить профиль'),draft={...profile};
- const preview=document.createElement('div'),form=document.createElement('form');form.className='form profile-form';
+ const body=dialog('Настроить профиль'),draft={...profile,banner:knownBanner(profile.banner)};
+ const preview=document.createElement('div'),form=document.createElement('form');preview.className='profile-preview';form.className='form profile-form';
  const redraw=()=>preview.replaceChildren(profileHero(draft));
  form.innerHTML='<label>Имя в профиле<input name="display" maxlength="32" placeholder="Как тебя называть?"></label><label>О себе<textarea name="bio" rows="3" maxlength="190" placeholder="В какие игры играешь? Что создаёшь?"></textarea></label><label>Аватар<input type="file" name="photo" accept="image/png,image/jpeg,image/webp"></label>';
  const {display,bio,photo}=form.elements;
@@ -1041,8 +1058,27 @@ function editProfile(profile){
  bio.oninput=()=>{draft.bio=bio.value;redraw()};
  const crop=document.createElement('fieldset');
  crop.className='avatar-crop';crop.hidden=true;
- crop.innerHTML='<legend>Кадрирование фото</legend><label>Масштаб<input name="zoom" type="range" min="100" max="300" value="100"></label><label>По горизонтали<input name="panX" type="range" min="0" max="100" value="50"></label><label>По вертикали<input name="panY" type="range" min="0" max="100" value="50"></label><label>Тон<select name="tone"><option value="none">Исходный</option><option value="grayscale(1) contrast(1.12)">Монохром</option><option value="sepia(.44) saturate(1.3)">Янтарь</option><option value="saturate(.6) contrast(1.2)">Графит</option></select></label>';
- crop.insertAdjacentHTML('beforeend','<label>Рамка<select name="rim"><option value="">Без рамки</option><option value="#f6ca7c">Золото</option><option value="#e7edff">Платина</option><option value="#9d273f">Рубин</option><option value="#25569e">Сапфир</option></select></label><label>Поворот<input name="spin" type="range" min="-35" max="35" value="0"></label><label>Яркость<input name="light" type="range" min="60" max="150" value="100"></label>');
+ crop.innerHTML='<legend>Кадрирование фото</legend><canvas class="crop-preview" width="112" height="112" aria-label="Предпросмотр аватара"></canvas><label>Масштаб<input name="zoom" type="range" min="100" max="300" value="100"></label><label>По горизонтали<input name="panX" type="range" min="0" max="100" value="50"></label><label>По вертикали<input name="panY" type="range" min="0" max="100" value="50"></label><input type="hidden" name="tone" value="none"><input type="hidden" name="rim" value=""><label>Поворот<input name="spin" type="range" min="-35" max="35" value="0"></label><label>Яркость<input name="light" type="range" min="60" max="150" value="100"></label>';
+ const toneGroup=document.createElement('div');toneGroup.className='choice-block';
+ toneGroup.append(Object.assign(document.createElement('span'),{textContent:'Тон'}));
+ const tones=document.createElement('div');tones.className='choice-pills';tones.setAttribute('role','radiogroup');tones.setAttribute('aria-label','Тон');
+ for(const [value,label] of avatarTones){
+  const pill=button(label,()=>{form.elements.tone.value=value;choiceSync(tones,value);crop.oninput?.()},'tone-pill');
+  pill.dataset.value=value;pill.setAttribute('aria-pressed',String(value==='none'));tones.append(pill)
+ }
+ toneGroup.append(tones);
+ const frameGroup=document.createElement('div');frameGroup.className='choice-block';
+ frameGroup.append(Object.assign(document.createElement('span'),{textContent:'Рамка'}));
+ const frames=document.createElement('div');frames.className='frame-swatches';frames.setAttribute('role','radiogroup');frames.setAttribute('aria-label','Рамка');
+ for(const [value,label,color,style] of avatarFrames){
+  const swatch=button('',()=>{form.elements.rim.value=value;choiceSync(frames,value);crop.oninput?.()},'frame-swatch');
+  swatch.dataset.value=value;swatch.dataset.rim=value;if(style)swatch.dataset.style=style;
+  swatch.title=label;swatch.setAttribute('aria-label',label);swatch.setAttribute('aria-pressed',String(value===''));
+  swatch.style.setProperty('--rim-color',color);swatch.append(document.createElement('i'));frames.append(swatch)
+ }
+ frameGroup.append(frames);
+ crop.insertBefore(toneGroup,crop.querySelector('[name=spin]').closest('label'));
+ crop.insertBefore(frameGroup,crop.querySelector('[name=spin]').closest('label'));
  const remove=button('Убрать фото',()=>{crop.hidden=true;crop.oninput=null;photo.value='';draft.avatar='';redraw();remove.hidden=true},'text-link');
  remove.hidden=!draft.avatar;
  const warning=paragraph('','form-error');
@@ -1058,49 +1094,46 @@ function editProfile(profile){
    source.width=Math.max(1,Math.round(bitmap.width*scale));source.height=Math.max(1,Math.round(bitmap.height*scale));
    source.getContext('2d').drawImage(bitmap,0,0,source.width,source.height);bitmap.close();
    const canvas=document.createElement('canvas');canvas.width=canvas.height=224;
-   const ctx=canvas.getContext('2d'),{zoom,panX,panY,tone}=form.elements;
-   zoom.value=100;panX.value=panY.value=50;tone.value='none';
+   const ctx=canvas.getContext('2d'),previewCtx=crop.querySelector('.crop-preview').getContext('2d'),{zoom,panX,panY,tone,rim,spin,light}=form.elements;
+   zoom.value=100;panX.value=panY.value=50;tone.value='none';rim.value='';spin.value=0;light.value=100;
+   choiceSync(tones,'none');choiceSync(frames,'');
    crop.oninput=()=>{
     const size=Math.min(source.width,source.height)*100/zoom.value;
     ctx.fillStyle='#26253b';ctx.fillRect(0,0,224,224);
-    ctx.save();ctx.filter=(tone.value==='none'?'':tone.value+' ')+'brightness('+form.elements.light.value+'%)';
-    ctx.translate(112,112);ctx.rotate(form.elements.spin.value*Math.PI/180);ctx.translate(-112,-112);
+    ctx.save();ctx.filter=(tone.value==='none'?'':tone.value+' ')+'brightness('+light.value+'%)';
+    ctx.translate(112,112);ctx.rotate(spin.value*Math.PI/180);ctx.translate(-112,-112);
     ctx.drawImage(source,(source.width-size)*panX.value/100,(source.height-size)*panY.value/100,size,size,0,0,224,224);
     ctx.restore();
-    const rim=form.elements.rim.value;
-    if(rim){
-      const metal=ctx.createLinearGradient(36,8,189,207);
-      [rim,'#fff',rim,'#111728',rim].forEach((col,i)=>metal.addColorStop(i/4,col));
-      ctx.strokeStyle=metal;
-      for(const [r,w] of [[106,8],[98,2]]){ctx.lineWidth=w;ctx.beginPath();ctx.arc(112,112,r,0,Math.PI*2);ctx.stroke()}
-    }
+    paintAvatarRim(ctx,rim.value);
+    previewCtx.clearRect(0,0,112,112);previewCtx.drawImage(canvas,0,0,112,112);
     draft.avatar=canvas.toDataURL('image/jpeg',.84);redraw()
    };
    crop.hidden=false;crop.oninput();remove.hidden=false
   }catch{warning.textContent='Выбери PNG, JPEG или WebP до 8 МБ.'}
   finally{submit.disabled=false;photo.disabled=false;remove.disabled=false;photo.value=''}
  };
- const colors=document.createElement('div');colors.className='profile-colors';
+ const colors=document.createElement('div');colors.className='profile-colors';colors.setAttribute('role','radiogroup');colors.setAttribute('aria-label','Баннер профиля');
  for(const [key,label] of Object.entries(banners)){
-  const option=button(label,()=>{
+  const option=button('',()=>{
    draft.banner=key;
    for(const node of colors.children)node.setAttribute('aria-pressed',String(node===option));
    redraw()
   },'banner-option');
-  option.dataset.banner=key;option.setAttribute('aria-pressed',String(key===draft.banner));colors.append(option)
+  const caption=document.createElement('span');caption.textContent=label;option.append(caption);
+  option.dataset.banner=key;option.setAttribute('aria-label',label);option.setAttribute('aria-pressed',String(key===draft.banner));colors.append(option)
  }
- form.prepend(paragraph('Анимированный фон'),colors);
+ form.prepend(paragraph('Баннер профиля'),colors);
  const initials=button('Создать аватар с инициалами',()=>{
    const field=document.createElement('canvas');field.width=field.height=320;const ctx=field.getContext('2d');
    const bg=ctx.createLinearGradient(20,0,240,290);
-   bg.addColorStop(0,({orbit:'#805425',dusk:'#8b213d',lagoon:'#2759a7',glacier:'#8c99ac'})[draft.banner]||'#72543c');bg.addColorStop(1,'#080c19');
+   bg.addColorStop(0,bannerInk[draft.banner]||'#72543c');bg.addColorStop(1,'#080c19');
    ctx.fillStyle=bg;ctx.fillRect(0,0,320,320);ctx.fillStyle='#fffcf4';ctx.font='bold 112px Segoe UI';ctx.textAlign='center';ctx.textBaseline='middle';
    ctx.fillText(Array.from(draft.display_name.trim()||draft.nick).slice(0,2).join('').toUpperCase(),160,155,220);
    field.toBlob(blob=>{if(blob&&form.isConnected){const files=new DataTransfer();files.items.add(new File([blob],'avatar.png',{type:'image/png'}));photo.files=files.files;photo.onchange()}});
  },'button outline');
  form.append(initials,crop,remove,warning,paragraph('Профиль виден всем. Не указывай телефон, адрес или другие личные данные.'));
  submitForm(form,async()=>{
-  await rpc('save_orbiz_profile',{p_token:sessionToken(),p_display_name:draft.display_name.trim(),p_bio:draft.bio.trim(),p_banner:draft.banner,p_avatar:draft.avatar});
+  await rpc('save_orbiz_profile',{p_token:sessionToken(),p_display_name:draft.display_name.trim(),p_bio:draft.bio.trim(),p_banner:knownBanner(draft.banner),p_avatar:draft.avatar});
   if(form.isConnected){toast('Профиль обновлён');openProfile(profile.nick)}
  },'Сохранить профиль');
  form.append(button('Отмена',()=>openProfile(profile.nick),'text-link'));
