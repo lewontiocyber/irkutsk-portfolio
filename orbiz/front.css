@@ -30,7 +30,21 @@
 #orbiz-library .avatar-crop {border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:0}
 #orbiz-library .avatar-crop label {display:grid;grid-template-columns:1fr 48%;align-items:center;font-size:13px;gap:6px}
 #orbiz-library .avatar-crop input[type=range] {width:100%;height:28px;padding:0;accent-color:var(--brand)}
-#orbiz-library .avatar-crop select {background:var(--control);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}
+#orbiz-library .avatar-crop select {background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px;color-scheme:inherit}
+#orbiz-library .avatar-crop select option {background:var(--surface);color:var(--ink)}
+#orbiz-library .crop-preview {display:block;width:112px;height:112px;margin:4px auto 10px;border-radius:50%;border:2px solid var(--line);background:#12151c}
+#orbiz-library .choice-block {display:grid;gap:8px;margin:8px 0}
+#orbiz-library .choice-block > span {font-size:13px;color:var(--muted);font-weight:650}
+#orbiz-library .choice-pills,#orbiz-library .frame-swatches {display:flex;flex-wrap:wrap;gap:7px}
+#orbiz-library .tone-pill,#orbiz-library .frame-swatch {cursor:pointer;border:1px solid #ffffff3d;background:#1c212b;color:#f5f7fb;border-radius:999px;min-height:36px;padding:6px 12px;font:550 12px/1.2 var(--ui-font)}
+#orbiz-library .tone-pill[aria-pressed=true],#orbiz-library .frame-swatch[aria-pressed=true] {outline:2px solid var(--tint);outline-offset:1px;background:#24352f;color:#f5f7fb}
+#orbiz-library[data-theme=light] .tone-pill,#orbiz-library[data-theme=light] .frame-swatch {background:#eef2f7;color:#151d29;border-color:#182b4833}
+#orbiz-library[data-theme=light] .tone-pill[aria-pressed=true],#orbiz-library[data-theme=light] .frame-swatch[aria-pressed=true] {background:#d7efe8;color:#151d29}
+#orbiz-library .frame-swatch {width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center}
+#orbiz-library .frame-swatch i {display:block;width:22px;height:22px;border-radius:50%;border:3px solid var(--rim-color,#8b93a3);box-shadow:inset 0 0 0 1px #ffffff55}
+#orbiz-library .frame-swatch[data-rim=""] i {border-style:dashed;border-color:#9aa3b2;box-shadow:none}
+#orbiz-library .frame-swatch[data-style=glow] i {box-shadow:0 0 8px var(--rim-color),inset 0 0 0 1px #ffffff55}
+#orbiz-library .frame-swatch[data-style=double] i {box-shadow:0 0 0 2px var(--rim-color),inset 0 0 0 1px #ffffff55}
 
 #orbiz-library #dialog .detail-preview .detail-movie {position:absolute;inset:0;z-index:3;display:block;width:100%;height:100%;object-fit:cover;background:#070809;opacity:0;transition:opacity .2s}
 #orbiz-library #dialog .detail-preview .detail-movie.loaded {opacity:1}

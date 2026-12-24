@@ -205,7 +205,7 @@ declare
 begin
   if p_display_name is null or length(p_display_name)>32 or p_display_name ~ '[[:cntrl:]]'
      or p_bio is null or length(p_bio)>190
-     or p_banner is null or p_banner not in ('orbit','lagoon','dusk','glacier')
+     or p_banner is null or p_banner not in ('orbit','lagoon','dusk','glacier','alpine','neon','ocean','aurora','forest','ember','nebula')
      or p_avatar is null or length(p_avatar)>85000
      or (p_avatar<>'' and p_avatar !~ '^data:image/jpeg;base64,/9j/[A-Za-z0-9+/]+={0,2}$') then
     raise exception 'Проверьте поля профиля и формат аватара.' using errcode='PT400';

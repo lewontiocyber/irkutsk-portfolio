@@ -1,4 +1,4 @@
-@import url('style.css?v=sky50') layer(previous);
+@import url('style.css?v=profile3') layer(previous);
 :root {
  --page:#0d1117;--surface:#141a22;--bar:#10151d;--raised:#1c2330;--line:#2c3542;--ink:#f0f3f8;--muted:#a1adbe;
  --accent:#b6a4ff;--action:#7353d6;--hover:#8263e4;--focus:var(--accent);--soft:color-mix(in srgb,var(--accent) 10%,var(--surface));

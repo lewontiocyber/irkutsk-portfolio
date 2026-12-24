@@ -12,6 +12,7 @@
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 body{background:#05060f;overflow:hidden;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#eef2ff;user-select:none;}
+select,option,optgroup{color-scheme:dark;background-color:#12182f;color:#eef2ff;}
 canvas#game{display:block;image-rendering:auto;cursor:crosshair;}
 #nameplate{display:inline-block;margin-bottom:9px;padding:4px 16px;border-radius:10px;background:linear-gradient(180deg,rgba(255,215,90,.95),rgba(224,154,42,.95));color:#241505;font-weight:bold;font-size:15px;letter-spacing:1px;box-shadow:0 4px 14px rgba(0,0,0,.55),0 0 18px rgba(255,200,80,.35);text-shadow:0 1px 0 rgba(255,255,255,.45);}
 #ui{position:absolute;top:12px;left:12px;pointer-events:none;text-shadow:1px 1px 0 #000,0 2px 6px rgba(0,0,0,.6);font-size:13px;line-height:1.5;}

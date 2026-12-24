@@ -630,7 +630,8 @@ body dialog .button:not(.primary,.danger),.quick-engine{
  box-shadow:inset 0 1px var(--glass-glint);color:var(--ink)
 }
 html:root[data-theme] body .search:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--violet) 23%,transparent)}
-#catalog select option{background:var(--surface);color:var(--ink)}
+select{color-scheme:inherit;background-color:var(--surface);color:var(--ink)}
+#catalog select option,select option,select optgroup{background:var(--surface);color:var(--ink)}
 html:root body .button.primary,html:root body #uploadHero,html:root body #moderate[aria-pressed=true],
 #filters .filter[aria-pressed=true]{
  color:white;border-radius:28px;border:1px solid #ffffff42;
@@ -786,15 +787,59 @@ body.is-admin .row .button{font-size:13px;padding:8px 12px}
 [data-banner=lagoon]{--sky:#063f51;--peak:#13b899;--sun:#bcffcd}
 [data-banner=dusk]{--sky:#602447;--peak:#ff6c54;--sun:#fff1b1}
 [data-banner=glacier]{--sky:#133968;--peak:#53aff8;--sun:#cff5ff}
+[data-banner=alpine]{--sky:#0b1224;--peak:#1c2b48;--sun:#f0d7a2}
+[data-banner=neon]{--sky:#07141c;--peak:#123844;--sun:#3dffe0}
+[data-banner=ocean]{--sky:#041820;--peak:#0a3a4c;--sun:#7ad0c8}
+[data-banner=aurora]{--sky:#08141a;--peak:#16382c;--sun:#f0c56a}
+[data-banner=forest]{--sky:#07140e;--peak:#123024;--sun:#d7c48a}
+[data-banner=ember]{--sky:#140806;--peak:#3a140c;--sun:#ff8a3a}
+[data-banner=nebula]{--sky:#0c0818;--peak:#2a1848;--sun:#d7b6ff}
 .identity{position:relative;overflow-wrap:anywhere;isolation:isolate}
 .identity-cover,.banner-option{
  background:radial-gradient(circle at 74% 42%,var(--sun) 0 8%,transparent 8.5%),
  radial-gradient(ellipse at 86% 160%,var(--peak) 0 47%,transparent 47.6%),
  linear-gradient(135deg,var(--sky),var(--peak))}
+[data-banner=alpine].identity-cover,[data-banner=alpine].banner-option{
+ background:
+  radial-gradient(circle at 78% 28%,#f4e2b4 0 5%,transparent 5.6%),
+  linear-gradient(180deg,#070b16 0%,#15233c 58%,#0a1018 100%)}
+[data-banner=neon].identity-cover,[data-banner=neon].banner-option{
+ background:
+  linear-gradient(115deg,transparent 42%,#3dffe066 43% 44%,transparent 45%),
+  linear-gradient(70deg,transparent 58%,#ff4fd866 59% 60.5%,transparent 62%),
+  linear-gradient(180deg,#061018,#0b2430 70%,#07141c)}
+[data-banner=ocean].identity-cover,[data-banner=ocean].banner-option{
+ background:
+  radial-gradient(ellipse at 50% 120%,#1a6d78 0 42%,transparent 43%),
+  linear-gradient(180deg,#031018,#063044 62%,#021018)}
+[data-banner=aurora].identity-cover,[data-banner=aurora].banner-option{
+ background:
+  radial-gradient(ellipse at 30% 20%,#f0c56a88 0 18%,transparent 42%),
+  radial-gradient(ellipse at 70% 10%,#5dffc288 0 16%,transparent 40%),
+  linear-gradient(180deg,#061018,#10261f 70%,#081410)}
+[data-banner=forest].identity-cover,[data-banner=forest].banner-option{
+ background:
+  linear-gradient(180deg,#08160f,#123024 70%,#07140e)}
+[data-banner=ember].identity-cover,[data-banner=ember].banner-option{
+ background:
+  radial-gradient(ellipse at 50% 110%,#ff6a2a 0 28%,transparent 46%),
+  linear-gradient(180deg,#120806,#2a100a 68%,#0c0605)}
+[data-banner=nebula].identity-cover,[data-banner=nebula].banner-option{
+ background:
+  radial-gradient(circle at 28% 36%,#7a4dff66 0 22%,transparent 46%),
+  radial-gradient(circle at 74% 58%,#3d8cff55 0 20%,transparent 44%),
+  linear-gradient(180deg,#090614,#1a1030 70%,#070510)}
 .identity-cover{height:124px;position:relative;border-radius:16px;overflow:hidden}
 .identity-cover:before,.identity-cover:after{content:'';position:absolute;inset:0}
 .identity-cover:before{background:radial-gradient(circle,#fff9 1px,transparent 1.4px) 0 0/47px 31px,radial-gradient(circle,#fff5 1px,transparent 1.4px) 9px 16px/69px 41px}
 .identity-cover:after{background:var(--sky);clip-path:polygon(0 60%,14% 42%,26% 74%,40% 51%,58% 85%,70% 71%,83% 88%,96% 54%,100% 59%,100% 100%,0 100%)}
+[data-banner=alpine] .identity-cover:after{background:#0c1422;clip-path:polygon(0 100%,0 68%,16% 52%,28% 70%,46% 22%,58% 58%,72% 40%,88% 62%,100% 50%,100% 100%)}
+[data-banner=forest] .identity-cover:after{background:#0a1c14;clip-path:polygon(0 100%,0 72%,8% 72%,8% 48%,16% 48%,16% 72%,28% 72%,28% 40%,38% 40%,38% 72%,52% 72%,52% 52%,62% 52%,62% 72%,78% 72%,78% 36%,90% 36%,90% 72%,100% 72%,100% 100%)}
+[data-banner=ember] .identity-cover:after{background:#1a0a08;clip-path:polygon(0 100%,0 70%,22% 46%,38% 64%,54% 34%,70% 60%,86% 42%,100% 58%,100% 100%)}
+[data-banner=ocean] .identity-cover:after{background:#04202a;clip-path:polygon(0 100%,0 62%,18% 62%,18% 48%,28% 48%,28% 62%,46% 62%,46% 40%,58% 40%,58% 62%,100% 62%,100% 100%)}
+.banner-option{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.banner-option:after{content:'';position:absolute;inset:auto 0 0;height:42%;background:linear-gradient(transparent,#000c);pointer-events:none;clip-path:none}
+.banner-option span{position:relative;z-index:1;padding:0 2px 1px;color:#fff;font-weight:650;text-shadow:0 1px 4px #000}
 .identity-avatar{position:relative;display:grid;place-items:center;overflow:hidden;width:90px;aspect-ratio:1;border:5px solid var(--surface);border-radius:50%;margin:-51px 0 10px 14px;background:var(--sky);color:white;font:bold 29px system-ui}
 .identity-avatar img{position:absolute;width:100%;height:100%;object-fit:cover}
 .identity-role{position:absolute;top:132px;right:4px;padding:4px 10px;border:1px solid var(--line);border-radius:12px;font-size:12px;font-weight:650;margin:0}
@@ -809,8 +854,9 @@ body.is-admin .row .button{font-size:13px;padding:8px 12px}
 .identity-work:hover .work-title{text-decoration:underline}
 .work-title{margin:0;overflow-wrap:anywhere;font-weight:650}
 .profile-colors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px}
-.banner-option{border:0;border-radius:8px;height:60px;font-size:12px;color:#fff;text-shadow:0 1px 5px #000;padding:28px 2px 0;box-shadow:inset 0 -29px 18px -9px #0008}
+.banner-option{border:0;border-radius:8px;height:64px;font-size:12px;color:#fff;text-shadow:0 1px 5px #000;padding:0 4px 7px;box-shadow:inset 0 -29px 18px -9px #0008}
 .banner-option[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.profile-preview{margin-bottom:4px}
 .member-list .blocked-status{color:#eb737d}
 .member-list .row .member-link{flex:1}
 @media(max-width:480px){.profile-colors{grid-template-columns:1fr 1fr}.identity-stats{gap:8px}.identity-role{font-size:11px}}
