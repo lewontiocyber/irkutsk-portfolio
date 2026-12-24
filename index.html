@@ -4,33 +4,51 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Lev — сайты для бизнеса в Иркутске</title>
-<meta name="description" content="Сайты для локального бизнеса в Иркутске: заявки, калькуляторы и 3D. Действующая зоогостиница «Теремок» и демо автосервиса, салона красоты и кофейни. Запуск за 2–3 дня." />
+<meta name="description" content="Сайты для локального бизнеса в Иркутске: заявки, калькуляторы и 3D. Действующая зоогостиница «Теремок» и демо автосервиса, салона красоты, кофейни и студии маникюра. Запуск за 2–3 дня." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Lev — сайты для бизнеса в Иркутске" />
-<meta property="og:description" content="Сайты для локального бизнеса в Иркутске: заявки, калькуляторы и 3D. Действующая зоогостиница «Теремок» и демо автосервиса, салона красоты и кофейни." />
+<meta property="og:description" content="Сайты для локального бизнеса в Иркутске: заявки, калькуляторы и 3D. Действующая зоогостиница «Теремок» и демо под локальные ниши." />
 <link rel="canonical" href="https://lewontiocyber.github.io/irkutsk-portfolio/" />
 <meta property="og:url" content="https://lewontiocyber.github.io/irkutsk-portfolio/" />
 <meta property="og:image" content="https://lewontiocyber.github.io/irkutsk-portfolio/teremok/animalsinboxes.jpg" />
 <meta property="og:image:alt" content="Портфолио Lev — сайты для бизнеса в Иркутске" />
 <meta property="og:locale" content="ru_RU" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305080f'/%3E%3Cpath d='M16 5 L25 16 L16 27 L7 16 Z' fill='none' stroke='%239ccdff' stroke-width='1.8'/%3E%3C/svg%3E" />
-<meta name="theme-color" content="#05080f" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b5c6d4'/%3E%3Cpath d='M16 4 L26 16 L16 28 L6 16 Z' fill='none' stroke='%230d1520' stroke-width='2'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#b5c6d4" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@300;400;500;600&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Onest:wght@300;400;500;600;700&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="home.css" />
 </head>
 <body>
 <a class="skip" href="#works">К проектам</a>
 
-<!-- Fixed 3D WebGL Glacial World -->
+<!-- Fast Architectural Preloader (<0.9s) -->
+<div class="preloader" id="preloader" aria-hidden="true">
+  <div class="preloader__inner">
+    <div class="preloader__top">
+      <span class="preloader__brand">LEV // 38</span>
+      <span class="preloader__coords">52.2869° N · 104.2807° E</span>
+    </div>
+    <div class="preloader__bar">
+      <div class="preloader__fill" id="preFill"></div>
+    </div>
+    <div class="preloader__meta">
+      <span>ARCTIC WORLD ENGINE</span>
+      <span id="prePct">00%</span>
+    </div>
+  </div>
+</div>
+
+<!-- Fixed 3D WebGL Arctic World -->
 <div class="stage" aria-hidden="true">
   <canvas id="iceCanvas"></canvas>
   <div class="stage__fallback"></div>
+  <div class="stage__grain"></div>
   <div class="stage__vignette"></div>
 </div>
 
-<!-- Architectural Viewport HUD (igloo.inc × hinderer-wolff) -->
+<!-- Architectural Viewport HUD -->
 <div class="hud" aria-hidden="true">
   <span class="hud__corner hud__corner--tl"></span>
   <span class="hud__corner hud__corner--tr"></span>
@@ -40,31 +58,42 @@
   <div class="hud__coords">52.2869° N · 104.2807° E <span>// IRKUTSK</span></div>
 
   <div class="hud__telemetry">
-    <span id="hudSec">SEC 01 / 05</span>
+    <span id="hudSec">ST 01 / 05</span>
     <span class="hud__sep">·</span>
-    <span id="hudZ">Z +07.60</span>
+    <span id="hudAlt">ALT 1420M</span>
+    <span class="hud__sep">·</span>
+    <span id="hudZ">Z +12.0</span>
   </div>
 
-  <div class="hud__rail">
-    <div class="hud__rail-fill" id="hudProgress"></div>
-  </div>
+  <nav class="hud__rail-wrap" aria-label="Станции портфолио">
+    <div class="hud__rail">
+      <div class="hud__rail-fill" id="hudProgress"></div>
+    </div>
+    <div class="hud__dots" id="hudDots">
+      <a href="#hero" class="hud__dot is-active" data-station="0" title="01 · Главная"></a>
+      <a href="#case" class="hud__dot" data-station="1" title="02 · Теремок"></a>
+      <a href="#works" class="hud__dot" data-station="2" title="03 · Демо"></a>
+      <a href="#approach" class="hud__dot" data-station="3" title="04 · Подход"></a>
+      <a href="#contact" class="hud__dot" data-station="4" title="05 · Контакты"></a>
+    </div>
+  </nav>
 </div>
 
 <!-- Top Navigation -->
 <header class="nav">
   <div class="nav__inner">
-    <a class="brand" href="index.html" aria-label="Lev, на главную">
+    <a class="brand" href="#hero" aria-label="Lev, на главную">
       <span class="brand__mark" aria-hidden="true"></span>
       <span class="brand__name">LEV</span>
       <span class="brand__code">// 38</span>
     </a>
 
     <nav class="nav__links" aria-label="Навигация по портфолио">
-      <a href="index.html" class="is-current" aria-current="page">Все проекты</a>
-      <a href="avtopraktik/index.html" target="_blank" rel="noopener noreferrer">Автосервис</a>
-      <a href="beauty.html" target="_blank" rel="noopener noreferrer">Салон красоты</a>
-      <a href="coffee.html" target="_blank" rel="noopener noreferrer">Кофейня</a>
-      <a href="gulchin-nails/index.html" target="_blank" rel="noopener noreferrer">Gulchin_nails</a>
+      <a href="#case">Теремок</a>
+      <a href="avtopraktik/index.html" target="_blank" rel="noopener noreferrer">АвтоПрактик</a>
+      <a href="beauty.html" target="_blank" rel="noopener noreferrer">Люмьер</a>
+      <a href="coffee.html" target="_blank" rel="noopener noreferrer">Тёплый край</a>
+      <a href="gulchin-nails/index.html" target="_blank" rel="noopener noreferrer">Gulchin Nails</a>
     </nav>
 
     <div class="nav__actions">
@@ -78,13 +107,13 @@
 </header>
 
 <main class="page">
-  <!-- 01 / HERO -->
+  <!-- STATION 01 / HERO — GLACIAL MONOLITH -->
   <section class="sec hero" id="hero" data-sec="01" aria-label="Главный экран">
     <div class="grid-wrap hero__grid">
       <div class="hero__copy">
         <div class="eyebrow">
           <span class="eyebrow__idx">01</span>
-          <span>ВЕБ-РАЗРАБОТКА · ДИЗАЙН · 3D · ИРКУТСК</span>
+          <span>52.2869° N · 104.2807° E // IRKUTSK</span>
         </div>
 
         <h1 class="hero__title">
@@ -98,8 +127,8 @@
         </p>
 
         <div class="hero__cta">
-          <button type="button" class="btn btn--ice" data-order-open>Обсудить сайт</button>
-          <a class="btn btn--ghost" href="#works">Смотреть работы</a>
+          <button type="button" class="btn btn--primary" data-order-open>Обсудить сайт</button>
+          <a class="btn btn--glass" href="#works">Смотреть работы</a>
         </div>
 
         <dl class="hero__facts">
@@ -118,275 +147,231 @@
         </dl>
       </div>
 
-      <div class="hero__stage-hint" id="dragHint" aria-hidden="true">
-        <span class="hero__stage-pulse"></span>
-        <span>ПОТЯНИ КРИСТАЛЛ</span>
+      <div class="hero__controls" aria-hidden="true">
+        <div class="hero__stage-hint" id="dragHint">
+          <span class="hero__stage-pulse"></span>
+          <span>ПОТЯНИ МОНОЛИТ</span>
+        </div>
+        <a class="hero__scroll-cue" href="#case">
+          <span>ЛИСТАЙ ВНИЗ</span>
+          <span class="hero__scroll-arrow">↓</span>
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- 02 / LIVE COMMERCIAL CASE: TEREMOK -->
+  <!-- STATION 02 / LIVE COMMERCIAL CASE — TEREMOK -->
   <section class="sec case" id="case" data-sec="02" aria-labelledby="caseTitle">
-    <div class="grid-wrap">
-      <div class="sec__head reveal">
-        <div class="eyebrow">
-          <span class="eyebrow__idx">02</span>
-          <span>КОММЕРЧЕСКИЙ КЕЙС · ДЕЙСТВУЮЩИЙ ПРОЕКТ</span>
+    <div class="grid-wrap case__grid">
+      <div class="case__spacer" aria-hidden="true">
+        <div class="artifact-tag">
+          <span class="artifact-tag__dot"></span>
+          <span>АРТЕФАКТ 01 // ТЕРЕМОК · LIVE</span>
         </div>
-        <h2 class="sec__title" id="caseTitle">Зоогостиница «Теремок»</h2>
       </div>
 
-      <div class="case__layout reveal">
-        <div class="case__visual">
-          <a class="case__frame" href="https://teremok38.ru" target="_blank" rel="noopener">
-            <img src="teremok/animalsinboxes.jpg" alt="Питомцы зоогостиницы «Теремок»" width="800" height="800" decoding="async" loading="lazy" />
-            <span class="case__badge">LIVE · TEREMOK38.RU</span>
-          </a>
+      <article class="hud-panel case__panel reveal">
+        <div class="eyebrow">
+          <span class="eyebrow__idx">02</span>
+          <span>КОММЕРЧЕСКИЙ КЕЙС · ПРОДАННЫЙ ПРОЕКТ</span>
         </div>
 
-        <div class="case__body">
-          <p class="case__lead">
-            Живой коммерческий сайт для зоогостиницы в Иркутске. Занимает верхние строчки поисковой выдачи сразу после 2ГИС и стабильно приводит заявки от хозяев питомцев.
-          </p>
+        <h2 class="sec__title" id="caseTitle">Зоогостиница «Теремок»</h2>
 
-          <ul class="spec-list">
-            <li>
-              <span>РЕЙТИНГ В ГОРОДЕ</span>
-              <strong>2ГИС 5.0 · реальные отзывы</strong>
-            </li>
-            <li>
-              <span>ФУНКЦИОНАЛ</span>
-              <strong>Калькулятор цены, номера, запись в мессенджеры</strong>
-            </li>
-            <li>
-              <span>АДРЕС КЛИЕНТА</span>
-              <strong>г. Иркутск, мкр-н Ершовский, 128 · +7 (914) 885-86-05</strong>
-            </li>
-          </ul>
+        <p class="case__lead">
+          Реальный действующий сайт в Иркутске: номера для питомцев, интерактивный расчёт стоимости проживания и моментальная запись в мессенджеры.
+        </p>
 
-          <div class="case__links">
-            <a class="btn btn--ice" href="https://teremok38.ru" target="_blank" rel="noopener">Открыть teremok38.ru</a>
-            <a class="btn btn--ghost" href="https://t.me/ter_emok" target="_blank" rel="noopener">Telegram @ter_emok</a>
-            <a class="text-link" href="https://2gis.ru/irkutsk/firm/70000001057734790" target="_blank" rel="noopener">Карточка в 2ГИС ↗</a>
+        <a class="case__thumb" href="https://teremok38.ru" target="_blank" rel="noopener noreferrer">
+          <img src="teremok/animalsinboxes.jpg" alt="Зоогостиница «Теремок» в Иркутске" width="640" height="400" loading="lazy" />
+          <span class="case__thumb-badge">teremok38.ru ↗</span>
+        </a>
+
+        <ul class="case__specs">
+          <li>
+            <span>РЕЙТИНГ В ГОРОДЕ</span>
+            <strong>2ГИС 5.0 · реальные отзывы</strong>
+          </li>
+          <li>
+            <span>ФУНКЦИОНАЛ</span>
+            <strong>Калькулятор цены, номера, запись в мессенджеры</strong>
+          </li>
+          <li>
+            <span>АДРЕС КЛИЕНТА</span>
+            <strong>г. Иркутск, мкр-н Ершовский, 128 · +7 (914) 885-86-05</strong>
+          </li>
+        </ul>
+
+        <div class="case__links">
+          <a class="btn btn--primary" href="https://teremok38.ru" target="_blank" rel="noopener noreferrer">Открыть teremok38.ru ↗</a>
+          <a class="btn btn--glass" href="https://t.me/ter_emok" target="_blank" rel="noopener noreferrer">Telegram @ter_emok</a>
+          <a class="text-link" href="https://2gis.ru/irkutsk/firm/70000001057734790" target="_blank" rel="noopener noreferrer">2ГИС ↗</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- STATION 03 / 3D ARTIFACT GALLERY — 4 DEMO PROJECTS -->
+  <section class="sec works" id="works" data-sec="03" aria-labelledby="worksTitle">
+    <div class="grid-wrap works__grid">
+      <div class="works__left reveal">
+        <div class="eyebrow">
+          <span class="eyebrow__idx">03</span>
+          <span>ГАЛЕРЕЯ 3D-АРТЕФАКТОВ · 04 ДЕМО</span>
+        </div>
+        <h2 class="sec__title" id="worksTitle">Четыре ниши —<br />четыре характера</h2>
+        <p class="works__sub">
+          Выберите проект — 3D-артефакт в сцене перестроится под атмосферу ниши. Каждое демо открывается в новой вкладке.
+        </p>
+
+        <div class="artifact-list" id="artifactList" role="tablist" aria-label="Демо-проекты">
+          <div class="artifact-item is-active" data-demo="0" role="tab" aria-selected="true" tabindex="0">
+            <span class="artifact-item__idx">01</span>
+            <span class="artifact-item__info">
+              <strong>Автосервис «АвтоПрактик»</strong>
+              <small>Ночное видео · Калькулятор по классу авто</small>
+            </span>
+            <a class="artifact-item__go" href="avtopraktik/index.html" target="_blank" rel="noopener noreferrer" aria-label="Открыть демо АвтоПрактик">↗</a>
+          </div>
+
+          <div class="artifact-item" data-demo="1" role="tab" aria-selected="false" tabindex="0">
+            <span class="artifact-item__idx">02</span>
+            <span class="artifact-item__info">
+              <strong>Салон красоты «Люмьер»</strong>
+              <small>Журнальный стиль · Готовые комплексы и запись</small>
+            </span>
+            <a class="artifact-item__go" href="beauty.html" target="_blank" rel="noopener noreferrer" aria-label="Открыть демо Люмьер">↗</a>
+          </div>
+
+          <div class="artifact-item" data-demo="2" role="tab" aria-selected="false" tabindex="0">
+            <span class="artifact-item__idx">03</span>
+            <span class="artifact-item__info">
+              <strong>Кофейня «Тёплый край»</strong>
+              <small>Спешелти-витрина · Меню напитков и атмосфера</small>
+            </span>
+            <a class="artifact-item__go" href="coffee.html" target="_blank" rel="noopener noreferrer" aria-label="Открыть демо Тёплый край">↗</a>
+          </div>
+
+          <div class="artifact-item" data-demo="3" role="tab" aria-selected="false" tabindex="0">
+            <span class="artifact-item__idx">04</span>
+            <span class="artifact-item__info">
+              <strong>Студия «Gulchin Nails»</strong>
+              <small>Галерея работ · Визуальный конструктор маникюра</small>
+            </span>
+            <a class="artifact-item__go" href="gulchin-nails/index.html" target="_blank" rel="noopener noreferrer" aria-label="Открыть демо Gulchin Nails">↗</a>
           </div>
         </div>
       </div>
+
+      <div class="works__right reveal">
+        <div class="artifact-stage-label" id="artifactStageLabel">
+          <span class="artifact-tag__dot" id="artifactDot"></span>
+          <span id="artifactCode">ARTIFACT 01 // RUBY ICE · AUTO</span>
+        </div>
+
+        <article class="hud-panel demo-preview" id="demoPreview">
+          <div class="demo-preview__media">
+            <img id="demoImg" src="images/avtoservice1.jpg" alt="Автосервис «АвтоПрактик»" width="640" height="380" />
+            <span class="demo-preview__tag" id="demoTag">ДЕМО · АВТОСЕРВИС</span>
+          </div>
+          <div class="demo-preview__body">
+            <h3 id="demoName">Автосервис «АвтоПрактик»</h3>
+            <p id="demoDesc">Полноэкранное ночное видео, калькулятор сметы с пересчётом под класс автомобиля (Седан, Кроссовер, Внедорожник) и онлайн-запись в бокс.</p>
+            <div class="demo-preview__foot">
+              <a class="btn btn--primary" id="demoLink" href="avtopraktik/index.html" target="_blank" rel="noopener noreferrer">Открыть демо ↗</a>
+              <span class="demo-preview__hint" id="demoMeta">Новая вкладка · Адаптив</span>
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
-  <!-- 03 / APPROACH & STUDIO DEMO INDEX -->
-  <section class="sec approach" id="approach" data-sec="03" aria-labelledby="approachTitle">
+  <!-- STATION 04 / APPROACH — 4 PRINCIPLES -->
+  <section class="sec approach" id="approach" data-sec="04" aria-labelledby="approachTitle">
     <div class="grid-wrap">
       <div class="sec__head reveal">
         <div class="eyebrow">
-          <span class="eyebrow__idx">03</span>
-          <span>ПОДХОД И ДЕМО-ПРОЕКТЫ</span>
+          <span class="eyebrow__idx">04</span>
+          <span>КАК РАБОТАЮ · ПРИНЦИПЫ</span>
         </div>
         <h2 class="sec__title" id="approachTitle">Спокойная архитектура<br />без шаблонов</h2>
       </div>
 
       <div class="principles reveal">
-        <article class="principle">
+        <article class="hud-panel principle">
           <span class="principle__num">01</span>
           <h3>Запуск за 2–3 дня</h3>
           <p>Без затянутых согласований: собираю рабочую страницу с прайсом, адресом и записью под ваш бизнес.</p>
         </article>
-        <article class="principle">
+        <article class="hud-panel principle">
           <span class="principle__num">02</span>
           <h3>Дизайн под нишу</h3>
           <p>Никаких одинаковых конструкторов — каждая страница передаёт атмосферу и уровень конкретного бренда.</p>
         </article>
-        <article class="principle">
+        <article class="hud-panel principle">
           <span class="principle__num">03</span>
           <h3>Телефон в приоритете</h3>
           <p>Большинство клиентов открывают сайт из 2ГИС и Telegram — интерфейс идеально работает на смартфоне.</p>
         </article>
-        <article class="principle">
+        <article class="hud-panel principle">
           <span class="principle__num">04</span>
           <h3>Заявки под ключ</h3>
           <p>Калькуляторы, онлайн-запись, кнопки Telegram / WhatsApp / MAX и публикация на ваш домен.</p>
         </article>
       </div>
-
-      <div class="demo-index reveal">
-        <div class="demo-index__head">
-          <span>КАТАЛОГ ДЕМО-РАБОТ</span>
-          <span>04 НИШИ</span>
-        </div>
-        <div class="demo-rows">
-          <a class="demo-row" href="avtopraktik/index.html" target="_blank" rel="noopener noreferrer">
-            <span class="demo-row__idx">01</span>
-            <span class="demo-row__name">Автосервис «АвтоПрактик»</span>
-            <span class="demo-row__desc">Обслуживание, тюнинг, детейлинг и запись в сервис</span>
-            <span class="demo-row__tag">ДЕМО · АВТО ↗</span>
-          </a>
-          <a class="demo-row" href="beauty.html" target="_blank" rel="noopener noreferrer">
-            <span class="demo-row__idx">02</span>
-            <span class="demo-row__name">Салон «Люмьер»</span>
-            <span class="demo-row__desc">Журнальная вёрстка, прайс и свободные окна</span>
-            <span class="demo-row__tag">ДЕМО · БЬЮТИ ↗</span>
-          </a>
-          <a class="demo-row" href="coffee.html" target="_blank" rel="noopener noreferrer">
-            <span class="demo-row__idx">03</span>
-            <span class="demo-row__name">Кофейня «Тёплый край»</span>
-            <span class="demo-row__desc">План зала, меню и бронь столика</span>
-            <span class="demo-row__tag">ДЕМО · КОФЕ ↗</span>
-          </a>
-          <a class="demo-row" href="gulchin-nails/index.html" target="_blank" rel="noopener noreferrer">
-            <span class="demo-row__idx">04</span>
-            <span class="demo-row__name">Gulchin_nails</span>
-            <span class="demo-row__desc">Галерея работ с фильтром, визуальный конструктор маникюра и запись</span>
-            <span class="demo-row__tag">ДЕМО · МАНИКЮР ↗</span>
-          </a>
-        </div>
-      </div>
     </div>
   </section>
 
-  <!-- 04 / GLACIAL MILL CAROUSEL -->
-  <section class="sec works" id="works" data-sec="04" aria-label="Мельница проектов">
-    <div class="mill" id="mill" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Проекты: стрелки, перетаскивание или прокрутка вращают мельницу">
-      <div class="grid-wrap mill__head">
-        <div>
-          <div class="eyebrow">
-            <span class="eyebrow__idx">04</span>
-            <span>ИНТЕРАКТИВНАЯ ВИТРИНА</span>
+  <!-- STATION 05 / CONTACTS & PORTAL -->
+  <section class="sec contact" id="contact" data-sec="05" aria-labelledby="contactTitle">
+    <div class="grid-wrap contact__wrap">
+      <div class="hud-panel contact__panel reveal">
+        <div class="eyebrow">
+          <span class="eyebrow__idx">05</span>
+          <span>ФИНАЛЬНАЯ СТАНЦИЯ · СВЯЗЬ</span>
+        </div>
+
+        <h2 class="contact__title" id="contactTitle">Обсудим ваш сайт?</h2>
+        <p class="contact__lead">
+          Напишите в любой удобный мессенджер — обсудим задачу, покажу идеи под вашу нишу и запустим сайт за 2–3 дня.
+        </p>
+
+        <div class="contact__grid">
+          <a class="contact-card contact-card--accent" href="https://t.me/LEVOUY" target="_blank" rel="noopener noreferrer">
+            <span>TELEGRAM</span>
+            <strong>@LEVOUY ↗</strong>
+          </a>
+          <a class="contact-card" href="https://wa.me/79500811735" target="_blank" rel="noopener noreferrer">
+            <span>WHATSAPP</span>
+            <strong>+7 950 081-17-35 ↗</strong>
+          </a>
+          <a class="contact-card" href="https://web.max.ru/" target="_blank" rel="noopener noreferrer" aria-label="MAX: поиск по номеру +7 950 081-17-35">
+            <span>MAX</span>
+            <strong>+7 950 081-17-35 ↗</strong>
+          </a>
+          <a class="contact-card" href="https://github.com/lewontiocyber" target="_blank" rel="noopener noreferrer">
+            <span>GITHUB</span>
+            <strong>@lewontiocyber ↗</strong>
+          </a>
+          <a class="contact-card" href="orbiz/" target="_blank" rel="noopener noreferrer">
+            <span>3D LAB · ORBIZ</span>
+            <strong>orbiz/ ↗</strong>
+          </a>
+        </div>
+
+        <footer class="foot">
+          <div class="foot__left">
+            <span class="brand__name">LEV // 38</span>
+            <span>Иркутск · 52.2869° N, 104.2807° E</span>
           </div>
-          <h2 class="sec__title">Все работы</h2>
-        </div>
-        <div class="mill__counter">
-          <span id="millCnt">01 / 05</span>
-          <small>КРУТИ ИЛИ ТЯНИ</small>
-        </div>
+          <div class="foot__right">
+            <a href="https://teremok38.ru" target="_blank" rel="noopener noreferrer">teremok38.ru</a>
+            <a href="orbiz/" target="_blank" rel="noopener noreferrer">Orbiz</a>
+            <a href="https://github.com/lewontiocyber" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+        </footer>
       </div>
-
-      <div class="mill__stage">
-        <div class="ring" id="ring">
-          <a class="card" href="https://teremok38.ru" target="_blank" rel="noopener noreferrer" draggable="false">
-            <div class="card__media">
-              <img src="teremok/animalsinboxes.jpg" alt="Питомцы зоогостиницы «Теремок»" width="800" height="800" decoding="async" loading="lazy" draggable="false" />
-              <span class="card__pill card__pill--live">ДЕЙСТВУЮЩИЙ САЙТ</span>
-            </div>
-            <div class="card__meta">
-              <small>Мой действующий сайт · 2ГИС 5.0</small>
-              <h3>Зоогостиница «Теремок»</h3>
-              <p>Калькулятор цены, отзывы, запись в мессенджеры. +7 (914) 885-86-05 · г. Иркутск, мкр-н Ершовский, 128</p>
-              <em>Открыть сайт ↗</em>
-            </div>
-          </a>
-
-          <a class="card" href="avtopraktik/index.html" target="_blank" rel="noopener noreferrer" draggable="false">
-            <div class="card__media">
-              <img src="images/avtoservice1.jpg" alt="Бокс автосервиса «АвтоПрактик»" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
-              <span class="card__pill">ДЕМО · АВТОСЕРВИС</span>
-            </div>
-            <div class="card__meta">
-              <small>Демо · автосервис</small>
-              <h3>Автосервис «АвтоПрактик»</h3>
-              <p>Обслуживание, тюнинг, детейлинг и запись в сервис.</p>
-              <em>Смотреть страницу ↗</em>
-            </div>
-          </a>
-
-          <a class="card" href="beauty.html" target="_blank" rel="noopener noreferrer" draggable="false">
-            <div class="card__media">
-              <img src="images/hair2.jpg" alt="Окрашивание в салоне красоты «Люмьер»" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
-              <span class="card__pill">ДЕМО · САЛОН</span>
-            </div>
-            <div class="card__meta">
-              <small>Демо · салон красоты</small>
-              <h3>Салон «Люмьер»</h3>
-              <p>Журнальная вёрстка, прайс и свободные окна.</p>
-              <em>Смотреть страницу ↗</em>
-            </div>
-          </a>
-
-          <a class="card" href="coffee.html" target="_blank" rel="noopener noreferrer" draggable="false">
-            <div class="card__media">
-              <img src="images/coffee1.jpg" alt="Напитки кофейни «Тёплый край»" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
-              <span class="card__pill">ДЕМО · КОФЕЙНЯ</span>
-            </div>
-            <div class="card__meta">
-              <small>Демо · кофейня</small>
-              <h3>Кофейня «Тёплый край»</h3>
-              <p>План зала, меню и бронь столика.</p>
-              <em>Смотреть страницу ↗</em>
-            </div>
-          </a>
-
-          <a class="card" href="gulchin-nails/index.html" target="_blank" rel="noopener noreferrer" draggable="false">
-            <div class="card__media">
-              <img src="gulchin-nails/beatifulnails.webp" alt="Маникюр студии Gulchin_nails" width="800" height="1000" decoding="async" loading="lazy" draggable="false" />
-              <span class="card__pill">ДЕМО · МАНИКЮР</span>
-            </div>
-            <div class="card__meta">
-              <small>Демо · маникюр</small>
-              <h3>Gulchin_nails</h3>
-              <p>Студия на Байкальской: прайс, работы и запись в Telegram.</p>
-              <em>Смотреть страницу ↗</em>
-            </div>
-          </a>
-        </div>
-      </div>
-
-      <div class="grid-wrap mill__bar">
-        <div class="mill__info" aria-live="polite">
-          <small id="millSub">Мой действующий сайт · 2ГИС 5.0</small>
-          <h3 id="millTitle">Зоогостиница «Теремок»</h3>
-          <p id="millDesc">Калькулятор цены, отзывы, запись в мессенджеры. +7 (914) 885-86-05 · г. Иркутск, мкр-н Ершовский, 128</p>
-        </div>
-
-        <div class="mill__controls">
-          <button type="button" class="mill__btn" id="millPrev" aria-label="Предыдущий проект">← Назад</button>
-          <button type="button" class="mill__btn" id="millNext" aria-label="Следующий проект">Далее →</button>
-          <a class="btn btn--ice" id="millGo" href="https://teremok38.ru" target="_blank" rel="noopener noreferrer">Открыть сайт</a>
-          <button type="button" class="mill__btn mill__btn--top" id="toTop" aria-label="Наверх, к началу страницы">↑ Наверх</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 05 / CONTACTS & CTA -->
-  <section class="sec contacts" id="contacts" data-sec="05" aria-labelledby="contactsTitle">
-    <div class="grid-wrap contacts__wrap reveal">
-      <div class="eyebrow">
-        <span class="eyebrow__idx">05</span>
-        <span>СВЯЗЬ И ЗАПУСК</span>
-      </div>
-
-      <h2 class="contacts__title" id="contactsTitle">
-        Нужен сайт, который<br />выделяется в городе?
-      </h2>
-
-      <p class="contacts__sub">
-        Напишите в удобный мессенджер — обсудим задачу, покажу концепт и запустим за 2–3 дня.
-      </p>
-
-      <div class="contacts__links">
-        <a class="contact-card" href="https://t.me/LEVOUY" target="_blank" rel="noopener">
-          <span>TELEGRAM</span>
-          <strong>@LEVOUY ↗</strong>
-        </a>
-        <a class="contact-card" href="https://wa.me/79500811735" target="_blank" rel="noopener">
-          <span>WHATSAPP</span>
-          <strong>+7 950 081-17-35 ↗</strong>
-        </a>
-        <a class="contact-card" href="https://web.max.ru/" target="_blank" rel="noopener" aria-label="MAX: поиск по номеру +7 950 081-17-35">
-          <span>MAX</span>
-          <strong>+7 950 081-17-35 ↗</strong>
-        </a>
-      </div>
-
-      <footer class="foot">
-        <div class="foot__left">
-          <span class="brand__name">LEV</span>
-          <span>Иркутск · 52.2869° N, 104.2807° E</span>
-        </div>
-        <div class="foot__right">
-          <a href="https://teremok38.ru" target="_blank" rel="noopener">teremok38.ru</a>
-          <a href="https://github.com/lewontiocyber" target="_blank" rel="noopener">GitHub</a>
-        </div>
-      </footer>
     </div>
   </section>
 </main>
