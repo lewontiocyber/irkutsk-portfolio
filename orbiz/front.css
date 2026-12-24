@@ -1,9 +1,9 @@
 #orbiz-library {
  & .card[data-kind=project] .preview,& #dialog .detail-preview[data-kind=project] {position:relative;overflow:hidden;padding:0;background:#090a0d;aspect-ratio:16/9}
  & .card[data-kind=project] .preview img,& #dialog .detail-preview[data-kind=project] img {width:100%;height:100%;max-width:none;max-height:none;object-fit:cover!important;display:block}
- & .reel {position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .32s;z-index:2;background:#06080b}
+ & .reel {position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .18s;z-index:2;background:#06080b}
  & .reel.playing {opacity:1}
- & .reel video {display:block;width:100%;height:100%;object-fit:cover;filter:blur(.6px);transform:scale(1.02)}
+ & .reel video {display:block;width:100%;height:100%;object-fit:cover;filter:none;transform:none}
  & .reel span {position:absolute;bottom:10px;left:12px;padding:5px 10px;background:#080b13be;color:white;border:1px solid #ffffff2a;font-size:12px;border-radius:20px}
  & .reel-setting {display:flex;align-items:center;gap:12px;font-size:14px;margin:14px 0}
  & .admin-registration {border-top:1px solid var(--line);margin:14px 0;padding-top:16px}
