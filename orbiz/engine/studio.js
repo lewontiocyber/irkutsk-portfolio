@@ -149,12 +149,14 @@ function usedProjectAssets(){
  }
  return used;
 }
-function renderLibrary(){const bar=$('libraryTabs');bar.innerHTML='';if(nativeWorld()&&!['characters','sounds'].includes(libraryTab))libraryTab='characters';for(const [key,label] of (nativeWorld()?[['characters','3D-модели'],['sounds','Звуки']]:Object.entries(tabs))){const b=document.createElement('button');b.className='tab'+(libraryTab===key?' selected':'');b.textContent=label;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(libraryTab===key));b.onclick=()=>{libraryTab=key;renderLibrary()};bar.append(b)}
+function renderLibrary(){const bar=$('libraryTabs');bar.innerHTML='';if(nativeWorld()&&!['characters','sounds'].includes(libraryTab))libraryTab='characters';for(const [key,label] of (nativeWorld()?[['characters','Все 3D-модели'],['sounds','Звуки']]:Object.entries(tabs))){const b=document.createElement('button');b.className='tab'+(libraryTab===key?' selected':'');b.textContent=label;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(libraryTab===key));b.onclick=()=>{libraryTab=key;renderLibrary()};bar.append(b)}
  const inProject=nativeWorld()||p.assetScope==='project';
  $('projectAssetsOnly').setAttribute('aria-pressed',String(inProject));$('builtinAssetsOnly').setAttribute('aria-pressed',String(!inProject));$('builtinAssetsOnly').hidden=nativeWorld();
  $('manageLibrary').hidden=libraryTab==='sounds';
  $('drawAsset').hidden=libraryTab==='sounds'||nativeWorld();$('uploadAsset').hidden=nativeWorld()&&libraryTab!=='sounds';
- if(libraryTab==='sounds'){renderSoundLibrary();return}
+ if(libraryTab==='sounds'){window.OrbizModelBrowser?.unmount();renderSoundLibrary();return}
+ if(nativeWorld()&&libraryTab==='characters'&&window.OrbizModelBrowser){$('projectAssetsOnly').hidden=true;$('manageLibrary').hidden=true;window.OrbizModelBrowser.mount();return}
+ window.OrbizModelBrowser?.unmount();$('projectAssetsOnly').hidden=false;
  const grid=$('libraryCards'),used=inProject?usedProjectAssets():null;grid.innerHTML='';
  if(nativeWorld())for(const mode of ['third','first'])grid.append(actionButton(mode==='third'?'Герой · со спины':'Герой · от глаз',()=>{
   if(runtime.active||p.sprites.length>98)return toast('Остановите игру и освободите два места');

@@ -119,12 +119,13 @@ function wireWorld(){
  $('worldGroup').onclick=groupWorld;$('worldDuplicate').onclick=()=>duplicateWorld(activeWorldSelection());
  $('worldWide').onclick=()=>{const wide=document.body.classList.toggle('world-wide');$('worldWide').setAttribute('aria-pressed',String(wide))};
  $('importModel').onclick=()=>$('modelFiles').click();
+ $('worldModels').onclick=()=>{libraryTab='characters';renderLibrary();$('library').scrollIntoView({behavior:'smooth',block:'nearest'});$('modelBrowserSearch')?.focus({preventScroll:true})};
  $('modelFiles').onchange=async e=>{const files=[...e.target.files],file=files.find(f=>/\.gl(?:b|tf)$/i.test(f.name));e.target.value='';if(!file)return;
  const target=p,scene=p.sceneKey;try{const asset=await readModel(await OrbizWorld.importFile(file,files),file.name.replace(/\.[^.]+$/,''));if(p!==target||p.sceneKey!==scene)return;if(!installImages([asset],'characters'))throw Error('В проекте недостаточно места')}catch(err){toast(err.message,4500)}};
  $('worldProjection').onchange=e=>{before();p.space.projection=e.target.value;worldView?.projection(e.target.value);changed()};
  $('worldGizmo').onchange=e=>worldView?.gizmo.setMode(e.target.value);
- const canvas=$('worldCanvas');canvas.ondragover=e=>{if(e.dataTransfer.types.some(t=>['application/x-orbiz-model','text/uri-list'].includes(t)))e.preventDefault()};
- canvas.ondrop=async e=>{e.preventDefault();const id=e.dataTransfer.getData('application/x-orbiz-model');if(p.sprites.length>=100||runtime.active)return;const point=worldView.dropPoint(e.clientX,e.clientY);if(!modelAsset(id)){try{const url=new URL(e.dataTransfer.getData('text/uri-list').split('\n').find(l=>l&&!l.startsWith('#')));if(url.origin===location.origin&&url.pathname.startsWith(orbizLibraryRoot.pathname+'engine/')&&url.searchParams.has('library'))await importFromLibrary(url.searchParams.get('library'),point)}catch{}return}
+ const canvas=$('worldCanvas'); canvas.ondragover=e=>{if(e.dataTransfer.types.some(t=>['application/x-orbiz-model','application/x-orbiz-catalog','text/uri-list'].includes(t)))e.preventDefault()};
+ canvas.ondrop=async e=>{e.preventDefault();const catalogId=e.dataTransfer.getData('application/x-orbiz-catalog');if(catalogId){if(p.sprites.length>=100||runtime.active)return;const point=worldView.dropPoint(e.clientX,e.clientY);await window.OrbizModelBrowser?.place(catalogId,point);return}const id=e.dataTransfer.getData('application/x-orbiz-model');if(p.sprites.length>=100||runtime.active)return;const point=worldView.dropPoint(e.clientX,e.clientY);if(!modelAsset(id)){try{const url=new URL(e.dataTransfer.getData('text/uri-list').split('\n').find(l=>l&&!l.startsWith('#')));if(url.origin===location.origin&&url.pathname.startsWith(orbizLibraryRoot.pathname+'engine/')&&url.searchParams.has('library'))await importFromLibrary(url.searchParams.get('library'),point)}catch{}return}
  const s=sprite(id,point.x*12,6,p.customAssets);s.modelDepth=point.z*12;s.world=worldObject({shape:'model'});before();p.sprites.push(s);selected=s.id;changed()};
 }
 function stageInfo(view){
