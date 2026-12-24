@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etika — гастро-пекарня и кафе на Карла Маркса, 41/1, Иркутск</title>
+<meta name="description" content="Etika — гастро-пекарня и кафе в центре Иркутска: завтраки, круассаны, кофе, торты и десерты. Карла Маркса, 41/1, ежедневно 08:00–22:00.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2330241c'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='20' fill='%23f3eadb' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:'Playfair Display';src:url('fonts/playfair.ttf') format('truetype');font-weight:400 800;font-display:swap}
+@font-face{font-family:'Manrope';src:url('fonts/manrope.ttf') format('truetype');font-weight:200 800;font-display:swap}
+:root{
+  --cream:#f3eadb; --paper:#faf5ec; --sand:#e9dcc7; --line:#d8c8b0;
+  --esp:#30241c; --esp2:#43332a; --choc:#5a4336; --cara:#a8652f; --cara2:#c98a4b;
+  --serif:'Playfair Display',Georgia,serif; --sans:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--esp);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1320px;margin:0 auto;padding:0 40px}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--cara)}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(34px,4vw,56px);line-height:1.05}
+
+/* header */
+.top{border-bottom:1px solid var(--esp)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;gap:24px}
+.brand{display:flex;align-items:baseline;gap:14px;text-decoration:none}
+.brand b{font-family:var(--serif);font-weight:600;font-size:34px;letter-spacing:.02em;line-height:1}
+.brand span{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--choc)}
+.nav{display:flex;gap:30px}
+.nav a{text-decoration:none;font-size:15px;font-weight:600;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover{border-color:var(--cara)}
+.top-right{display:flex;align-items:center;gap:22px}
+.top-phone{font-weight:700;text-decoration:none;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1.5px solid var(--esp);background:var(--esp);color:var(--cream);text-decoration:none;font-weight:700;font-size:15px;padding:13px 22px;border-radius:3px;transition:background .2s,color .2s}
+.btn:hover{background:var(--cara);border-color:var(--cara)}
+.btn.ghost{background:transparent;color:var(--esp)}
+.btn.ghost:hover{background:var(--esp);color:var(--cream)}
+.btn.light{background:var(--cream);color:var(--esp);border-color:var(--cream)}
+.btn.light:hover{background:var(--cara2);border-color:var(--cara2);color:var(--esp)}
+
+/* hero: editorial spread */
+.hero{padding:34px 0 0}
+.hero-head{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;align-items:end;padding-bottom:30px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(46px,6.4vw,96px);line-height:.98;margin-top:14px}
+.hero h1 em{font-style:italic;color:var(--cara)}
+.hero-side p{margin:0 0 22px;font-size:18px;color:var(--esp2);max-width:440px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.hero-photos{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:22px;padding:26px 0 0}
+.ph figure{margin:0}
+.ph img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.ph figcaption{display:flex;justify-content:space-between;gap:12px;padding-top:10px;font-size:13px;color:var(--choc);border-top:1px solid var(--line);margin-top:10px}
+.ph figcaption b{color:var(--esp);font-weight:700}
+.ph.tall img{aspect-ratio:4/5.6}
+
+.facts{margin-top:44px;border-top:1px solid var(--esp);border-bottom:1px solid var(--esp);background:var(--paper)}
+.facts .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.fact{padding:22px 24px;border-left:1px solid var(--line)}
+.fact:first-child{border-left:0;padding-left:0}
+.fact b{display:block;font-family:var(--serif);font-size:30px;font-weight:500;line-height:1.1}
+.fact span{display:block;font-size:14px;color:var(--choc);margin-top:4px}
+
+/* menu */
+.menu{padding:96px 0 40px}
+.sec-head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;margin-bottom:34px}
+.sec-head p{margin:0;max-width:360px;color:var(--choc);font-size:15px}
+.tabs{display:flex;border-top:1px solid var(--esp);border-bottom:1px solid var(--esp)}
+.tab{flex:1;background:none;border:0;border-left:1px solid var(--line);padding:18px 20px;text-align:left;display:flex;align-items:baseline;gap:12px;color:var(--choc);transition:background .2s,color .2s}
+.tab:first-child{border-left:0}
+.tab i{font-style:normal;font-family:var(--serif);font-size:15px;color:var(--cara)}
+.tab b{font-family:var(--serif);font-weight:500;font-size:24px}
+.tab:hover{background:var(--sand)}
+.tab[aria-selected=true]{background:var(--esp);color:var(--cream)}
+.panel{display:none;grid-template-columns:.8fr 1.2fr;gap:48px;padding-top:36px}
+.panel.on{display:grid}
+.panel-photo img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.panel-photo figcaption{margin-top:12px;font-size:14px;color:var(--choc)}
+.panel-photo figure{margin:0}
+.mlist{border-top:1px solid var(--line)}
+.mitem{display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.mitem h3{font-family:var(--sans);font-size:18px;font-weight:700}
+.mitem p{margin:3px 0 0;font-size:14px;color:var(--choc)}
+.price{font-family:var(--serif);font-size:21px;white-space:nowrap}
+.price small{font-family:var(--sans);font-size:12px;color:var(--choc);display:block;text-align:right}
+.add{width:42px;height:42px;border:1.5px solid var(--esp);background:transparent;color:var(--esp);font-size:22px;line-height:1;border-radius:3px;display:inline-flex;align-items:center;justify-content:center}
+.add:hover{background:var(--esp);color:var(--cream)}
+.add.in{background:var(--cara);border-color:var(--cara);color:#fff}
+.menu-note{margin-top:18px;font-size:13px;color:var(--choc)}
+
+/* order builder */
+.order{background:var(--esp);color:var(--cream);padding:90px 0;margin-top:60px}
+.order .kicker{color:var(--cara2)}
+.order h2{color:var(--cream)}
+.order-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;margin-top:40px}
+.modes{display:grid;grid-template-columns:1fr 1fr;border:1px solid #6a5648;margin-bottom:28px}
+.mode{background:none;border:0;color:#d9c9b6;padding:16px 18px;text-align:left;font-weight:700;font-size:16px}
+.mode small{display:block;font-weight:500;font-size:13px;color:#b6a28f;margin-top:2px}
+.mode+.mode{border-left:1px solid #6a5648}
+.mode[aria-pressed=true]{background:var(--cream);color:var(--esp)}
+.mode[aria-pressed=true] small{color:var(--choc)}
+.fld-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.fld{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.fld label,.lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#cdbba6}
+.fld input,.fld select,.fld textarea{font:inherit;font-size:16px;color:var(--cream);background:#3c2e25;border:1px solid #6a5648;border-radius:3px;padding:12px 14px;width:100%}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid var(--cara2);outline-offset:1px}
+.fld select option{color:#000}
+.stepper{display:flex;align-items:stretch;border:1px solid #6a5648;border-radius:3px;background:#3c2e25}
+.stepper button{width:48px;border:0;background:none;color:var(--cream);font-size:22px}
+.stepper output{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.cart{background:var(--cream);color:var(--esp);padding:30px}
+.cart h3{font-size:28px;margin-bottom:6px}
+.cart .sub{font-size:14px;color:var(--choc);margin:0 0 18px}
+.cart-lines{border-top:1px solid var(--line);min-height:60px}
+.cline{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.cline .q{display:flex;align-items:center;gap:6px}
+.cline .q button{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:3px;font-size:16px;line-height:1}
+.cline .s{min-width:78px;text-align:right;font-weight:700}
+.empty{padding:18px 0;color:var(--choc);font-size:15px;border-bottom:1px solid var(--line)}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 6px}
+.total b{font-family:var(--serif);font-size:32px;font-weight:500}
+.cart .note{font-size:12.5px;color:var(--choc);margin:0 0 18px}
+.cart .btn{width:100%}
+.summary{margin-top:16px;background:#fff;border:1px dashed var(--cara);padding:14px 16px;font-size:14px;white-space:pre-line;display:none}
+.summary.on{display:block}
+.summary a{display:inline-block;margin-top:10px;font-weight:700;color:var(--cara)}
+
+/* place */
+.place{padding:96px 0}
+.place-grid{display:grid;grid-template-columns:1.3fr .7fr .9fr;grid-template-rows:auto auto;gap:22px;margin-top:36px}
+.place figure{margin:0}
+.place img{width:100%;object-fit:cover}
+.place figcaption{font-size:13.5px;color:var(--choc);margin-top:9px}
+.place .a img{aspect-ratio:4/5}
+.place .b img{aspect-ratio:4/5}
+.place .c img{aspect-ratio:4/3}
+.place .d img{aspect-ratio:16/9}
+.place .c{grid-column:3;grid-row:1}
+.place .d{grid-column:2/4;grid-row:2}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+.tags span{border:1px solid var(--esp);padding:7px 13px;font-size:14px;font-weight:600;border-radius:3px;background:var(--paper)}
+
+/* contacts */
+.contacts{border-top:1px solid var(--esp);padding:70px 0 40px}
+.c-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:40px}
+.c-grid h2{font-size:clamp(40px,5vw,72px)}
+.c-col h3{font-family:var(--sans);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--cara);margin-bottom:12px}
+.c-col p{margin:0 0 8px;font-size:18px}
+.c-col a{text-decoration:none;font-weight:700}
+.c-col .muted{font-size:14px;color:var(--choc)}
+footer{padding:26px 0 34px;font-size:13px;color:var(--choc);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* mobile bar */
+.mbar{display:none}
+
+@media (max-width:1000px){
+  .wrap{padding:0 20px}
+  .nav{display:none}
+  .hero-head{grid-template-columns:1fr;gap:22px}
+  .hero-photos{grid-template-columns:1fr 1fr;gap:14px}
+  .hero-photos .ph:first-child{grid-column:1/3}
+  .hero-photos .ph:first-child img{aspect-ratio:4/3}
+  .facts .wrap{grid-template-columns:1fr 1fr}
+  .fact{padding:16px 14px}
+  .fact:nth-child(3){border-left:0;padding-left:0}
+  .fact:nth-child(n+3){border-top:1px solid var(--line)}
+  .fact:nth-child(odd){padding-left:0}
+  .sec-head{grid-template-columns:1fr}
+  .tabs{display:grid;grid-template-columns:1fr 1fr}.tab{border-left:0}.tab:nth-child(even){border-left:1px solid var(--line)}.tab:nth-child(n+3){border-top:1px solid var(--line)}
+  .tab{flex:0 0 auto;padding:14px 16px}
+  .tab b{font-size:20px}
+  .panel{grid-template-columns:1fr;gap:22px}
+  .panel-photo img{aspect-ratio:4/3}
+  .order-grid{grid-template-columns:1fr;gap:32px}
+  .place-grid{grid-template-columns:1fr 1fr}
+  .place .c,.place .d{grid-column:auto;grid-row:auto}
+  .place .d{grid-column:1/3}
+  .c-grid{grid-template-columns:1fr;gap:28px}
+}
+@media (max-width:600px){
+  body{padding-bottom:74px}
+  .top .wrap{height:64px}
+  .brand b{font-size:30px}
+  .brand span{display:none}
+  .top-phone{display:none}
+  .top .btn{padding:10px 14px;font-size:14px}
+  .hero{padding-top:22px}
+  .hero h1{font-size:46px}
+  .hero-side p{font-size:16px}
+  .hero-actions .btn{flex:1}
+  .menu{padding:64px 0 20px}
+  .mitem{grid-template-columns:1fr auto auto;gap:12px}
+  .mitem h3{font-size:16px}
+  .price{font-size:18px}
+  .fld-row{grid-template-columns:1fr}
+  .modes{grid-template-columns:1fr 1fr}
+  .cart{padding:22px 18px}
+  .order{padding:64px 0}
+  .place{padding:64px 0}
+  .mbar{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--paper);border-top:1px solid var(--esp)}
+  .mbar a{text-align:center;padding:17px 8px;text-decoration:none;font-weight:700;font-size:15px}
+  .mbar a+a{background:var(--esp);color:var(--cream)}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><b>Etika</b><span>гастро-пекарня · кафе</span></a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#menu">Меню</a>
+      <a href="#order">Предзаказ</a>
+      <a href="#place">Пекарня</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <div class="top-right">
+      <a class="top-phone" href="tel:+79149435961">+7 (914) 943-59-61</a>
+      <a class="btn" href="#order">Забронировать стол</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-head">
+        <div>
+          <div class="kicker">Иркутск · улица Карла Маркса, 41/1</div>
+          <h1>Свежие круассаны,<br>завтраки и <em>торты</em><br>в центре города</h1>
+        </div>
+        <div class="hero-side">
+          <p>Гастро-пекарня и кафе Etika: выпечка из собственной кондитерской, английский завтрак, кофе и десерты. Каждый день с 08:00 до 22:00.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#menu">Смотреть меню</a>
+            <a class="btn ghost" href="#order">Собрать предзаказ</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-photos">
+        <div class="ph"><figure><img src="img/interior.jpg" alt="Зал Etika с кирпичной стеной и столиками у окна" width="853" height="1280"><figcaption><b>Зал</b><span>до 30 мест</span></figcaption></figure></div>
+        <div class="ph"><figure><img src="img/croissants.jpg" alt="Свежие круассаны на противне" width="853" height="1280"><figcaption><b>Выпечка</b><span>круассаны каждое утро</span></figcaption></figure></div>
+        <div class="ph"><figure><img src="img/vypechka.jpg" alt="Ассортимент выпечки Etika на подносе" width="1000" height="1499"><figcaption><b>Кондитерская</b><span>торты и десерты</span></figcaption></figure></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="Коротко о кафе">
+    <div class="wrap">
+      <div class="fact"><b>4,9</b><span>1 898 оценок в 2ГИС</span></div>
+      <div class="fact"><b>08:00–22:00</b><span>ежедневно, без выходных</span></div>
+      <div class="fact"><b>1 400 ₽</b><span>средний чек</span></div>
+      <div class="fact"><b>7 филиалов</b><span>сеть кондитерских в Иркутске</span></div>
+    </div>
+  </section>
+
+  <section class="menu" id="menu">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="kicker">Меню</div><h2>Четыре раздела —<br>от завтрака до десерта</h2></div>
+        <p>Нажмите «+», чтобы добавить позицию в предзаказ. Он соберётся в блоке ниже.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Разделы меню">
+        <button class="tab" role="tab" id="t-breakfast" aria-controls="p-breakfast" aria-selected="true"><i>01</i><b>Завтраки</b></button>
+        <button class="tab" role="tab" id="t-bakery" aria-controls="p-bakery" aria-selected="false"><i>02</i><b>Выпечка</b></button>
+        <button class="tab" role="tab" id="t-coffee" aria-controls="p-coffee" aria-selected="false"><i>03</i><b>Кофе</b></button>
+        <button class="tab" role="tab" id="t-dessert" aria-controls="p-dessert" aria-selected="false"><i>04</i><b>Десерты</b></button>
+      </div>
+
+      <div class="panel on" role="tabpanel" id="p-breakfast" aria-labelledby="t-breakfast">
+        <div class="panel-photo"><figure><img src="img/breakfast.jpg" alt="Английский завтрак в Etika"><figcaption>Английский завтрак — подают с утра, кафе открывается в 08:00.</figcaption></figure></div>
+        <div>
+          <div class="mlist" data-cat="Завтраки">
+            <div class="mitem" data-name="Английский завтрак"><div><h3>Английский завтрак</h3><p>Яйца, колбаски, тост, овощи</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Английский завтрак»">+</button></div>
+            <div class="mitem" data-name="Буррата с зеленью и томатами"><div><h3>Буррата с зеленью</h3><p>Со страчателлой, томатами и зеленью</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Буррата с зеленью»">+</button></div>
+            <div class="mitem" data-name="Салат с лососем и яйцом"><div><h3>Салат с лососем</h3><p>Лосось, яйцо, авокадо, зелень</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Салат с лососем»">+</button></div>
+            <div class="mitem" data-name="Боул"><div><h3>Боулы и поке</h3><p>Сытные миски на завтрак и обед</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Боул»">+</button></div>
+            <div class="mitem" data-name="Суп"><div><h3>Супы</h3><p>Горячее к обеду</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Суп»">+</button></div>
+            <div class="mitem" data-name="Паста"><div><h3>Паста</h3><p>Основное блюдо</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Паста»">+</button></div>
+          </div>
+          <p class="menu-note">Цены на блюда кухни уточняйте в кафе или по телефону. Средний чек — 1 400 ₽.</p>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-bakery" aria-labelledby="t-bakery" hidden>
+        <div class="panel-photo"><figure><img src="img/croissants-tray.jpg" alt="Круассаны с шоколадной глазурью"><figcaption>Круассаны и слойки из собственной кондитерской.</figcaption></figure></div>
+        <div>
+          <div class="mlist">
+            <div class="mitem" data-name="Круассан классический"><div><h3>Круассан классический</h3><p>Слоёный, на сливочном масле</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Круассан классический»">+</button></div>
+            <div class="mitem" data-name="Круассан шоколадный"><div><h3>Круассан шоколадный</h3><p>С шоколадной глазурью</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Круассан шоколадный»">+</button></div>
+            <div class="mitem" data-name="Пончик"><div><h3>Пончики</h3><p>Есть в ассортименте пекарни</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Пончик»">+</button></div>
+            <div class="mitem" data-name="Трубочка со сгущёнкой" data-price="125"><div><h3>Трубочка со сгущёнкой</h3><p>70 г</p></div><div class="price">125 ₽</div><button class="add" aria-label="Добавить «Трубочка со сгущёнкой»">+</button></div>
+            <div class="mitem" data-name="Орешек песочный" data-price="95"><div><h3>Орешек песочный</h3><p>20 г, с начинкой на выбор</p></div><div class="price">95 ₽</div><button class="add" aria-label="Добавить «Орешек песочный»">+</button></div>
+          </div>
+          <p class="menu-note">Цены на десерты и выпечку кондитерской — по каталогу etikacakes.ru.</p>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-coffee" aria-labelledby="t-coffee" hidden>
+        <div class="panel-photo"><figure><img src="img/latte.jpg" alt="Капучино с латте-артом в Etika"><figcaption>Кофе и чай — в зале или с собой.</figcaption></figure></div>
+        <div>
+          <div class="mlist">
+            <div class="mitem" data-name="Капучино"><div><h3>Капучино</h3><p>С латте-артом</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Капучино»">+</button></div>
+            <div class="mitem" data-name="Латте"><div><h3>Латте</h3><p>На молоке или растительной альтернативе</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Латте»">+</button></div>
+            <div class="mitem" data-name="Айс-кофе"><div><h3>Айс-кофе</h3><p>Холодный кофе</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Айс-кофе»">+</button></div>
+            <div class="mitem" data-name="Какао"><div><h3>Какао</h3><p>Горячее</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Какао»">+</button></div>
+            <div class="mitem" data-name="Горячий шоколад"><div><h3>Горячий шоколад</h3><p>Густой, на молоке</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Горячий шоколад»">+</button></div>
+            <div class="mitem" data-name="Смузи"><div><h3>Смузи и свежевыжатые соки</h3><p>Также лимонады и молочные коктейли</p></div><div class="price"><small>цена</small>в кафе</div><button class="add" aria-label="Добавить «Смузи»">+</button></div>
+          </div>
+          <p class="menu-note">Напитки можно взять с собой: кофе и чай навынос есть в карточке кафе.</p>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-dessert" aria-labelledby="t-dessert" hidden>
+        <div class="panel-photo"><figure><img src="img/cake-strawberry.jpg" alt="Клубничный торт Etika"><figcaption>Торты, бенто-торты и пирожные собственной кондитерской.</figcaption></figure></div>
+        <div>
+          <div class="mlist">
+            <div class="mitem" data-name="Макарон" data-price="135"><div><h3>Макарон</h3><p>30 г, фисташка, солёная карамель, манго-маракуйя и др.</p></div><div class="price">135 ₽</div><button class="add" aria-label="Добавить «Макарон»">+</button></div>
+            <div class="mitem" data-name="Наполеон, кусочек" data-price="310"><div><h3>Наполеон, кусочек</h3><p>120 г</p></div><div class="price">310 ₽</div><button class="add" aria-label="Добавить «Наполеон»">+</button></div>
+            <div class="mitem" data-name="Меренговый рулет, кусочек" data-price="370"><div><h3>Меренговый рулет, кусочек</h3><p>100 г</p></div><div class="price">370 ₽</div><button class="add" aria-label="Добавить «Меренговый рулет»">+</button></div>
+            <div class="mitem" data-name="Тарталетка «Пекан в карамели»" data-price="460"><div><h3>Тарталетка «Пекан в карамели»</h3><p>75 г</p></div><div class="price">460 ₽</div><button class="add" aria-label="Добавить «Тарталетка Пекан в карамели»">+</button></div>
+            <div class="mitem" data-name="Дегустационный набор" data-price="1320"><div><h3>Дегустационный набор</h3><p>800 г, ассорти десертов</p></div><div class="price">1 320 ₽</div><button class="add" aria-label="Добавить «Дегустационный набор»">+</button></div>
+            <div class="mitem" data-name="Бенто-торт на заказ" data-price="1590" data-from="1"><div><h3>Бенто-торт на заказ</h3><p>400 г, оформление по вашему референсу</p></div><div class="price"><small>от</small>1 590 ₽</div><button class="add" aria-label="Добавить «Бенто-торт на заказ»">+</button></div>
+          </div>
+          <p class="menu-note">Цены — по каталогу etikacakes.ru. Торты на заказ от 1 кг — от 2 090 ₽.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="order" id="order">
+    <div class="wrap">
+      <div class="kicker">Предзаказ и бронь</div>
+      <h2>Соберите заказ<br>и забронируйте столик</h2>
+      <div class="order-grid">
+        <div>
+          <div class="modes" role="group" aria-label="Формат">
+            <button class="mode" data-mode="table" aria-pressed="true">Столик в кафе<small>бронь на выбранное время</small></button>
+            <button class="mode" data-mode="takeaway" aria-pressed="false">Навынос<small>забрать в пекарне</small></button>
+          </div>
+          <div class="fld-row">
+            <div class="fld"><label for="f-date">Дата</label><input type="date" id="f-date"></div>
+            <div class="fld"><label for="f-time">Время</label><select id="f-time"></select></div>
+            <div class="fld" id="guests-fld"><label>Гостей</label><div class="stepper"><button type="button" id="g-minus" aria-label="Меньше гостей">−</button><output id="g-val">2</output><button type="button" id="g-plus" aria-label="Больше гостей">+</button></div></div>
+          </div>
+          <div class="fld-row">
+            <div class="fld"><label for="f-name">Имя</label><input type="text" id="f-name" placeholder="Как к вам обращаться" autocomplete="name"></div>
+            <div class="fld"><label for="f-phone">Телефон</label><input type="tel" id="f-phone" placeholder="+7 ___ ___-__-__" autocomplete="tel"></div>
+            <div class="fld"><label for="f-note">Пожелания</label><input type="text" id="f-note" placeholder="Например, столик у окна"></div>
+          </div>
+          <p style="margin:6px 0 0;color:#cdbba6;font-size:14px">Позиции добавляются кнопкой «+» в меню. Заявку подтверждает администратор по телефону <a href="tel:+79149435961" style="color:var(--cream);font-weight:700">+7 (914) 943-59-61</a>.</p>
+        </div>
+        <aside class="cart" aria-live="polite">
+          <h3>Ваш предзаказ</h3>
+          <p class="sub" id="cart-mode">Столик в кафе</p>
+          <div class="cart-lines" id="cart-lines"><div class="empty">Пока пусто — добавьте блюда из меню.</div></div>
+          <div class="total"><span>Итого по известным ценам</span><b id="cart-total">0 ₽</b></div>
+          <p class="note" id="cart-note"></p>
+          <button class="btn" id="make" type="button">Сформировать заявку</button>
+          <div class="summary" id="summary"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="place" id="place">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="kicker">Пекарня</div><h2>Зал, витрина<br>и летняя веранда</h2></div>
+        <p>Фотографии из карточки Etika в 2ГИС.</p>
+      </div>
+      <div class="place-grid">
+        <figure class="a"><img src="img/vitrine.jpg" alt="Витрина с десертами"><figcaption>Витрина с десертами и тортами</figcaption></figure>
+        <figure class="b"><img src="img/counter.jpg" alt="Барная стойка и витрина"><figcaption>Стойка выдачи и витрина</figcaption></figure>
+        <figure class="c"><img src="img/facade.jpg" alt="Фасад Etika на Карла Маркса"><figcaption>Вход с улицы Карла Маркса</figcaption></figure>
+        <figure class="d"><img src="img/veranda.jpg" alt="Летняя веранда Etika вечером"><figcaption>Летняя веранда: вс–чт 11:00–00:00, пт–сб 11:00–02:00</figcaption></figure>
+      </div>
+      <div class="tags" aria-label="Особенности">
+        <span>Завтраки</span><span>Заказ столиков</span><span>Навынос</span><span>Доставка</span><span>Винная карта</span><span>Летняя веранда</span><span>Столики на улице</span><span>Можно с ноутбуком</span><span>Можно с собакой</span><span>Торты на заказ</span><span>Бенто-торты</span><span>Оплата картой и по QR</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="contacts" id="contacts">
+    <div class="wrap">
+      <div class="c-grid">
+        <div><div class="kicker">Контакты</div><h2>Ждём<br>в Etika</h2></div>
+        <div class="c-col"><h3>Адрес</h3><p>Иркутск, ул. Карла Маркса, 41/1</p><p class="muted">Кировский район · 7 филиалов сети</p><p class="muted"><a href="https://2gis.ru/irkutsk/firm/70000001066682559" target="_blank" rel="noopener">Открыть в 2ГИС</a></p></div>
+        <div class="c-col"><h3>Связь и часы</h3><p><a href="tel:+79149435961">+7 (914) 943-59-61</a></p><p>Ежедневно 08:00–22:00</p><p class="muted"><a href="https://etikacakes.ru" target="_blank" rel="noopener">etikacakes.ru</a> · <a href="mailto:etika.cakes@gmail.com">etika.cakes@gmail.com</a></p></div>
+      </div>
+      <footer><span>Etika — гастро-пекарня и кафе</span><span>Демонстрационная версия сайта</span></footer>
+    </div>
+  </section>
+</main>
+
+<div class="mbar"><a href="tel:+79149435961">Позвонить</a><a href="#order">Предзаказ</a></div>
+
+<script>
+(function(){
+  // tabs
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  function select(t){
+    tabs.forEach(function(x){
+      var on=x===t; x.setAttribute('aria-selected',on?'true':'false');
+      var p=document.getElementById(x.getAttribute('aria-controls'));
+      p.classList.toggle('on',on); p.hidden=!on;
+    });
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){select(t)});
+    t.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        var n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length]; select(n); n.focus();
+      }
+    });
+  });
+
+  // cart
+  var cart={};
+  var items=[].slice.call(document.querySelectorAll('.mitem'));
+  function fmt(n){return n.toLocaleString('ru-RU')+' ₽'}
+  function render(){
+    var box=document.getElementById('cart-lines'); box.innerHTML='';
+    var keys=Object.keys(cart); var total=0, unknown=0, from=false;
+    if(!keys.length){box.innerHTML='<div class="empty">Пока пусто — добавьте блюда из меню.</div>'}
+    keys.forEach(function(k){
+      var c=cart[k];
+      var row=document.createElement('div'); row.className='cline';
+      var name=document.createElement('span'); name.textContent=k;
+      var q=document.createElement('span'); q.className='q';
+      var m=document.createElement('button'); m.type='button'; m.textContent='−'; m.setAttribute('aria-label','Убрать одну порцию');
+      var n=document.createElement('span'); n.textContent=c.qty;
+      var pl=document.createElement('button'); pl.type='button'; pl.textContent='+'; pl.setAttribute('aria-label','Добавить порцию');
+      m.onclick=function(){c.qty--; if(c.qty<=0) delete cart[k]; sync()};
+      pl.onclick=function(){c.qty++; sync()};
+      q.appendChild(m); q.appendChild(n); q.appendChild(pl);
+      var s=document.createElement('span'); s.className='s';
+      if(c.price){var v=c.price*c.qty; total+=v; s.textContent=(c.from?'от ':'')+fmt(v); if(c.from) from=true} else {unknown+=c.qty; s.textContent='в кафе'}
+      row.appendChild(name); row.appendChild(q); row.appendChild(s); box.appendChild(row);
+    });
+    document.getElementById('cart-total').textContent=(from?'от ':'')+fmt(total);
+    document.getElementById('cart-note').textContent=unknown?('Позиций с ценой в кафе: '+unknown+' — сумму уточнит администратор.'):'';
+    items.forEach(function(it){
+      var b=it.querySelector('.add'); var on=!!cart[it.dataset.name];
+      b.classList.toggle('in',on); b.textContent=on?'✓':'+';
+    });
+  }
+  function sync(){render(); document.getElementById('summary').classList.remove('on')}
+  items.forEach(function(it){
+    it.querySelector('.add').addEventListener('click',function(){
+      var k=it.dataset.name;
+      if(cart[k]) delete cart[k]; else cart[k]={qty:1,price:it.dataset.price?+it.dataset.price:0,from:!!it.dataset.from};
+      sync();
+    });
+  });
+
+  // mode
+  var mode='table';
+  [].forEach.call(document.querySelectorAll('.mode'),function(b){
+    b.addEventListener('click',function(){
+      mode=b.dataset.mode;
+      [].forEach.call(document.querySelectorAll('.mode'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+      document.getElementById('guests-fld').style.display=mode==='table'?'flex':'none';
+      document.getElementById('cart-mode').textContent=mode==='table'?'Столик в кафе':'Самовывоз из пекарни';
+      document.getElementById('summary').classList.remove('on');
+    });
+  });
+
+  // guests
+  var g=2, gv=document.getElementById('g-val');
+  function setG(v){g=Math.max(1,Math.min(12,v)); gv.textContent=g}
+  document.getElementById('g-minus').onclick=function(){setG(g-1)};
+  document.getElementById('g-plus').onclick=function(){setG(g+1)};
+
+  // date & time (08:00–22:00)
+  var d=document.getElementById('f-date'); var now=new Date();
+  var iso=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  d.min=iso; d.value=iso;
+  var sel=document.getElementById('f-time');
+  for(var h=8;h<22;h++){['00','30'].forEach(function(mm){var o=document.createElement('option'); o.value=o.textContent=(h<10?'0':'')+h+':'+mm; sel.appendChild(o)})}
+  sel.value='10:00';
+
+  document.getElementById('make').addEventListener('click',function(){
+    var lines=Object.keys(cart).map(function(k){return '• '+k+' × '+cart[k].qty});
+    var dt=d.value?d.value.split('-').reverse().join('.'):'';
+    var name=document.getElementById('f-name').value.trim();
+    var phone=document.getElementById('f-phone').value.trim();
+    var note=document.getElementById('f-note').value.trim();
+    var txt=(mode==='table'?'Бронь столика':'Предзаказ навынос')+' в Etika, Карла Маркса, 41/1\n';
+    txt+='Когда: '+dt+', '+sel.value+(mode==='table'?', гостей: '+g:'')+'\n';
+    if(lines.length) txt+='Заказ:\n'+lines.join('\n')+'\n';
+    txt+='Сумма по известным ценам: '+document.getElementById('cart-total').textContent+'\n';
+    if(name) txt+='Имя: '+name+'\n';
+    if(phone) txt+='Телефон: '+phone+'\n';
+    if(note) txt+='Пожелания: '+note+'\n';
+    var s=document.getElementById('summary');
+    s.textContent=txt.trim();
+    var a=document.createElement('a'); a.href='tel:+79149435961'; a.textContent='Позвонить и подтвердить: +7 (914) 943-59-61';
+    a.style.display='block'; s.appendChild(a);
+    s.classList.add('on');
+  });
+  render();
+})();
+</script>
+</body>
+</html>
