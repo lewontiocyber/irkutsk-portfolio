@@ -1,0 +1,18 @@
+#gameFrame .deep-panel:not([hidden]){
+ position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;
+ justify-content:safe center;gap:.55em;overflow:auto;padding:3%;box-sizing:border-box;
+ font:600 clamp(12px,1.35vw,19px)/1.35 system-ui;color:#d9faff;text-align:center;
+ background:radial-gradient(ellipse at 50% 0%,#154c63,#061528 77%);
+}
+.deep-panel strong{font-size:1.28em;color:#74ffdd}
+.deep-panel button,.deep-panel input{font:inherit;height:auto;min-width:0;border:1px solid #6be4db66;border-radius:.65em;padding:.5em .9em;background:#13394d;color:white;margin:.12em}
+.deep-panel button:not(:disabled):hover,.deep-panel button:focus-visible{background:#75f7d8;color:#061528}
+.deep-panel button:disabled{opacity:.45}
+.deep-panel input{width:65%;background:#031424}
+.deep-panel form{width:100%;display:flex;justify-content:center}
+.deep-panel .deep-leave{background:transparent;color:#a6c8ce;font-size:.85em}
+.deep-panel .deep-log{white-space:pre-wrap;overflow-wrap:anywhere;max-height:30%;overflow-y:auto;flex-shrink:0}
+.crew-colors{display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;gap:3px}
+.deep-panel .crew-colors button{padding:0;width:1.55em;height:1.55em;border-radius:50%;background:var(--swatch);color:white;text-shadow:0 1px 3px #000;margin:0}
+.deep-panel .crew-colors button[aria-pressed=true]{outline:2px solid white;opacity:1}
+.deep-panel .crew-colors button:not(:disabled):hover{background:var(--swatch);outline:2px solid #6affd7}

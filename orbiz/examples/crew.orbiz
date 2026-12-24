@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "9a4fa62c-fbc9-4974-8d55-49fc84f30e38",
+  "title": "Among Us · Orbiz",
+  "mode": "2d",
+  "assetScope": "all",
+  "sceneKey": "13a197b0-b227-4939-9cde-468dda0f5704",
+  "sceneTitle": "Корабль",
+  "sceneOrder": [
+    "13a197b0-b227-4939-9cde-468dda0f5704"
+  ],
+  "scenes": [],
+  "background": "none",
+  "sprites": [
+    {
+      "id": "80252e43-3a57-43b2-8654-1ca5e326c2ae",
+      "asset": "mira",
+      "name": "Экипаж",
+      "x": 0,
+      "y": 0,
+      "size": 100,
+      "angle": 0,
+      "opacity": 100,
+      "tempo": 100,
+      "pose": "idle",
+      "visible": false,
+      "rotation": "all",
+      "wardrobe": [
+        "mira"
+      ],
+      "variables": [],
+      "positions": {},
+      "scripts": [
+        [
+          {
+            "id": "157445e2-34a1-4b4f-9f28-e9c3ed5f9b21",
+            "type": "start",
+            "params": {}
+          },
+          {
+            "id": "83e6b467-3bf3-4e2e-ade7-9ca5d0d01f02",
+            "type": "crewLaunch",
+            "params": {
+              "seconds": 150,
+              "speed": 112
+            }
+          }
+        ]
+      ]
+    }
+  ],
+  "variables": [],
+  "removedAssets": [],
+  "customAssets": [],
+  "sounds": []
+}

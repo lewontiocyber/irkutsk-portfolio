@@ -101,13 +101,13 @@ async function bootStudio(){
   persist();
   document.body.removeAttribute('inert');
   requestAnimationFrame(drawStage);
-  if(!playingFile)importFromLibrary().then(importPack);
+  if(!playingFile)importFromLibrary().then(importPack).catch(e=>toast(e.message));
   else if(remotePlayer&&url.searchParams.has('launch')&&!$('run').disabled)requestAnimationFrame(()=>{
     if(!exileOptions(p)&&!usesAlpine3(p)&&!usesVehicle3(p)){
      $('stageWrap').classList.add('large-window','clean-game');
      $('exitCleanPlay').textContent='В окне';
     }
-    $('run').click()
+    $('run').click();if(url.searchParams.get('launch')==='preview'){window.__orbizNotifyPreviewReady?.(url.searchParams.get('library')||url.searchParams.get('example')||'')}
   });
 }
 
@@ -121,7 +121,7 @@ async function libraryInfo(id){
  if(id.startsWith('example-')){
   if(location.hostname==='orbiz.local')return {item:{kind:'project',title:id,id},file:new URL('examples/'+id.slice(8)+'.orbiz',location.href)};
   const name=id.replace(/^example-/,'');
-  return {item:{kind:'project',title:name,id},file:new URL('examples/'+name+'.orbiz',orbizLibraryRoot)};
+  return {item:{kind:'project',title:name,id},file:new URL('examples/'+name+'.orbiz'+(name==='biscuit'?'?v=bake3':''),orbizLibraryRoot)};
  }
  if(id.startsWith('model-'))return {item:{kind:'model',title:id.slice(6),id},file:new URL('models/'+id.slice(6)+'.glb',orbizLibraryRoot)};
  if(id.startsWith('orbiz-')){
@@ -227,8 +227,32 @@ async function importPack(){
   url.searchParams.delete('pack');url.searchParams.delete('packName');window.history.replaceState(null,'',url);
   const ids=[...new Set(raw.split(',').filter(id=>/^[a-z0-9-]{1,60}$/.test(id)&&!id.startsWith('example-')))].slice(0,24);
   if(!ids.length)return toast('Набор пуст или ссылка повреждена');
+  const targets={current:p};
+  const picker=dialog('Добавить набор «'+name+'»');
+  const label=document.createElement('p');label.textContent='Ассетов в наборе — '+ids.length+'. В 3D добавятся только модели. Выбери проект.';picker.append(label);
+  const target=await new Promise(resolve=>{
+    const modal=$('dialog');
+    modal.addEventListener('close',()=>resolve(null),{once:true});
+    function choice(title,key){
+      picker.append(actionButton(title,()=>{resolve(key);modal.close()},'outline'))
+    }
+    choice('Текущий · '+p.title,'current');
+    for(const mode of ['2d','3d']){
+      const last=Object.values(saved).filter(s=>(s.mode||'2d')===mode).sort((a,b)=>(b.savedOn||0)-(a.savedOn||0))[0];
+      if(last&&last.id!==p.id){targets[mode]=last;choice('Последний '+mode.toUpperCase()+' · '+last.title,mode)}
+      choice('Новый проект '+mode.toUpperCase(),'new'+mode)
+    }
+  });
+  if(!target)return;
+  if(target.startsWith('new')){
+    const next=project(false);next.mode=target.slice(3);next.title=name;
+    if(next.mode==='3d'){next.background='none';next.sprites=[];next.space=worldSettings()}
+    openProject(next)
+  }else if(target!=='current')openProject(validated(structuredClone(targets[target])));
+  const destination=p,sceneKey=p.sceneKey;
   let added=0,placed=0;const failed=[];
   for(const [i,id] of ids.entries()){
+    if(p!==destination||p.sceneKey!==sceneKey)return toast("Смена сцены прервала импорт");
     toast('Набор «'+name+'» · '+(i+1)+' из '+ids.length,8000);
     const count=p.sprites.length,col=placed%6,row=Math.floor(placed/6);
     const ok=await importFromLibrary(id,{x:(col-2.5)*1.4,z:-row*1.6},true);

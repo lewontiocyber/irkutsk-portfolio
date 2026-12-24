@@ -89,7 +89,8 @@ const libraryUI=(()=>{
  }
  function go(scope){
   api.scope=scope==='projects'?'home':scope;
-  kind=scope==='projects'?'project':'all';modelSet='all';$('sort').value='relevance';$('search').value='';
+  api.format='all';
+  kind=scope==='projects'?'project':'all';modelSet='all';$('sort').value=scope==='projects'?'recent':'relevance';$('search').value='';
   catalogChanged();window.scrollTo(0,0);
   if(scope==='saved')fetchSaved()
  }
@@ -103,10 +104,10 @@ const libraryUI=(()=>{
  function loadStage(){
   if(loading||failed||scene||!current||$('welcome').hidden)return;
   loading=true;
-  const script=document.createElement('script');script.src='gallery.js?v=sky50';
-  const fallback=()=>{failed=true;$('island').classList.remove('rendered');$('island').tabIndex=-1;$('animateScene').hidden=true;$('welcome').classList.add('still')};
+  const script=document.createElement('script');script.src='gallery.js?v=front6';
+  const fallback=()=>{$('sceneLens').hidden=true;failed=true;$('island').classList.remove('rendered');$('island').tabIndex=-1;$('animateScene').hidden=true;$('welcome').classList.add('still')};
   script.onerror=fallback;
-  script.onload=()=>{try{scene=new OrbizStage($('island'));scene.select(current,paused)}catch{fallback()}};
+  script.onload=()=>{try{scene=new OrbizStage($('island'));scene.select(current,paused);setLens(magnification)}catch{fallback()}};
   document.head.append(script)
  }
  function motionButton(){
@@ -120,7 +121,9 @@ const libraryUI=(()=>{
   if(prior!==slides.join(',')){
    $('sceneTabs').replaceChildren(...slides.map(key=>{
     const b=button('',()=>select(key),'scene-tab');
-    b.title=projects.find(p=>p.id==='example-'+key).title;b.setAttribute('aria-label',b.title);return b
+    b.title=projects.find(p=>p.id==='example-'+key).title;b.setAttribute('aria-label',b.title);
+    const miniature=new Image();miniature.src='island-'+key+'.webp';miniature.alt='';
+    miniature.draggable=false;b.append(miniature);return b
    }))
   }
   select(slides.includes(current)?current:slides[0])
@@ -138,6 +141,7 @@ const libraryUI=(()=>{
    heading.textContent=slide.title;$('heroSummary').textContent=worlds[id][1];
    $('heroActions').replaceChildren(play(slide,'Играть','button primary'),button('Подробнее',()=>detail(slide),'button outline'),book(slide));
    if(scene&&!failed)scene.select(id,paused);
+   setLens(1);
    if(!paused&&heading.animate)for(const el of [heading.parentElement,$('heroActions'),$('island')])
     el.animate([{opacity:.32,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'})
   }
@@ -147,7 +151,146 @@ const libraryUI=(()=>{
   $('cards').dataset.layout=mode;
   for(const el of document.querySelectorAll('[data-layout]:is(button)'))el.setAttribute('aria-pressed',String(el.dataset.layout===mode))
  }
+ // Magnification changes the showcase camera, never the game's saved viewpoint.
+ let magnification=1;
+ function setLens(value,center=false){
+  magnification=Math.min(1.7,Math.max(.7,Math.round(value*100)/100));
+  $('sceneReset').textContent=Math.round(magnification*100)+'%';
+  $('sceneCloser').disabled=magnification>=1.7;
+  $('sceneFarther').disabled=magnification<=.7;
+  if(!scene||failed)return;
+  if(center)scene.theta=scene.elevation=0;
+  scene.camera.zoom=magnification;
+  scene.paint(true)
+ }
+ function addLens(){
+  const controls=document.createElement('div');
+  controls.id='sceneLens';controls.setAttribute('role','group');controls.setAttribute('aria-label','Масштаб обзора');
+  for(const [id,title,glyph,step] of [
+   ['sceneFarther','Отдалить','−',-.15],['sceneReset','Сбросить ракурс и масштаб','100%',0],
+   ['sceneCloser','Приблизить','+',.15]
+  ]){
+   const b=button(glyph,()=>{loadStage();setLens(step?magnification+step:1,!step)},'lens-step');
+   b.id=id;b.title=title;b.setAttribute('aria-label',title);controls.append(b)
+  }
+  $('animateScene').before(controls);
+  $('island').addEventListener('keydown',e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey)return;
+   if(e.key==='Home')setLens(1,true);
+   if(['+','=','-','−'].includes(e.key)){e.preventDefault();loadStage();setLens(magnification+(['+','='].includes(e.key) ? .15 : -.15))}
+  });
+  $('island').addEventListener('dblclick',()=>setLens(1,true));
+ }
+ function filters(hasQuery,sort){
+  const formats=$('formats');
+  formats.hidden=kind!=='project'||managing;
+  for(const b of formats.children)b.setAttribute('aria-pressed',String(b.dataset.format===api.format));
+  $('resetCatalog').hidden=!hasQuery&&kind==='all'&&sort==='relevance'&&api.scope==='home';
+  $('shareView').hidden=managing||api.scope==='saved'||$('resetCatalog').hidden;
+ }
+ async function shareView(){
+  const url=new URL(location.pathname,location.origin);
+  const page=new URLSearchParams(location.search);
+  // Only public catalog fields can be shared, no profile, session or invite data.
+  for(const key of ['view','q','type','collection','sort','format']){
+   if(page.has(key)&&(key!=='view'||page.get(key)==='assets'))url.searchParams.set(key,page.get(key))
+  }
+  try{
+   await navigator.clipboard.writeText(url.href);
+   toast('Ссылка на подборку скопирована')
+  }catch{
+   const host=dialog('Ссылка на подборку'),field=document.createElement('input');
+   field.value=url.href;field.readOnly=true;field.className='share-url';
+   field.setAttribute('aria-label','Ссылка на подборку');host.append(field);field.focus();field.select()
+  }
+ }
+ // Browse the visible shelf in place. Never include a moderation queue,
+ // unpublished entries or a user's private profile in the sequence.
+ const shelfItems=new WeakMap();
+ function openCard(node,item){
+  shelfItems.set(node,item);
+  return ()=>{
+   const shelf=node.closest('#cards,#games,#featured');
+   if(!shelf||managing){detail(item);return}
+   const source=shelf.id==='cards'
+    ? filtered.filter(entry=>$('picks').hidden&&$('latest').hidden||entry.kind!=='project')
+    : Array.from(shelf.querySelectorAll(':scope > .card'),c=>shelfItems.get(c));
+   const group=source
+     .filter(entry=>entry&&!entry.removed&&(!entry.state||entry.state==='published'));
+   const start=group.indexOf(item);
+   if(start<0||group.length<2){detail(item);return}
+   const open=(index,focus)=>{
+    const current=group[index];
+    detail(current);
+    const nav=document.createElement('nav');
+    nav.id='itemBrowser';nav.setAttribute('aria-label','Просмотр подборки');
+    const counter=document.createElement('span');
+    counter.textContent=(index+1)+' / '+group.length;
+    counter.setAttribute('role','status');
+    const step=(delta)=>{
+     if(!nav.isConnected||!$('dialog').open||managing)return;
+     const next=(index+delta+group.length)%group.length;
+     open(next,delta<0?'previousItem':'nextItem')
+    };
+    const arrow=(delta,label)=>{
+     const action=button(label,()=>step(delta),'item-step');
+     action.id=delta<0?'previousItem':'nextItem';
+     action.title=label+' · '+(delta<0?'←':'→');
+     action.setAttribute('aria-keyshortcuts',delta<0?'ArrowLeft':'ArrowRight');
+     return action
+    };
+    nav.append(arrow(-1,'Назад'),counter,arrow(1,'Дальше'));
+    $('dialogBody').prepend(nav);
+    const preview=$('dialogBody').querySelector('.detail-preview');
+    if(preview){
+     let start;
+     preview.addEventListener('touchstart',event=>{
+      start=event.touches.length===1&&!event.target.closest('button,a,canvas,.model-viewport,video,audio')?event.touches[0]:null
+     },{passive:true});
+     preview.addEventListener('touchcancel',()=>{start=null},{passive:true});
+     preview.addEventListener('touchend',event=>{
+      if(!start||event.touches.length||!event.changedTouches.length)return;
+      const end=event.changedTouches[0], dx=end.clientX-start.clientX, dy=end.clientY-start.clientY;
+      start=null;
+      if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.8)step(dx<0?1:-1)
+     },{passive:true})
+    }
+    if(focus)$(focus).focus({preventScroll:true});
+   };
+   open(start)
+  }
+ }
  function init(){
+  $('dialog').addEventListener('keydown',e=>{
+   if(!$('itemBrowser')||e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.shiftKey||e.metaKey)return;
+   if(e.target.closest('input,textarea,select,video,audio,canvas,[contenteditable=true],.model-viewport,[role=slider]'))return;
+   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();e.stopPropagation();
+    if(!e.repeat)$(e.key==='ArrowRight'?'nextItem':'previousItem').click()
+   }
+  });
+
+  addLens();
+  for(const b of $('formats').children)b.onclick=()=>{
+   api.format=b.dataset.format;catalogChanged();b.focus({preventScroll:true})
+  };
+  $('resetCatalog').onclick=()=>{
+   resetCatalog();$('catalog').scrollIntoView({behavior:'instant'});$('catalog').focus({preventScroll:true})
+  };
+  $('shareView').onclick=shareView;
+  $('search').addEventListener('keydown',e=>{
+   if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey||!['Enter','ArrowDown'].includes(e.key)||!e.target.value.trim())return;
+   const first=$('cards').querySelector('.preview');
+   if(!first)return;
+   e.preventDefault();
+   if(e.key==='Enter')first.click();else first.focus()
+  });
+  $('toTop').onclick=()=>{
+   window.scrollTo({top:0,behavior:motion.matches?'instant':'smooth'});
+   document.querySelector('.brand').focus({preventScroll:true})
+  };
+  const topButton=()=>{$('toTop').hidden=scrollY<Math.max(500,innerHeight*.8)};
+  window.addEventListener('scroll',topButton,{passive:true});topButton();
   const hero=$('welcome');
   const expand=value=>{
    hero.classList.toggle('immersive',value);document.body.classList.toggle('in-scene',value);
@@ -193,7 +336,7 @@ const libraryUI=(()=>{
    },{passive:true});group.addEventListener('pointerleave',clear)
   }
  }
- const api={init,show,sync,userChanged,go,book,scope:'home',visible:i=>api.scope==='saved'?bookmarks.has(i.id):api.scope!=='assets'||i.kind!=='project'};
+ const api={init,openCard,show,sync,userChanged,go,book,filters,format:'all',scope:'home',visible:i=>api.scope==='saved'?bookmarks.has(i.id):api.scope!=='assets'||i.kind!=='project'};
  return api
 })();
 
