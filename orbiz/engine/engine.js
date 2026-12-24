@@ -9,6 +9,11 @@ const modelAxes={x:'modelPitch',y:'modelYaw',z:'modelRoll'};
 const axisOptions={x:'X',y:'Y',z:'Z'};
 const MODEL_DEPTH_LIMIT=180;
 const definitions={
+ bakeSetup:['presets','Пекарня · за клик',field('tap',1,1,10000)],
+ bakeMachine:['presets',choice('machine','mixer',{mixer:'Миксер',oven:'Термопечь',bot:'Робопекарь',mill:'Мельница',ship:'Цех'}),'цена',field('cost',15,1,100000000),'в секунду',field('rate',1,1,10000000)],
+ bakeDelivery:['presets','Первый заказ',field('goal',120,1,10000000),'прибавка за заказ',field('bonus',25,1,500),'%'],
+ bakePlay:['presets','Открыть пекарню'],
+ crewLaunch:['presets','Among Us • фан-версия',field('seconds',150,45,420),'с • скорость',field('speed',112,65,180)],
  exileWorld:['presets','Изгнанник · мир',field('seed',0,0,99999999),'вступление',choice('intro','on',{on:'да',off:'нет'})],
  exileHero:['presets','Герой · здоровье',field('health',100,20,500),'скорость ×100',field('speed',355,100,650),'прыжок ×100',field('jump',615,300,950)],
  exileParty:['presets','Доступ к комнатам',choice('online','on',{on:'открыт',off:'закрыт'})],

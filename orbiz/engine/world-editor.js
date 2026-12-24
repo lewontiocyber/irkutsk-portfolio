@@ -1,7 +1,5 @@
 'use strict';
-let worldView,worldError=false,lastWorldProject='',lastWorldScene='',pendingTime=0,lastPaint=0,fpsTime=0,fpsFrames=0,lastInput=0,idlePaint=0;
-// While nothing is playing and nobody interacts, the editor stage repaints at 4 FPS instead of every frame.
-for(const type of ['pointerdown','pointermove','wheel','keydown','input','change','drop','resize'])addEventListener(type,()=>{lastInput=performance.now()},{capture:true,passive:true});
+let worldView,worldError=false,lastWorldProject='',lastWorldScene='',pendingTime=0,lastPaint=0,fpsTime=0,fpsFrames=0;
 const pickedWorld=new Set();let pickedWorldScene;
 const nativeWorld=()=>p.mode==='3d'&&!!p.space;
 const displayOptions={quality:pref('graphics-quality','high'),filter:pref('graphics-filter','auto'),fps:Number(pref('graphics-fps','0')),effects:pref('graphics-effects','none')};
@@ -66,6 +64,7 @@ function worldProperties(){
  }
  section=body;
  if(worldView?.surfacePoint(obj.id)?.y>obj.y/12+.2){note(body,'Объект находится ниже поверхности.');body.append(actionButton('Поднять на поверхность',()=>{const v=worldView.surfacePoint(obj.id);if(v)fields.p1.value=v.y+(cfg.scale[1]*obj.size/200)+.05}))}
+ optionsRow(body,'Поверхность',{auto:'Игровая модель',plain:'Без текстуры',water:'Вода',windows:'Фасад',brick:'Кирпич',metal:'Сталь',wood:'Дерево'},cfg.surface||'auto',v=>cfg.surface=v);
  optionsRow(body,'Тип тела',bodyTypes,cfg.body,v=>cfg.body=v);
  const descendants=new Set([obj.id]);for(let i=0;i<p.sprites.length;i++)for(const a of p.sprites)if(descendants.has(a.world?.parent))descendants.add(a.id);
  optionsRow(body,'Родитель',Object.fromEntries([['','Корень сцены'],...p.sprites.filter(a=>!descendants.has(a.id)).map(a=>[a.id,a.name])]),cfg.parent,v=>cfg.parent=v);
@@ -163,7 +162,6 @@ function stageInfo(view){
 function drawDisplay(t){
  requestAnimationFrame(drawDisplay);const elapsed=lastTick?Math.min((t-lastTick)/1000,.2):0;lastTick=t;
  pendingTime+=elapsed;while(pendingTime>=1/60){runtime.tick(1/60);pendingTime-=1/60}
- if(!runtime.active&&t-lastInput>2000){if(t-idlePaint<250)return;if(t-fpsTime>=600){$('fpsValue').textContent='Простой';fpsTime=t;fpsFrames=0}}idlePaint=t;
  const limitMs=displayOptions.fps?1000/displayOptions.fps:0;if(limitMs&&t+.25<lastPaint)return;
  const dt=Math.min((t-(drawDisplay.previous||t))/1000,.2);drawDisplay.previous=t;lastPaint=limitMs?(lastPaint&&t-lastPaint<limitMs?lastPaint+limitMs:t+limitMs):0;
  if(t-fpsTime>=600){$('fpsValue').textContent=Math.round(fpsFrames*1000/(t-fpsTime))+' FPS';fpsTime=t;fpsFrames=0}fpsFrames++;

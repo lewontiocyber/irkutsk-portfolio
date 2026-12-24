@@ -5,7 +5,7 @@ const appearances={
  glass:['Тёмная','Графитовые панели и цветные блоки']
 };
 const customization={
- accent:{label:'Акцент интерфейса',values:{default:'Стандартный',violet:'Фиолетовый',teal:'Бирюзовый',amber:'Янтарный',rose:'Малиновый',slate:'Графитовый'}},
+ accent:{label:'Акцент интерфейса',values:{default:'Золото',white:'Белый',red:'Бордовый',navy:'Тёмно-синий'}},
  grid:{label:'Разметка полотна',values:{default:'Точки',lines:'Линии',plain:'Без сетки'}},
  density:{label:'Плотность блоков',values:{default:'Обычная',compact:'Компактная',roomy:'Крупная'}}
 };
@@ -49,11 +49,11 @@ function openAppearance(){
   field.onchange=()=>customize(key,field.value);
  }
  host.append(actionButton('Вернуть стандартное оформление',()=>{
-  setAppearance('classic');Object.keys(customization).forEach(key=>customize(key,'default'));openAppearance();
+  setAppearance('glass');Object.keys(customization).forEach(key=>customize(key,'default'));openAppearance();
  },'outline'));
 }
 function wireAppearance(){
  $('appearanceSettings').onclick=openAppearance;
- setAppearance(playingFile?document.documentElement.dataset.appearance:pref('appearance','classic'));
+ setAppearance(playingFile?document.documentElement.dataset.appearance:pref('appearance','glass'));
  for(const key of Object.keys(customization))customize(key,playingFile?document.documentElement.dataset[key]:pref('appearance-'+key,'default'));
 }

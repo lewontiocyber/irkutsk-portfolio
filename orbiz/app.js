@@ -1,6 +1,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const glyphs={
+ up:'<path d="M5 11l7-7 7 7M12 4v16"/>',
+ link:'<path d="m9.5 14.5 5-5M7 10l-2.5 2.5a5 5 0 0 0 7 7L14 17M10 7l2.5-2.5a5 5 0 0 1 7 7L17 14"/>' ,
  gamepad:'<path d="M7.5 6h9c3 0 4 2.5 4.7 6.5l.65 4.25a2.7 2.7 0 0 1-4.45 2.35L14 16h-4l-3.4 3.1a2.7 2.7 0 0 1-4.45-2.35l.65-4.25C3.5 8.5 4.5 6 7.5 6Z"/><path d="M8 9v5m-2.5-2.5h5m5.1.9h.1m2.1-2.1h.1" stroke-width="2"/>',
  bookmark:'<path d="M6 4a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 18 4v17l-6-4-6 4z"/>',
  expand:'<path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/>',
@@ -55,7 +57,11 @@ async function projectImage(ctx,asset,box){
  try{await image.decode();ctx.drawImage(image,...box(image));return true}catch{return false}
 }
 function projectPreview(host,item){
- const poster=({'example-exile':'exile.svg','example-neon-run':'neon-run.jpg','example-sun-vault':'sun-vault.jpg','example-signal':'signal-cover.jpg','example-below':'Below.jpg?v=pump-2'})[item.id];
+ function updatePoster(node){
+  for(const old of [...host.children])if(!old.matches('.detail-movie,.reel'))old.remove();
+  host.prepend(node)
+ }
+ const poster=({'example-biscuit':'biscuit.jpg?v=bake3','example-exile':'exile.svg','example-crew':'crew.svg','example-neon-run':'neon-run.jpg','example-sun-vault':'sun-vault.jpg','example-signal':'signal-cover.jpg','example-below':'Below.jpg?v=pump-2'})[item.id];
  if(poster){
   host.classList.add('preview','background','project-3d-cover');
   const cover=new Image();cover.alt='';cover.alt=item.title;cover.loading='lazy';cover.src='./engine/'+poster;host.replaceChildren(cover);return
@@ -67,11 +73,11 @@ function projectPreview(host,item){
   const get=id=>project.customAssets?.find(a=>a.id===id);
   if(project.cover&&/^data:image\/(jpeg|webp|png);base64,/.test(project.cover)){
    const image=new Image();image.alt='';image.src=project.cover;
-   try{await image.decode();host.replaceChildren(image);host.classList.add('project-3d-cover');return}catch{}
+   try{await image.decode();updatePoster(image);host.classList.add('project-3d-cover');return}catch{}
   }
   if(project.space&&project.mode==='3d'){
    const {renderProjectCover}=await import('./model-render.js'),src=await renderProjectCover(project);
-   if(host.isConnected){const image=new Image();image.src=src;image.alt='';host.replaceChildren(image);host.classList.add('project-3d-cover')}
+   if(host.isConnected){const image=new Image();image.src=src;image.alt='';updatePoster(image);host.classList.add('project-3d-cover')}
    return;
   }else{
    const bg=project.background;ctx.fillStyle='#18212c';ctx.fillRect(0,0,480,270);
@@ -81,7 +87,7 @@ function projectPreview(host,item){
     if(!(await projectImage(ctx,get(actor.asset),im=>{const width=size*im.naturalWidth/im.naturalHeight;return [x-width/2,y-size,width,size]})))art.drawSprite(ctx,actor.asset,x,y,size,actor.pose,0,1);
    }
   }
-  if(host.isConnected)host.replaceChildren(canvas);
+  if(host.isConnected)updatePoster(canvas);
  });
 }
 async function modelThumbnail(host,item){
@@ -106,7 +112,7 @@ function addModelViewer(preview,item){
  controls.append(start);preview.after(controls);
 }
 
-const types={all:['Все ассеты','grid'],project:['Проекты','code'],sprite:['Спрайты','user'],background:['Фоны','image'],prop:['Предметы','gem'],model:['3D-модели','model']};
+const types={all:['Все','grid'],project:['Проекты','code'],sprite:['Спрайты','user'],background:['Фоны','image'],prop:['Предметы','gem'],model:['3D-модели','model']};
 const names={sprite:'Спрайт',background:'Фон',prop:'Предмет',model:'GLB',project:'Проект'};
 const stateLabel={pending:'На проверке',published:'Опубликован',rejected:'Отклонён',removed:'Удалён из каталога',restored:'Восстановлен'};
 const swatches=['#e6dcfc','#dceee2','#f6e2d7','#dce8f8','#f3e0ee'];
@@ -126,7 +132,7 @@ for(const [i,model] of window.OrbizModels.entries()){
    download:'./models/'+model.id.slice(6)+'.glb',mime:'model/gltf-binary',description:'Низкополигональная модель из подборки «'+model.collection+'».'});
 }
 for(const [i,entry] of window.OrbizExamples.entries()){
- seed.push({...entry,license:'Пример Orbiz',downloads:0,stars:0,created:({'example-exile':1797752010,'example-neon-run':1797552010,'example-sun-vault':1797552000,'example-below':1797177861,'example-hornli':1797155429,'example-matterhorn':1797087174,'example-park':1797069600,'example-signal':1797051372,'example-district':1797051371})[entry.id]??10-i});
+ seed.push({...entry,license:'Пример Orbiz',downloads:0,stars:0,created:({'example-biscuit':1797852010,'example-exile':1797752010,'example-neon-run':1797552010,'example-sun-vault':1797552000,'example-below':1797177861,'example-hornli':1797155429,'example-matterhorn':1797087174,'example-park':1797069600,'example-signal':1797051372,'example-district':1797051371})[entry.id]??10-i});
 }
 seed.push(...window.OrbizPeople);
 let managing=false;
@@ -139,7 +145,7 @@ function searchRank(item,words,phrase){
  if(!words.length)return 0;
  let parts=searchIndex.get(item);
  if(!parts){
-  parts=[item.title,item.author,item.id==='example-district'?'дрон квартира симулятор разрушения монеты':item.collection,item.kind==='model'?'3D GLB модель модели':names[item.kind],item.kind==='project'?'orbiz игра '+(item.mode||''):'',item.description||''].map(normalizeCatalog);
+  parts=[item.title,item.author,item.id==='example-biscuit'?'cookie clicker кликер печенье пекарня':item.id==='example-district'?'дрон квартира симулятор разрушения монеты':item.collection,item.kind==='model'?'3D GLB модель модели':names[item.kind],item.kind==='project'?'orbiz игра '+(item.mode||''):'',item.description||''].map(normalizeCatalog);
   searchIndex.set(item,parts);
  }
  const [title]=parts;
@@ -156,6 +162,7 @@ function readCatalogLocation(){
  libraryUI.scope=['assets','saved'].includes(params.get('view'))&&!['#models','#projects'].includes(location.hash)?params.get('view'):'home';
  const hashType={'#models':'model','#projects':'project'}[location.hash];
  kind=hashType||(Object.hasOwn(types,params.get('type'))?params.get('type'):'all');
+ libraryUI.format=kind==='project'&&['2d','3d'].includes(params.get('format'))?params.get('format'):'all';
  const set=params.get('collection');
  modelSet=kind==='model'&&[...modelSets,'community'].includes(set)?set:'all';
  $('search').value=(params.get('q')||'').slice(0,160);
@@ -166,14 +173,14 @@ function readCatalogLocation(){
 function saveCatalogLocation(){
  const url=new URL(location.href);
  if(['#models','#projects'].includes(url.hash))url.hash='catalog';
- for(const [key,value] of [['view',libraryUI.scope==='home'?'':libraryUI.scope],['q',$('search').value.trim()],['type',kind==='all'?'':kind],['collection',modelSet==='all'?'':modelSet],['sort',$('sort').value==='relevance'?'':$('sort').value]]){
+ for(const [key,value] of [['format',kind==='project'&&libraryUI.format!=='all'?libraryUI.format:''],['view',libraryUI.scope==='home'?'':libraryUI.scope],['q',$('search').value.trim()],['type',kind==='all'?'':kind],['collection',modelSet==='all'?'':modelSet],['sort',$('sort').value==='relevance'?'':$('sort').value]]){
   if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
  }
  history.replaceState(history.state,'',url);
 }
 function catalogChanged(){shown=pageSize;saveCatalogLocation();renderCatalog()}
 function resetCatalog(){
- libraryUI.scope='home';
+ libraryUI.scope='home';libraryUI.format='all';
  kind=modelSet='all';$('search').value='';$('sort').value='relevance';catalogChanged();$('search').focus();
 }
 let starred=new Set(),cancelAuth=null,detailMedia=null,returnFromRules=null;
@@ -241,6 +248,7 @@ async function uploadAsset(form){
  if(uploadKind(ext)!==({prop:'sprite',background:'sprite'}[form.get('kind')]||form.get('kind')))throw Error('Тип файла не соответствует категории.');
  if(!Object.hasOwn(uploadMimes,ext))throw Error('Можно загружать PNG, GIF, WebP, JPEG, GLB, GLTF и ORBIZ.');
  if(file.size>52428800)throw Error('Файл должен быть не больше 50 МБ.');
+ await checkUploadBudget(file);
  const prep=await edge('prepare',{title:String(form.get('title')||'').trim(),description:'['+form.get('license')+(['background','prop'].includes(form.get('kind'))?' '+form.get('kind'):'')+']\n'+String(form.get('description')||'').trim(),filename:file.name,mime:uploadMimes[ext],size:file.size});
  let put;
  try{put=await fetch(prep.upload_url,{method:'PUT',headers:{'content-type':uploadMimes[ext],'x-upsert':'false'},body:file})}
@@ -330,6 +338,9 @@ const engineBase=new URL('./engine/',location.href);
 const isEngineUrl=u=>new URL(u,location.href).href.startsWith(engineBase.href);
 function anchor(label,href,symbol,style='button outline'){const el=document.createElement('a');el.className=style;el.href=href;
  const target=new URL(el.href);
+ if(isEngineUrl(target.href)&&target.searchParams.get('library')==='example-biscuit'){
+  target.searchParams.set('v','bake3');el.href=target.href;
+ }
  if(isEngineUrl(target.href)&&['example-hornli','example-matterhorn'].includes(target.searchParams.get('library'))){
   el.href=engineBase.href+(target.searchParams.get('play')==='1'?'alpine/':'?example=matterhorn');
   el.target='_blank';el.rel='noopener';
@@ -361,13 +372,14 @@ function openAppearance(){
  }
  function sync(){for(const [key,value] of Object.entries(appearance.values()))selects[key].value=value}
  sync();
- body.append(controls,paragraph('Оформление сохраняется в этом браузере.'),actionRow(
+ body.append(controls,reelPreference(),paragraph('Оформление сохраняется в этом браузере.'),actionRow(
   button('Готово',()=>$('dialog').close(),'button primary'),button('Сбросить',()=>{appearance.reset();sync()})
  ));
 }
 function renderAccount(){
  libraryUI.userChanged();
  window.orbizNowPlaying?.('');
+ $('account').title=user?user.nick:'Войти';
  $('account').innerHTML=icon('user')+(user?esc(user.nick):'Войти');
  $('moderate').hidden=user?.role!=='admin';
  $('register').hidden=!!user;
@@ -524,7 +536,7 @@ function projectLink(item,label,href,symbol,style){
 }
 function detail(item,mode='catalog',back){
  const body=dialog(item.title),preview=document.createElement('div');preview.className='detail-preview';
- artView(preview,item);if(item.kind==='model'){preview.draggable=true;preview.ondragstart=e=>{const url=new URL($('engineLink').href);url.searchParams.set('library',item.id);e.dataTransfer.setData('text/uri-list',url.href)}}body.append(preview,paragraph(item.description,'description'));
+ preview.dataset.kind=item.kind;artView(preview,item);window.detailMovie?.(preview,item.id);if(item.kind==='model'){preview.draggable=true;preview.ondragstart=e=>{const url=new URL($('engineLink').href);url.searchParams.set('library',item.id);e.dataTransfer.setData('text/uri-list',url.href)}}body.append(preview,paragraph(item.description,'description'));
  if(back)body.prepend(actionRow(button('К профилю',back)));
  const meta=paragraph([names[item.kind],item.collection,item.license].filter(Boolean).join(' · '));if(item.author&&item.author!=='Orbiz')meta.prepend(profileLink(item.author,item.author,'catalog-author'),' · ');if(item.kind==='project'){const badge=document.createElement('b');badge.className='tag';setProjectBadge(badge,item);meta.append(' ',badge)}body.append(meta);
  if(item.kind==='model'&&(!item.state||item.state==='published')&&!item.removed)addModelViewer(preview,item);
@@ -540,7 +552,7 @@ function detail(item,mode='catalog',back){
 
   if(!item.downloadOnly)actions.prepend(flightAction(item,item.kind==='project'?'Открыть в Engine':'Добавить в движок',url.href,'external',item.kind==='project'?'button outline':'button primary'));
   if(item.kind==='project'){url.searchParams.set('play','1');actions.prepend(flightAction(item,'Играть',url.href,'play','button primary'))}
-  else if(!item.downloadOnly&&typeof togglePack==='function')actions.append(button(inPack(item.id)?'Убрать из набора':'В набор',()=>{togglePack(item.id);detail(item,mode,back)}));
+  if(item.kind!=='project'&&!item.downloadOnly)actions.append(packToggle(item));
   if(item.uploaded)actions.append(button('Пожаловаться',()=>reportForm(item),'text-link'));
   if(item.kind==='project'&&item.uploaded)actions.append(starControl(item,()=>detail(item,mode,back)));
  }
@@ -570,11 +582,12 @@ function starControl(item,rerender){
  return control;
 }
 function card(item){
- const el=document.createElement('article');el.className='card';
- const preview=button('',()=>detail(item),'preview');preview.setAttribute('aria-label','Просмотр · '+item.title);artView(preview,item);
+ const el=document.createElement('article');el.className='card';el.dataset.assetId=item.id;
+ const browse=libraryUI.openCard(el,item);
+ const preview=button('',browse,'preview');preview.setAttribute('aria-label','Просмотр · '+item.title);artView(preview,item);
  if(item.kind==='model'){preview.draggable=true;preview.ondragstart=e=>{const url=new URL($('engineLink').href);url.searchParams.set('library',item.id);e.dataTransfer.setData('text/uri-list',url.href)}}
  const main=document.createElement('div');main.className='card-main';
- const title=button(item.title,()=>detail(item),'card-name');const meta=document.createElement('div');meta.className='card-meta';
+ const title=button(item.title,browse,'card-name');const meta=document.createElement('div');meta.className='card-meta';
  const author=item.author==='Orbiz'?paragraph('Orbiz','catalog-author'):profileLink(item.author,item.author,'catalog-author');
  const tag=document.createElement('span');tag.className='tag';tag.textContent=names[item.kind];if(item.kind==='project'){tag.classList.add('project-kind');setProjectBadge(tag,item)}
  const dl=downloadLink(item,'','mini');
@@ -582,7 +595,7 @@ function card(item){
  if(item.kind!=='project')meta.append(tag);
  if(['example-exile','example-below'].includes(item.id)){
   const badge=document.createElement('span');badge.className='party-label'
-  badge.textContent='●  Кооператив';badge.title='Для игры по сети войди в аккаунт Orbiz'
+  badge.textContent='Кооператив';badge.title='Для игры по сети войди в аккаунт Orbiz'
   el.append(badge)
  }
  const dimension=document.createElement('span');dimension.className='dimension';
@@ -590,7 +603,7 @@ function card(item){
  else{dimension.textContent=item.kind==='model'?'3D':'2D';el.append(dimension)}
  el.dataset.kind=item.kind;
  if(item.kind==='project'&&item.uploaded)meta.append(starControl(item));
- dl.title='Скачать · '+item.title;meta.append(libraryUI.book(item),dl);main.append(title);if(item.kind==='project'&&item.description)main.append(paragraph(item.description,'catalog-summary'));main.append(meta);el.append(preview,main);
+ dl.title='Скачать · '+item.title;dl.setAttribute('aria-label',dl.title);meta.append(libraryUI.book(item),dl);main.append(title);if(item.kind==='project'&&item.description)main.append(paragraph(item.description,'catalog-summary'));main.append(meta);el.append(preview,main);
  if(item.kind==='project'){
   const url=new URL($('engineLink').href);url.searchParams.set('library',item.id);
   const edit=flightAction(item,'Открыть в Engine',url.href,'external');
@@ -600,9 +613,8 @@ function card(item){
  }
  if(item.kind!=='project'&&!item.downloadOnly){
   const url=new URL($('engineLink').href);url.searchParams.set('library',item.id);
-  const quick=anchor('В Engine',url.href,'external','quick-engine');quick.setAttribute('aria-label','Добавить в Engine · '+item.title);
-  meta.insertBefore(quick,dl);
-  if(typeof packToggle==='function')meta.insertBefore(packToggle(item),dl);
+  const quick=anchor('В Engine',url.href,'external','quick-engine');quick.title='Добавить в Engine · '+item.title;quick.setAttribute('aria-label',quick.title);
+  meta.insertBefore(quick,dl);if(typeof packToggle==='function')meta.insertBefore(packToggle(item),dl);
  }
  if(user?.role==='admin'){
   const controls=document.createElement('div');controls.className='catalog-card-controls';
@@ -632,7 +644,7 @@ function renderCatalog(){
  const filter=$('filters');filter.replaceChildren();
  for(const [key,[label,symbol]] of Object.entries(types)){
   if(libraryUI.scope==='assets'&&key==='project'&&!managing)continue;
-  const b=button(label,()=>{kind=key;modelSet='all';catalogChanged();filter.querySelector('[aria-pressed=true]')?.focus()},'filter',symbol);
+  const b=button(label,()=>{kind=key;modelSet='all';libraryUI.format='all';catalogChanged();filter.querySelector('[aria-pressed=true]')?.focus()},'filter',symbol);
   const number=document.createElement('span');number.className='count';number.textContent=counts[key]||0;
   b.setAttribute('aria-pressed',String(kind===key));b.dataset.kind=key;b.append(number);filter.append(b);
  }
@@ -644,7 +656,7 @@ function renderCatalog(){
  const recent=(a,b)=>(b.created||0)-(a.created||0)||a.title.localeCompare(b.title,'ru');
  const sort=$('sort').value;
  const compare={name:(a,b)=>a.title.localeCompare(b.title,'ru'),downloads:(a,b)=>(b.downloads||0)-(a.downloads||0),stars:(a,b)=>(b.stars||0)-(a.stars||0)};
- const list=ranked.filter(({item:i})=>(kind==='all'||i.kind===kind)&&(kind!=='model'||modelSet==='all'||modelSet===(i.collection||'community')))
+ const list=ranked.filter(({item:i})=>(kind==='all'||i.kind===kind)&&(kind!=='project'||libraryUI.format==='all'||i.mode===libraryUI.format)&&(kind!=='model'||modelSet==='all'||modelSet===(i.collection||'community')))
   .sort((a,b)=>(compare[sort]?.(a.item,b.item)||(sort==='relevance'?b.rank-a.rank:0)||recent(a.item,b.item))).map(row=>row.item);
  $('clearSearch').hidden=!$('search').value;
  $('resultsCount').textContent=String(list.length);
@@ -653,6 +665,7 @@ function renderCatalog(){
  $('modelGuide').hidden=kind!=='model';
  $('catalogNotice').hidden=serverReady;
  $('catalogNotice').textContent='Серверный каталог временно недоступен. Показана коллекция Orbiz.';
+ libraryUI.filters(!!phrase,sort);
  const home=kind==='all'&&!$('search').value.trim()&&!managing&&sort==='relevance'&&libraryUI.scope==='home';
  const projects=home?list.filter(i=>i.kind==='project').sort(recent):[];
  const picks=['example-hornli','example-district','example-below'].map(id=>projects.find(p=>p.id===id)).filter(Boolean);
@@ -731,10 +744,10 @@ function signForm(register=false){
  const body=dialog(register?'Создать аккаунт':'Войти в Orbiz Library');
  const form=document.createElement('form');form.className='form';
  form.innerHTML='<label>Ник<input name="nick" autocomplete="username" minlength="3" maxlength="24" required></label><label>Пароль<input name="password" type="password" autocomplete="'+(register?'new-password':'current-password')+'" minlength="10" maxlength="120" required></label>'+
- (register?'<details><summary>Есть код администратора?</summary><label>Одноразовый код<input name="code" autocomplete="off"></label></details>':'');
+ (register?'<details><summary>Есть код регистрации?</summary><label>Одноразовый код<input name="code" autocomplete="off"></label></details>':'');
  if(register&&legacyCatalog){form.querySelector('summary').textContent='Код приглашения';form.querySelector('details').open=true;form.elements.code.required=true;body.append(paragraph('На сервере пока действуют приглашения.'))}
  else if(register){
-  const note=paragraph('Для публикации нужен только ник и пароль от 10 символов. Код нужен для создания аккаунта администратора.');body.append(note);
+  const note=paragraph('Для публикации нужен только ник и пароль от 10 символов. Если места закончились, понадобится код.');body.append(note);
   rpc('registration_status').then(({slots})=>{
    if(!form.isConnected||!Number.isFinite(slots))return;
    const details=form.querySelector('details');
@@ -756,6 +769,7 @@ function signForm(register=false){
 function uploadForm(category){
  if(!user){nextAfterAuth=()=>uploadForm(category);signForm();return}
  const body=dialog('Загрузить ассет');
+ const usage=paragraph('Проверка квоты…');body.append(usage);uploadBudget().then(d=>usage.textContent='Занято '+megabytes(d.used)+' из '+megabytes(d.quota)+(Number.isFinite(d.max_files)?' · файлов '+d.count+' из '+d.max_files:''),()=>usage.textContent='Квоту проверим перед загрузкой.');
  body.append(paragraph('Работа появится в каталоге после проверки.'));
  const form=document.createElement('form');form.className='form';
  form.innerHTML='<label>Название<input name="title" maxlength="64" required></label><label>Описание<textarea name="description" rows="4" maxlength="480" placeholder="Что это за работа и как её использовать"></textarea></label><label>Категория<select name="kind">'+Object.entries(names).map(([v,n])=>'<option value="'+v+'">'+(v==='model'?'3D-модель':n)+'</option>').join('')+'</select></label>'+
@@ -885,9 +899,10 @@ async function openQueue(){
   }
 
   const inviteAdmin=mint('admin','Создать код администратора');
-  body.replaceChildren(actionRow(button('Все работы',openAdminAssets,'button outline','library'),button('Жалобы',openReports,'button outline'),button('История',openHistory,'button outline'),button('Аккаунты',openAdminMembers,'button outline','user')),actionRow(button('Снятые',()=>openAdminAssets(true)),button('Выбрать в каталоге',()=>{$('dialog').close();managing=true;renderCatalog();$('catalogModeration').scrollIntoView({block:'center'})},'button primary'),mint('author','Создать код автора'),inviteAdmin),codes,adminRegistration());
+  body.replaceChildren(actionRow(button('Все работы',openAdminAssets,'button outline','library'),button('Жалобы',openReports,'button outline'),button('История',openHistory,'button outline'),button('Аккаунты',openAdminMembers,'button outline','user')),actionRow(button('Снятые',()=>openAdminAssets(true)),button('Выбрать в каталоге',()=>{$('dialog').close();managing=true;renderCatalog();$('catalogModeration').scrollIntoView({block:'center'})},'button primary'),mint('author','Создать код регистрации'),inviteAdmin),codes);
   body.firstElementChild.prepend(button('На проверке',reviewQueue,'button primary'));body.firstElementChild.classList.add('admin-links');body.children[1].classList.add('admin-links');
-  if(legacyCatalog)body.append(mint('author','Создать код автора'),paragraph('Для открытой регистрации и снятия публикаций нужен 002_catalog.sql в Supabase.'));
+  body.append(adminRegistration(),quotaDefaults());
+  if(legacyCatalog)body.append(paragraph('Для открытой регистрации и снятия публикаций нужен 002_catalog.sql в Supabase.'));
   else body.append(paragraph('Новые работы видны в каталоге после проверки.'));
  }catch(error){if($('dialogTitle').textContent==='Панель администратора')body.replaceChildren(paragraph(error.message,'form-error'))}
 }
@@ -961,6 +976,7 @@ function openAdminMembers(queryNick=''){
     if(Number.isFinite(entry.quota))row.append(quotaControl(entry,back));
     if(entry.role==='author')row.append(blockControl(entry,back));
     if(entry.role==='author'&&Number.isFinite(entry.used))row.append(deleteMemberControl(entry,back));
+
     list.append(row);
    }
    status.textContent=offset?'Показано: '+offset:'Подходящих аккаунтов нет.';
@@ -972,7 +988,7 @@ function openAdminMembers(queryNick=''){
  role.onchange=()=>{clearTimeout(timer);load(true)};
  load(true);
 }
-const banners={orbit:'Орбита',lagoon:'Лагуна',dusk:'Закат',glacier:'Ледник'};
+const banners={orbit:'Золото',lagoon:'Синий',dusk:'Бордовый',glacier:'Белый'};
 function profileHero(profile){
  const hero=document.createElement('section');
  hero.className='identity';
@@ -985,8 +1001,10 @@ function profileHero(profile){
   image.onerror=()=>image.remove();avatar.append(image);
  }
  const role=paragraph(profile.role==='admin'?'Администратор':'Автор','identity-role');
- const name=document.createElement('h3');name.textContent=profile.display_name||profile.nick;
- hero.append(cover,avatar,role,name,paragraph('@'+profile.nick,'identity-handle'));
+ const name=document.createElement('h3');name.textContent='@'+profile.nick;
+ hero.append(cover,avatar,name);
+ if(profile.display_name&&profile.display_name!==profile.nick)hero.append(paragraph(profile.display_name,'identity-handle'));
+ hero.append(role);
  if(profile.bio)hero.append(paragraph(profile.bio,'identity-bio'));
  return hero
 }
@@ -999,7 +1017,11 @@ function editProfile(profile){
  display.value=draft.display_name;bio.value=draft.bio;
  display.oninput=()=>{draft.display_name=display.value;redraw()};
  bio.oninput=()=>{draft.bio=bio.value;redraw()};
- const remove=button('Убрать фото',()=>{photo.value='';draft.avatar='';redraw();remove.hidden=true},'text-link');
+ const crop=document.createElement('fieldset');
+ crop.className='avatar-crop';crop.hidden=true;
+ crop.innerHTML='<legend>Кадрирование фото</legend><label>Масштаб<input name="zoom" type="range" min="100" max="300" value="100"></label><label>По горизонтали<input name="panX" type="range" min="0" max="100" value="50"></label><label>По вертикали<input name="panY" type="range" min="0" max="100" value="50"></label><label>Тон<select name="tone"><option value="none">Исходный</option><option value="grayscale(1) contrast(1.12)">Монохром</option><option value="sepia(.44) saturate(1.3)">Янтарь</option><option value="saturate(.6) contrast(1.2)">Графит</option></select></label>';
+ crop.insertAdjacentHTML('beforeend','<label>Рамка<select name="rim"><option value="">Без рамки</option><option value="#f6ca7c">Золото</option><option value="#e7edff">Платина</option><option value="#9d273f">Рубин</option><option value="#25569e">Сапфир</option></select></label><label>Поворот<input name="spin" type="range" min="-35" max="35" value="0"></label><label>Яркость<input name="light" type="range" min="60" max="150" value="100"></label>');
+ const remove=button('Убрать фото',()=>{crop.hidden=true;crop.oninput=null;photo.value='';draft.avatar='';redraw();remove.hidden=true},'text-link');
  remove.hidden=!draft.avatar;
  const warning=paragraph('','form-error');
  photo.onchange=async()=>{
@@ -1009,11 +1031,30 @@ function editProfile(profile){
   photo.disabled=true;remove.disabled=true;
   try{
    if(file.size>8*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error();
-   const bitmap=await createImageBitmap(file),size=Math.min(bitmap.width,bitmap.height);
+   const bitmap=await createImageBitmap(file);
+   const source=document.createElement('canvas'),scale=Math.min(1,1536/Math.max(bitmap.width,bitmap.height));
+   source.width=Math.max(1,Math.round(bitmap.width*scale));source.height=Math.max(1,Math.round(bitmap.height*scale));
+   source.getContext('2d').drawImage(bitmap,0,0,source.width,source.height);bitmap.close();
    const canvas=document.createElement('canvas');canvas.width=canvas.height=224;
-   const ctx=canvas.getContext('2d');ctx.fillStyle='#26253b';ctx.fillRect(0,0,224,224);
-   ctx.drawImage(bitmap,(bitmap.width-size)/2,(bitmap.height-size)/2,size,size,0,0,224,224);
-   bitmap.close();draft.avatar=canvas.toDataURL('image/jpeg',.84);remove.hidden=false;redraw()
+   const ctx=canvas.getContext('2d'),{zoom,panX,panY,tone}=form.elements;
+   zoom.value=100;panX.value=panY.value=50;tone.value='none';
+   crop.oninput=()=>{
+    const size=Math.min(source.width,source.height)*100/zoom.value;
+    ctx.fillStyle='#26253b';ctx.fillRect(0,0,224,224);
+    ctx.save();ctx.filter=(tone.value==='none'?'':tone.value+' ')+'brightness('+form.elements.light.value+'%)';
+    ctx.translate(112,112);ctx.rotate(form.elements.spin.value*Math.PI/180);ctx.translate(-112,-112);
+    ctx.drawImage(source,(source.width-size)*panX.value/100,(source.height-size)*panY.value/100,size,size,0,0,224,224);
+    ctx.restore();
+    const rim=form.elements.rim.value;
+    if(rim){
+      const metal=ctx.createLinearGradient(36,8,189,207);
+      [rim,'#fff',rim,'#111728',rim].forEach((col,i)=>metal.addColorStop(i/4,col));
+      ctx.strokeStyle=metal;
+      for(const [r,w] of [[106,8],[98,2]]){ctx.lineWidth=w;ctx.beginPath();ctx.arc(112,112,r,0,Math.PI*2);ctx.stroke()}
+    }
+    draft.avatar=canvas.toDataURL('image/jpeg',.84);redraw()
+   };
+   crop.hidden=false;crop.oninput();remove.hidden=false
   }catch{warning.textContent='Выбери PNG, JPEG или WebP до 8 МБ.'}
   finally{submit.disabled=false;photo.disabled=false;remove.disabled=false;photo.value=''}
  };
@@ -1026,7 +1067,16 @@ function editProfile(profile){
   },'banner-option');
   option.dataset.banner=key;option.setAttribute('aria-pressed',String(key===draft.banner));colors.append(option)
  }
- form.append(remove,warning,paragraph('Обложка'),colors,paragraph('Профиль виден всем. Не указывай телефон, адрес или другие личные данные.'));
+ form.prepend(paragraph('Анимированный фон'),colors);
+ const initials=button('Создать аватар с инициалами',()=>{
+   const field=document.createElement('canvas');field.width=field.height=320;const ctx=field.getContext('2d');
+   const bg=ctx.createLinearGradient(20,0,240,290);
+   bg.addColorStop(0,({orbit:'#805425',dusk:'#8b213d',lagoon:'#2759a7',glacier:'#8c99ac'})[draft.banner]||'#72543c');bg.addColorStop(1,'#080c19');
+   ctx.fillStyle=bg;ctx.fillRect(0,0,320,320);ctx.fillStyle='#fffcf4';ctx.font='bold 112px Segoe UI';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillText(Array.from(draft.display_name.trim()||draft.nick).slice(0,2).join('').toUpperCase(),160,155,220);
+   field.toBlob(blob=>{if(blob&&form.isConnected){const files=new DataTransfer();files.items.add(new File([blob],'avatar.png',{type:'image/png'}));photo.files=files.files;photo.onchange()}});
+ },'button outline');
+ form.append(initials,crop,remove,warning,paragraph('Профиль виден всем. Не указывай телефон, адрес или другие личные данные.'));
  submitForm(form,async()=>{
   await rpc('save_orbiz_profile',{p_token:sessionToken(),p_display_name:draft.display_name.trim(),p_bio:draft.bio.trim(),p_banner:draft.banner,p_avatar:draft.avatar});
   if(form.isConnected){toast('Профиль обновлён');openProfile(profile.nick)}
@@ -1069,13 +1119,14 @@ async function openProfile(nick){
   if(user?.nick===profile.nick&&Object.hasOwn(profile,'banner'))actions.prepend(button('Изменить профиль',()=>editProfile(profile),'button primary'));
   if(user?.role==='admin'&&profile.role==='author')actions.append(blockControl(profile,()=>openProfile(profile.nick)));
   const list=document.createElement('div');list.className='profile-list';
+  if(user?.nick===profile.nick&&user.role!=='admin')actions.append(button('Удалить аккаунт',deleteAccountForm,'button danger'));
   body.replaceChildren(profileHero(profile),actions,list);
   if(user?.nick===profile.nick&&!Object.hasOwn(profile,'banner'))actions.after(paragraph('Настройка аватара и описания откроется после обновления базы Orbiz.'));
   while(catalogLoading)await currentCatalog;
   if(!list.isConnected)return;
   const works=items.filter(i=>i.uploaded&&i.author===profile.nick);
   const stats=document.createElement('div');stats.className='identity-stats';
-  stats.append(paragraph('Работы · '+works.length),paragraph('★ '+works.reduce((sum,w)=>sum+(w.stars||0),0)));
+  stats.append(paragraph('Работы · '+works.length),paragraph('Оценки · '+works.reduce((sum,w)=>sum+(w.stars||0),0)));
   if(profile.joined)stats.append(paragraph('В Orbiz с '+profile.joined.split('-').reverse().join('.')));
   list.append(stats);
   if(!works.length)list.append(paragraph(serverReady?'Публикаций пока нет.':'Не удалось загрузить публикации.'));
@@ -1195,6 +1246,7 @@ function deleteAccountForm(){
  form.append(paragraph('Аккаунт, профиль, публикации, загруженные файлы, закладки, друзья и сообщения будут удалены без возможности восстановления.'));
  form.insertAdjacentHTML('beforeend','<label>Ваш ник для подтверждения<input name="confirm" autocomplete="off" maxlength="24" required></label><label>Пароль<input name="password" type="password" autocomplete="current-password" maxlength="120" required></label>');
  submitForm(form,async data=>{
+  if(String(data.get('confirm')).trim().toLowerCase()!==user.nick.toLowerCase())throw Error('Ник не совпадает.');
   await edge('delete_account',{password:data.get('password'),confirm:data.get('confirm')});
   signedOut('Аккаунт удалён');
  },'Удалить навсегда');
@@ -1242,6 +1294,39 @@ function deleteMemberControl(entry,back){
   form.append(button('Отмена',back,'button outline'));body.append(form);form.elements.confirm.focus()
  },'button danger')
 }
+async function uploadBudget(){
+ const params={p_token:sessionToken()};
+
+ const added=await rpc('orbiz_file_limits',params).catch(()=>null);
+ return added||rpc('my_assets',params)
+}
+async function checkUploadBudget(file){
+ const {quota,used,count,max_files}=await uploadBudget();
+ if(Number.isFinite(quota)&&used+file.size>quota)throw Error('Недостаточно места. Доступно '+megabytes(Math.max(0,quota-used))+'.');
+ if(Number.isFinite(max_files)&&count>=max_files)throw Error('Достигнут лимит файлов — '+max_files+'.')
+}
+function quotaDefaults(){
+ const box=document.createElement('details');box.className='admin-registration';
+ const title=document.createElement('summary');title.textContent='Общие квоты';box.append(title);
+ const form=document.createElement('form');form.className='form';
+ const state=paragraph('');form.append(state);box.append(form);
+ box.ontoggle=async()=>{
+  if(!box.open||form.elements.mb)return;
+  state.textContent='Загрузка…';
+  try{
+   const info=await rpc('orbiz_file_limits',{p_token:sessionToken()});
+   if(!box.open||form.elements.mb)return;
+   state.textContent='Количество файлов действует для всех, объём — для авторов. Персональная квота в МБ имеет приоритет. Пустое число файлов снимает ограничение.';
+   form.insertAdjacentHTML('beforeend','<label>МБ на автора<input name="mb" type="number" min="0" max="10240" required></label><label>Файлов на пользователя<input name="filesLimit" type="number" min="0" max="100000"></label>');
+   form.elements.mb.value=info.default_mb;form.elements.filesLimit.value=info.max_files??'';
+   submitForm(form,async data=>{
+    await rpc('orbiz_set_limits',{p_token:sessionToken(),p_mb:Number(data.get('mb')),p_files:data.get('filesLimit')===''?null:Number(data.get('filesLimit'))});
+    toast('Общие квоты сохранены');openQueue()
+   },'Сохранить квоты')
+  }catch(e){state.textContent='Общие квоты недоступны. Проверьте подключение и обновление базы. Индивидуальные квоты доступны в разделе «Аккаунты».'}
+ };
+ return box
+}
 $('account').onclick=account;$('uploadHero').onclick=uploadForm;$('moderate').onclick=openQueue;
 $('appearanceButton').onclick=openAppearance;$('appearanceFooter').onclick=openAppearance;
 $('uploadProject').onclick=()=>uploadForm('project');
@@ -1282,7 +1367,7 @@ document.addEventListener('keydown',e=>{
  if(e.code!=='Slash'||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return
  e.preventDefault();$('search').focus();$('search').select()
 })
-$('search').oninput=catalogChanged;$('sort').onchange=catalogChanged;
+$('search').oninput=()=>{catalogChanged();window.scrollTo({top:0,behavior:'instant'})};$('sort').onchange=catalogChanged;
 $('clearSearch').onclick=()=>{$('search').value='';catalogChanged();$('search').focus()};
 $('more').onclick=()=>{const previous=shown;shown+=pageSize;renderCatalog();$('cards').children[previous]?.querySelector('.preview')?.focus()};
 window.addEventListener('popstate',()=>{readCatalogLocation();renderCatalog()});
@@ -1296,6 +1381,7 @@ function rules(back){
   ['Школьный каталог принимает вымышленных персонажей. Не выкладывайте фото, портреты узнаваемых людей и чужие личные данные в файлах, названиях и описаниях.',[['ГК РФ, ст. 152.1','https://www.consultant.ru/document/cons_doc_LAW_5142/14c6c3902cffa17ab26d330b2fd4fae28e5cd059/'],['152-ФЗ','https://mintrud.gov.ru/docs/laws/130']]],
   ['Публикуйте работы, подходящие школьной аудитории. Каталог отклоняет, в частности, порнографию, натуралистичное насилие, нецензурную брань, пропаганду наркотиков и призывы к опасным действиям.',[['436-ФЗ, ст. 5','https://www.consultant.ru/document/cons_doc_LAW_108808/9083b03e61777d3fe172fb3ef707a10e10688262/']]],
   ['Укажите название, категорию и описание работы. Для спрайтов и фонов подходят PNG, WebP и JPEG, для 3D-моделей — GLB. Максимальный размер файла — 8 МБ.',[]],
+  ['Запрещено публиковать копии с читами, обходом правил или нечестным преимуществом, в том числе через блоки. Авторское продолжение с собственными уровнями и механиками разрешено при соблюдении лицензии оригинала.'],
   ['Если нашли нарушение, откройте карточку и нажмите «Пожаловаться». Укажите, что именно нарушено, и по возможности добавьте ссылку на оригинал. Модератор может снять работу с публикации. Причина отклонения или снятия появится у автора в «Сообщениях».',[]]
  ]){const li=document.createElement('li');li.textContent=text;if(links.length){
   const refs=document.createElement('div');refs.className='rule-links';
@@ -1324,6 +1410,8 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 function openEntryLink(){
+ if(location.hash==='#biscuit'){const game=items.find(a=>a.id==='example-biscuit');if(game)detail(game);return}
+ if(location.hash==='#crew'){const game=items.find(a=>a.id==='example-crew');if(game)detail(game);return}
  if(location.hash==='#fpv'){const game=items.find(a=>a.id==='example-district');if(game)detail(game);return}
  if(location.hash==='#below'){const game=items.find(a=>a.id==='example-below');if(game)detail(game);return}
  if(location.hash==='#hornli'){const game=items.find(a=>a.id==='example-hornli');if(game)detail(game);return}

@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "id": "d67e5076-5f37-4328-a145-417b5482a889",
+  "title": "Кукер Кликер",
+  "mode": "2d",
+  "assetScope": "all",
+  "sceneKey": "95889840-0a6b-4c1e-aa18-c844c306bf82",
+  "sceneTitle": "Пекарня",
+  "sceneOrder": [
+    "95889840-0a6b-4c1e-aa18-c844c306bf82"
+  ],
+  "scenes": [],
+  "background": "none",
+  "sprites": [
+    {
+      "id": "d1f3d184-ddb7-4cf4-8353-a1c7efc07edd",
+      "asset": "mira",
+      "name": "Пекарня",
+      "x": 0,
+      "y": 0,
+      "size": 100,
+      "angle": 0,
+      "opacity": 100,
+      "tempo": 100,
+      "pose": "idle",
+      "visible": false,
+      "rotation": "all",
+      "wardrobe": [
+        "mira"
+      ],
+      "variables": [],
+      "positions": {},
+      "scripts": [
+        [
+          {
+            "id": "fd4d9a9e-9781-42bc-a058-d8657d180b13",
+            "type": "start",
+            "params": {}
+          },
+          {
+            "id": "95228810-e1c0-4e67-8a27-e36d6474239f",
+            "type": "bakeSetup",
+            "params": {
+              "tap": 1
+            }
+          },
+          {
+            "id": "955745bb-14df-4ad1-a20b-ea21c92f6c50",
+            "type": "bakeMachine",
+            "params": {
+              "machine": "mixer",
+              "cost": 15,
+              "rate": 1
+            }
+          },
+          {
+            "id": "437bdd46-486b-4967-9e14-f34fab47aeba",
+            "type": "bakeMachine",
+            "params": {
+              "machine": "oven",
+              "cost": 95,
+              "rate": 6
+            }
+          },
+          {
+            "id": "a3ee9d3e-2807-4298-975a-4f853c5ce055",
+            "type": "bakeMachine",
+            "params": {
+              "machine": "bot",
+              "cost": 550,
+              "rate": 32
+            }
+          },
+          {
+            "id": "fd7c1641-6ede-42c7-8a52-fd73d287f508",
+            "type": "bakeMachine",
+            "params": {
+              "machine": "mill",
+              "cost": 3400,
+              "rate": 185
+            }
+          },
+          {
+            "id": "e1b25678-1f35-4004-a50c-c5219f5b54ee",
+            "type": "bakeMachine",
+            "params": {
+              "machine": "ship",
+              "cost": 20000,
+              "rate": 1100
+            }
+          },
+          {
+            "id": "f1207918-7e01-4f08-b1ba-7d1b6c803020",
+            "type": "bakeDelivery",
+            "params": {
+              "goal": 120,
+              "bonus": 25
+            }
+          },
+          {
+            "id": "9fcda2b2-eeda-4598-974a-d9d9ad2e0da3",
+            "type": "bakePlay",
+            "params": {}
+          }
+        ]
+      ]
+    }
+  ],
+  "variables": [],
+  "removedAssets": [],
+  "customAssets": [],
+  "sounds": []
+}

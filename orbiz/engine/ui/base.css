@@ -1,0 +1,202 @@
+/* Shared interface tokens. The exported and standalone players keep their own styles. */
+@font-face {
+  font-family: Onest;
+  src: url("onest-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+@font-face {
+  font-family: Onest;
+  src: url("onest-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) {
+  --ui-font: Onest, "Segoe UI Variable", "Segoe UI", sans-serif;
+  --ease: cubic-bezier(.2,.72,.24,1);
+  --blur: saturate(145%) blur(22px);
+  --radius: 16px;
+  --button-radius: 11px;
+  --speed: 180ms;
+  --page: #090b0f;
+  --top: #0e1116;
+  --surface: #16191f;
+  --sub: #22262e;
+  --canvas: #101318;
+  --ink: #f5f7fb;
+  --muted: #b2bac7;
+  --dim: #9da6b6;
+  --line: #ffffff20;
+  --faint: #ffffff12;
+  --rim: #ffffff24;
+  --gleam: #ffffff10;
+  --control: #ffffff0a;
+  --control-hover: #ffffff15;
+  --glass-bg: #171b22e8;
+  --header-bg: #0c0f14d9;
+  --shadow: 0 8px 26px #00000026;
+  --dialog-shadow: 0 32px 100px #0009;
+  --overlay: #030609a8;
+  --tint: #85efd7;
+  --on-tint: #052d27;
+  --hot-tint: #a4f7e4;
+  --action: #82efd6;
+  --on-action: #052d27;
+  --hero-tint: #98f3df;
+  --dots: #303741;
+  --thumb: #222731;
+  color-scheme: dark;
+}
+:is(#orbiz-library[data-theme=light],#orbiz-studio[data-appearance=classic]):not([data-player]) {
+  --page: #eff2f6;
+  --top: #f9fbfd;
+  --surface: #fff;
+  --sub: #edf1f6;
+  --canvas: #f8fafd;
+  --ink: #151d29;
+  --muted: #4a586d;
+  --dim: #5a697b;
+  --line: #182b4821;
+  --faint: #1c344b12;
+  --rim: #172f4a24;
+  --gleam: #ffffffdd;
+  --control: #34466c09;
+  --control-hover: #19395814;
+  --glass-bg: #ffffffec;
+  --header-bg: #f9fbfdd9;
+  --shadow: 0 6px 22px #172f4a0b,0 1px 3px #162b4508;
+  --dialog-shadow: 0 28px 90px #142b4b38;
+  --overlay: #12213966;
+  --tint: #006d5c;
+  --on-tint: #fff;
+  --hot-tint: #005b4d;
+  --action: #006d5c;
+  --on-action: #fff;
+  --dots: #cdd7e3;
+  --thumb: #edf1f6;
+  color-scheme: light;
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) {
+  --accent: var(--tint);
+  --focus: var(--tint);
+  --accent-ink: var(--on-tint);
+  --accent-pane: color-mix(in srgb,var(--tint) 13%,var(--surface));
+  --stroke: color-mix(in srgb,var(--tint) 42%,var(--line));
+  --focus-ring: 0 0 0 3px color-mix(in srgb,var(--focus) 16%,transparent);
+  --raised: linear-gradient(170deg,#ffffff22,transparent 58%,#0000000c);
+  --key-shadow: inset 0 1px #ffffff42,0 2px 6px #0001;
+  --glass-edge: var(--rim);
+  --glass-panel: var(--glass-bg);
+  --glass-sheen: var(--gleam);
+  --glass-control: var(--control);
+  --glass-blur: var(--blur);
+  --glass-rim: var(--rim);
+  --glass-glint: var(--gleam);
+  --card-title: var(--ink);
+  --accent-text: var(--tint);
+  --action-hover: var(--hot-tint);
+  --hover-shadow: inset 0 0 0 1px var(--rim);
+  --ui-transition: color var(--speed), background-color var(--speed), border-color var(--speed), box-shadow var(--speed), opacity var(--speed), transform var(--speed) var(--ease);
+  font-family: var(--ui-font);
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) body {
+  font-family: var(--ui-font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  background: var(--page);
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) :where(button,input,textarea,select) {
+  font-family: var(--ui-font);
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) :where(button,a,summary,select,[tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) :where(button,a,select,summary) {
+  -webkit-tap-highlight-color: transparent;
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) :where(button,a,summary,select):not([disabled]) {
+  cursor: pointer;
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) :where(button,a,select)[hidden] {display: none}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) :where(.brand,.nav-link,.top-button,.outline,.button,.primary,.icon,.icon-button,.filter,.reel,.mini,.menu-item,.tab,.run,#orbiz-winter-toggle) {
+  transition: var(--ui-transition);
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) :where(.button,.icon-button,.top-button,.icon,.filter,.reel,.outline,.primary,.run,.tab):enabled:active,
+:is(#orbiz-library,#orbiz-studio):not([data-player]) a.button:active {transform: scale(.967)}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) .brand {
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;flex:none;
+  color:var(--ink);text-decoration:none;padding:0;
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) .brand strong {
+  font:825 21px/1 var(--ui-font);letter-spacing:.055em;text-transform:uppercase;
+  color:var(--ink)
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) .brand svg {
+  color:var(--tint);display:block;width:30px;height:30px;margin:0;
+  transition:transform .32s var(--ease);
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) .brand:hover svg {transform:rotate(-12deg)}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) .brand svg path:last-child {stroke:var(--top)}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) header #orbiz-winter-toggle {
+  background:transparent;border:1px solid transparent;color:var(--muted);
+  font-size:19px;border-radius:var(--button-radius);width:36px;height:36px;
+  box-shadow:none;display:inline-grid;place-items:center;flex:none;padding:0
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) header #orbiz-winter-toggle:hover {background:var(--control-hover);color:var(--ink)}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) header #orbiz-winter-toggle[aria-pressed=true] {
+  background:var(--accent-pane);color:var(--accent);border-color:var(--stroke)
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) dialog#dialog:not(.party-stage,.vehicle-preview) {
+  color:var(--ink);border:1px solid var(--rim);border-radius:22px;
+  background:linear-gradient(140deg,var(--gleam),transparent 38%),var(--glass-bg);
+  box-shadow:inset 0 1px var(--gleam),var(--dialog-shadow);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  max-width:calc(100vw - 24px);max-height:calc(100dvh - 32px);
+  overscroll-behavior:contain;scrollbar-width:thin;
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) dialog#dialog::backdrop {
+  background:var(--overlay);backdrop-filter:blur(6px);
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) dialog#dialog .dialog-head h2 {
+  font:680 22px/1.2 var(--ui-font);letter-spacing:-.04em;overflow-wrap:anywhere;min-width:0;
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) dialog#dialog .dialog-head button {
+  display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;
+  color:var(--muted);background:var(--control);border:1px solid var(--line);
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) dialog#dialog .dialog-head button:hover {color:var(--ink);background:var(--control-hover)}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) :where(#dialogBody,.form) :where(input:not([type=checkbox],[type=range],[type=color],[type=radio]),select,textarea) {
+  border-radius:9px;min-width:0;color:var(--ink);border:1px solid var(--line);
+  background:var(--surface);font-family:var(--ui-font);transition:var(--ui-transition);
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) #dialogBody :is(input:not([type=checkbox],[type=range],[type=color],[type=radio]),select,textarea):focus {
+  outline:none;border-color:var(--focus);box-shadow:var(--focus-ring);
+}
+:is(#orbiz-library,#orbiz-studio):not([data-player]) #toast {
+  font:550 14px/1.45 var(--ui-font);padding:12px 18px;border-radius:14px;
+  color:var(--ink);background:var(--glass-bg);border:1px solid var(--rim);
+  box-shadow:var(--shadow);backdrop-filter:var(--blur);max-width:calc(100vw - 32px);
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(#orbiz-library,#orbiz-studio):not([data-player]) dialog#dialog[open]:not(.party-stage,.vehicle-preview) {
+    animation:orbiz-open .24s var(--ease) both
+  }
+  :is(#orbiz-library,#orbiz-studio):not([data-player]) dialog#dialog[open]::backdrop {animation:orbiz-fade .2s ease-out both}
+}
+@keyframes orbiz-open {from{opacity:0;translate:0 10px;scale:.99}to{opacity:1;translate:0 0;scale:1}}
+@keyframes orbiz-fade {from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-transparency:reduce) {
+  :is(#orbiz-library,#orbiz-studio):not([data-player]) {
+    --glass-bg:var(--surface);--header-bg:var(--top);--blur:none;
+  }
+  :is(#orbiz-library,#orbiz-studio):not([data-player]) dialog#dialog::backdrop {backdrop-filter:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(#orbiz-library,#orbiz-studio):not([data-player]) {--speed:0ms;scroll-behavior:auto}
+  :is(#orbiz-library,#orbiz-studio):not([data-player]) :is(.orbiz-flurry i,.orbiz-lights,.orbiz-cane) {animation:none!important}
+}

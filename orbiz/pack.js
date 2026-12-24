@@ -37,7 +37,7 @@ function renderPack(){
  const list=packItems(),missing=pack.ids.length-list.length;
  const head=document.createElement('div');head.className='pack-head';
  const name=document.createElement('input');name.value=pack.name;name.maxLength=40;name.setAttribute('aria-label','Название набора');
- name.onchange=()=>{pack.name=name.value.trim().slice(0,40)||'Мой набор';savePack()};
+ name.oninput=()=>{pack.name=name.value.trim().slice(0,40)||'Мой набор';engine.href=packEngineUrl();try{localStorage.setItem(packKey,JSON.stringify(pack))}catch{}};
  const count=document.createElement('span');count.className='pack-count';count.textContent=units(pack.ids.length)+(missing?' · '+missing+' загружается':'');
  head.append(name,count);
  const chips=document.createElement('div');chips.className='pack-chips';
@@ -48,7 +48,7 @@ function renderPack(){
   chip.append(label,remove);chips.append(chip)
  }
  const actions=document.createElement('div');actions.className='pack-actions';
- const engine=anchor('Добавить в движок',packEngineUrl(),'external','button primary');
+ const engine=anchor('Выбрать проект',packEngineUrl(),'external','button primary');
  const archive=button('Скачать .zip',e=>downloadPack(e.currentTarget),'button outline','download');
  const share=button('Ссылка',async()=>{try{await navigator.clipboard.writeText(packShareUrl());toast('Ссылка на набор скопирована')}catch{prompt('Ссылка на набор',packShareUrl())}},'button outline');
  const clear=button('Очистить',()=>{pack.ids=[];savePack()},'text-link');

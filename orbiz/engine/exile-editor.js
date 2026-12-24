@@ -8,7 +8,7 @@ function exileOptions(source){
 }
 async function exilePack(){
  if(!window.exileScene)await new Promise((ok,fail)=>{
-  const s=document.createElement('script');s.src='exile-pack.js?v=map51';s.onload=ok;s.onerror=()=>{s.remove();fail(Error('Не удалось загрузить ресурсы мира'))};document.head.append(s)
+  const s=document.createElement('script');s.src='exile-pack.js?v=hud8';s.onload=ok;s.onerror=()=>{s.remove();fail(Error('Не удалось загрузить ресурсы мира'))};document.head.append(s)
  })
  return window.exileScene
 }
@@ -36,7 +36,7 @@ async function previewExile(source){
    if(!panel.open)return
    port?.close()
    const channel=new MessageChannel()
-   port=channel.port1
+   port=channel.port1;panel.adminPort=port;port.postMessage({adminKey:window.orbizAdminReady?.()})
    const data={}
    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(prefix))data[k.slice(prefix.length)]=localStorage.getItem(k)}
    const options=exileOptions(source)
@@ -53,6 +53,7 @@ async function previewExile(source){
      const dest=port
      return later(()=>dest.postMessage({id,result:true}),Math.min(5000,Math.max(20,value)))
     }
+    if(kind==='adminMenu')return window.orbizAdminMenu?.()
     if(kind==='closed')return panel.close()
     if(kind==='restart')return boot()
     if(kind==='save'&&/^rubup_[a-z0-9_]+$/i.test(key)){

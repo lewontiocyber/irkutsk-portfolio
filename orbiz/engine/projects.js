@@ -52,17 +52,17 @@ function templatesDialog(){
   const name=document.createElement('b');name.textContent='Ниже отметки'
   pit.replaceChildren(pic,name,document.createTextNode('3D · Построй насосную станцию и зажги маяк.'))
   grid.prepend(pit)
-  for(const [slug,title,description] of [["neon-run","Ночной рейс","Проведи лиса между такси и собери три заряда в каждом из трёх районов. WASD или стрелки."],["sun-vault","Сад солнца","Зажги все плитки за четыре раунда. Каждый клик меняет свет самой плитки и её соседей по вертикали и горизонтали."]]){
+  for(const [slug,title,description] of [["crew","Among Us · Orbiz","Неофициальная фан-версия · корабль «Комета»."],["neon-run","Ночной рейс","Проведи лиса между такси и собери три заряда в каждом из трёх районов. WASD или стрелки."],["sun-vault","Сад солнца","Зажги все плитки за четыре раунда. Каждый клик меняет свет самой плитки и её соседей по вертикали и горизонтали."],["biscuit","Кукер Кликер","2D-кликер Orbiz. Нажимай на печенье, покупай оборудование и улучшай пекарню. Выполняй заказы, чтобы увеличить доход."]]){
     const card=actionButton('',async()=>{
       card.disabled=true;
       try{
-        const data=await fetch('./'+slug+'.orbiz');
+        const data=await fetch('./'+slug+'.orbiz'+(slug==='biscuit'?'?v=bake3':''));
         if(!data.ok)throw Error();
         const game=validated(await data.json());game.id=uid();
         if(card.isConnected&&$('dialog').open){$('dialog').close();openProject(game)}
       }catch{toast('Не удалось загрузить игру')}finally{card.disabled=false}
     },'template-card','monitor');
-    const cover=new Image();cover.src=slug+'.jpg';cover.alt='';cover.style.cssText='width:100%;border-radius:8px';
+    const cover=new Image();cover.src=slug+(slug==='crew'?'.svg':'.jpg')+(slug==='biscuit'?'?v=bake3':'');cover.alt='';cover.style.cssText='width:100%;border-radius:8px';
     const name=document.createElement('b');name.textContent=title;
     card.replaceChildren(cover,name,document.createTextNode(description));grid.prepend(card)
   }

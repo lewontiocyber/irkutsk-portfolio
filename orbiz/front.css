@@ -1,0 +1,40 @@
+#orbiz-library {
+ & .card[data-kind=project] .preview,& #dialog .detail-preview[data-kind=project] {position:relative;overflow:hidden;padding:0;background:#090a0d;aspect-ratio:16/9}
+ & .card[data-kind=project] .preview img,& #dialog .detail-preview[data-kind=project] img {width:100%;height:100%;max-width:none;max-height:none;object-fit:cover!important;display:block}
+ & .reel {position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .32s;z-index:2;background:#06080b}
+ & .reel.playing {opacity:1}
+ & .reel video {display:block;width:100%;height:100%;object-fit:cover;filter:blur(.6px);transform:scale(1.02)}
+ & .reel span {position:absolute;bottom:10px;left:12px;padding:5px 10px;background:#080b13be;color:white;border:1px solid #ffffff2a;font-size:12px;border-radius:20px}
+ & .reel-setting {display:flex;align-items:center;gap:12px;font-size:14px;margin:14px 0}
+ & .admin-registration {border-top:1px solid var(--line);margin:14px 0;padding-top:16px}
+ & .admin-registration summary {cursor:pointer;font-weight:550}
+ & .admin-registration input {width:100%;padding:10px;border:1px solid var(--line);background:var(--control);color:var(--ink);border-radius:8px}
+ & .member-list .row {flex-wrap:wrap}
+ & .button.danger {background:#751b30;color:white;padding:10px 15px;border-radius:9px}
+ & .pack-toggle[aria-pressed=true]{color:var(--brand-ink);background:var(--brand)}
+ & #packBar {position:fixed;bottom:22px;left:50%;transform:translateX(-50%);width:min(830px,96vw);z-index:30;background:var(--glass-bg);backdrop-filter:var(--blur);border:1px solid var(--rim);border-radius:16px;padding:13px 18px;box-shadow:0 12px 40px #0005;font-size:13px}
+ &:has(#packBar) main {padding-bottom:210px}
+ & :is(.pack-head,.pack-chips,.pack-chip,.pack-actions){display:flex;align-items:center;gap:8px}
+ & .pack-head {justify-content:space-between}
+ & .pack-head input {background:none;border:0;color:var(--ink);font:600 16px var(--ui-font);width:60%}
+ & .pack-chips {overflow:auto;padding:10px 0}
+ & .pack-chip {white-space:nowrap;flex-shrink:0;background:var(--control);border:1px solid var(--line);padding:4px 10px;border-radius:8px}
+ & .pack-chip button {cursor:pointer;color:var(--ink);font:inherit;border:none;background:none}
+ & .pack-actions {flex-wrap:wrap}
+ & .pack-actions .button {min-height:32px;padding:6px 12px;font-size:13px}
+ & .pack-actions .text-link {margin-left:auto}
+ & .pack-remove {font-size:19px!important}
+ & body.in-scene #packBar {display:none}
+}
+
+#orbiz-library .avatar-crop {border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:0}
+#orbiz-library .avatar-crop label {display:grid;grid-template-columns:1fr 48%;align-items:center;font-size:13px;gap:6px}
+#orbiz-library .avatar-crop input[type=range] {width:100%;height:28px;padding:0;accent-color:var(--brand)}
+#orbiz-library .avatar-crop select {background:var(--control);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}
+
+#orbiz-library #dialog .detail-preview .detail-movie {position:absolute;inset:0;z-index:3;display:block;width:100%;height:100%;object-fit:cover;background:#070809;opacity:0;transition:opacity .2s}
+#orbiz-library #dialog .detail-preview .detail-movie.loaded {opacity:1}
+
+#orbiz-library #dialog .cut-strip{display:flex;gap:6px;margin:9px 0 15px}
+#orbiz-library #dialog .cut-strip button{flex:1;background:var(--control);border:1px solid var(--line);border-radius:9px;color:var(--ink);font:500 12px system-ui;padding:9px 3px;cursor:pointer}
+#orbiz-library #dialog .cut-strip button[aria-pressed=true]{background:#e8c794;color:#181411}

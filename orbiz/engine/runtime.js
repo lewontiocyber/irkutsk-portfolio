@@ -24,7 +24,7 @@ class Runtime {
     this.variables=new Map(project.variables.map(v=>[v.name,structuredClone(v.value)]));
     this.watch=new Map(project.variables.filter(v=>v.watch).map(v=>[v.name,{name:v.name}]));
     this.bpm=120;this.paper=null;this.hyper=false;this.inkVisible=true;this.images=new Map();this.buffers=new Map();this.spatial=!!project.space&&project.mode==='3d';this.background=project.background;
-    this.sceneKey=project.sceneKey;
+    this.sceneKey=project.sceneKey;this.bakeryKey=(typeof playingFile!=="undefined"&&playingFile?"play:":"edit:"+project.id+":")+project.sceneKey;
     this.sceneTitle=project.sceneTitle;
     this.backdrops=Object.keys(backdropOptions(project.customAssets,project.removedAssets));
     this.costumes=new Map([...assets('characters',project.customAssets),...assets('props',project.customAssets)].map(v=>[v.id,v.name]));
@@ -52,6 +52,7 @@ class Runtime {
     this.voices.clear();this.sustained.clear();
   }
   stop(){
+    this.deep?.online?.close();this.deep?.close?.();this.deep=null;this.bakery={};
     this.active=false;this.paused=false;
     for(const {controller} of this.jobs.values())controller.abort();
     this.jobs.clear();this.keys.clear();this.mouse.down=false;this.stopSounds();
@@ -202,6 +203,7 @@ class Runtime {
   }
   tick(dt){
     if(!this.active||this.paused)return;
+    this.deep?.step(dt,this.keys);
     for(const sprite of this.actors){
       if(!sprite.drive)continue;
       const down=(key,arrow)=>(sprite.drive.scheme!=='arrows'&&this.keys.has(key))||
@@ -399,6 +401,20 @@ class Runtime {
       case 'rotateStyle':a.rotation=p.rotation;break;
       case 'opacity':a.opacity=p.n;break;
       case 'tempo':a.tempo=p.n;break;
+      case 'bakeSetup':this.bakery={tap:p.tap};break;
+      case 'bakeMachine':
+        if(OrbitalBakery.defaults.some(row=>row[0]===p.machine))this.bakery[p.machine]={cost:p.cost,rate:p.rate};
+        break;
+      case 'bakeDelivery':Object.assign(this.bakery,{goal:p.goal,bonus:p.bonus});break;
+      case 'bakePlay':
+        this.deep?.online?.close();this.deep?.close?.();
+        this.deep=new OrbitalBakery(this.bakery,this.bakeryKey);break;
+      case 'crewLaunch':
+        this.deep?.close?.();
+        this.deep?.online?.close();
+        this.deep=new CometDeck(p);
+        if(this.openDeepRoom){const room=this.openDeepRoom;this.openDeepRoom=null;this.deep.connect(room===true?undefined:room)}
+        break;
       case 'move':{const r=a.angle*Math.PI/180;move(a.x+Math.cos(r)*p.n,a.y-Math.sin(r)*p.n);break}
       case 'turn':a.angle=(a.angle+p.n)%360;break;
       case 'modelTurn':case 'modelOrient':case 'modelSpin':{

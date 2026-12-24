@@ -43,7 +43,7 @@ const runtime=new Runtime(scheduleStageState,(id,task)=>{
  error:msg=>{writeLog(msg,'error');toast(msg,4500)},log:msg=>writeLog(msg)});
 function toast(msg,duration=2100){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),duration)}
 function snapshot(){return {...structuredClone({...p,customAssets:undefined,sounds:undefined}),customAssets:p.customAssets,sounds:p.sounds}}
-function persist(){if(playingFile)return;saved[p.id]=snapshot();storeProjects({current:p.id,projects:saved})}
+function persist(){if(playingFile)return;saved[p.id]={...snapshot(),savedOn:Date.now()};storeProjects({current:p.id,projects:saved})}
 function before(){history.push(snapshot());if(history.length>60)history.shift();future=[];if(runtime.active)runtime.stop()}
 function changed(){if(!actor())selected=p.sprites[0]?.id;runtime.reset(p);render();persist()}
 function undoRedo(back){const from=back?history:future,to=back?future:history;if(!from.length)return;to.push(snapshot());p=from.pop();changed()}
@@ -92,6 +92,13 @@ function drawActor(ctx,a){
 }
 let sceneGrid;
 function drawScene(ctx,excluded){
+ if(runtime.deep){runtime.deep.draw(ctx);return}
+ if(!runtime.active&&runtime.actors.some(a=>a.scripts.some(s=>s.some(b=>b.type==='bakePlay')))){
+   (drawScene.bakePreview??=new OrbitalBakery({},'',true)).draw(ctx);return
+ }
+ if(!runtime.active&&runtime.actors.some(a=>a.scripts.some(s=>s.some(b=>b.type==='crewLaunch')))){
+   (drawScene.crewPreview??=new CometDeck()).draw(ctx);return
+ }
  ctx.imageSmoothingEnabled=ctx.orbizFilter!=='pixel';ctx.imageSmoothingQuality='high';
  if(runtime.paper){ctx.fillStyle=runtime.paper;ctx.fillRect(0,0,480,270)}else if(runtime.background==='none'){
   if(p.mode==='3d'){
@@ -258,7 +265,7 @@ function makeBlock(b,palette=false){
  }
  el.ondragstart=e=>{if(!palette)return;drag={type:b.type,params:{...b.params}};e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain',b.type)};
  el.ondragend=()=>{drag=null;clearTargets()};
- if(palette){el.title='Добавить блок. Можно перетащить в скрипт';el.onclick=()=>insert({type:b.type,params:{...b.params}});return el}
+ if(palette){el.dataset.blockType=b.type;el.title='Добавить блок. Можно перетащить в скрипт';el.onclick=()=>insert({type:b.type,params:{...b.params}});return el}
  el.tabIndex=0;el.title='Щелчок — выполнить. Перетаскивание — переместить. ПКМ — меню.';
  el.oncontextmenu=e=>openBlockContext(b,e,el);
  el.onkeydown=e=>{
@@ -396,6 +403,15 @@ $('cleanPlay').onclick=()=>openCleanGame();$('exitCleanPlay').onclick=()=>toggle
 if(playingFile){
  const launch=actionButton('Играть',()=>{if(!$('run').disabled){if(self===top&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});$('run').click();launch.textContent=exileOptions(p)||usesAlpine3(p)||usesVehicle3(p)?'Играть':'Начать заново'}},'primary');
  $('cleanPlay').before(launch);
+ if(remotePlayer&&new URLSearchParams(location.search).get('library')==='example-crew'){
+   const invite=/^#join-([a-f0-9-]{36})$/.exec(location.hash);
+   const multi=actionButton(invite?'Войти в комнату':'С друзьями',()=>{
+     if(runtime.deep?.online&&!runtime.deep.online.closed&&!runtime.deep.online.training)return;
+     runtime.openDeepRoom=invite?.[1]||true;
+     launch.click();
+   },'primary');
+   launch.after(multi);
+ }
 }
 async function toggleScreen(clean=false){
  const wrap=$('stageWrap');
@@ -430,6 +446,7 @@ document.addEventListener('keydown',e=>{if($('dialog').open||e.target.matches('i
 });
 document.addEventListener('keyup',e=>runtime.keys.delete(keyName(e)));
 function clearGameInput(){runtime.keys.clear();runtime.mouse.down=false;worldView?.keys.clear()}
+window.addEventListener('pagehide',()=>runtime.deep?.save?.());
 window.addEventListener('blur',clearGameInput);document.addEventListener('visibilitychange',clearGameInput);document.addEventListener('fullscreenchange',clearGameInput);document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)clearGameInput()});
 document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select')||e.target.closest('dialog'))clearGameInput()});
 new MutationObserver(clearGameInput).observe($('dialog'),{attributes:true,attributeFilter:['open']});
@@ -438,6 +455,7 @@ let moving=null;
 $('stage').onpointerdown=e=>{
  if(e.button!==0)return;
  const pt=coords(e);Object.assign(runtime.mouse,pt,{down:true});
+ if(runtime.active&&runtime.deep&&!runtime.paused){runtime.deep.click(pt.x+240,135-pt.y);return}
  const a=stageActor(pt);
  if(runtime.active){runtime.trigger(a?'click':'stageClick',a?.id);return}
  if(playingFile||!a)return;
