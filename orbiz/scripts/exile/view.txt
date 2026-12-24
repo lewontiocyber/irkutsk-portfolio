@@ -108,8 +108,8 @@ canvas#game{display:block;image-rendering:auto;cursor:crosshair;}
 .brec:hover{border-color:rgba(255,214,120,.65);background:rgba(214,168,96,.14);transform:translateX(2px);} .brec.dis{opacity:.42;} .bn small{color:#a68f6a;line-height:1.35;}
 #bhint{margin-top:14px;padding-top:12px;border-top:1px solid rgba(214,168,96,.16);color:#e8dcbf;font-size:12.5px;min-height:18px;line-height:1.55;}
 #cut{position:fixed;inset:0;z-index:2000;display:none;background:#000;}
-#cutskip{position:fixed;right:18px;top:14px;z-index:2001;display:none;background:rgba(0,0,0,.7);color:#fff;border:1px solid #999;padding:8px 15px;cursor:pointer;font-family:inherit;border-radius:8px;font-weight:bold;}
-#cutskip:hover{background:#ffd75a;color:#000;}
+#cutskip{position:fixed;right:22px;top:18px;z-index:2001;display:none;background:rgba(8,6,10,.72);color:#ffe9c8;border:1px solid rgba(255,196,120,.55);padding:9px 16px;cursor:pointer;font-family:Georgia,serif;border-radius:999px;font-weight:bold;letter-spacing:.02em;box-shadow:0 8px 24px rgba(0,0,0,.45);}
+#cutskip:hover{background:#ffd75a;color:#1a1008;}
 /* ---- сундук ---- */
 #chestui{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,rgba(52,40,24,.98),rgba(22,16,9,.99));padding:16px 20px;border:2px solid #a97a3a;display:none;border-radius:16px;box-shadow:0 26px 70px #000,inset 0 1px 0 rgba(255,220,150,.12);z-index:85;max-height:92vh;overflow-y:auto;}
 #chestui h2{color:#ffd75a;font-size:20px;margin-bottom:10px;text-shadow:2px 2px 0 #000;display:flex;justify-content:space-between;align-items:center;gap:40px;letter-spacing:.4px;}
