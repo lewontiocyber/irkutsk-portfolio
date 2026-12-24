@@ -104,7 +104,7 @@ const libraryUI=(()=>{
  function loadStage(){
   if(loading||failed||scene||!current||$('welcome').hidden)return;
   loading=true;
-  const script=document.createElement('script');script.src='gallery.js?v=front6';
+  const script=document.createElement('script');script.src='gallery.js?v=diorama4';
   const fallback=()=>{$('sceneLens').hidden=true;failed=true;$('island').classList.remove('rendered');$('island').tabIndex=-1;$('animateScene').hidden=true;$('welcome').classList.add('still')};
   script.onerror=fallback;
   script.onload=()=>{try{scene=new OrbizStage($('island'));scene.select(current,paused);setLens(magnification)}catch{fallback()}};
