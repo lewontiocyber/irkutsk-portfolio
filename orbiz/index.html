@@ -14,16 +14,16 @@
   <link rel="stylesheet" href="library.css?v=profile3">
   <link rel="stylesheet" href="engine/ui/base.css?v=profile3">
   <link rel="stylesheet" href="library-ui.css?v=restore3d">
-  <script src="library-ui.js?v=scene27" defer></script>
-  <script src="art.js?v=focus-1" defer></script><script src="models.js?v=people" defer></script><script src="examples.js?v=bake3" defer></script><script defer src="engine/alerts.js?v=1"></script><script src="app.js?v=profile3" defer></script><script defer src="engine/activity.js?v=1"></script><script src="friends.js?v=friends5" defer></script>
+  <script src="library-ui.js?v=facet2" defer></script>
+  <script src="art.js?v=focus-1" defer></script><script src="models.js?v=facet2" defer></script><script src="examples.js?v=bake3" defer></script><script defer src="engine/alerts.js?v=1"></script><script src="app.js?v=facet2" defer></script><script defer src="engine/activity.js?v=1"></script><script src="friends.js?v=friends5" defer></script>
   <link rel="stylesheet" href="engine/ui/nightfall.css?v=restore3d">
   <link rel="stylesheet" href="engine/ui/strict.css?v=profile3">
   <script src="engine/ui/mark.js?v=frost4"></script>
   <script defer src="engine/ui/nightfall.js?v=frost4"></script>
   <link rel="stylesheet" href="intro.css?v=frost4">
-  <script defer src="experience.js?v=profile3"></script>
+  <script defer src="experience.js?v=facet2"></script>
   <script defer src="snow.js?v=frost4"></script>
-  <link rel="stylesheet" href="front.css?v=profile3">
+  <link rel="stylesheet" href="front.css?v=facet2">
   <script defer src="pack.js?v=front6"></script>
   <script defer src="reels.js?v=restore3d"></script>
 </head>
@@ -47,8 +47,8 @@
   <script>
     // The title can paint while the catalog, models and editor links are loading.
     (() => {
-      if(location.hash || location.search)return;
-      try{if(sessionStorage.getItem('orbiz-intro-v1'))return}catch{}
+      if(location.hash || (location.search&&!location.search.includes('intro=1')))return;
+      try{if(!location.search.includes('intro=1')&&sessionStorage.getItem('orbiz-intro-v2'))return}catch{}
       const intro=document.getElementById('orbizIntro');
       const sign=document.getElementById('introMark');
       intro.hidden=false;
@@ -56,7 +56,7 @@
       window.orbizMark?.(sign,.25,-.2,0,-.085);
       document.getElementById('introSkip').onclick=()=>{
         intro.hidden=true;
-        try{sessionStorage.setItem('orbiz-intro-v1','seen')}catch{}
+        try{sessionStorage.setItem('orbiz-intro-v2','seen')}catch{}
       };
     })();
   </script>

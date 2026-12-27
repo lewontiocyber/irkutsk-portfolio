@@ -129,7 +129,7 @@ const modelSets=['Космос','Природа','Предметы','Постр�
 const modelTints=['#e0e8fb','#e0efe5','#f5e5d7','#eee4fa'];
 for(const [i,model] of window.OrbizModels.entries()){
  seed.push({...model,kind:'model',author:'Orbiz',license:'Коллекция Orbiz',downloads:0,created:-30-i,
-   download:'./models/'+model.id.slice(6)+'.glb',mime:'model/gltf-binary',description:'Низкополигональная модель из подборки «'+model.collection+'».'});
+   download:'./models/'+model.id.slice(6)+'.glb?v=facet2',mime:'model/gltf-binary',description:'Низкополигональная модель из подборки «'+model.collection+'».'});
 }
 for(const [i,entry] of window.OrbizExamples.entries()){
  seed.push({...entry,license:'Пример Orbiz',downloads:0,stars:0,created:({'example-biscuit':1797852010,'example-exile':1797752010,'example-neon-run':1797552010,'example-sun-vault':1797552000,'example-below':1797177861,'example-hornli':1797155429,'example-matterhorn':1797087174,'example-park':1797069600,'example-signal':1797051372,'example-district':1797051371})[entry.id]??10-i});
@@ -439,43 +439,56 @@ function artView(container,item){
   const image=new Image();image.src=item.portrait;image.alt='';container.classList.add('portrait');container.append(image);return
  }
  if(item.artId){const landscape=item.kind==='background'||item.kind==='project';container.classList.add('pixel-art');container.append(raster(item,landscape?960:672,landscape?540:432));return}
- if(item.geometry){container.style.setProperty('--swatch',modelTints[modelSets.indexOf(item.collection)]);container.append(modelPreview(item));return}
+ if(item.geometry){container.classList.add('studio-thumb');container.style.setProperty('--sample',modelTints[modelSets.indexOf(item.collection)]);container.style.setProperty('--swatch',modelTints[modelSets.indexOf(item.collection)]);container.append(modelPreview(item));return}
  if(item.mime.startsWith('image/')){const im=new Image();im.alt='';im.loading='lazy';im.src=item.download;container.append(im)}
  else{container.innerHTML=icon('model');if(item.kind==='model')queuePreview(container,()=>modelThumbnail(container,item))}
 }
+// Rasterize the same facets used by the GLB export, with per-pixel depth.
+const studioThumbs=new Map();
 function modelPreview(item){
- const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
- canvas.width=920;canvas.height=520;ctx.scale(2,2);canvas.setAttribute('aria-hidden','true');
- const project=([x,y,z])=>[(x-z)*.866,(x+z)*.45-y*.89,(x+z)*.63+y*.55];
- const faces=[];
- for(const {faces:polygons,c} of item.geometry){
-  for(const vertices of polygons){
-   const points=vertices.map(project);
-   const [a,b,d]=points;
-   const area=(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]);
-   if(area>=-1e-5)continue;
-   const depth=points.reduce((sum,p)=>sum+p[2],0)/points.length;
-   const height=vertices.filter(v=>Math.abs(v[1]-vertices[0][1])<.001).length===vertices.length;
-   const horizontal=Math.abs(vertices[1][0]-vertices[0][0]);
-   const rgb=c.slice(1).match(/../g).map(s=>parseInt(s,16));
-   const light=height?1.12:horizontal>.02?.80:.91;
-   const color='rgb('+rgb.map(v=>Math.min(255,Math.round(v*light))).join(',')+')';
-   faces.push({points,depth,color});
+ const canvas=document.createElement('canvas'),size=512;
+ canvas.width=canvas.height=size;canvas.setAttribute('aria-hidden','true');
+ const ctx=canvas.getContext('2d');
+ if(studioThumbs.has(item.id)){ctx.drawImage(studioThumbs.get(item.id),0,0);return canvas}
+ const yaw=item.id==='model-bridge'?.91:.55,pitch=item.id==='model-drone'?.56:.34;
+ const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const project=([x,y,z])=>[x*c-z*s,(x*s+z*c)*sp-y*cp,(x*s+z*c)*cp+y*sp];
+ let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+ const facets=[];
+ for(const piece of item.geometry){
+  const tint=piece.c.slice(1).match(/../g).map(t=>parseInt(t,16));
+  for(const polygon of piece.faces){
+   const points=polygon.map(project);
+   for(const [x,y] of points){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}
+   facets.push({points,tint})
   }
  }
- if(!faces.length)return canvas;
- const coords=faces.flatMap(f=>f.points),xs=coords.map(p=>p[0]),ys=coords.map(p=>p[1]);
- const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
- const scale=Math.min(300/(right-left),205/(bottom-top));
- const cx=230-(left+right)*scale/2,cy=124-(top+bottom)*scale/2;
- ctx.fillStyle='#3d325c23';ctx.beginPath();ctx.ellipse(230,cy+bottom*scale+3,Math.max(28,(right-left)*scale*.39),9,0,0,Math.PI*2);ctx.fill();
- faces.sort((a,b)=>a.depth-b.depth);
- for(const face of faces){
-  ctx.beginPath();
-  for(const [x,y] of face.points)ctx.lineTo(cx+x*scale,cy+y*scale);
-  ctx.closePath();ctx.fillStyle=face.color;ctx.fill();ctx.strokeStyle=face.color;ctx.lineWidth=1.1;ctx.stroke();
+ const scale=Math.min(398/(right-left),379/(bottom-top)),sx=256-(left+right)*scale/2,sy=249-(top+bottom)*scale/2;
+ const image=ctx.createImageData(size,size),depth=new Float32Array(size*size).fill(-Infinity);
+ for(const {points,tint} of facets){
+  const [a,b,d]=points,u=b.map((v,i)=>v-a[i]),v=d.map((t,i)=>t-a[i]);
+  const nx=u[2]*v[1]-u[1]*v[2],ny=u[0]*v[2]-u[2]*v[0],nz=u[1]*v[0]-u[0]*v[1];
+  if(nz<1e-10)continue;
+  const len=Math.hypot(nx,ny,nz),diff=Math.max(0,(-.48*nx-.72*ny+.49*nz)/len),rim=Math.max(0,(.9*nx-.36*ny-.17*nz)/len);
+  const rgb=tint.map((ch,j)=>ch*(.61+.56*diff+.12*rim)+rim*[10,21,35][j]+diff**8*11);
+  const screen=points.map(([x,y,z])=>[sx+x*scale,sy+y*scale,z]);
+  for(let k=2;k<screen.length;k++){
+   const [[x,y,z],[bx,by,bz],[cx,cy,cz]]=[screen[0],screen[k-1],screen[k]];
+   const dx=bx-x,dy=by-y,ex=cx-x,ey=cy-y,det=dx*ey-dy*ex;if(Math.abs(det)<.001)continue;
+   const x0=Math.floor(Math.min(x,bx,cx)),x1=Math.ceil(Math.max(x,bx,cx)),y0=Math.floor(Math.min(y,by,cy)),y1=Math.ceil(Math.max(y,by,cy));
+   for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
+    const l=((i-x)*ey-(j-y)*ex)/det,r=((j-y)*dx-(i-x)*dy)/det;
+    if(l<-.00001||r<-.00001||l+r>1.00001)continue;
+    const idx=j*size+i,h=z+(bz-z)*l+(cz-z)*r;
+    if(h<=depth[idx])continue;
+    depth[idx]=h;const px=4*idx;image.data[px]=rgb[0];image.data[px+1]=rgb[1];image.data[px+2]=rgb[2];image.data[px+3]=255
+   }
+  }
  }
- return canvas;
+ ctx.putImageData(image,0,0);ctx.globalCompositeOperation='destination-over';
+ ctx.translate(256,sy+bottom*scale-5);ctx.scale(Math.max(67,(right-left)*scale*.52),24);
+ const shadow=ctx.createRadialGradient(0,0,0,0,0,1);shadow.addColorStop(0,'#29274461');shadow.addColorStop(1,'#29274400');ctx.fillStyle=shadow;ctx.fillRect(-1,-1,2,2);
+ studioThumbs.set(item.id,canvas);return canvas
 }
 function downloadLink(item,label,style){
  const route=item.download||'';

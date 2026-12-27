@@ -52,3 +52,62 @@
 #orbiz-library #dialog .cut-strip{display:flex;gap:6px;margin:9px 0 15px}
 #orbiz-library #dialog .cut-strip button{flex:1;background:var(--control);border:1px solid var(--line);border-radius:9px;color:var(--ink);font:500 12px system-ui;padding:9px 3px;cursor:pointer}
 #orbiz-library #dialog .cut-strip button[aria-pressed=true]{background:#e8c794;color:#181411}
+
+/* Mineral tones are local to the painted scenes and model pedestals. */
+#orbiz-library #welcome{--sky:#6c91c4;--horizon:#f5aa70;--space:#101933}
+#orbiz-library #welcome[data-scene=below]{--sky:#27968e;--horizon:#cce380;--space:#072532}
+#orbiz-library #welcome[data-scene=district]{--sky:#8552c2;--horizon:#fa8559;--space:#1e1632}
+#orbiz-library #welcome:not(.immersive){border-radius:24px!important;box-shadow:inset 0 0 0 1px #ffffff14,0 16px 40px #0508191c}
+#orbiz-library #welcome .space{background:radial-gradient(ellipse 37% 48% at 77% 65%,color-mix(in srgb,var(--horizon) 67%,transparent),transparent),radial-gradient(ellipse 55% 110% at 80% 33%,var(--sky),transparent),linear-gradient(107deg,#090e17,var(--space))!important}
+#orbiz-library #welcome .sceneTray:before{content:"";pointer-events:none;position:absolute;inset:6% 2%;background:radial-gradient(ellipse 47% 10% at 50% 86%,#03091466,transparent 90%)}
+#orbiz-library #welcome .hero-copy{position:relative}
+#orbiz-library #welcome #gameKicker{color:#fff0cc;letter-spacing:.14em}
+#orbiz-library #welcome #heroSummary{line-height:1.55;color:#e6eaf4;max-width:37ch}
+#orbiz-library #welcome .viewer-tools button{backdrop-filter:blur(16px);background-color:#11182aad}
+#orbiz-library #welcome #sceneTabs button[aria-pressed=true]{outline:2px solid #ffdfaa;outline-offset:2px}
+#orbiz-library .card .preview.studio-thumb,#orbiz-library #dialog .preview.studio-thumb{
+ background:radial-gradient(ellipse 44% 44% at 52% 49%,#ffffff91 0%,#ffffff45 97%,transparent 98%),linear-gradient(145deg,color-mix(in srgb,var(--sample) 82%,#6887af),var(--sample) 65%,#fff4df)!important;
+ display:grid;place-items:center;overflow:hidden
+}
+#orbiz-library .card .preview.studio-thumb canvas,#orbiz-library #dialog .preview.studio-thumb canvas{
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;filter:none!important;transition:scale .4s cubic-bezier(.2,.9,.26,1)
+}
+#orbiz-library #dialog .detail-preview.studio-thumb{height:clamp(220px,40vh,400px)}
+#orbiz-library .card[data-kind=model]{border-radius:17px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #orbiz-library .card:hover .preview.studio-thumb canvas{scale:1.065}
+}
+@media(max-width:760px){
+ #orbiz-library #welcome .space{background:radial-gradient(ellipse 71% 37% at 54% 28%,var(--sky),transparent),linear-gradient(178deg,var(--space),#0b0d17 78%)!important}
+ #orbiz-library #welcome:not(.immersive) .hero-copy{padding-top:8px}
+}
+#orbiz-library #orbizIntro .intro-figure{filter:drop-shadow(0 25px 42px #160d0777)}
+#orbiz-library #orbizIntro .intro-haze{background:radial-gradient(ellipse 32% 48% at 74% 48%,#efbd712e,transparent),linear-gradient(100deg,#030512eb 0%,#080d2199 39%,#11152a33 72%),linear-gradient(0deg,#050712 0%,transparent 70%,#060915bb)}
+#orbiz-library #orbizIntro #introLand{filter:saturate(.72) blur(1.5px)}
+#orbiz-library #orbizIntro .chapter h1{background:linear-gradient(164deg,#fff 26%,#fff4dc 62%,#dfaf72 96%);background-clip:text;color:transparent;width:fit-content}
+#orbiz-library #orbizIntro #introSkip{background:#ffdfac;color:#171828;font-weight:650}
+#orbiz-library #orbizIntro #introNext{gap:12px}
+@media(max-width:760px){#orbiz-library #orbizIntro .chapter h1{margin-inline:auto}}
+@media(prefers-reduced-motion:no-preference){
+ #orbiz-library #orbizIntro.loaded .first>*{animation:orbRise .9s cubic-bezier(.2,.85,.2,1) both}
+ #orbiz-library #orbizIntro.loaded .first h1{animation-delay:.12s}
+ #orbiz-library #orbizIntro.loaded .first p{animation-delay:.23s}
+ @keyframes orbRise{from{opacity:0;translate:0 24px;filter:blur(6px)}to{opacity:1;translate:0;filter:blur(0)}}
+}
+
+#orbiz-library #welcome .space canvas{opacity:.42;mix-blend-mode:screen}
+#orbiz-library #welcome:not(.immersive) .space::after{background:linear-gradient(100deg,#060912f2 0%,#080f20b8 31%,transparent 65%),linear-gradient(0deg,#080d1ea8,transparent 40%)}
+#orbiz-library #welcome .scene-switch #scenePage{font-variant-numeric:tabular-nums;color:#f6f2ff}
+#orbiz-library #welcome .scene-switch #sceneTabs button{border-radius:12px}
+#orbiz-library .card[data-kind=project]{border-radius:18px;overflow:hidden}
+#orbiz-library #welcome .sceneTray #island canvas{filter:drop-shadow(0 20px 21px #03081b91)}
+@media(max-width:760px){#orbiz-library #welcome:not(.immersive) .space::after{background:linear-gradient(0deg,#050810e8 12%,transparent 62%)}}
+
+#orbiz-library #dialog .model-viewport{background:radial-gradient(ellipse at 48% 45%,#374968,#161f32 64%,#0b1323)!important;border-radius:18px;box-shadow:inset 0 0 0 1px #ffffff17;overflow:hidden}
+#orbiz-library #dialog .model-viewport canvas{cursor:grab}
+#orbiz-library #dialog .model-viewport canvas:active{cursor:grabbing}
+@media(min-width:761px) and (prefers-reduced-motion:no-preference){
+ #orbiz-library #orbizIntro .intro-figure{transition-duration:.94s}
+ #orbiz-library #orbizIntro .intro-copy{transition:opacity .45s ease}
+ #orbiz-library #orbizIntro:not(.loaded) :is(#introLand,.intro-haze){opacity:.44}
+}
