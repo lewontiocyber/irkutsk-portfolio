@@ -21,7 +21,7 @@ function graphicsDialog(){
  for(const [key,label,options] of settings)optionsRow(body,label,options,displayOptions[key],value=>{displayOptions[key]=key==='fps'?Number(value):value;preference('graphics-'+key,value)});
 }
 function worldSelect(id,play,extend=false){if(play){runtime.trigger(id?'click':'stageClick',id);return}
- const focused=$('worldTree').contains(document.activeElement);if(!extend)pickedWorld.clear();if(id){if(extend&&pickedWorld.has(id))pickedWorld.delete(id);else pickedWorld.add(id)}selected=pickedWorld.has(id)?id:[...pickedWorld].at(-1);activeStack=null;renderSprites();renderScripts();worldView?.select(selected);renderWorldOutline();if(focused)$('worldTree').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}
+ const focused=$('worldTree').contains(document.activeElement);if(!extend)pickedWorld.clear();if(id){if(extend&&pickedWorld.has(id))pickedWorld.delete(id);else pickedWorld.add(id)}selected=pickedWorld.has(id)?id:[...pickedWorld].at(-1);activeStack=null;renderSprites();renderScripts();worldView?.select(selected);renderWorldOutline();if(focused)$('worldTree').querySelector('[aria-current=true]')?.focus({preventScroll:true})}
 function worldCommit(id,position,angles,scale){
  const obj=p.sprites.find(a=>a.id===id);if(!obj)return;[obj.x,obj.y,obj.modelDepth]=position.map(v=>v*12);
  [obj.modelPitch,obj.modelYaw,obj.modelRoll]=angles;obj.world??=worldObject({shape:modelAsset(obj.asset)?'model':'box'});
@@ -87,27 +87,79 @@ function worldTools(){
 function renderWorldOutline(){
  const tree=$('worldTree'),scroll=tree.scrollTop;tree.replaceChildren();
  if(pickedWorldScene!==p.sceneKey){pickedWorldScene=p.sceneKey;pickedWorld.clear()}
- for(const id of pickedWorld)if(!p.sprites.some(a=>a.id===id))pickedWorld.delete(id);
+ const liveIds=new Set(p.sprites.map(a=>a.id));
+ for(const id of pickedWorld)if(!liveIds.has(id))pickedWorld.delete(id);
  const query=$('worldSearch').value.trim().toLocaleLowerCase('ru'),seen=new Set();
  const append=(a,depth)=>{
   const shape=a.world?.shape||(modelAsset(a.asset)?'model':'box');
   const btn=actionButton(a.name,e=>worldSelect(a.id,false,e.ctrlKey||e.metaKey||e.shiftKey),'world-object',shape==='model'?'layers':'blocks');
-  btn.title=a.name+' · '+worldShapes[shape];btn.style.setProperty('--depth',Math.min(depth,6));
+  btn.dataset.objectId=a.id;
+  if(a.id===selected)btn.setAttribute('aria-current','true');
+  btn.title=a.name+' · '+worldShapes[shape]+' · Двойной щелчок — фокус';btn.style.setProperty('--depth',Math.min(depth,6));
   btn.setAttribute('aria-pressed',String(a.id===selected||pickedWorld.has(a.id)));btn.oncontextmenu=e=>{e.preventDefault();contextMenu(e,[['sliders','Свойства',()=>{worldSelect(a.id,false);worldProperties()}],['layers','Дублировать с дочерними',()=>duplicateWorld([a])],['trash','Удалить объект',()=>removeSprite(a)]],btn)};
   if(a.scripts.length){const count=document.createElement('span');count.textContent=a.scripts.length;count.title='Скрипты';btn.append(count)}
   tree.append(btn);
  };
+ const children=new Map();
+ for(const item of p.sprites){
+  const parent=item.world?.parent;
+  if(!children.has(parent))children.set(parent,[]);
+  children.get(parent).push(item);
+ }
  function visit(a,depth){if(seen.has(a.id))return;seen.add(a.id);append(a,depth);
-  for(const child of p.sprites.filter(x=>x.world?.parent===a.id))visit(child,depth+1)}
+  for(const child of children.get(a.id)||[])visit(child,depth+1)}
  if(query){for(const a of p.sprites.filter(a=>a.name.toLocaleLowerCase('ru').includes(query)))append(a,0)}
  else{for(const a of p.sprites.filter(a=>!a.world?.parent))visit(a,0);for(const a of p.sprites)visit(a,0)}
  if(!tree.childElementCount){const note=document.createElement('p');note.textContent=query?'Объекты не найдены':'Добавьте первый объект на сцену';tree.append(note)}
  tree.scrollTop=scroll;const active=actor();$('worldGroup').disabled=pickedWorld.size<2;$('worldDuplicate').disabled=!active;
  const label=pickedWorld.size>1?'Выбрано '+pickedWorld.size:active?.name;$('worldSelectionName').textContent=label||'Объект не выбран';$('worldProps').disabled=!active;
- const position=$('worldPosition');position.replaceChildren();
- if(active)for(const [axis,value] of [['X',active.x],['Y',active.y],['Z',active.modelDepth||0]]){
-  const cell=document.createElement('div'),label=document.createElement('dt'),output=document.createElement('dd');
-  label.textContent=axis;output.textContent=(value/12).toLocaleString('ru',{maximumFractionDigits:2});cell.append(label,output);position.append(cell)
+ renderTransform(active);
+}
+function renderTransform(active){
+ const panel=$('worldPosition');
+ panel.replaceChildren();
+ if(!active)return;
+ const mode=$('worldGizmo').value;
+ const scale=mode==='scale',rotate=mode==='rotate';
+ const title=scale?'Масштаб':rotate?'Поворот, °':'Положение, м';
+ const props=rotate?['modelPitch','modelYaw','modelRoll']:['x','y','modelDepth'];
+ const targets=topWorldSelection(activeWorldSelection());
+ const multiple=targets.length>1;
+ const read=(obj,i)=>scale?(obj.world?.scale?.[i]??1):(obj[props[i]]??0)/(rotate?1:12);
+ const caption=document.createElement('dt');
+ caption.style.cssText='grid-column:1/-1;font-size:11px;font-weight:600';
+ caption.textContent=multiple?(scale?'Множитель масштаба':rotate?'Повернуть на, °':'Сместить на, м'):title;
+ panel.append(caption);
+ for(const [i,axis] of ['X','Y','Z'].entries()){
+  const cell=document.createElement('div'),label=document.createElement('dt'),field=document.createElement('input');
+  const initial=multiple?Number(scale):Number(read(targets[0]||active,i).toFixed(4));
+  label.textContent=axis;
+  field.type='number';field.step=rotate?'1':'0.1';field.value=initial;
+  field.disabled=runtime.active||!targets.length;
+  field.setAttribute('aria-label',caption.textContent+' '+axis);
+  field.style.cssText='width:100%;min-width:0;height:26px;padding:2px;color:inherit;background:transparent;font:inherit;font-variant-numeric:tabular-nums';
+  field.onkeydown=e=>{
+   if(e.key==='Escape'){field.value=initial;field.blur()}
+   if(e.key==='Enter'){e.preventDefault();field.blur()}
+  };
+  field.onchange=()=>{
+   const value=field.valueAsNumber;
+   if(runtime.active||!field.isConnected||value===initial)return;
+   const next=targets.map(obj=>multiple?(scale?read(obj,i)*value:read(obj,i)+value):value);
+   if(next.some(n=>!Number.isFinite(n)||(scale?(n<.025||n>150):Math.abs(n)>100000))){
+    field.value=initial;toast(scale?'Допустимый масштаб от 0,025 до 150':'Проверьте значение оси');return;
+   }
+   before();
+   targets.forEach((obj,k)=>{
+    if(scale){
+     obj.world??=worldObject({shape:modelAsset(obj.asset)?'model':'box'});
+     obj.world.scale??=[1,1,1];
+     obj.world.scale[i]=next[k];
+    }else obj[props[i]]=next[k]*(rotate?1:12);
+   });
+   changed();
+  };
+  cell.append(label,field);panel.append(cell);
  }
 }
 function wireWorld(){
@@ -123,7 +175,15 @@ function wireWorld(){
  $('modelFiles').onchange=async e=>{const files=[...e.target.files],file=files.find(f=>/\.gl(?:b|tf)$/i.test(f.name));e.target.value='';if(!file)return;
  const target=p,scene=p.sceneKey;try{const asset=await readModel(await OrbizWorld.importFile(file,files),file.name.replace(/\.[^.]+$/,''));if(p!==target||p.sceneKey!==scene)return;if(!installImages([asset],'characters'))throw Error('В проекте недостаточно места')}catch(err){toast(err.message,4500)}};
  $('worldProjection').onchange=e=>{before();p.space.projection=e.target.value;worldView?.projection(e.target.value);changed()};
- $('worldGizmo').onchange=e=>worldView?.gizmo.setMode(e.target.value);
+ $('worldGizmo').onchange=e=>{worldView?.gizmo.setMode(e.target.value);renderTransform(actor())};
+ // Selection rebuilds the rows on each click, so track double clicks by object ID.
+ let lastRow, lastTime=0;
+ $('worldTree').addEventListener('click',e=>{
+  const id=e.target.closest('[data-object-id]')?.dataset.objectId;
+  if(!id||runtime.active||e.ctrlKey||e.shiftKey||e.metaKey){lastRow=null;return}
+  if(lastRow===id&&e.timeStamp-lastTime<400){lastRow=null;focusKit();return}
+  lastRow=id;lastTime=e.timeStamp;
+ });
  const canvas=$('worldCanvas'); canvas.ondragover=e=>{if(e.dataTransfer.types.some(t=>['application/x-orbiz-model','application/x-orbiz-catalog','text/uri-list'].includes(t)))e.preventDefault()};
  canvas.ondrop=async e=>{e.preventDefault();const catalogId=e.dataTransfer.getData('application/x-orbiz-catalog');if(catalogId){if(p.sprites.length>=100||runtime.active)return;const point=worldView.dropPoint(e.clientX,e.clientY);await window.OrbizModelBrowser?.place(catalogId,point);return}const id=e.dataTransfer.getData('application/x-orbiz-model');if(p.sprites.length>=100||runtime.active)return;const point=worldView.dropPoint(e.clientX,e.clientY);if(!modelAsset(id)){try{const url=new URL(e.dataTransfer.getData('text/uri-list').split('\n').find(l=>l&&!l.startsWith('#')));if(url.origin===location.origin&&url.pathname.startsWith(orbizLibraryRoot.pathname+'engine/')&&url.searchParams.has('library'))await importFromLibrary(url.searchParams.get('library'),point)}catch{}return}
  const s=sprite(id,point.x*12,6,p.customAssets);s.modelDepth=point.z*12;s.world=worldObject({shape:'model'});before();p.sprites.push(s);selected=s.id;changed()};
@@ -165,6 +225,7 @@ function drawDisplay(t){
  pendingTime+=elapsed;while(pendingTime>=1/60){runtime.tick(1/60);pendingTime-=1/60}
  const limitMs=displayOptions.fps?1000/displayOptions.fps:0;if(limitMs&&t+.25<lastPaint)return;
  const dt=Math.min((t-(drawDisplay.previous||t))/1000,.2);drawDisplay.previous=t;lastPaint=limitMs?(lastPaint&&t-lastPaint<limitMs?lastPaint+limitMs:t+limitMs):0;
+ if(!fpsTime)fpsTime=t;
  if(t-fpsTime>=600){$('fpsValue').textContent=Math.round(fpsFrames*1000/(t-fpsTime))+' FPS';fpsTime=t;fpsFrames=0}fpsFrames++;
  if(!runtime.paused)artFrame=Math.floor(t/16.667);const settings=displaySettings();
  if(nativeWorld()){
@@ -213,8 +274,17 @@ function groupWorld(){
 let worldClipboard;
 function worldShortcut(e,mod){
  if(runtime.active||!nativeWorld()||document.body.dataset.worldTab!=='scene'||e.altKey||e.target.closest('.script-panel'))return false;
+ if(mod&&e.code==='KeyA'){
+  const ids=[...$('worldTree').querySelectorAll('[data-object-id]')].map(row=>row.dataset.objectId);
+  if(ids.length){
+   pickedWorld.clear();
+   for(const id of ids.slice(1))pickedWorld.add(id);
+   worldSelect(ids[0],false,true);
+  }
+  return true;
+ }
  if(!mod&&e.code==='KeyR'){
-  $('worldGizmo').value='rotate';worldView?.gizmo.setMode('rotate');return true;
+  $('worldGizmo').value='rotate';worldView?.gizmo.setMode('rotate');renderTransform(actor());return true;
  }
  if(mod&&e.code==='KeyC'){
   const roots=topWorldSelection(activeWorldSelection());
