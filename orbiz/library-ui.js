@@ -104,7 +104,7 @@ const libraryUI=(()=>{
  function loadStage(){
   if(loading||failed||scene||!current||$('welcome').hidden)return;
   loading=true;
-  const script=document.createElement('script');script.src='gallery.js?v=diorama4';
+  const script=document.createElement('script');script.src='gallery.js?v=scene27';
   const fallback=()=>{$('sceneLens').hidden=true;failed=true;$('island').classList.remove('rendered');$('island').tabIndex=-1;$('animateScene').hidden=true;$('welcome').classList.add('still')};
   script.onerror=fallback;
   script.onload=()=>{try{scene=new OrbizStage($('island'));scene.select(current,paused);setLens(magnification)}catch{fallback()}};
@@ -142,7 +142,9 @@ const libraryUI=(()=>{
    $('heroActions').replaceChildren(play(slide,'Играть','button primary'),button('Подробнее',()=>detail(slide),'button outline'),book(slide));
    if(scene&&!failed)scene.select(id,paused);
    setLens(1);
-   if(!paused&&heading.animate)heading.parentElement.animate([{opacity:.82},{opacity:1}],{duration:180,easing:'ease-out'})
+   if(!paused&&!motion.matches&&heading.animate){
+    [heading,$('heroSummary'),$('heroActions')].forEach((el,i)=>el.animate([{opacity:.2,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:390,delay:i*55,fill:'backwards',easing:'cubic-bezier(.16,.82,.3,1)'}))
+   }
   }
   if(!scene&&!paused)requestAnimationFrame(loadStage)
  }
@@ -304,6 +306,44 @@ const libraryUI=(()=>{
    if(scene)scene.select(current,paused);else loadStage()
   };
   $('island').addEventListener('pointerdown',loadStage);$('island').addEventListener('focus',loadStage);
+  // The tour is opt-in. Keep the scene still for readers and while interacting.
+  const tour=document.createElement('button');
+  tour.id='sceneTour';tour.type='button';tour.title='Кинотур · смена сцены каждые 12 секунд';
+  tour.setAttribute('aria-label','Кинотур');tour.setAttribute('aria-pressed','false');
+  tour.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9v6l5-3z" fill="currentColor"/></svg>';
+  $('animateScene').after(tour);
+  let timer=0,deadline=0;
+  function stopTour(){
+   clearInterval(timer);timer=0;tour.setAttribute('aria-pressed','false');tour.style.background='';tour.title='Кинотур · смена сцены каждые 12 секунд'
+  }
+  tour.onclick=()=>{
+   if(timer)return stopTour();
+   if(paused)$('animateScene').click();
+   deadline=performance.now()+12000;tour.setAttribute('aria-pressed','true');tour.title='Остановить кинотур';
+   timer=setInterval(()=>{
+    const now=performance.now();
+    if(paused||failed)return stopTour();
+    if(document.hidden||!scene?.seen||scene.input||$('dialog').open||$('heroActions').matches(':focus-within,:hover')||$('welcome').hidden){deadline=now+12000;return}
+    if(now>=deadline){select(slides[(slides.indexOf(current)+1)%slides.length]);deadline=now+12000}
+    const angle=360*(1-(deadline-now)/12000);
+    tour.style.background='conic-gradient(#8570eb88 '+angle+'deg, #85859b26 0)'
+   },150)
+  };
+  $('welcome').addEventListener('pointerdown',e=>{if(timer&&!tour.contains(e.target))stopTour()});
+  motion.addEventListener('change',e=>{if(e.matches){stopTour();paused=true;motionButton();scene?.select(current,true)}});
+  const reveal=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting){
+    const card=entry.target;reveal.unobserve(card);
+    if(!motion.matches&&!paused&&card.animate)card.animate([{opacity:.2,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:340,easing:'cubic-bezier(.2,.75,.3,1)'})
+   }
+  },{threshold:.05});
+  for(const group of [$('featured'),$('games'),$('cards')]){
+   const watch=el=>{if(el.matches?.('.card'))reveal.observe(el)};
+   [...group.children].forEach(watch);
+   new MutationObserver(rows=>rows.forEach(r=>{
+    r.removedNodes.forEach(el=>{if(el.nodeType===1)reveal.unobserve(el)});r.addedNodes.forEach(watch)
+   })).observe(group,{childList:true})
+  }
   $('scenePrev').onclick=()=>select(slides[(slides.indexOf(current)+slides.length-1)%slides.length]);
   $('sceneNext').onclick=()=>select(slides[(slides.indexOf(current)+1)%slides.length]);
   document.addEventListener('keydown',e=>{
@@ -326,7 +366,7 @@ const libraryUI=(()=>{
    let last=null;
    const clear=()=>{if(last){last.style.removeProperty('--tilt-x');last.style.removeProperty('--tilt-y');last=null}};
    group.addEventListener('pointermove',e=>{
-    if(!fine.matches||motion.matches||group.dataset.layout==='list')return;
+    if(paused||!fine.matches||motion.matches||group.dataset.layout==='list')return;
     const card=e.target.closest('.card');
     if(card!==last)clear();if(!card)return;
     const r=card.getBoundingClientRect();last=card;

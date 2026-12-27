@@ -41,10 +41,17 @@ function worldObject(raw={}){
   ...(raw.skin===true?{skin:true}:{}),
   ...(raw.cameraHands===true?{cameraHands:true}:{}),
   ...(raw.pursuit===true?{pursuit:true}:{}),
+  ...(raw.locked===true?{locked:true}:{}),
+  ...(raw.relief===true?{relief:true}:{}),
+  ...(raw.mass!=null?{mass:bounded(raw.mass,1,.01,1000),friction:bounded(raw.friction,.6,0,2),bounce:bounded(raw.bounce,.1,0,1)}:{}),
+  ...(raw.spring?{spring:String(raw.spring).slice(0,90),rest:bounded(raw.rest,2,.01,200),stiff:bounded(raw.stiff,15,1,200)}:{}),
+  ...(raw.distance?{distance:bounded(raw.distance,0,0,5000)}:{}),
+  ...(shape==='terrain'&&Array.isArray(raw.heights)&&raw.heights.length===1089?{heights:raw.heights.map(v=>bounded(v,0,-1000,1000))}:{}),
+  ...(shape==='terrain'&&raw.vegetation?{vegetation:Math.round(bounded(raw.vegetation,0,0,5))}:{}),
   metal:bounded(raw.metal,.04,0,1),rough:bounded(raw.rough,.72,0,1)};
 }
 function worldSettings(raw={}){
- const vector=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v.map(n=>limit(n,-10000,10000)):null;return {...(['signal','escape'].includes(raw.mission)?{mission:raw.mission}:{}),eye:vector(raw.eye),look:vector(raw.look),projection:raw.projection==='ortho'?'ortho':'perspective',
+ const vector=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v.map(n=>limit(n,-10000,10000)):null;return {...(raw.lighting===true?{lighting:true,reflection:raw.reflection===true,tint:/^#[0-9a-f]{6}$/i.test(raw.tint)?raw.tint:'#fff0b9',sun:limit(+raw.sun||0,0,10),fill:limit(+raw.fill||0,0,6),altitude:limit(+raw.altitude||12,1,50),azimuth:limit(+raw.azimuth||0,-7,7)}:{}),...(['signal','escape'].includes(raw.mission)?{mission:raw.mission}:{}),eye:vector(raw.eye),look:vector(raw.look),projection:raw.projection==='ortho'?'ortho':'perspective',
  camera:Object.hasOwn(cameraModes,raw.camera)?raw.camera:'third',
  distance:limit(Number(raw.distance)||7,.5,80),sky:/^#[0-9a-f]{6}$/i.test(raw.sky)?raw.sky:'#b8d9e7'};
 }

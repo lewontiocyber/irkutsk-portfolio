@@ -316,7 +316,7 @@
  }
  function placeSprite(asset,point){
   if(runtime.active)throw Error('Сначала остановите игру');
-  if(p.sprites.length>=100)throw Error('На сцене уже 100 объектов');
+  if(p.sprites.length>=300)throw Error('На сцене уже 300 объектов');
   const slot=p.sprites.length;
   const s=sprite(asset.id,point?point.x*12:(slot%5-2)*18,6,p.customAssets);
   s.modelDepth=point?point.z*12:Math.floor(slot/5)*18;
@@ -332,7 +332,7 @@
    if(!nativeWorld())throw Error('Откройте 3D-проект, чтобы поставить модель на сцену');
    if(entry.kind==='kit'){placeKit(entry.kit);return true}
    if(entry.kind==='shape'){
-    if(p.sprites.length>=100)throw Error('На сцене уже 100 объектов');
+    if(p.sprites.length>=300)throw Error('На сцене уже 300 объектов');
     before();
     const obj=primitive(entry.shape,entry.title,point?.x||0,entry.shape==='plane'?0:.5,point?.z||0,entry.shape==='terrain'?[14,2,14]:entry.shape==='plane'?[12,1,12]:[1,1,1],'#729eae');
     p.sprites.push(obj);selected=obj.id;changed();

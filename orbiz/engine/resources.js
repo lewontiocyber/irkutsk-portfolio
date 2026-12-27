@@ -198,7 +198,7 @@ async function importFromLibrary(dropId,point,inPack){
       imported.libraryId=id;
     }
     if(p!==target||p.sceneKey!==scene)throw Error('Сцена изменилась во время загрузки. Откройте ссылку ещё раз');
-    if(kind!=='backgrounds'&&p.sprites.length>=100)throw Error('На сцене уже 100 спрайтов');
+    if(kind!=='backgrounds'&&p.sprites.length>=(nativeWorld()?300:100))throw Error(nativeWorld()?'На сцене уже 300 объектов':'На сцене уже 100 спрайтов');
     if(imported){
       if(!installImages([imported],kind))throw Error('В проекте больше нет места для изображений');
     }else{
@@ -381,7 +381,7 @@ function spriteContext(s,e,anchor){
     ['layers','Костюмы',()=>wardrobeDialog(s)],
     ['pencil','Нарисовать костюм',()=>paintAsset('characters',s)],
     ['layers','Дублировать спрайт',()=>{
-      if(p.sprites.length>=100){toast('На сцене уже 100 спрайтов');return}
+      if(p.sprites.length>=(nativeWorld()?300:100)){toast(nativeWorld()?'На сцене уже 300 объектов':'На сцене уже 100 спрайтов');return}
       before();
       const next={...s,id:uid(),name:(s.name.slice(0,24)+' копия'),x:limit(s.x+20,-240,240),scripts:s.scripts.map(list=>list.map(cloneBlock)),positions:{}};
       next.variables=structuredClone(s.variables);

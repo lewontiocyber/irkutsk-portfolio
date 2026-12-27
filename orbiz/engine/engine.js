@@ -82,7 +82,7 @@ function project(demo=true){
 const MODEL_LIMIT=15e6;
 const mediaBytes=item=>(item.src?.length||0)+(item.glb?.length||0);
 function validated(data){
- if(!data||data.version!==1||!Array.isArray(data.sprites)||data.sprites.length>100)throw Error('Неверный формат проекта');
+ if(!data||data.version!==1||!Array.isArray(data.sprites)||data.sprites.length>(data.mode==='3d'&&data.space?300:100))throw Error('Неверный формат проекта');
  let count=0;const text=(v,max)=>String(v??'').slice(0,max);
  const number=(v,fallback,min,max)=>Number.isFinite(Number(v))?limit(Number(v),min,max):fallback;
  const ids=new Set(),customAssets=[];
@@ -139,7 +139,7 @@ function validated(data){
   return b;
  }
  function cleanScene(stage){
- if(!Object.hasOwn(backgrounds,stage.background)||!Array.isArray(stage.sprites)||stage.sprites.length>100)throw Error('Неверная сцена');
+ if(!Object.hasOwn(backgrounds,stage.background)||!Array.isArray(stage.sprites)||stage.sprites.length>(data.mode==='3d'&&data.space?300:100))throw Error('Неверная сцена');
  globals=cleanVariables(stage.variables);
  const sprites=stage.sprites.map(raw=>{
   if(!raw||!costumes.has(raw.asset)||!Array.isArray(raw.scripts))throw Error('Не удалось прочитать объект «'+text(raw?.name||raw?.asset,60)+'»');

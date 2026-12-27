@@ -45,7 +45,7 @@ function selectWorldMode(mode){
 }
 function shapeMenu(){
  const body=dialog('Добавить объект');for(const [shape,label] of Object.entries(worldShapes).filter(([k])=>!['model','group'].includes(k))){
- body.append(actionButton(label,()=>{if(p.sprites.length>=100){toast('На сцене уже 100 объектов');return}
+ body.append(actionButton(label,()=>{if(p.sprites.length>=300){toast('На сцене уже 300 объектов');return}
  before();const obj=primitive(shape,label,0,shape==='plane'?0:.5,0,shape==='terrain'?[14,2,14]:shape==='plane'?[12,1,12]:[1,1,1],'#729eae');
  p.sprites.push(obj);selected=obj.id;$('dialog').close();changed()},'outline'))}}
 function worldProperties(){
@@ -84,6 +84,47 @@ function worldTools(){
  if($('worldSearch').dataset.scene!==p.sceneKey){$('worldSearch').value='';$('worldSearch').dataset.scene=p.sceneKey}
  renderWorldOutline();
 }
+const foldedObjects=new Set();
+function hierarchyRow(btn,a,children,query){
+ if(a.visible===false)btn.style.opacity='.57';
+ if(a.world?.locked)btn.title+=' · Манипулятор заблокирован';
+ if(!query&&children.has(a.id)){
+  const fold=document.createElement('b');
+  fold.textContent=foldedObjects.has(a.id)?'▸':'▾';
+  fold.style.cssText='padding:4px;cursor:pointer';fold.title='Свернуть / развернуть';
+  btn.setAttribute('aria-expanded',String(!foldedObjects.has(a.id)));
+  fold.onclick=e=>{e.stopPropagation();if(foldedObjects.has(a.id))foldedObjects.delete(a.id);else foldedObjects.add(a.id);renderWorldOutline()};
+  btn.prepend(fold)
+ }
+ btn.draggable=!runtime.active&&!a.world?.locked;
+ btn.ondragstart=e=>{e.dataTransfer.setData('application/x-orbiz-row',a.id);e.dataTransfer.effectAllowed='move'};
+ btn.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-orbiz-row')){e.preventDefault();btn.style.outline='1px solid currentColor'}};
+ btn.ondragleave=()=>btn.style.outline='';
+ btn.ondrop=e=>{
+  btn.style.outline='';const id=e.dataTransfer.getData('application/x-orbiz-row');
+  if(!id||runtime.active)return;
+  e.preventDefault();e.stopPropagation();
+  const obj=p.sprites.find(s=>s.id===id),parent=e.shiftKey?null:a;
+  if(!obj||obj.world?.locked||obj.world?.parent===(parent?.id||''))return;
+  const seen=new Set([id]);
+  for(let target=parent;target;target=p.sprites.find(s=>s.id===target.world?.parent)){
+   if(seen.has(target.id))return toast('Нельзя сделать объект потомком самого себя');
+   seen.add(target.id)
+  }
+  const view=editorView(),node=view?.nodes.get(id)?.root,to=parent?view?.nodes.get(parent.id)?.root:view?.scene;
+  if(!node||!to)return;
+  node.updateWorldMatrix(true,false);to.updateWorldMatrix(true,false);
+  const local=to.matrixWorld.clone().invert().multiply(node.matrixWorld);
+  const pos=node.position.clone(),quat=node.quaternion.clone(),scale=node.scale.clone();
+  local.decompose(pos,quat,scale);
+  const recomposed=local.clone().compose(pos,quat,scale);
+  if(local.elements.some((v,i)=>Math.abs(v-recomposed.elements[i])>.001)||scale.toArray().some(v=>v*100/obj.size>150||v*100/obj.size<.025))return toast('Сначала выровняйте масштаб родителя');
+  const rot=node.rotation.clone().setFromQuaternion(quat,'YXZ');
+  before();obj.world??=worldObject({shape:modelAsset(obj.asset)?'model':'box'});
+  obj.world.parent=parent?.id||'';foldedObjects.delete(parent?.id);selected=id;pickedWorld.clear();
+  worldCommit(id,pos.toArray(),[rot.x,rot.y,rot.z].map(v=>v*180/Math.PI),scale.toArray())
+ }
+}
 function renderWorldOutline(){
  const tree=$('worldTree'),scroll=tree.scrollTop;tree.replaceChildren();
  if(pickedWorldScene!==p.sceneKey){pickedWorldScene=p.sceneKey;pickedWorld.clear()}
@@ -98,7 +139,7 @@ function renderWorldOutline(){
   btn.title=a.name+' · '+worldShapes[shape]+' · Двойной щелчок — фокус';btn.style.setProperty('--depth',Math.min(depth,6));
   btn.setAttribute('aria-pressed',String(a.id===selected||pickedWorld.has(a.id)));btn.oncontextmenu=e=>{e.preventDefault();contextMenu(e,[['sliders','Свойства',()=>{worldSelect(a.id,false);worldProperties()}],['layers','Дублировать с дочерними',()=>duplicateWorld([a])],['trash','Удалить объект',()=>removeSprite(a)]],btn)};
   if(a.scripts.length){const count=document.createElement('span');count.textContent=a.scripts.length;count.title='Скрипты';btn.append(count)}
-  tree.append(btn);
+  hierarchyRow(btn,a,children,query);tree.append(btn);
  };
  const children=new Map();
  for(const item of p.sprites){
@@ -106,8 +147,8 @@ function renderWorldOutline(){
   if(!children.has(parent))children.set(parent,[]);
   children.get(parent).push(item);
  }
- function visit(a,depth){if(seen.has(a.id))return;seen.add(a.id);append(a,depth);
-  for(const child of children.get(a.id)||[])visit(child,depth+1)}
+ function visit(a,depth,hide=false){if(seen.has(a.id))return;seen.add(a.id);if(!hide)append(a,depth);
+  for(const child of children.get(a.id)||[])visit(child,depth+1,hide||foldedObjects.has(a.id))}
  if(query){for(const a of p.sprites.filter(a=>a.name.toLocaleLowerCase('ru').includes(query)))append(a,0)}
  else{for(const a of p.sprites.filter(a=>!a.world?.parent))visit(a,0);for(const a of p.sprites)visit(a,0)}
  if(!tree.childElementCount){const note=document.createElement('p');note.textContent=query?'Объекты не найдены':'Добавьте первый объект на сцену';tree.append(note)}
@@ -135,7 +176,7 @@ function renderTransform(active){
   const initial=multiple?Number(scale):Number(read(targets[0]||active,i).toFixed(4));
   label.textContent=axis;
   field.type='number';field.step=rotate?'1':'0.1';field.value=initial;
-  field.disabled=runtime.active||!targets.length;
+  field.disabled=runtime.active||!targets.length||targets.some(t=>t.world?.locked);
   field.setAttribute('aria-label',caption.textContent+' '+axis);
   field.style.cssText='width:100%;min-width:0;height:26px;padding:2px;color:inherit;background:transparent;font:inherit;font-variant-numeric:tabular-nums';
   field.onkeydown=e=>{
@@ -146,7 +187,7 @@ function renderTransform(active){
    const value=field.valueAsNumber;
    if(runtime.active||!field.isConnected||value===initial)return;
    const next=targets.map(obj=>multiple?(scale?read(obj,i)*value:read(obj,i)+value):value);
-   if(next.some(n=>!Number.isFinite(n)||(scale?(n<.025||n>150):Math.abs(n)>100000))){
+   if(next.some(n=>!Number.isFinite(n)||(scale?(n<.025||n>150):Math.abs(n)>(rotate?360:10000)))){
     field.value=initial;toast(scale?'Допустимый масштаб от 0,025 до 150':'Проверьте значение оси');return;
    }
    before();
@@ -155,7 +196,7 @@ function renderTransform(active){
      obj.world??=worldObject({shape:modelAsset(obj.asset)?'model':'box'});
      obj.world.scale??=[1,1,1];
      obj.world.scale[i]=next[k];
-    }else obj[props[i]]=next[k]*(rotate?1:12);
+    }else obj[props[i]]=rotate?wrapDegrees(next[k]):next[k]*12;
    });
    changed();
   };
@@ -185,7 +226,7 @@ function wireWorld(){
   lastRow=id;lastTime=e.timeStamp;
  });
  const canvas=$('worldCanvas'); canvas.ondragover=e=>{if(e.dataTransfer.types.some(t=>['application/x-orbiz-model','application/x-orbiz-catalog','text/uri-list'].includes(t)))e.preventDefault()};
- canvas.ondrop=async e=>{e.preventDefault();const catalogId=e.dataTransfer.getData('application/x-orbiz-catalog');if(catalogId){if(p.sprites.length>=100||runtime.active)return;const point=worldView.dropPoint(e.clientX,e.clientY);await window.OrbizModelBrowser?.place(catalogId,point);return}const id=e.dataTransfer.getData('application/x-orbiz-model');if(p.sprites.length>=100||runtime.active)return;const point=worldView.dropPoint(e.clientX,e.clientY);if(!modelAsset(id)){try{const url=new URL(e.dataTransfer.getData('text/uri-list').split('\n').find(l=>l&&!l.startsWith('#')));if(url.origin===location.origin&&url.pathname.startsWith(orbizLibraryRoot.pathname+'engine/')&&url.searchParams.has('library'))await importFromLibrary(url.searchParams.get('library'),point)}catch{}return}
+ canvas.ondrop=async e=>{e.preventDefault();const catalogId=e.dataTransfer.getData('application/x-orbiz-catalog');if(catalogId){if(p.sprites.length>=300||runtime.active)return;const point=worldView.dropPoint(e.clientX,e.clientY);await window.OrbizModelBrowser?.place(catalogId,point);return}const id=e.dataTransfer.getData('application/x-orbiz-model');if(p.sprites.length>=300||runtime.active)return;const point=worldView.dropPoint(e.clientX,e.clientY);if(!modelAsset(id)){try{const url=new URL(e.dataTransfer.getData('text/uri-list').split('\n').find(l=>l&&!l.startsWith('#')));if(url.origin===location.origin&&url.pathname.startsWith(orbizLibraryRoot.pathname+'engine/')&&url.searchParams.has('library'))await importFromLibrary(url.searchParams.get('library'),point)}catch{}return}
  const s=sprite(id,point.x*12,6,p.customAssets);s.modelDepth=point.z*12;s.world=worldObject({shape:'model'});before();p.sprites.push(s);selected=s.id;changed()};
 }
 function stageInfo(view){
@@ -259,7 +300,7 @@ function topWorldSelection(objects){
 }
 function groupWorld(){
  const members=topWorldSelection(activeWorldSelection());
- if(!worldView||members.length<2||p.sprites.length>=100)return;
+ if(!worldView||members.length<2||p.sprites.length>=300)return;
  const transforms=members.map(a=>worldView.reparentTransform(a.id));if(transforms.some(t=>!t))return;
  before();
  const group=primitive('group','Группа',0,0,0,[1,1,1],'#729eae');group.world.body='off';
@@ -307,6 +348,7 @@ function worldCopies(source,ids,rootIds,offset=[1,0,0]){
  for(const a of source.filter(s=>ids.has(s.id))){
   const next=structuredClone(a);next.id=ids.get(a.id);
   if(rootIds.has(a.id)){next.name=(a.name.slice(0,23)+' копия');next.x+=offset[0]*12;next.y+=offset[1]*12;next.modelDepth=(a.modelDepth||0)+offset[2]*12}
+  if(next.world?.spring&&ids.has(next.world.spring))next.world.spring=ids.get(next.world.spring);
   if(next.world?.parent&&ids.has(next.world.parent))next.world.parent=ids.get(next.world.parent);
   next.scripts=a.scripts.map(list=>list.map(cloneBlock));next.positions={};
   uniqueCopiedProcedures(next.scripts);
@@ -326,7 +368,7 @@ function duplicateWorld(objects,source=p.sprites,paste=false){
  if(!roots.length)return;
  const ids=worldCopyIds(roots,source);
  const grouped=paste&&roots.length>1&&roots.every(a=>a.world?.parent===roots[0].world?.parent);
- if(p.sprites.length+ids.size+Number(grouped)>100){toast('На сцене поместится не больше 100 объектов');return}
+ if(p.sprites.length+ids.size+Number(grouped)>300){toast('На сцене поместится не больше 300 объектов');return}
  before();const copies=worldCopies(source,ids,rootIds);
  p.sprites.push(...copies);pickedWorld.clear();selected=ids.get(roots[0].id);if(grouped){
   const center=key=>roots.reduce((sum,a)=>sum+(a[key]||0),0)/roots.length;

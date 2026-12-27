@@ -63,7 +63,7 @@ function kitChildren(name,group){
 }
 function placeKit(name){
  const parts=sceneKits[name];if(!parts||runtime.active||!nativeWorld())return;
- if(p.sprites.length+parts.length+1>100)return toast('Не хватает места. На сцене максимум 100 объектов.');
+ if(p.sprites.length+parts.length+1>300)return toast('Не хватает места. На сцене максимум 300 объектов.');
  const view=editorView();if(!view)return toast('Для конструкций нужен WebGL 2');
  const target=view.orbit.target;
  const coord=n=>Math.round((n||0)*2)/2;
@@ -209,8 +209,8 @@ function arrayMenu(){
  function check(){
   const n=copies.valueAsNumber,after=p.sprites.length+total*n;
   const outside=roots.some(a=>[a.x,a.y,a.modelDepth||0].some((v,i)=>Math.abs(v/12+n*offsets[i].valueAsNumber)>10000));
-  const message=[copies,...offsets].some(el=>!el.value||!el.validity.valid)?'Проверьте числа':!offsets.some(el=>el.valueAsNumber)?'Задайте ненулевой шаг':after>100?'Не хватает места на сцене':outside?'Ряд выходит за пределы сцены':'';
-  submit.disabled=!!message;info.textContent=message||'После вставки на сцене будет '+after+' из 100 объектов'
+  const message=[copies,...offsets].some(el=>!el.value||!el.validity.valid)?'Проверьте числа':!offsets.some(el=>el.valueAsNumber)?'Задайте ненулевой шаг':after>300?'Не хватает места на сцене':outside?'Ряд выходит за пределы сцены':'';
+  submit.disabled=!!message;info.textContent=message||'После вставки на сцене будет '+after+' из 300 объектов'
  }
  for(const input of [copies,...offsets])input.oninput=check;body.append(submit);check()
 }
