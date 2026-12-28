@@ -64,7 +64,9 @@ async function bootStudio(){
   try{
     if(!playingFile)projectDB=await openProjectDB();
     const stored=projectDB?await readProjects():undefined;
-    if(stored?.projects?.[stored.current]){
+    const opening=new URLSearchParams(location.search);
+    const freshExample=opening.has('example')||/^example-/.test(opening.get('library')||'');
+    if(!freshExample&&stored?.projects?.[stored.current]){
       const next=validated(stored.projects[stored.current]);
       saved=stored.projects;
       p=next;p.id=stored.current;selected=p.sprites[0]?.id;

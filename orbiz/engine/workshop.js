@@ -38,12 +38,21 @@
      if(!g)g=m;else g.add(m)
    }
    if(kind==='car'||kind==='toy'){
-     box(0,0,0,.98,.4,.92,kind==='toy'?0x566749:0xb03428);box(0,.29,0,.6,.27,.87,0x233d58);
-     for(const a of [-1,1])for(const b of [-1,1])box(a*.31,-.23,b*.44,.2,.29,.12,0x13181e)
+     box(0,-.19,0,.98,.74,.92,kind==='toy'?0x566749:0xb03428);
+     box(0,.375,.16,.88,.58,.57,0x233d58);box(0,.73,.16,.89,.14,.56,kind==='toy'?0x566749:0xb03428);
+     for(const a of [-1,1])for(const b of [-1,1])box(a*.45,-.5,b*.31,.2,.31,.12,0x13181e);
+     if(kind==='toy'){box(0,.54,0,.7,.4,.7,0x3d4a38);box(0,.95,.4,.12,.12,.7,0x1b2420)}
+   }else if(kind==='hall'){
+     box(0,0,0,1,1,1,0x7699a6);box(0,.48,0,1.04,.08,1.04,0x2c3b44);
+     box(0,-.2,.52,.55,.7,.04,0x1d2a33);box(0,.28,.53,.62,.06,.05,0xc9a15a);
+   }else if(kind==='tower'){
+     box(0,0,0,1,1,1,0xd7cdb5);g.material.map=map('windows');
+     for(const y of [-.28,-.08,.12,.32])box(0,y,0,1.04,.04,1.04,0x8d8474);
    }else{
      box(0,0,0,1,1,1,0xebe4da);g.material.map=map('windows');
      box(0,.505,0,1.03,.035,1.03,0x364459);box(.19,.57,.18,.3,.11,.36,0x788591);
-     for(const x of [-.49,.49])for(const z of [-.49,.49])box(x,0,z,.045,1,.045,0x9ca5ae)
+     for(const x of [-.49,.49])for(const z of [-.49,.49])box(x,0,z,.045,1,.045,0x9ca5ae);
+     if(kind==='house'){box(0,.62,0,.42,.22,.42,0xb77242);box(.28,.2,.51,.18,.28,.04,0x3a2a22)}
    }
    templates.set(kind,g);return g.clone()
  }
@@ -88,7 +97,7 @@
      const prop=blocks.find(b=>b.type==='flowProp'||b.type==='prefab3');
      const kind=prop?.params?.kind;
      const design=prop?.type==='flowProp'&&Object.hasOwn(sizes,kind)?kind:
-       prop?.type==='prefab3'&&['house','small','tower','car','toy'].includes(kind)?kind:null;
+       prop?.type==='prefab3'&&['house','small','tower','car','toy','hall'].includes(kind)?kind:null;
      if(n.designKey!==design){
        restoreSurface(n);n.decor?.removeFromParent();n.decor=null;n.designKey=design;
        if(design){

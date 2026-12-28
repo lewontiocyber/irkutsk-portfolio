@@ -44,6 +44,7 @@ async function previewExile(source){
    options.launch=params.get('launch')
    options.mode=params.get('mode')
    options.friendsOpen=params.get('access')==='friends'
+   options.editor=(source.sprites||[]).filter(s=>s.world?.exile&&s.visible!==false).map(s=>({name:s.name,x:s.x/12,y:s.y/12,z:(s.modelDepth||0)/12,visible:s.visible!==false}))
    const call=orbizLink('exile',controller.signal)
    const later=orbizClock(controller.signal)
    frame.onload=()=>{frame.contentWindow.postMessage({options,data,code:location.hash.match(/^#exile-([A-F0-9]{8})$/)?.[1]},'*',[channel.port2]);frame.focus()}
@@ -113,7 +114,7 @@ async function previewExile(source){
      }catch(e){reply.postMessage({id,error:e.message,transient:e.transient||['TypeError','TimeoutError','AbortError','SyntaxError','NetworkError'].includes(e.name)})}
     }
    }
-   frame.srcdoc=view
+   frame.srcdoc=view.replace('</body>','<script>(function(){const wait=setInterval(()=>{if(typeof player==="undefined"||typeof options==="undefined"||!options.editor)return;clearInterval(wait);const hero=options.editor.find(o=>o.name==="Кай");if(hero&&typeof TILE==="number"){player.x=(Math.round(player.x/TILE)+hero.x/.55)*TILE;}},200);setTimeout(()=>clearInterval(wait),8000)})();</scr'+'ipt></body>')
   }
   boot()
  }catch(e){panel.close();toast(e.message)}

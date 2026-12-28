@@ -15,7 +15,7 @@ function previewAlpine(source){
 function selectAlpineScripts(){
  if(!usesAlpine3(p))return
  selected=p.sprites.find(a=>a.scripts.some(stack=>stack.some(b=>b.type==='alpinePlayer'))).id
- category='alpine3';selectWorldMode('blocks')
+ category='alpine3';selectWorldMode('scene')
 }
 templateProjects.unshift([alpineExample.title,'Альпинизм · выбери альпиниста и меняй блоки маршрута, страховки и погоды.','monitor',()=>{const copy=validated(alpineExample);copy.id=uid();return copy}])
 async function exportAlpine(source){
