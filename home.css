@@ -3310,3 +3310,175 @@ body:not(.flying) #mapPinLayer:not([hidden]) {
 .globe-beacon.is-behind .callout small {
   color: #d7f3ff;
 }
+
+/* Project sheet: «Собрать похожий сайт» configurator */
+.sheet-config {
+  margin: 22px 6px 0;
+  padding: 20px 22px;
+  border-radius: 22px;
+  border: 1px solid #8fb4e033;
+  background:
+    radial-gradient(ellipse at 100% 0%, #6bb0ff1a, transparent 60%),
+    linear-gradient(150deg, #0d1830b3, #070d1a99);
+  box-shadow: inset 0 1px #ffffff14;
+  display: grid;
+  gap: 16px;
+}
+.sheet-config__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.sheet-config__title {
+  margin: 0;
+  font: 500 20px/1.2 Unbounded, sans-serif;
+  letter-spacing: -0.02em;
+  color: #f1f7ff;
+}
+.sheet-config__niche {
+  font: 500 12px "JetBrains Mono", monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9fd4ff;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #7cc8ff3d;
+  background: #0f2444a6;
+  white-space: nowrap;
+}
+.sheet-config__opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sheet-config__opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid #8fb4e033;
+  background: #0a1426a6;
+  color: #c5d4ea;
+  font: 500 14px "Onest", sans-serif;
+  cursor: pointer;
+}
+.sheet-config__opt:hover {
+  border-color: #9ccbff70;
+  color: #eaf4ff;
+}
+.sheet-config__opt:focus-visible {
+  outline: 2px solid #8fe0ff;
+  outline-offset: 2px;
+}
+.sheet-config__opt i {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 4px;
+  border: 1px solid #8fb4e080;
+  position: relative;
+}
+.sheet-config__opt.is-on {
+  color: #eaf4ff;
+  border-color: #7cc8ff80;
+  background: #12305a80;
+}
+.sheet-config__opt.is-on i {
+  background: #7fd0ff;
+  border-color: #7fd0ff;
+}
+.sheet-config__opt.is-on i::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid #06122a;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+}
+.sheet-config__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #8fb4e026;
+}
+.sheet-config__eta {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.sheet-config__eta-label {
+  font: 500 11px "JetBrains Mono", monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #9fb6d6;
+}
+.sheet-config__eta strong {
+  font: 500 30px/1 Unbounded, sans-serif;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, #fff, #8fd0ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+}
+.sheet-config__cta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sheet-config__cta .btn {
+  min-height: 46px;
+  font-size: 14.5px;
+  gap: 8px;
+}
+@media (max-width: 880px) {
+  .sheet-config {
+    margin: 18px 2px 0;
+    padding: 16px 14px;
+    border-radius: 20px;
+    gap: 14px;
+  }
+  .sheet-config__title {
+    font-size: 17px;
+  }
+  .sheet-config__niche {
+    font-size: 10.5px;
+    padding: 5px 10px;
+  }
+  .sheet-config__opts {
+    gap: 7px;
+  }
+  .sheet-config__opt {
+    min-height: 40px;
+    padding: 8px 13px;
+    font-size: 13px;
+  }
+  .sheet-config__foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding-top: 14px;
+  }
+  .sheet-config__cta {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 8px;
+  }
+  .sheet-config__cta .btn {
+    padding: 0 12px;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .sheet-config__eta strong {
+    font-size: 26px;
+  }
+}
