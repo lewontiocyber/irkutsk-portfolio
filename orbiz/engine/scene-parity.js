@@ -69,7 +69,7 @@
   const height=Math.max(.001,bounds.max.y-bounds.min.y);
   root.position.sub(center);
   const rig=new Group();rig.add(root);
-  const sy=n.root.scale.y||1;
+  const sy=1;
   rig.scale.setScalar(sy/height);
   rig.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});
   return rig;
@@ -163,7 +163,11 @@
  }
 
  function dressNode(n,edit){
-  if(!n?.root||!edit)return;
+  if(!n?.root||!edit||n.config.replaced||n.config.shape==='model')return;
+  if(n.parityScripts===n.a.scripts&&n.parityFinish===n.config.finish)return;
+  n.parityFinish=n.config.finish;
+  if(n.parityKey==='ridge'&&n.config.finish&&n.mesh)n.mesh.visible=true;
+  n.parityScripts=n.a.scripts;
   const a=n.a,blocks=(a.scripts||[]).flat();
   const prefab=blocks.find(b=>b.type==='prefab3')?.params?.kind;
   const hut=blocks.some(b=>b.type==='alpineHut');
@@ -172,7 +176,7 @@
   const drone=a.world?.role==='drone'||blocks.some(b=>b.type==='vehicle3');
   const resident=a.world?.role==='resident'||/^Горожанин/.test(a.name);
   let art=null,key='';
-  if(usesAlpine3(p)&&alpinePoint){
+  if(alpinePoint&&!a.world?.finish){
    if(n.mesh)n.mesh.visible=false;
    key='ridge';
   }else if(hut){art=hutMesh(a.world?.color);key='hut'}
@@ -186,7 +190,7 @@
   n.parityRoot?.removeFromParent();n.parityRoot=null;n.parityKey=key;
   if(n.decor&&(drone||resident||player||hut)){n.decor.removeFromParent();n.decor=null}
   if(art){
-   const [sx,sy,sz]=a.world?.scale||[1,1,1];
+   const [sx,sy,sz]=hut?[1,1,1]:drone?[1.9,.45,1.9]:[.8,1.8,.8];
    art.scale.set(1/sx,1/sy,1/sz);
    if(hut||drone||resident||player)art.position.y=player||resident?-.5:0;
    mark(art,a.id);n.root.add(art);n.parityRoot=art;
@@ -195,7 +199,7 @@
   if((player||resident)&&!n.parityGlb){
    n.parityGlb=true;
    loadGlb('../models/people-runner.glb').then(scene=>{
-    if(!n.root||n.a.id!==a.id)return;
+    if(!n.root.parent||n.a.id!==a.id)return;
     const rig=fitGlb(scene,n);mark(rig,a.id);
     n.parityRoot?.removeFromParent();n.root.add(rig);n.parityRoot=rig;
     if(n.mesh)n.mesh.visible=false;
@@ -248,7 +252,7 @@
  }
  function ensureExileScene(){
   if(!exileOptions(p))return;
-  if(p.mode==='3d'&&p.sprites.some(a=>a.world?.exile||a.name==='Кай'))return;
+  if(p.mode==='3d')return;
   const seed=exileOptions(p).seed||1;
   const world=exileWorld(seed);
   const span=48,x0=Math.max(4,world.spawn-span),x1=Math.min(world.W-5,world.spawn+span);
@@ -261,16 +265,16 @@
   const land=group('Рельеф'),flora=group('Растения'),folk=group('Жители'),build=group('Строения');
   const ground=x=> (world.height[world.spawn]-world.height[x])*.22;
   const hero=exileSprite('Кай',0,ground(world.spawn)+1.1,0,[.7,1.7,.7],'#e07a3d','capsule');
-  hero.world.exile=true;hero.world.parent=folk.id;objects.push(hero);
+  hero.world.exileKind='hero';hero.world.exile=true;hero.world.parent=folk.id;objects.push(hero);
   for(let x=x0;x<=x1;x+=2){
    const h=world.height[x],biome=world.biomes[x];
    const top=biome===1?'#e8d88a':biome===2?'#dfeaf4':'#5cb048';
    const dirt=biome===2?'#8aa0b8':'#8b5a2b';
    const y=ground(x);
    const tile=exileSprite('Тайл '+(x-world.spawn), (x-world.spawn)*.55, y, 0, [1.08,1.1,2.4], top);
-   tile.world.exile=true;tile.world.parent=land.id;objects.push(tile);
+   tile.world.exileKind='tile';tile.world.exile=true;tile.world.parent=land.id;objects.push(tile);
    const under=exileSprite('Порода '+(x-world.spawn),(x-world.spawn)*.55,y-1.3,0,[1.08,1.6,2.4],dirt);
-   under.world.exile=true;under.world.parent=land.id;objects.push(under);
+   under.world.exileKind='rock';under.world.exile=true;under.world.parent=land.id;objects.push(under);
    if(biome===0&&(x%7===0)){
     const tree=exileSprite('Дерево '+(x-world.spawn),(x-world.spawn)*.55,y+2.1,0,[.35,3.2,.35],'#6b4423','cylinder');
     tree.world.exile=true;tree.world.parent=flora.id;objects.push(tree);
@@ -300,7 +304,7 @@
  }
 
  function ensureDistrictScenery(){
-  if(!usesVehicle3(p)||p.sprites.some(a=>a.world?.scenery||/^Дерево /.test(a.name)))return;
+  if(!usesVehicle3(p)||p.space?.prepared||p.sprites.some(a=>a.world?.scenery||/^Дерево /.test(a.name)))return;
   if(p.sprites.length>240)return;
   const extras=[];
   const add=(name,x,y,z,scale,color,shape='box')=>{
@@ -321,7 +325,7 @@
  }
 
  function ensureBelowForest(){
-  if(p.title!=='Ниже отметки'||p.sprites.some(a=>a.world?.forest||a.name==='Лес'))return;
+  if(p.space?.prepared||p.title!=='Ниже отметки'||p.sprites.some(a=>a.world?.forest||a.name==='Лес'))return;
   if(p.sprites.length>250)return;
   const group=primitive('group','Лес',0,0,0,[1,1,1],'#3e6047');group.world.body='off';group.world.forest=true;
   const extras=[group];
@@ -371,6 +375,7 @@
    ensureDistrictScenery();
    ensureBelowForest();
    groupScene();
+   if(p.space&&(usesVehicle3(p)||p.title==='Ниже отметки'))p.space.prepared=true;
    if(usesAlpine3(p)&&p.space){
     p.space.camera='third';p.space.distance=40;
     p.space.eye=[170,130,30];p.space.look=[-10,40,-160];p.space.sky='#15233d';
@@ -385,8 +390,9 @@
 
  const proto=OrbizWorld.prototype,sync=proto.sync,reset=proto.reset;
  proto.reset=function(...args){
+  this.mountainActors=null;
   const mountain=this.scene?.getObjectByName('parity-mountain');
-  mountain?.removeFromParent();
+  mountain?.removeFromParent();mountain?.geometry.dispose();mountain?.material.dispose();
   this.nodes?.forEach(n=>{n.parityRoot?.removeFromParent();n.parityRoot=null;n.parityKey=null;n.parityGlb=false});
   return reset.apply(this,args);
  };
@@ -395,8 +401,10 @@
   const edit=!this.playing&&!runtime.active;
   if(edit&&nativeWorld()){
    if(usesAlpine3(p)){
-    loadRelief().then(()=>{if(worldView===this&&!runtime.active)buildMountain(this)});
-    if(relief)buildMountain(this);
+    if(!relief&&!reliefWait)loadRelief();
+    if(relief&&this.mountainActors!==args[0]){
+     buildMountain(this);this.mountainActors=args[0];
+    }
    }
    this.nodes.forEach(n=>dressNode(n,true));
   }

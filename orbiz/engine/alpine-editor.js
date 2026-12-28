@@ -1,10 +1,12 @@
 'use strict';
 function previewAlpine(source){
  const panel=document.createElement('dialog'),frame=document.createElement('iframe'),close=document.createElement('button')
- panel.className='vehicle-preview';frame.title=source.title;frame.src='alpine/?preview'
+ panel.className='vehicle-preview';frame.title=source.title;frame.src='alpine/?preview&quality='+displaySettings().quality
  close.textContent='×  В редактор';close.onclick=()=>panel.close()
- function send(e){
+ async function send(e){
   if(e.source!==frame.contentWindow||e.origin!==location.origin||e.data!=='orbiz-ready')return
+  await connectScene(frame,source);
+  if(!frame.isConnected)return;
   frame.contentWindow.postMessage({orbiz:source},location.origin==='null'?'*':location.origin)
  }
  window.addEventListener('message',send)

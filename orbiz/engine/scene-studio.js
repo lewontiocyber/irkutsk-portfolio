@@ -122,12 +122,14 @@
      if(c.relief||n.usedRelief){m.normalMap=c.relief?relief():null;m.needsUpdate=true;n.usedRelief=c.relief}
     }
    }
+   updateFinish(n,n.skinRoot||n.parityRoot||n.decor||n.mesh);
    if(!this.playing&&c.locked&&this.gizmo.object===n.root)this.gizmo.detach();
    if(this.playing&&c.distance&&n.root.visible){
     const d=n.root.getWorldPosition(this.camera.position.clone()).distanceToSquared(this.camera.position);
     n.root.visible=d<c.distance*c.distance
    }
   }
+  for(const entry of this.flow?.props||[])if(entry.model){entry.config=entry.n.config;updateFinish(entry,entry.model)};
   return result
  };
  const reset=proto.reset;

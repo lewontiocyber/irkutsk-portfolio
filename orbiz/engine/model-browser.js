@@ -139,6 +139,8 @@
   const meta=box.querySelector('.mb-meta');
   const add=box.querySelector('.mb-add');
   const hint=box.querySelector('.mb-hint');
+  const swap=box.querySelector('.mb-swap');
+  swap.hidden=!entry||['pilot','kit'].includes(entry.kind);
   previewState=null;stopSpin();
   if(!entry){
    title.textContent='Выберите модель';
@@ -264,22 +266,27 @@
    const b=document.createElement('button');
    b.type='button';b.className='mb-pill';b.textContent=name;
    b.setAttribute('aria-pressed',String(category===name));
-   b.onclick=()=>{category=name;paintPills();paintGrid()};
+   b.onclick=()=>{category=name;paintPills();paintGrid();if(name==='Библиотека')ensureCommunity()};
    bar.append(b);
   }
  }
  async function ensureCommunity(){
   if(communityTried)return;communityTried=true;
   community=await OrbizModelCatalog.community();
-  if(root())paintGrid();
+  if(root()){paintGrid();renderTransform(actor())}
  }
  function build(){
   const wrap=document.createElement('div');
   wrap.id='modelBrowser';
-  wrap.innerHTML='<div class="mb-main"><div class="mb-toolbar"><label class="mb-search"><input id="modelBrowserSearch" type="search" placeholder="Найти модель…" aria-label="Найти модель"></label><span class="mb-count" id="modelBrowserCount">0</span></div><div class="mb-pills" role="toolbar" aria-label="Категории моделей"></div><div class="mb-grid" id="modelBrowserGrid"></div></div><aside class="mb-inspect" aria-label="Просмотр модели"><h3>Выберите модель</h3><div class="mb-tags"></div><div class="mb-preview"><canvas width="256" height="256"></canvas></div><dl class="mb-meta"></dl><button type="button" class="mb-add" disabled>Добавить на сцену</button><p class="mb-hint">Карточка слева открывает превью. Перетащите модель на сцену или нажмите «Добавить на сцену».</p></aside>';
+  wrap.innerHTML='<div class="mb-main"><div class="mb-toolbar"><label class="mb-search"><input id="modelBrowserSearch" type="search" placeholder="Найти модель…" aria-label="Найти модель"></label><span class="mb-count" id="modelBrowserCount">0</span></div><div class="mb-pills" role="toolbar" aria-label="Категории моделей"></div><div class="mb-grid" id="modelBrowserGrid"></div></div><aside class="mb-inspect" aria-label="Просмотр модели"><h3>Выберите модель</h3><div class="mb-tags"></div><div class="mb-preview"><canvas width="256" height="256"></canvas></div><dl class="mb-meta"></dl><button type="button" class="mb-add" disabled>Добавить на сцену</button><button type="button" class="outline mb-swap" hidden>Заменить у выбранного объекта</button><p class="mb-hint">Карточка слева открывает превью. Перетащите модель на сцену или нажмите «Добавить на сцену».</p></aside>';
   const search=wrap.querySelector('#modelBrowserSearch');
   search.value=query;
   search.oninput=()=>{query=search.value;paintGrid()};
+  wrap.querySelector('.mb-swap').onclick=()=>{
+   const a=actor();
+   if(!a?.world||a.world.locked||a.world.shape==='group'||runtime.active)return toast('Выберите доступный объект сцены');
+   replace(selectedId,a);
+  };
   wrap.querySelector('.mb-add').onclick=()=>{if(selectedId)place(selectedId)};
   const preview=wrap.querySelector('.mb-preview');
   preview.addEventListener('pointerdown',e=>{
@@ -317,7 +324,7 @@
    cards.replaceChildren(build());
    mounted=true;
   }
-  observe();paintPills();paintGrid();ensureCommunity();
+  observe();paintPills();paintGrid();
   if(!selectedId)showInspect(null);
  }
  function unmount(){
@@ -329,7 +336,7 @@
   if(root())root().remove();
   mounted=false;
  }
- async function ensureAsset(entry){
+ async function ensureAsset(entry,check=()=>true){
   if(entry.kind==='project')return p.customAssets.find(a=>a.id===entry.assetId);
   const key=entry.libraryId||entry.id;
   const local=p.customAssets.find(a=>a.glb&&(a.libraryId===key||a.libraryId===entry.id));
@@ -338,6 +345,7 @@
   const blob=new Blob([buf],{type:'model/gltf-binary'});
   const asset=await readModel(blob,entry.title.slice(0,60));
   if(/^[a-z0-9-]{1,60}$/.test(key))asset.libraryId=key;
+  if(!check())throw Error('Выбор объекта изменился');
   if(p.customAssets.length>=100)throw Error('В проекте больше нет места для моделей');
   const used=[...p.customAssets,...p.sounds].reduce((sum,item)=>sum+mediaBytes(item),0);
   if(used+mediaBytes(asset)>MAX_MEDIA_BYTES)throw Error('В проекте недостаточно места для этой модели');
@@ -389,5 +397,19 @@
    return true;
   }catch(err){toast(err.message||'Не удалось добавить модель',4500);return false}
  }
- window.OrbizModelBrowser={mount,unmount,place,catalog,visible,thumbs};
+ async function replace(id,obj){
+  const entry=find(id),project=p;
+  const valid=()=>p===project&&actor()===obj&&!runtime.active&&!obj.world?.locked;
+  if(!entry||!valid())return;
+  try{
+   const asset=entry.kind==='shape'?null:await ensureAsset(entry,valid);
+   if(!valid())return;
+   before();
+   obj.asset=asset?.id||'mira';
+   obj.wardrobe=[obj.asset];
+   obj.world=worldObject({...obj.world,shape:asset?'model':entry.shape,replaced:true});
+   changed();
+  }catch(err){toast(err.message,4500)}
+ }
+ window.OrbizModelBrowser={replace,mount,unmount,place,catalog,visible,thumbs};
 })();

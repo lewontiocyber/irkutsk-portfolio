@@ -3,7 +3,8 @@ import * as T from 'three'
 export function recycling(f,inv){
  const w=f.w,root=new T.Group()
  root.position.set(9,0,45);root.scale.y=.695;f.root.add(root)
- for(const n of w.nodes.values())if(n.a.name==='Контейнер')n.mesh.visible=false
+ const bin=w.nodes.get('bay-bin')
+ if(bin&&!bin.config.replaced)bin.mesh.visible=false
  function box(x,y,z,a,b,c,color){
   const m=new T.Mesh(new T.BoxGeometry(a,b,c),new T.MeshStandardMaterial({color}))
   root.add(m);m.position.set(x,y,z);return m
@@ -23,9 +24,11 @@ export function recycling(f,inv){
  }
  plaque(root,'УТИЛИЗАЦИЯ',1.38,.22,0,1.012,-.554,true,'#214831','#f1f8d8')
  plaque(root,'ВОЗВРАТ 50%',.98,.17,0,.48,-.554,true,'#214831','#b7f2ce')
+ window.bindQuarryArt(w,'bay-bin',[9,.44,45],[1.9,.88,1.06],root)
  const near=()=>{
-  const a=w.player.root.position,dx=9-a.x,dz=45-a.z,l=Math.hypot(dx,dz)
-  return l<2.8&&Math.abs(a.y-1)<1.5&&(-dx*Math.sin(w.yaw)-dz*Math.cos(w.yaw))>.42*l
+  if(!bin?.a.visible)return false
+  const a=w.player.root.position,dx=bin.root.position.x-a.x,dz=bin.root.position.z-a.z,l=Math.hypot(dx,dz)
+  return l<2.8&&Math.abs(a.y-bin.root.position.y-.56)<1.5&&(-dx*Math.sin(w.yaw)-dz*Math.cos(w.yaw))>.42*l
  }
  const check=f.check.bind(f)
  f.check=p=>inv.blocked(p)?'Мусорка':check(p)
