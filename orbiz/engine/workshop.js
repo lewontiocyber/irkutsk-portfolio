@@ -90,6 +90,7 @@
  }
  function prepare(n){
    if(n.skinRoot)return finishModel(n,n.skinRoot);
+   if(n.config.replaced)return;
    const {a,mesh}=n;if(!mesh||!mesh.material||Array.isArray(mesh.material))return;
    if(n.designScripts!==a.scripts){
      n.designScripts=a.scripts;
@@ -155,6 +156,7 @@
  }
  const proto=OrbizWorld.prototype,sync=proto.sync,reset=proto.reset,remove=proto.remove;
  function clear(n){
+   n.clearFinish?.();n.clearFinish=null;n.finishKey=null;
    restoreSurface(n);
    if(n.decor){n.decor.removeFromParent();n.decor=null;n.designKey=null}
    if(n.original)n.mesh.material=n.original;

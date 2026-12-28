@@ -15,7 +15,7 @@ export function shore(f){
  }
  const box=(x,y,z,a,b,d,c)=>add(new T.BoxGeometry(a,b,d),c,x,y,z)
  const tube=(x,y,z,r,h,c,rx,rz)=>add(new T.CylinderGeometry(r,r,h,r<.06?8:18,1,r===.033),c,x,y,z,rx,rz)
- for(const n of w.nodes.values())if(['Выход трубы','Приём конвейера'].includes(n.a.name))n.mesh.visible=false
+ for(const n of w.nodes.values())if(['bay-79','bay-80'].includes(n.a.id)&&!n.config.replaced)n.mesh.visible=false
  tube(-4,2.25,49.34,.53,4.5,0x307b83)
  tube(-4,1.05,48.92,.38,.84,0x307b83,Math.PI/2)
  for(const h of [.31,1.66,3.98])tube(-4,h,49.34,.58,.14,dark)
@@ -30,6 +30,7 @@ export function shore(f){
   box(-4,4.82,z,2,.22,.38,dark)
   for(const a of [-1,1])box(-4+a*.79,2.4,z,.21,4.8,.26,iron)
  }
+ const pipe=geometry.splice(0)
  box(-5.43,.31,47.87,1.18,.52,1.59,dark)
  box(-5.43,.93,48.21,1.17,.175,1.01,0x287a80)
  box(-5.43,.699,48.2,1.06,.4,.06,0x0a141b)
@@ -37,18 +38,25 @@ export function shore(f){
  box(-5.43,.39,46.94,1.12,.155,.39,dark)
  for(let j=-2;j<10;j++)tube(-5.43,.555,46.98+j*.115,.051,.96,j%3?iron:yellow,0,Math.PI/2)
  plaque(f.root,'ПРИЁМ ГРУЗА',1.05,.15,-5.43,.936,47.695,true)
+ const sign=f.root.children.at(-1)
  const paint=casting({roughness:.4,metalness:.46})
  applyMaps(paint,'steel',{repeat:1.8,bump:.03})
  function flush(name){
   const m=new T.Mesh(finish(mergeGeometries(geometry)),paint)
   m.name=name;m.receiveShadow=true;m.castShadow=true;f.root.add(m);geometry.length=0
  }
+ const belt=geometry.splice(0)
+ geometry.push(...pipe)
  for(const y of [.31,1.66,3.98])for(let i=0;i<12;i++){
   const t=i*Math.PI/6
   tube(-4+Math.sin(t)*.555,y+.078,49.34+Math.cos(t)*.555,.029,.041,iron)
  }
+ flush('Труба')
+ window.bindQuarryArt(w,'bay-79',[-4,1.2,49.5],[1.4,2.4,1.6],f.root.children.at(-1))
+ geometry.push(...belt)
  for(let i=-3;i<=3;i++)add(new T.BoxGeometry(.076,.124,.029),i%2?dark:yellow,-5.43+i*.132,.265,47.062,0,-.55)
  flush('Приёмка')
+ window.bindQuarryArt(w,'bay-80',[-5.43,.5,47.9],[1.18,1,1.65],f.root.children.at(-1),sign)
  const ladders=[]
  for(const d of f.props)if(d.p.kind==='ladder'){
   d.model.removeFromParent()
@@ -62,6 +70,7 @@ export function shore(f){
   }
   for(let j=0;j<36;j++)tube(p.x,-11.78+j*.334,p.z,.033,1.09,j%5?iron:yellow,side?Math.PI/2:0,side?0:Math.PI/2)
   flush('Лестница')
+  window.bindQuarryArt(w,d.n.a.id,[p.x,-5.875,p.z],side?[.25,12.25,1.3]:[1.3,12.25,.25],f.root.children.at(-1))
  }
  for(const d of f.props)if(d.tag)d.tag.removeFromParent()
  const near=p=>ladders.find(a=>Math.abs(p[a.axis]-a.p[a.axis])<1.38&&Math.abs(p[a.lateral]-a.p[a.lateral])<.87)

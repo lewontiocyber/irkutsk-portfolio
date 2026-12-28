@@ -1,10 +1,12 @@
 'use strict';
 function previewVehicle3(source){
  const panel=document.createElement('dialog'),frame=document.createElement('iframe'),close=document.createElement('button')
- panel.className='vehicle-preview';frame.title=source.title;frame.src='arcade.html'
+ panel.className='vehicle-preview';frame.title=source.title;frame.src='arcade.html?quality='+displaySettings().quality
  close.textContent='×  В редактор';close.onclick=()=>panel.close()
- function send(e){
+ async function send(e){
   if(e.source!==frame.contentWindow||e.origin!==location.origin||e.data!=='orbiz-ready')return
+  await connectScene(frame,source);
+  if(!frame.isConnected)return;
   frame.contentWindow.postMessage({orbiz:source},location.origin==='null'?'*':location.origin)
  }
  window.addEventListener('message',send)
@@ -17,7 +19,7 @@ async function exportVehicle3(source){
  }))
  const data=JSON.stringify({project:source}).replaceAll('<','\\u003c')
  const page=html.replace('<link rel="stylesheet" href="arcade.css">',()=>'<style>'+css+'</style>')
- .replace('<script src="arcade.js"></script>',()=>'<script>window.orbizSource='+data+';<\/script><script>'+js.replace(/<\/script/gi,'<\\/script')+'<\/script>')
+ .replace('<script src="arcade.js?v=scene-tools2"></script>',()=>'<script>window.orbizSource='+data+';<\/script><script>'+js.replace(/<\/script/gi,'<\\/script')+'<\/script>')
  .replace(/<a href="\/">[\s\S]*?<label>/,'<label>')
  downloadBlob(new Blob([page],{type:'text/html'}),source.title+'.html')
 }

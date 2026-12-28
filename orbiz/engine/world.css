@@ -186,3 +186,9 @@ html:has(.stage-wrap.large-window),body:has(.stage-wrap.large-window){overflow:h
 .vehicle-preview>button{position:absolute;right:12px;bottom:8px;z-index:5;background:#142336;color:white;padding:6px 11px;border-radius:9px}
 .vehicle-preview::backdrop{background:#050a14cd}
 .cat-market3{--family:#ac5e11;--color:#ac5e11}.cat-score3{--family:#08846d;--color:#08846d}.cat-vehicle3{--family:#4164c8;--color:#4164c8}
+
+.scene-appearance{grid-column:1/-1;display:grid;gap:6px;min-width:0;margin-top:5px}
+.scene-appearance select{width:100%;min-width:0;background:var(--surface);color:inherit;border:1px solid var(--line);border-radius:7px;padding:6px}
+.scene-appearance label{display:grid;grid-template-columns:1fr minmax(48px,40%);align-items:center;font-size:12px;gap:4px}
+.scene-appearance input{min-width:0;width:100%;margin:0;accent-color:var(--accent)}
+@media(pointer:coarse){.scene-appearance :is(input,select){min-height:36px}}

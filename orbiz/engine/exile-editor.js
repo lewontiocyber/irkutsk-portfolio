@@ -8,7 +8,7 @@ function exileOptions(source){
 }
 async function exilePack(){
  if(!window.exileScene)await new Promise((ok,fail)=>{
-  const s=document.createElement('script');s.src='exile-pack.js?v=hud10';s.onload=ok;s.onerror=()=>{s.remove();fail(Error('Не удалось загрузить ресурсы мира'))};document.head.append(s)
+  const s=document.createElement('script');s.src='exile-pack.js?v=scene2';s.onload=ok;s.onerror=()=>{s.remove();fail(Error('Не удалось загрузить ресурсы мира'))};document.head.append(s)
  })
  return window.exileScene
 }
@@ -26,7 +26,7 @@ async function previewExile(source){
  let port
  panel.onclose=()=>{controller.abort();port?.close();panel.remove()}
  try{
-  const view=await exilePack()
+  const view=await exilePack(),projection=await exileProjection(source)
   const share=document.createElement('button'),inviteButton=document.createElement('button')
   inviteButton.textContent='Пригласить друга'
   inviteButton.style.bottom='96px'
@@ -44,7 +44,7 @@ async function previewExile(source){
    options.launch=params.get('launch')
    options.mode=params.get('mode')
    options.friendsOpen=params.get('access')==='friends'
-   options.editor=(source.sprites||[]).filter(s=>s.world?.exile&&s.visible!==false).map(s=>({name:s.name,x:s.x/12,y:s.y/12,z:(s.modelDepth||0)/12,visible:s.visible!==false}))
+   options.editor=projection
    const call=orbizLink('exile',controller.signal)
    const later=orbizClock(controller.signal)
    frame.onload=()=>{frame.contentWindow.postMessage({options,data,code:location.hash.match(/^#exile-([A-F0-9]{8})$/)?.[1]},'*',[channel.port2]);frame.focus()}
@@ -114,7 +114,7 @@ async function previewExile(source){
      }catch(e){reply.postMessage({id,error:e.message,transient:e.transient||['TypeError','TimeoutError','AbortError','SyntaxError','NetworkError'].includes(e.name)})}
     }
    }
-   frame.srcdoc=view.replace('</body>','<script>(function(){const wait=setInterval(()=>{if(typeof player==="undefined"||typeof options==="undefined"||!options.editor)return;clearInterval(wait);const hero=options.editor.find(o=>o.name==="Кай");if(hero&&typeof TILE==="number"){player.x=(Math.round(player.x/TILE)+hero.x/.55)*TILE;}},200);setTimeout(()=>clearInterval(wait),8000)})();</scr'+'ipt></body>')
+   frame.srcdoc=view
   }
   boot()
  }catch(e){panel.close();toast(e.message)}
@@ -123,4 +123,43 @@ async function exportExile(source){
  const view=await exilePack(),options={...exileOptions(source),online:false}
  const init='const channel=new MessageChannel();channel.port1.onmessage=e=>{const {kind,key,value}=e.data;if(kind==="restart")location.reload();if(kind==="save"){if(value==null)localStorage.removeItem(key);else localStorage.setItem(key,value)}};window.postMessage({options:'+JSON.stringify(options)+',data:Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith("rubup_")))},"*",[channel.port2])'
  const a=document.createElement('a');a.download=fileTitle(source.title)+'.html';a.href=URL.createObjectURL(new Blob([view.replace('</body>','<script>'+init+'</scr'+'ipt></body>')],{type:'text/html'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+
+// Exile uses a tile map. Bake the front view once, including GLB orientation and lighting.
+async function exileProjection(source){
+ if(!source.space||!worldView)return null;
+ const view=worldView,items=[],images=new Map();
+ await Promise.all([...view.nodes.values()].map(n=>n.loading));
+ const renderer=new view.renderer.constructor({alpha:true,antialias:true});
+ const scene=new view.scene.constructor(),camera=view.ortho.clone();
+ scene.add(view.sun.clone(),view.ambient.clone());
+ renderer.setSize(128,128,false);
+ try{
+  for(const a of source.sprites){
+   const c=a.world,n=view.nodes.get(a.id);
+   if(!c||!n||!a.visible||c.shape==='group')continue;
+   const kind=c.exileKind||(c.exile&&a.name==='Кай'?'hero':c.exile&&a.name.startsWith('Тайл ')?'tile':c.exile&&a.name.startsWith('Порода ')?'rock':'prop');
+   const angles=[a.modelPitch,a.modelYaw,a.modelRoll].map(v=>(v||0)*Math.PI/180);
+   const item={kind,solid:c.body==='fixed'&&!c.exile,x:a.x/12,y:a.y/12,z:(a.modelDepth||0)/12,scale:c.scale,angles};
+   const key=JSON.stringify([a.asset,c.shape,c.scale,angles,c.color,c.metal,c.rough,c.emission]);
+   if(kind!=='hero'||c.replaced||c.finish){
+    if(!images.has(key)){
+     const root=n.root.clone(false);
+     for(const child of n.root.children)if(child.visible&&(!child.userData.actor||child.userData.actor===a.id))root.add(child.clone(true));
+     root.position.set(0,0,0);root.rotation.set(...angles,'YXZ');root.scale.fromArray(c.scale);
+     scene.add(root);
+     const bounds=new OrbizWorld.workshop.Bounds().setFromObject(root);
+     const span=Math.max(.01,...['x','y'].flatMap(k=>[bounds.max[k],-bounds.min[k]]))*2;
+     Object.assign(camera,{left:-span/2,right:span/2,bottom:-span/2,top:span/2,zoom:1,far:2000});
+     camera.position.set(0,0,1000);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
+     renderer.render(scene,camera);
+     images.set(key,{span,width:bounds.max.x-bounds.min.x,height:bounds.max.y-bounds.min.y,url:renderer.domElement.toDataURL()});
+     root.removeFromParent();
+    }
+    Object.assign(item,images.get(key));
+   }
+   items.push(item);
+  }
+  return items.sort((a,b)=>a.z-b.z);
+ }finally{renderer.dispose();renderer.forceContextLoss()}
 }

@@ -2163,6 +2163,61 @@ function findSpawnColumn() {
   }
   return Math.floor(WORLD_W / 2);
 }
+let sceneOrigin,sceneHero;
+const sceneItems=options.editor||[];
+const sceneImages=new Map(),sceneSolids=[];
+for(const item of sceneItems){
+  if(item.kind==='hero')sceneHero=item;
+  if(item.url&&!sceneImages.has(item.url)){
+    const image=new Image();image.src=item.url;sceneImages.set(item.url,image);
+  }
+}
+function applyEditorMap(){
+  if(!options.editor||network.session)return;
+  const {sx,sy}=sceneOrigin;
+  // Each pair of columns is represented by one surface and one rock object.
+  for(let x=sx-48;x<=sx+49;x++){
+    if(!world[x])continue;
+    const top=heightmap[x];
+    for(let y=top;y<top+2;y++)world[x][y]=0;
+    COLTOP[x]=0;
+  }
+  for(const item of sceneItems){
+    item.cx=sx+.5+item.x/.55;
+    item.cy=sy+.5-item.y/.55;
+    if(item.solid&&item.kind==='prop'&&Math.abs(item.z)<=item.scale[2]/2){
+      sceneSolids.push({x:item.cx,y:item.cy,w:item.width/1.1,h:item.height/1.1});
+    }
+    if(item.kind!=='tile'&&item.kind!=='rock')continue;
+    const width=Math.min(WORLD_W,Math.max(1,Math.round(item.width/.55)));
+    const height=Math.min(WORLD_H,Math.max(1,Math.round(item.height/.55)));
+    const left=Math.round(item.cx-width/2),top=Math.round(item.cy-height/2);
+    item.cells=[];
+    for(let x=Math.max(0,left);x<Math.min(WORLD_W,left+width);x++){
+      for(let y=Math.max(0,top);y<Math.min(WORLD_H,top+height);y++){
+        const block=item.kind==='tile'&&y===top?2:1;
+        world[x][y]=block;item.cells.push([x,y,block]);
+      }
+      COLTOP[x]=0;
+    }
+  }
+  if(sceneHero){
+    player.x=sceneHero.cx*TILE-player.w/2;
+    player.y=sceneHero.cy*TILE-player.h/2;
+    camInit=false;
+  }
+}
+function drawEditorMap(camX,camY){
+  if(!options.editor||network.session)return;
+  for(const item of sceneItems){
+    if(item.kind==='hero')continue;
+    const size=item.span*TILE/.55,x=item.cx*TILE-camX-size/2,y=item.cy*TILE-camY-size/2;
+    if(x>VW||y>VH||x+size<0||y+size<0)continue;
+    if(item.cells&&!item.cells.every(([u,v,b])=>world[u][v]===b))continue;
+    const image=sceneImages.get(item.url);
+    if(image?.naturalWidth)ctx.drawImage(image,x,y,size,size);
+  }
+}
 function spawnPlayer() {
   let sx
   seededWorld(WORLD_SEED^0x59ef31,()=>{sx=findSpawnColumn()})
@@ -2175,6 +2230,7 @@ function spawnPlayer() {
     }
   }
   const sy = heightmap[sx];
+  sceneOrigin={sx,sy};
   player.x = sx * TILE;player.vx=player.vy=0;camInit=false;
   player.y = (sy - 4) * TILE;
   {
@@ -3598,6 +3654,9 @@ function hopAhead(e, dir) {
   return true;
 }
 function isSolidFor(x, y, entity) {
+  for(const box of sceneSolids){
+    if(Math.abs(x+.5-box.x)<=box.w&&Math.abs(y+.5-box.y)<=box.h)return true;
+  }
   if (x < 0 || x >= WORLD_W || y < 0 || y >= WORLD_H) return true;
   const b = world[x][y];
   const block = BLOCKS[b];
@@ -7213,11 +7272,26 @@ function render_orig() {
   const px = player.x - camX;
   const py = player.y - camY;
   drawItemDrops(camX, camY);
+  drawEditorMap(camX,camY);
   drawCrew(camX,camY);
-  drawPlayer(px, py);
+  if(!options.editor||network.session)drawPlayer(px,py);
+  else if(sceneHero){
+    ctx.save();ctx.translate(px+player.w/2,py+player.h/2);
+    if(sceneHero.url){
+      const size=sceneHero.span*TILE/.55,image=sceneImages.get(sceneHero.url);
+      if(image?.naturalWidth)ctx.drawImage(image,-size/2,-size/2,size,size);
+    }else{
+      ctx.rotate(-sceneHero.angles[2]);
+      ctx.scale(sceneHero.scale[0]/.7*Math.cos(sceneHero.angles[1]),sceneHero.scale[1]/1.7*Math.cos(sceneHero.angles[0]));
+      drawPlayer(-player.w/2,-player.h/2);
+    }
+    ctx.restore();
+  }
   const held = player.inv[player.hotbar];
-  if (held && !player.dead) drawHeldItem(held, px, py);
-  else if (!player.dead) drawBareHands(px, py);
+  if(!options.editor||network.session||sceneHero&&!sceneHero.url){
+    if (held && !player.dead) drawHeldItem(held, px, py);
+    else if (!player.dead) drawBareHands(px, py);
+  }
 
   if (player.hook && player.hook.active) {
     const hx = player.hook.x - camX;
@@ -8754,6 +8828,7 @@ async function start(freshWorld) {
     } catch (e) {}
   }
   initStory();
+  applyEditorMap();
   loadbar.style.width = '90%';
   loadtext.textContent = 'Загрузка иконок...';
   await new Promise(r => setTimeout(r, 50));

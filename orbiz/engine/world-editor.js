@@ -33,7 +33,9 @@ function ensureWorld(){
   const a=runtime.actors.find(a=>a.world?.role==='drone');
   if(a&&runtime.audio)runtime.tone(a,[392,494,587,784][n-1]||523,end ? .42 : .16,'sine',new AbortController().signal).catch(()=>{})
  },round:()=>runtime.variables?.get('Раунд'),clock:()=>runtime.timerSeconds(),savePose:(eye,look)=>{if(nativeWorld()&&!runtime.active){Object.assign(p.space,{eye,look});persist()}},commit:worldCommit,select:worldSelect,selectMany:ids=>{pickedWorld.clear();for(const id of ids.slice(1))pickedWorld.add(id);worldSelect(ids[0],false,true)},defaults:shape=>worldObject({shape}),error:msg=>toast(msg,4500)});
- if(worldView.kitReady!==true){kitSnap();worldView.kitReady=true}
+ if(worldView.kitReady!==true){kitSnap();worldView.gizmo.setMode($('worldGizmo').value);
+ worldView.gizmo.setSize(matchMedia('(pointer:coarse)').matches?1.12:.9);
+ worldView.kitReady=true}
  if(lastWorldProject!==p.id||lastWorldScene!==runtime.sceneKey||(!runtime.active&&worldView.playing)){
  worldView.reset(p.space);lastWorldProject=p.id;lastWorldScene=runtime.sceneKey}
  if(runtime.active&&!worldView.playing){worldView.sync(runtime.actors,p.customAssets);worldView.start()}return worldView;
@@ -203,6 +205,9 @@ function renderTransform(active){
   };
   cell.append(label,field);panel.append(cell);
  }
+ if(!multiple&&active.world&&active.world.shape!=='group'&&!runtime.active&&!active.world.locked){
+  renderAppearance(panel,active);
+ }
 }
 function wireWorld(){
  wireKit();
@@ -264,6 +269,7 @@ function stageInfo(view){
 }
 function drawDisplay(t){
  requestAnimationFrame(drawDisplay);const elapsed=lastTick?Math.min((t-lastTick)/1000,.2):0;lastTick=t;
+ if(document.querySelector('dialog.vehicle-preview[open]'))return;
  pendingTime+=elapsed;while(pendingTime>=1/60){runtime.tick(1/60);pendingTime-=1/60}
  const limitMs=displayOptions.fps?1000/displayOptions.fps:0;if(limitMs&&t+.25<lastPaint)return;
  const dt=Math.min((t-(drawDisplay.previous||t))/1000,.2);drawDisplay.previous=t;lastPaint=limitMs?(lastPaint&&t-lastPaint<limitMs?lastPaint+limitMs:t+limitMs):0;
@@ -335,8 +341,9 @@ function worldShortcut(e,mod){
   pickedWorld.clear();selected=p.sprites[0]?.id;changed();
   return true;
  }
- if(!mod&&e.code==='KeyR'){
-  $('worldGizmo').value='rotate';worldView?.gizmo.setMode('rotate');renderTransform(actor());return true;
+ const mode={KeyW:'translate',KeyE:'rotate',KeyR:'scale'}[e.code];
+ if(!mod&&mode&&!document.pointerLockElement&&!worldView?.gizmo.dragging&&!document.querySelector('dialog[open]')){
+  if(!e.repeat){$('worldGizmo').value=mode;$('worldGizmo').dispatchEvent(new Event('change'))}return true;
  }
  if(mod&&e.code==='KeyC'){
   const roots=topWorldSelection(activeWorldSelection());

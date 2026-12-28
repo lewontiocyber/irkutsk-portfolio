@@ -108,7 +108,7 @@ function kitSnap(){
  }
  if($('kitSnap')){
   const btn=$('kitSnap');btn.setAttribute('aria-pressed',String(s.enabled));
-  btn.textContent=s.enabled?'Шаг '+s.step+' м':'Привязка';btn.title='Привязка · Y. Изменить шаг в меню «Инструменты».';
+  btn.textContent=s.enabled?'Snap · '+s.step+' м / '+s.angle+'° / ×'+s.scale:'Snap · Привязка';btn.title='Привязка · Y. Изменить шаг в меню «Инструменты».';
  }
 }
 function toggleSnap(){
