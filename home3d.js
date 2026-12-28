@@ -1656,6 +1656,7 @@
       g.add(cap, band, capTop);
       return g;
     }
+    const pinUp = new T.Vector3(0, 1, 0), pinDir = new T.Vector3();
     const makers = { teremok: makeChalet, avtopraktik: makeCoupe, coffee: makeCup, beauty: makeFlacon, gulchin: makePolish };
     for (const p of projects) {
       const flagship = p.id === "teremok";
@@ -1732,6 +1733,18 @@
       shadow.rotation.x = -PI * 0.5;
       shadow.position.y = 0.006;
       group.add(shadow);
+      // Minimalist white map-pin dot at the ground anchor + a thin stem up to the floating miniature.
+      const pinDot = new T.Mesh(
+        new T.SphereGeometry(0.13, 20, 14),
+        new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false }),
+      );
+      pinDot.position.y = 0.1;
+      group.add(pinDot);
+      const pinStem = new T.Mesh(
+        new T.CylinderGeometry(0.018, 0.03, 1, 10, 1, true),
+        new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false }),
+      );
+      group.add(pinStem);
       const rings = [];
       p.pick = new T.Mesh(
         new T.SphereGeometry(0.95, 8, 6),
@@ -1740,7 +1753,7 @@
       p.pick.position.y = 0.6;
       p.pick.userData.pin = p.id;
       group.add(p.pick);
-      anchors.push({ p, group, gem, halo, rings, ray, crystal, orbitPivot, orbitRing, bead, gemMat, flagship });
+      anchors.push({ p, group, gem, halo, rings, ray, crystal, orbitPivot, orbitRing, bead, gemMat, flagship, pinDot, pinStem });
     }
 
     // A shared time parameter drives the descent and the reverse climb.
@@ -1974,17 +1987,35 @@
       cityCam.lookAt(target);
       offset(cityCam, mix(cx, W * 0.5, rise), mix(cy, H * 0.5, rise));
       const show = step(0.68, 0.95, s);
-      for (const [i, { p, group, gem, halo, rings, ray, crystal, orbitPivot, bead, gemMat, flagship }] of anchors.entries()) {
+      for (const [i, { p, group, gem, halo, rings, ray, crystal, orbitPivot, bead, gemMat, flagship, pinDot, pinStem }] of anchors.entries()) {
         const current = p === active && sheetOpen;
         const hovered = p.id === hoverPin;
         const depth = distance - p.forward * cp;
-        const scale = ((px * depth) / focal) * (compact ? 1.2 : 1.5) * (current ? 1.16 : 1) * (hovered ? 1.08 : 1) * (flagship ? 1.12 : 1) * show;
+        const mobileShrink = W <= 760 ? 0.66 : 1;
+        const scale = ((px * depth) / focal) * (compact ? 1.2 : 1.5) * mobileShrink * (current ? 1.16 : 1) * (hovered ? 1.1 : 1) * (pressed === p.id ? 1.06 : 1) * (flagship ? 1.12 : 1) * show;
         group.visible = scale > 0.001;
         group.scale.setScalar(scale);
         const stretch = flagship ? 1.7 : 1.4;
         ray.scale.y = stretch * (hovered || current ? 1.15 : 1);
         ray.position.y = ray.scale.y * 0.5;
-        const bob = 0.04 * Math.sin(time * 2.2 + i) + (hovered ? 0.1 : 0) + (current ? 0.06 : 0);
+        const bob = 0.11 * Math.sin(time * 1.9 + i * 1.25) + (hovered ? 0.12 : 0) + (pressed === p.id ? 0.08 : 0) + (current ? 0.06 : 0);
+        {
+          const breath = 0.5 + 0.5 * Math.sin(time * 2.4 + i * 1.25);
+          pinDot.material.opacity = 0.72 + 0.28 * breath;
+          pinDot.scale.setScalar((0.92 + 0.12 * breath) * (hovered || pressed === p.id ? 1.25 : 1));
+          // On steep phone views the ground point sits under the model: nudge the pin toward the camera so it stays visible.
+          const pinOff = phone ? 0.42 : 0.12;
+          pinDot.position.set(sn * pinOff, 0.1, cs * pinOff);
+          const stemTop = Math.max(0.3, crystal.position.y - 0.02);
+          const stemBottom = 0.2;
+          pinStem.position.x = sn * pinOff * 0.5;
+          pinStem.position.z = cs * pinOff * 0.5;
+          pinStem.quaternion.setFromUnitVectors(pinUp, pinDir.set(-sn * pinOff, stemTop - stemBottom, -cs * pinOff).normalize());
+          pinStem.scale.y = Math.hypot(stemTop - stemBottom, pinOff);
+          pinStem.scale.x = pinStem.scale.z = phone ? 1.5 : 1;
+          pinStem.position.y = (stemTop + stemBottom) * 0.5;
+          pinStem.material.opacity = hovered || pressed === p.id ? 0.8 : 0.5;
+        }
         crystal.position.y = 0.2 + bob;
         // Gentle sway keeps each sculpture front toward the camera so silhouettes stay readable.
         crystal.rotation.y = Math.sin(time * 0.55 + i * 1.3) * 0.38;
@@ -2066,15 +2097,19 @@
       return null;
     }
     let tapStart = null;
+    let pressed = null;
     canvas.style.pointerEvents = "none";
     const mapArea = $("#mapStage");
     mapArea.addEventListener("pointerdown", (e) => {
       tapStart = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
+      pressed = sheetOpen ? null : pickBeacon(e.clientX, e.clientY);
+      if (pressed) requestDraw();
     });
     mapArea.addEventListener("pointerup", (e) => {
       if (!tapStart || tapStart.id !== e.pointerId) return;
       const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
       tapStart = null;
+      if (pressed) { pressed = null; requestDraw(); }
       if (moved > 7 || sheetOpen) return;
       const id = pickBeacon(e.clientX, e.clientY);
       if (id) openProject(id);
