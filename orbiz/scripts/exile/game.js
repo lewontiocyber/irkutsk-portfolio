@@ -8088,7 +8088,7 @@ function playIntro2() {
         c.fillStyle = '#fff8e0';
         c.shadowColor = 'rgba(255,190,80,0.9)'; c.shadowBlur = 40;
         c.font = `bold ${Math.floor(H / 9)}px "Trebuchet MS", sans-serif`;
-        c.fillText('PIXELCRAFT', W / 2, H * 0.30);
+        c.fillText('ORBIZ', W / 2, H * 0.30);
         c.shadowBlur = 0;
         c.fillStyle = 'rgba(255,225,140,0.95)';
         c.font = `${Math.floor(H / 26)}px "Trebuchet MS", sans-serif`;
@@ -8142,7 +8142,7 @@ function playIntro2() {
       c.fillRect(0, 0, W, H);
       c.fillStyle = '#ffd75a'; c.textAlign = 'center';
       c.font = `bold ${Math.floor(H / 14)}px "Trebuchet MS", sans-serif`;
-      c.fillText('PIXELCRAFT', W / 2, H * 0.46);
+      c.fillText('ORBIZ', W / 2, H * 0.46);
       c.fillStyle = 'rgba(255,255,255,0.85)';
       c.font = `${Math.floor(H / 30)}px "Trebuchet MS", sans-serif`;
       c.fillText('И З Г Н А Н Н И К', W / 2, H * 0.53);
@@ -8288,7 +8288,7 @@ function playIntro() {
       const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
       draw();
       if (t > 22.5 + 20.8) { const a = clamp((t - 22.5 - 20.8) / 1.0); const ta = Math.min(1, a * 2); c.fillStyle = `rgba(0,0,0,${Math.min(1, a * 1.2)})`; c.fillRect(0, 0, W, H); }
-      if (t > 22.5 + 20.8 - 0.1) { const a = clamp((t - 43.3) / 0.8); c.globalAlpha = a; c.textAlign = 'center'; c.fillStyle = '#ffcc00'; c.shadowColor = '#ff9a00'; c.shadowBlur = 24; c.font = `bold ${Math.floor(H / 9)}px Courier New`; c.fillText('PIXELCRAFT', W / 2, H * 0.46); c.shadowBlur = 0; c.fillStyle = '#fff'; c.font = `${Math.floor(H / 20)}px Courier New`; c.fillText('И З Г Н А Н Н И К', W / 2, H * 0.56); c.globalAlpha = 1; }
+      if (t > 22.5 + 20.8 - 0.1) { const a = clamp((t - 43.3) / 0.8); c.globalAlpha = a; c.textAlign = 'center'; c.fillStyle = '#ffcc00'; c.shadowColor = '#ff9a00'; c.shadowBlur = 24; c.font = `bold ${Math.floor(H / 9)}px Courier New`; c.fillText('ORBIZ', W / 2, H * 0.46); c.shadowBlur = 0; c.fillStyle = '#fff'; c.font = `${Math.floor(H / 20)}px Courier New`; c.fillText('И З Г Н А Н Н И К', W / 2, H * 0.56); c.globalAlpha = 1; }
       if (t > 46.5) { finish(); return; }
       requestAnimationFrame(frame);
     }
