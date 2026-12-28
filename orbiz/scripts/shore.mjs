@@ -1,4 +1,5 @@
 import {finish,casting} from './finish.mjs'
+import {applyMaps} from './surfaces.mjs'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {plaque} from './signage.mjs'
@@ -36,7 +37,8 @@ export function shore(f){
  box(-5.43,.39,46.94,1.12,.155,.39,dark)
  for(let j=-2;j<10;j++)tube(-5.43,.555,46.98+j*.115,.051,.96,j%3?iron:yellow,0,Math.PI/2)
  plaque(f.root,'ПРИЁМ ГРУЗА',1.05,.15,-5.43,.936,47.695,true)
- const paint=casting({roughness:.51})
+ const paint=casting({roughness:.4,metalness:.46})
+ applyMaps(paint,'steel',{repeat:1.8,bump:.03})
  function flush(name){
   const m=new T.Mesh(finish(mergeGeometries(geometry)),paint)
   m.name=name;m.receiveShadow=true;m.castShadow=true;f.root.add(m);geometry.length=0

@@ -9,6 +9,7 @@ function lineBasin(f){
   const mat=n.mesh.material
   if(seen.has(mat))continue
   seen.add(mat)
+  mat.roughness=.84;mat.metalness=.03
   const base=mat.onBeforeCompile
   mat.onBeforeCompile=(shader,r)=>{
    base.call(mat,shader,r)
@@ -20,7 +21,7 @@ function lineBasin(f){
      vec2 aa=max(vec2(.001),fwidth(cell));
      vec2 seam=1.-smoothstep(vec2(.001),aa+.002,edge);
      float slabShade=fract(sin(dot(floor(cell),vec2(34.15,27.56)))*4198.);
-     diffuseColor.rgb*=.91+.14*slabShade+.045*grit-.17*max(seam.x,seam.y);
+     diffuseColor.rgb*=.94+.08*slabShade+.03*grit-.08*max(seam.x,seam.y);
      float rim=max(abs(pit.x)-48.,abs(pit.z)-36.);
      if(rim>.08 && rim<.46){
       float dash=step(.5,fract((pit.x+pit.z)*1.24));
@@ -50,9 +51,9 @@ function lineBasin(f){
       if(mod(abs(pit.x),12.)<.08)concrete=vec3(.21,.30,.31);
       if(abs(abs(pit.x)-3.5)<.065 && pit.z> -3.)concrete=vec3(.96,.63,.11);
      }
-     concrete*=1.-.33*max(join.x,join.y);
+     concrete*=1.-.16*max(join.x,join.y);
      float wetness=1.-smoothstep(level-.02,level+.76+.17*grit,pit.y);
-     diffuseColor.rgb=concrete*(.978+.034*grit)*mix(vec3(1.),vec3(.31,.52,.57),wetness);
+     diffuseColor.rgb=mix(diffuseColor.rgb,concrete,.62)*(.978+.034*grit)*mix(vec3(1.),vec3(.31,.52,.57),wetness);
     }
     #include <alphamap_fragment>`)
   }
@@ -152,7 +153,7 @@ export function lake(f){
   s(new T.CylinderGeometry(.074,.10,.53,7),0x735033,.17,.085,.18,.86,0,-.8)
   for(const a of [-1,1])s(new T.CylinderGeometry(.105,.105,.014,9),0xe7b777,0,0,.786*a,Math.PI/2)
  })
- const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0)
+ const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0),probe=new T.Vector3()
  const floor=[...f.surfaces,...f.blocks.filter(n=>n.a.name==='Свод').map(n=>n.mesh)]
  const objects=[[ring,-10,31,.6],[wood,4,22,.64],[duck,-6,32.4,.22],[ring,16,-14,.6],[wood,-18,6,.64],[duck,4,-3,.22],[wood,26,23,.64],[ring,-33,-19,.6]]
   .map(([model,x,z,r],i)=>{
@@ -170,7 +171,7 @@ export function lake(f){
   for(const obj of objects){
    const {m,r,i}=obj,a=m.position
    if(Math.hypot(obj.x-a.x,obj.z-a.z)>.08){
-    ray.set(new T.Vector3(a.x,2,a.z),down)
+    ray.set(probe.set(a.x,2,a.z),down)
     obj.bed=ray.intersectObjects(floor,false)[0]?.point.y??-12
     obj.x=a.x;obj.z=a.z
    }

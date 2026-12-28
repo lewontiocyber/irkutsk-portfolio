@@ -1,4 +1,5 @@
 import {valley,reflections} from './valley.mjs'
+import {tunePlay} from './perf.mjs'
 import {finish,casting} from './finish.mjs'
 import {plaque,signage} from './signage.mjs'
 import {shore} from './shore.mjs'
@@ -16,7 +17,9 @@ if(typeof definitions!=='undefined'&&typeof field==='function')Object.assign(def
  flowFloodTime:['flow3','Финальный сброс воды, с',field('n',9,3,30)]
 })
 import {finale} from './cinema.mjs'
+window.studioValley=valley
 window.installBasin=f=>{
+ tunePlay(f)
  const g=f.net,shop=[...f.w.nodes.values()].find(n=>n.a.name==='Магазин')
  if(!shop)return
  const setting=(type,def,min,max)=>{
