@@ -15,7 +15,7 @@
  button[aria-pressed=true],.gold{color:#161209;background:#efd09d}
  header button{width:auto}p{color:#c4c6cf;font-size:12px;line-height:1.55;margin:9px 0}
  hr{border:0;border-top:1px solid #ffffff20;margin:14px 0}
- .tag{position:absolute;transform:translate(-50%,-100%);color:white;background:#09121fea;border:1px solid #ffcf82;padding:2px 6px;border-radius:6px;max-width:180px;white-space:nowrap;overflow:hidden;font-size:12px}
+ .tag{position:absolute;transform:translate(-50%,-100%);color:white;background:#09121fea;border:1px solid #ffcf82;padding:2px 6px;border-radius:6px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:650;box-shadow:0 2px 6px #0007}
  .tag:after{content:'';position:absolute;bottom:0;background:#ffcf82}
  `;
  const panel=document.createElement('aside'),tags=document.createElement('div');
@@ -48,7 +48,7 @@
  }
  document.addEventListener('fullscreenchange',()=>{if(session)(session.dialog||document.fullscreenElement||document.body).append(root)});
  function controls(s){
-  const {w,g,port}=s,body=w?.player?.body,flow=w?.flow;
+  const {w,g,port}=s,body=w?.player?.body,flow=w?.flow,district=window.orbizDistrict?.();
   function btn(label,fn,parent){
    const b=el('button',label,parent);
    b.onclick=async()=>{
@@ -65,8 +65,8 @@
   const header=el('header',''),title=el('div','',header);
   el('small','ORBIZ   /   F5',title);el('b','Администратор',title);
   const hide=el('button','Свернуть',header);hide.onclick=()=>{panel.hidden=true; s.dialog?.querySelector('iframe')?.focus()};
-  if(!window.orbizArcade&&!window.orbizPeak){
-   toggle('vision','Видеть игроков и имена',on=>{if(!on){tags.replaceChildren();s.restore()}port?.postMessage({adminVision:on})});
+  if(!window.orbizPeak&&(!g||!g.credit)){
+   toggle('vision','Видеть игроков и имена',on=>{if(g)g.adminVision=on;if(!on){tags.replaceChildren();s.restore()}port?.postMessage({adminVision:on})});
   }
   if(body){toggle('fly','Свободный полёт');el('p','WASD — движение · Пробел — вверх · Shift — вниз. Сверните панель для игры.')}
   if(port)btn('Восстановить здоровье и сытость',()=>port.postMessage({adminHeal:true}));
@@ -100,7 +100,7 @@
   function undo(obj,m){
     obj.material.dispose();obj.material=m.material;obj.renderOrder=m.order;originals.delete(obj)
   }
-  s.restore=()=>originals.forEach((m,obj)=>undo(obj,m));
+  s.restore=()=>{originals.forEach((m,obj)=>undo(obj,m));if(g)g.adminVision=false};
   function through(group,seen){
    group.traverse(o=>{
     if(!o.material||Array.isArray(o.material))return;
@@ -113,26 +113,37 @@
   }
   function markers(){
     const seen=new Set(),actors=[],peers=flow?.roster;
-    if(peers)for(const peer of peers.values())through(peer.o,seen);
+    function locate(root,name,lift){
+      const v=root.getWorldPosition(root.position.clone());v.y+=lift;
+      const camera=(w||district).camera,d=Math.round(v.distanceTo(camera.position));
+      v.project(camera);
+      if(Math.abs(v.z)<=1&&Number.isFinite(v.x+v.y))actors.push([name+' · '+d+' м',(1+v.x)/2,(1-v.y)/2])
+    }
+    if(district)for(const [i,p] of district.residents.entries()){
+      through(p.root,seen);locate(p.root,p.name||'Житель '+(i+1),1.25)
+    }
+    if(peers)for(const peer of peers.values()){
+      through(peer.o,seen);
+      if(peer.nick)locate(peer.o,peer.nick,2.4)
+    }
     if(w)for(const n of w.nodes.values()){
       if(n===w.player||!n.root.visible||!(n.player||n.config.role==='resident'||n.config.role==='pilot'))continue;
       through(n.root,seen);
-      const point=n.root.getWorldPosition(n.root.position.clone());point.y+=Math.max(1,n.root.scale.y*.64);point.project(w.camera);
-      if(Math.abs(point.z)<=1)actors.push([n.a.name,(1+point.x)/2,(1-point.y)/2])
+      locate(n.root,n.a.name,Math.max(1,n.root.scale.y*.64))
     }
     originals.forEach((m,obj)=>{if(!seen.has(obj))undo(obj,m)});
     if(!w&&!port&&typeof runtime!=='undefined'){
-     const view=g?.online?.view,me=g?.points?.get(view?.you);
-     if(me&&!g.map&&view.phase==='run'){
-      for(const a of g.points.values())if(a.i!==me.i&&a.alive)actors.push([a.name,(240+a.x-me.x)/480,(94+a.y-me.y)/270])
-     }else if(!g)for(const a of runtime.actors)if(a.visible)actors.push([a.name,(240+a.x)/480,(111-a.y)/270])
+     if(!g)for(const a of runtime.actors)if(a.visible)actors.push([a.name,(240+a.x)/480,(111-a.y)/270])
     }
-    const rect=(w?.canvas||document.getElementById('stage'))?.getBoundingClientRect();
+    const rect=(w?.canvas||district?.canvas||document.getElementById('stage'))?.getBoundingClientRect();
     let i=0;
     for(const [name,x,y] of actors){
-      if(!rect||x<0||x>1||y<0||y>1)continue;
+      if(!rect||!Number.isFinite(x+y))continue;
       const t=tags.children[i++]||el('span','',tags);
-      t.className='tag';t.textContent=name;t.style.left=rect.left+x*rect.width+'px';t.style.top=rect.top+y*rect.height+'px'
+      t.className='tag';const label=(x<0?'‹ ':'')+name+(x>1?' ›':'');
+      if(t.textContent!==label)t.textContent=label;
+      t.style.left=rect.left+Math.min(rect.width-90,Math.max(90,x*rect.width))+'px';
+      t.style.top=rect.top+Math.min(rect.height-6,Math.max(26,y*rect.height))+'px'
     }
     while(tags.children.length>i)tags.lastChild.remove()
   }

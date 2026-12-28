@@ -71,7 +71,7 @@ export function routing(f,items,inv,hint,network,flow,footprint){
  const point=(c,k)=>V(c.x,c.y+(k?.059:.155),c.z)
  const compatible=(u,k)=>k?true:!u.sku?.startsWith('storage')&&u.kind!=='gen'&&items[u.sku]?.sub!=='logistics'
  const register=(a,b,run)=>{
-  if(a===b||a.kind==='sale'||a.sku==='bottling_line'||a.sku==='ice_station')return
+  if(a===b||a.sku?.startsWith('works_')||a.kind==='sale'||a.sku==='bottling_line'||a.sku==='ice_station')return
   const list=edges.get(a)||[]
   if(list.some(x=>x.b===b))return
   list.push({b,run});edges.set(a,list);run.pairs.push(a.id+':'+b.id)
@@ -203,7 +203,7 @@ export function routing(f,items,inv,hint,network,flow,footprint){
     // A pump always feeds the upstream side. On tank-only runs the arrows choose the source.
     const facing=u=>dot(u,run.ends.get(u),run.ends.get(u).r)
     tanks.sort((a,b)=>facing(b)-facing(a)||a.id-b.id)
-    const senders=tanks.filter(a=>a.sku!=='bottling_line'&&a.sku!=='ice_station')
+    const senders=tanks.filter(a=>!a.sku?.startsWith('works_')&&a.sku!=='bottling_line'&&a.sku!=='ice_station')
     let source=pumps
     if(!pumps.length){
      if(!filters.length&&(sales.length||tanks.length===1&&run.open.length))source=senders
@@ -226,7 +226,7 @@ export function routing(f,items,inv,hint,network,flow,footprint){
     }
     if(!filters.length&&pumps.length)for(const u of senders){
      for(const b of sales)register(u,b,run)
-     for(const b of tanks)if(b.sku==='ice_station'||b.sku==='bottling_line')register(u,b,run)
+     for(const b of tanks)if(b.sku?.startsWith('works_')||b.sku==='ice_station'||b.sku==='bottling_line')register(u,b,run)
     }
   }
   for(const u of units)if(['hand','motor'].includes(u.kind)&&g.waterDistance(u)<=g.range.reach){

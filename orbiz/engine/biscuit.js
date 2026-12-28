@@ -14,7 +14,7 @@ class OrbitalBakery {
     this.preview=preview;this.key='orbiz:bakery:1:'+key;
     this.t=0;this.pop=0;this.tab=0;this.fx=[];this.notice='';this.until=0;
     this.s={balance:0,total:0,levels:[0,0,0,0,0],up:[0,0,0,0,0],zone:0,clicks:0};
-    this.s.craft=[0,0,0,0,0];this.boost=0;this.next=20;this.nextSave=1;this.meteor=null;
+    this.chain=0;this.lastTap=-1;this.s.lab=[0,0,0,0,0];this.s.work=0;this.s.caught=0;this.s.hands=0;this.s.craft=[0,0,0,0,0];this.boost=0;this.next=20;this.nextSave=1;this.meteor=null;
     if(!preview){
       try{
         const data=JSON.parse(localStorage.getItem(this.key));
@@ -23,8 +23,10 @@ class OrbitalBakery {
           [data.levels,data.up].every(a=>Array.isArray(a)&&a.length===5&&a.every(n=>count(n)&&n<=300))&&count(data.zone)&&count(data.clicks)){
           Object.assign(this.s,data);
           if(!Array.isArray(data.craft)||data.craft.length!==5||!data.craft.every(v=>Number.isInteger(v)&&v>=0&&v<=12))this.s.craft=[0,0,0,0,0];
+          if(!Array.isArray(data.lab)||data.lab.length!==5||!data.lab.every(v=>count(v)&&v<=15))this.s.lab=[0,0,0,0,0];
+          for(const k of ['hands','caught','work'])if(!Number.isFinite(this.s[k])||this.s[k]<0)this.s[k]=0;
           delete this.s.sound;
-          const elapsed=Math.max(0,Math.min(14400,(Date.now()-data.stamp)/1000));
+          const elapsed=Math.max(0,Math.min(14400+this.s.lab[3]*1800,(Date.now()-data.stamp)/1000));
           const gain=Math.floor(elapsed*this.rate);
           if(gain>0){this.credit(gain);this.note('За время отсутствия  +'+this.num(gain),4)}
         }
@@ -33,7 +35,7 @@ class OrbitalBakery {
     }
   }
   save(){
-    if(!this.preview)try{localStorage.setItem(this.key,JSON.stringify({...this.s,stamp:Date.now()}))}catch{this.note('Нет доступа к сохранению')}
+    if(!this.preview)try{localStorage.setItem(this.key,JSON.stringify({...this.s,stamp:Date.now()}));return true}catch{this.note('Нет доступа к сохранению');return false}
   }
   close(){this.save()}
   num(n){
@@ -42,18 +44,28 @@ class OrbitalBakery {
     if(n>=1e18)return n.toExponential(1);
     return +(n/1000**order).toFixed(2)+['',' тыс.',' млн',' млрд',' трлн',' квдр'][order];
   }
-  get factor(){return 1+this.s.zone*(this.bonus+this.s.craft[4]*4)/100}
+  get factor(){return (1+this.s.zone*(this.bonus+this.s.craft[4]*4)/100)*2.65**Math.min(16,Math.max(0,this.s.zone-4))}
+  get contract(){
+    const s=this.s,n=s.zone;
+    if(n<2)return null;
+    const target=[Math.min(16,1+Math.floor(n/3)),50+10*n,3+n,Math.min(300,30+n*10)],i=n%4;
+    return {goal:target[i],label:['Поймай бонусы','Клики','Полных линий','Работа, сек.'][i],value:Math.floor([s.caught,s.hands,Math.min(...s.levels),s.work][i])}
+  }
   get tap(){return Math.ceil((this.base+this.s.craft[0]*12+this.s.up[0]*2+this.s.up[1]*this.s.levels.reduce((a,b)=>a+b,0))*this.factor)}
-  get rate(){return this.rows.reduce((a,row,i)=>a+this.s.levels[i]*row.rate*(1+this.s.craft[1]*.16),0)*(1+this.s.up[2]*.35)*this.factor}
+  get rate(){return this.rows.reduce((a,row,i)=>a+this.s.levels[i]*row.rate*(1+this.s.craft[1]*.16),0)*(1+this.s.up[2]*.35)*(1+Math.min(...this.s.levels)*this.s.lab[2]*.004)*this.factor}
   get target(){return Math.ceil(this.goal*5**Math.min(this.s.zone,18)*Math.max(1,this.s.zone-17))}
   get multi(){return this.boost>0?3+this.s.craft[2]*.5:1}
-  price(i){return this.tab===2?Math.ceil([300,1200,2400,6000,9500][i]*2.4**this.s.craft[i]):this.tab?Math.ceil([30,150,450,700,1400][i]*2.1**this.s.up[i]):Math.ceil(this.rows[i].cost*1.155**this.s.levels[i])}
+  price(i){return this.tab===3?Math.ceil([1800,4000,16000,60000,100000][i]*3.3**this.s.lab[i]):this.tab===2?Math.ceil([300,1200,2400,6000,9500][i]*2.4**this.s.craft[i]):this.tab?Math.ceil([30,150,450,700,1400][i]*2.1**this.s.up[i]):Math.ceil(this.rows[i].cost*1.155**this.s.levels[i])}
   note(s,life=1.65){this.notice=s;this.until=this.t+life}
   credit(v){this.s.total+=v;this.s.balance+=v}
   bake(x,y){
-    const v=this.tap*this.multi;
+    const s=this.s;
+    this.chain=this.t-this.lastTap<.76?Math.min(30,this.chain+1):1;
+    this.lastTap=this.t;s.hands++;
+    const crit=Math.random()<s.lab[0]*.02;
+    const v=Math.ceil((this.tap+this.rate*s.lab[4]*.002)*this.multi*(1+this.chain*s.lab[1]*.004)*(crit?4:1));
     this.credit(v);this.s.clicks++;this.pop=1;
-    this.fx.push({x,y:y-6,vy:-36,vx:Math.random()*20-10,life:.84,text:'+'+this.num(v)});
+    this.fx.push({x,y:y-6,vy:-36,vx:Math.random()*20-10,life:.84,text:(crit?'×4   +':'+')+this.num(v)});
     for(let i=0;i<5;i++){
       const a=Math.random()*6.283;
       this.fx.push({x,y,vx:Math.cos(a)*86,vy:-58+Math.sin(a)*58,life:.66,color:['#ffc04c','#ffebb1','#713421'][i%3]});
@@ -65,33 +77,36 @@ class OrbitalBakery {
     if(this.preview)return;
     if(this.help){this.help=false;return}
     if(this.meteor&&Math.hypot(x-this.meteor.x,y-this.meteor.y)<17){
-      this.meteor=null;this.boost=8+this.s.up[3]*2;this.next=this.t+32-this.s.craft[3]*1.3;
+      this.s.caught++;this.meteor=null;this.boost=8+this.s.up[3]*2;this.next=this.t+32-this.s.craft[3]*1.3;
       this.note('Выпечка ×'+this.multi);return;
     }
     if(x>193&&x<230&&y<33){this.help=!this.help;return}
     if(x>=235&&x<=472){
-      if(y>=9&&y<38){this.tab=Math.min(2,Math.max(0,Math.floor((x-236)/78)));return}
+      if(y>=9&&y<38){this.tab=Math.min(3,Math.max(0,Math.floor((x-236)/59)));return}
       const i=Math.floor((y-42)/44);
       if(i<0||i>4||y-42-i*44>41)return;
-      const price=this.price(i),arr=this.tab===2?this.s.craft:this.tab?this.s.up:this.s.levels;
+      const price=this.price(i),arr=this.tab===3?this.s.lab:this.tab===2?this.s.craft:this.tab?this.s.up:this.s.levels;
       if(this.maxed(i))return this.note('Уже на максимуме');
       if(this.s.balance<price)return this.note('Не хватает '+this.num(Math.ceil(price-this.s.balance)));
       this.s.balance-=price;arr[i]++;this.save();return;
     }
     if(y>=226&&y<=261&&x>=12&&x<223){
       if(this.s.balance<this.target)return this.note('Нужно ещё '+this.num(Math.ceil(this.target-this.s.balance)));
+      const c=this.contract;
+      if(c&&c.value<c.goal)return this.note(c.label+'   '+c.value+' / '+c.goal);
+      this.s.work=this.s.hands=this.s.caught=0;
       this.s.balance-=this.target;this.s.zone++;this.note('Заказ выполнен!   +'+(this.bonus+this.s.craft[4]*4)+'%',2.3);
       this.save();return;
     }
     if(Math.hypot(x-116,y-142)<69)this.bake(x,y);
   }
-  maxed(i){return this.tab===2?this.s.craft[i]>=12:this.tab?this.s.up[i]>=[30,10,20,6,6][i]:this.s.levels[i]>=200}
+  maxed(i){return this.tab===3?this.s.lab[i]>=15:this.tab===2?this.s.craft[i]>=12:this.tab?this.s.up[i]>=[30,10,20,6,6][i]:this.s.levels[i]>=200}
   step(dt,keys){
     if(this.preview)return;
     const space=keys.has(' ');
     if(space&&!this.space&&!this.help)this.bake(116,122);
     this.space=space;
-    this.t+=dt;this.pop=Math.max(0,this.pop-dt*6.8);
+    this.t+=dt;this.s.work+=dt;this.pop=Math.max(0,this.pop-dt*6.8);
     this.credit(this.rate*(dt+(this.multi-1)*Math.min(dt,this.boost)));
     this.boost=Math.max(0,this.boost-dt);
     if(this.t>=this.next&&!this.meteor)this.meteor={start:this.t,x:-8,y:98};
@@ -157,6 +172,13 @@ class OrbitalBakery {
     const {rect,circle,line,text}=OrbitalBakery.paint(c),t=this.t,s=this.s;
     const mint='#edd39c',gold='#ffdb91',muted='#cdc8bf',ink='#171614',white='#fffffa';
     rect(0,0,480,270,0,'#1b1b1b');
+    const theme=['#a9582d','#ba3b57','#387e84','#8450a3'][Math.floor(s.zone/3)%4];
+    const glow=c.createRadialGradient(116,142,24,116,142,117);
+    glow.addColorStop(0,theme);glow.addColorStop(1,'#191718');rect(0,0,227,270,0,glow);
+    for(let i=0;i<32;i++){
+      const a=i*2.4+t*.13,r=79+(i*17)%30;
+      circle(116+r*Math.cos(a),144+r*.72*Math.sin(a),.75+i%3*.4,i%2?theme:'#ffe4ad88')
+    }
     const jump=this.pop*4,cy=143+Math.cos(t*1.6)*1.15;
     if(!this.cookie){
       const image=document.createElement('canvas');image.width=image.height=720;
@@ -179,7 +201,9 @@ class OrbitalBakery {
       const {x,y}=this.meteor;
       circle(x,y,13,gold);text('×3',x,y,11.5,ink,'center',800)
     }
-    const ratio=Math.min(1,s.balance/this.target),ready=ratio>=1;
+    const task=this.contract,ratio=Math.min(1,s.balance/this.target),ready=ratio>=1&&(!task||task.value>=task.goal);
+    if(task){rect(22,195,188,21,3,'#15141af4');text(task.label+'    '+Math.min(task.value,task.goal)+' / '+task.goal,116,205,10.5,task.value>=task.goal?'#8fe6c4':white,'center',700,173)}
+    if(s.lab[1]&&this.t-this.lastTap<.76)text('×'+this.chain,23,21,11,gold,'left',750);
     rect(12,226,210,35,2,ready?mint:'#252421',ready?'#fff3d8':'#6d665c');
     text((ready?'Выполнить заказ ':'Заказ ')+(s.zone+1),22,237,10.6,ready?ink:white,'left',800,139);
     text(this.num(this.target),211,237,10.6,ready?ink:gold,'right',800,53);
@@ -190,16 +214,16 @@ class OrbitalBakery {
       rect(22,195,188,21,2,'#171614ee','#ffce7e88');text(msg,116,205,10.5,gold,'center',800,174)
     }
     rect(227,-1,255,273,0,'#121212');line(227,0,227,270,1,'#776c5c');
-    for(let i=0;i<3;i++){
-      const on=i===this.tab,x=236+78*i;
-      rect(x,9,76,27,2,on?mint:'#303030');
-      text(['Пекарня','Улучшения','Мастерство'][i],x+38,22,10,on?ink:muted,'center',800)
+    for(let i=0;i<4;i++){
+      const on=i===this.tab,x=236+59*i;
+      rect(x,9,56,27,2,on?mint:'#303030');
+      text(['Пекарня','Бонусы','Мастер','Наука'][i],x+28,22,9.7,on?ink:muted,'center',800)
     }
     const upgrades=['Двойная порция','Вместе вкуснее','Новый рецепт','Длительность ×3','Время бонуса'];
     const traits=['+2 за нажатие','+1 за каждый станок к клику','+35% к базовой выпечке','+2 сек. к ускорению','+1 сек. на поимку'];
     for(let i=0;i<5;i++){
       const y=42+44*i,row=this.rows[i],cost=this.price(i),max=this.maxed(i),ok=!max&&s.balance>=cost;
-      const count=this.tab===2?s.craft[i]:this.tab?s.up[i]:s.levels[i];
+      const count=this.tab===3?s.lab[i]:this.tab===2?s.craft[i]:this.tab?s.up[i]:s.levels[i];
       rect(236,y,234,40,2,ok?'#3b3326':'#242424',ok?'#a38652':'#42403d');
       const hue=['#f5ad53','#fa8763','#c590fa','#7ed7c6','#ffe391'][i];
       c.save();c.translate(254,y+20);
@@ -211,8 +235,8 @@ class OrbitalBakery {
       if(i===4){rect(-7,-3,14,10,1,ink);rect(-6,-8,4,7,0,ink);rect(0,-7,4,7,0,ink);rect(-4,1,8,2,1,hue)}
       c.restore();
       const mastery=['Шоколад','Конвекция','Сверхновая','Орбита','Премиум'];
-      text(this.tab===2?mastery[i]:this.tab?upgrades[i]:row.title,272,y+12.6,10.5,white,'left',750,98);
-      text(this.tab===2?['+12 за клик','+16% к производству','+0,5 к множителю','Бонус на 1,3 с раньше','+4% за каждый заказ'][i]:this.tab?traits[i]:'+'+this.num(row.rate*(1+s.craft[1]*.16))+' / с',272,y+27,9,muted,'left',600,122);
+      text(this.tab===3?['Карамель','Ритм','Синергия','Ночная смена','Дегустация'][i]:this.tab===2?mastery[i]:this.tab?upgrades[i]:row.title,272,y+12.6,10.5,white,'left',750,98);
+      text(this.tab===3?['+2% шанс клика ×4','+0,4% за клик в серии','+0,4% за ряд станков','+30 мин. вне игры','Клик +0,2% от дохода/с'][i]:this.tab===2?['+12 за клик','+16% к производству','+0,5 к множителю','Бонус на 1,3 с раньше','+4% за каждый заказ'][i]:this.tab?traits[i]:'+'+this.num(row.rate*(1+s.craft[1]*.16))+' / с',272,y+27,9,muted,'left',600,122);
       if(count)text('×'+count,396,y+12.9,9.3,mint,'right',800,24);
       rect(401,y+7,63,26,2,ok?gold:'#383735');
       text(max?'Макс.':this.num(cost),432,y+20,10.2,ok?ink:'#e4dfd6','center',800,54);
@@ -221,7 +245,7 @@ class OrbitalBakery {
       rect(0,0,480,270,0,'#040c21ca');rect(45,28,390,214,2,'#232323','#766855');
       text('Кукер Кликер',70,55,18,white,'left',850);
       text('×',409,54,22,mint,'center');
-      const info=['Нажимай на печенье или пробел.','Покупай станки. Они работают даже без кликов.','Нажми на готовый заказ под печеньем.','Каждый заказ навсегда даёт +'+this.bonus+'% к доходу.','Нажми на ×3, чтобы утроить выпечку.'];
+      const info=['Нажимай на печенье или пробел.','Покупай станки. Они работают даже без кликов.','Нажми на готовый заказ под печеньем.','Каждый заказ навсегда даёт +'+this.bonus+'% к доходу.','Полная линия — по одному станку каждого вида.'];
       info.forEach((v,i)=>{text(v,70,84+20*i,11.4,white,'left',600,320)});
       text('Заказов   '+s.zone+'     •     Кликов   '+s.clicks+'     •     Испечено   '+this.num(s.total),70,194,10.8,mint,'left',700,338);
       text('Автосохранение в браузере   ·   До 4 часов выпечки вне игры',70,218,10,muted,'left',600,340)

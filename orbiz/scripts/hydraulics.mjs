@@ -2,11 +2,11 @@ import {adjacent,box} from './grid.mjs'
 // Water, sale value and filter grade travel together, including partial transfers.
 export function hydraulics(f,items,network,flow){
  const g=f.net,line=f.line,spec=u=>items[u?.sku]||{}
- const cap=u=>spec(u).cap||g.max
+ const cap=u=>(spec(u).cap||g.max)*(tank(u)?(f.industrial?.()||1):1)
  const chest=u=>spec(u).sub==='storage'
  const pump=u=>u.kind==='motor'||u.kind==='hand'
- const tank=u=>u.kind==='tank'&&!chest(u)&&u.sku!=='bottling_line'&&u.sku!=='ice_station'
- const needs=u=>u.kind==='motor'||u.kind==='filter'||u.sku==='bottling_line'||u.sku==='ice_station'
+ const tank=u=>!spec(u).process&&u.kind==='tank'&&!chest(u)&&u.sku!=='bottling_line'&&u.sku!=='ice_station'
+ const needs=u=>spec(u).process||u.kind==='motor'||u.kind==='filter'||u.sku==='bottling_line'||u.sku==='ice_station'
  const watts=u=>spec(u).watts??(u.kind==='motor'?150:u.kind==='gen'?400:0)
  const powered=f.plantPower=new Set(),sprays=new Map(),routes=new Map()
  const generator=u=>u.sku?.startsWith('power_bank')
@@ -154,7 +154,7 @@ export function hydraulics(f,items,network,flow){
  }
  function allocate(){
   requested.clear()
-  for(const u of g.units)if((u.sku==='bottling_line'&&u.litres>=10-1e-7&&(u.tray?.count||0)<12)||(u.sku==='ice_station'&&!u.frozen&&u.litres>=320-1e-7))request(u)
+  for(const u of g.units)if((spec(u).process&&u.litres>=spec(u).cap-1e-6)||(u.sku==='bottling_line'&&u.litres>=10-1e-7&&(u.tray?.count||0)<12)||(u.sku==='ice_station'&&!u.frozen&&u.litres>=320-1e-7))request(u)
   for(const [u,list] of routes){
    if(!available(u)||u.kind==='hand'&&!u.strokeLeft)continue
    for(const r of list){
@@ -195,7 +195,7 @@ export function hydraulics(f,items,network,flow){
  const room=route=>route.to?.kind==='tank'?Math.max(0,capacity(route.to)-storage(route.to).litres):Infinity
  function push(u,r,amount,dt){
   const s=g.s,src=pump(u),t=r.to,filters=r.path.map(e=>e.b).filter(a=>a.kind==='filter')
-  let v=Math.min(amount,room(r),src?s.level[1]:storage(u).litres,...filters.map(a=>Math.max(0,(spec(a).lps||2)*dt*fraction(a)-(a.through||0))))
+  let v=Math.min(amount,room(r),src?s.level[1]:storage(u).litres,...filters.map(a=>Math.max(0,((spec(a).lps||2)*(f.industrial?.()||1))*dt*fraction(a)-(a.through||0))))
   if(v<1e-8)return 0
   const clean=filters.length>0||(!src&&storage(u).clean)
   let value=v*yieldRate()
@@ -205,11 +205,11 @@ export function hydraulics(f,items,network,flow){
    value=take(storage(u),v)
   }
   for(const a of filters){
-   a.through=(a.through||0)+v;a.loadPct=Math.min(100,Math.round(a.through/((spec(a).lps||2)*dt)*100));a.active=true
+   a.through=(a.through||0)+v;a.loadPct=Math.min(100,Math.round(a.through/(((spec(a).lps||2)*(f.industrial?.()||1))*dt)*100));a.active=true
    const media=items[a.mineral]
    const factor=g.factor+(a.sku==='filter_auto'?1:a.sku==='filter_primitive'?0:2)+(media?.sub==='cartridge'?(media.bonus??1):0)
    if(media?.life&&!f.guest){
-    a.life=Math.max(0,(a.life??media.life)-v/(spec(a).lps||2))
+    a.life=Math.max(0,(a.life??media.life)-v/((spec(a).lps||2)*(f.industrial?.()||1)))
     if(!a.life)delete a.mineral
    }
    value=Math.max(value,v*yieldRate()*factor)
@@ -240,7 +240,7 @@ export function hydraulics(f,items,network,flow){
  }
  const canRun=r=>{
   if(room(r)<=1e-7)return false
-  if(['ice_station','bottling_line'].includes(r.to?.sku)){
+  if(['works_1','works_2','works_3','works_5','ice_station','bottling_line'].includes(r.to?.sku)){
    const src=r.path[0]?.a
    if(!r.path.some(e=>e.a.kind==='filter')&&!(tank(src)&&storage(src).clean))return false
   }
@@ -251,7 +251,7 @@ export function hydraulics(f,items,network,flow){
   const r=routes.get(u).filter(canRun)
   if(!r.length){if(u.kind==='hand')u.strokeLeft=0;return}
   const specU=spec(u),boost=gear().motor_overdrive?3:gear().motor_boost?2:1
-  let amount=(u.kind==='motor'?(specU.lps||g.rate)*boost*fraction(u):f.tankRate)*dt
+  let amount=(u.kind==='motor'?(specU.lps||g.rate)*boost*fraction(u):f.tankRate)*dt*(f.industrial?.()||1)
   if(u.kind==='hand'){
    if(!u.strokeLeft)return
    amount=Math.min(u.strokeLeft,dt*force(u)*(u.handle>.04?2.05:.95))

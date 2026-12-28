@@ -102,7 +102,7 @@ export function playerUI(f,hud,sheet,money,state,items,icons,clear){
      if(snap&&!confirm('Заменить сохранение '+i+'?'))return
      try{
       const data=structuredClone(g.s)
-      if(data.flood)data.level[1]/=100
+      if(data.flood)data.level[1]/=data.city?10000:100
       localStorage.setItem(key,JSON.stringify({data,at:Date.now()}));menu('saves')
      }catch{entry('Ошибка','Не хватает места для сохранения')}
     })
@@ -117,7 +117,7 @@ export function playerUI(f,hud,sheet,money,state,items,icons,clear){
   }else if(help==='awards'){
    entry('Оптовик',g.s.sold>=320?'✓ Шестой слот открыт':Math.floor(g.s.sold)+' / 320 л продано · награда — шестой слот')
    entry('Первый свет',g.s.flood?'✓ Маяк зажжён':'Осуши котлован и установи линзу')
-   entry('После паводка',g.s.won?'✓ Обе смены завершены':'Повторно осуши котлован после прорыва')
+   entry('После паводка',g.s.won?'✓ Три смены завершены':'Восстанови маяк после падения метеорита и в городе')
   }else if(help==='skills'){
    entry('За каждый уровень','Улучшения сохраняются после прорыва плотины')
    for(const [id,title] of Object.entries(skills)){
@@ -148,6 +148,7 @@ export function playerUI(f,hud,sheet,money,state,items,icons,clear){
    if(count)entry('Резерв',count+' шт. · займут свободные слоты')
    btn('Продолжить',f.ui.resume,true)
    if(!f.party?.active)btn('Сохранения',()=>menu('saves'))
+   btn('Гараж · N',()=>{f.ui.resume();f.depot?.()})
    btn('Диспетчерская · J',()=>menu('dispatch'))
    btn('Достижения',()=>menu('awards'))
    btn('Прокачка персонажа',()=>menu('skills'))
