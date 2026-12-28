@@ -13,7 +13,6 @@ const definitions={
  bakeMachine:['presets',choice('machine','mixer',{mixer:'Миксер',oven:'Термопечь',bot:'Робопекарь',mill:'Мельница',ship:'Цех'}),'цена',field('cost',15,1,100000000),'в секунду',field('rate',1,1,10000000)],
  bakeDelivery:['presets','Первый заказ',field('goal',120,1,10000000),'прибавка за заказ',field('bonus',25,1,500),'%'],
  bakePlay:['presets','Открыть пекарню'],
- crewLaunch:['presets','Among Us • фан-версия',field('seconds',150,45,420),'с • скорость',field('speed',112,65,180)],
  exileWorld:['presets','Изгнанник · мир',field('seed',0,0,99999999),'вступление',choice('intro','on',{on:'да',off:'нет'})],
  exileHero:['presets','Герой · здоровье',field('health',100,20,500),'скорость ×100',field('speed',355,100,650),'прыжок ×100',field('jump',615,300,950)],
  exileParty:['presets','Доступ к комнатам',choice('online','on',{on:'открыт',off:'закрыт'})],
@@ -152,10 +151,12 @@ function validated(data){
   locals=cleanVariables(raw.variables);s.variables=[...locals.values()];
   s.scripts=raw.scripts.map(stack=>{
    if(!Array.isArray(stack)||!stack.length||stack.slice(1).some(v=>isHat(v?.type)))throw Error('Событие внутри сценария');
-   const list=stack.map(v=>clean(v,0)),position=validId(stack[0].id)&&raw.positions?.[stack[0].id];
+   const kept=stack.filter(v=>v?.type!=='crewLaunch');
+   if(!kept.length)return null;
+   const list=kept.map(v=>clean(v,0)),position=validId(kept[0].id)&&raw.positions?.[kept[0].id];
    if(position)s.positions[list[0].id]={x:number(position.x,36,0,50000),y:number(position.y,36,0,50000)};
    return list;
-  });return s;
+  }).filter(Boolean);return s;
  });
  return {sceneKey:uniqueId(stage.sceneKey),sceneTitle:text(stage.sceneTitle,50).trim()||'Сцена 1',background:stage.background,sprites,variables:[...globals.values()]};
  }

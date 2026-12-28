@@ -409,12 +409,6 @@ class Runtime {
       case 'bakePlay':
         this.deep?.online?.close();this.deep?.close?.();
         this.deep=new OrbitalBakery(this.bakery,this.bakeryKey);break;
-      case 'crewLaunch':
-        this.deep?.close?.();
-        this.deep?.online?.close();
-        this.deep=new CometDeck(p);
-        if(this.openDeepRoom){const room=this.openDeepRoom;this.openDeepRoom=null;this.deep.connect(room===true?undefined:room)}
-        break;
       case 'move':{const r=a.angle*Math.PI/180;move(a.x+Math.cos(r)*p.n,a.y-Math.sin(r)*p.n);break}
       case 'turn':a.angle=(a.angle+p.n)%360;break;
       case 'modelTurn':case 'modelOrient':case 'modelSpin':{

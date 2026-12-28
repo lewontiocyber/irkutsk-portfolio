@@ -96,9 +96,6 @@ function drawScene(ctx,excluded){
  if(!runtime.active&&runtime.actors.some(a=>a.scripts.some(s=>s.some(b=>b.type==='bakePlay')))){
    (drawScene.bakePreview??=new OrbitalBakery({},'',true)).draw(ctx);return
  }
- if(!runtime.active&&runtime.actors.some(a=>a.scripts.some(s=>s.some(b=>b.type==='crewLaunch')))){
-   (drawScene.crewPreview??=new CometDeck()).draw(ctx);return
- }
  ctx.imageSmoothingEnabled=ctx.orbizFilter!=='pixel';ctx.imageSmoothingQuality='high';
  if(runtime.paper){ctx.fillStyle=runtime.paper;ctx.fillRect(0,0,480,270)}else if(runtime.background==='none'){
   if(p.mode==='3d'){
@@ -405,15 +402,6 @@ $('cleanPlay').onclick=()=>openCleanGame();$('exitCleanPlay').onclick=()=>toggle
 if(playingFile){
  const launch=actionButton('Играть',()=>{if(!$('run').disabled){if(self===top&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});$('run').click();launch.textContent=exileOptions(p)||usesAlpine3(p)||usesVehicle3(p)?'Играть':'Начать заново'}},'primary');
  $('cleanPlay').before(launch);
- if(remotePlayer&&new URLSearchParams(location.search).get('library')==='example-crew'){
-   const invite=/^#join-([a-f0-9-]{36})$/.exec(location.hash);
-   const multi=actionButton(invite?'Войти в комнату':'С друзьями',()=>{
-     if(runtime.deep?.online&&!runtime.deep.online.closed&&!runtime.deep.online.training)return;
-     runtime.openDeepRoom=invite?.[1]||true;
-     launch.click();
-   },'primary');
-   launch.after(multi);
- }
 }
 async function toggleScreen(clean=false){
  const wrap=$('stageWrap');

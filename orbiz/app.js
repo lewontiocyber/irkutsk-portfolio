@@ -61,7 +61,7 @@ function projectPreview(host,item){
   for(const old of [...host.children])if(!old.matches('.detail-movie,.reel'))old.remove();
   host.prepend(node)
  }
- const poster=({'example-biscuit':'biscuit.jpg?v=bake3','example-exile':'exile.svg','example-crew':'crew.svg','example-neon-run':'neon-run.jpg','example-sun-vault':'sun-vault.jpg','example-signal':'signal-cover.jpg','example-below':'Below.jpg?v=pump-2'})[item.id];
+ const poster=({'example-biscuit':'biscuit.jpg?v=bake3','example-exile':'exile.svg','example-neon-run':'neon-run.jpg','example-sun-vault':'sun-vault.jpg','example-signal':'signal-cover.jpg','example-below':'Below.jpg?v=pump-2'})[item.id];
  if(poster){
   host.classList.add('preview','background','project-3d-cover');
   const cover=new Image();cover.alt='';cover.alt=item.title;cover.loading='lazy';cover.src='./engine/'+poster;host.replaceChildren(cover);return
@@ -1479,7 +1479,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 function openEntryLink(){
  if(location.hash==='#biscuit'){const game=items.find(a=>a.id==='example-biscuit');if(game)detail(game);return}
- if(location.hash==='#crew'){const game=items.find(a=>a.id==='example-crew');if(game)detail(game);return}
+ if(location.hash==='#crew'){history.replaceState(null,'',location.pathname+location.search);return}
  if(location.hash==='#fpv'){const game=items.find(a=>a.id==='example-district');if(game)detail(game);return}
  if(location.hash==='#below'){const game=items.find(a=>a.id==='example-below');if(game)detail(game);return}
  if(location.hash==='#hornli'){const game=items.find(a=>a.id==='example-hornli');if(game)detail(game);return}
