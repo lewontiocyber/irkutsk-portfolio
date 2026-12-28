@@ -53,6 +53,7 @@ function worldProperties(){
  const fields={};let section=body;function input(key,label,value,type='number'){
  const row=document.createElement('label'),el=document.createElement('input');row.className='world-field';el.type=type;if(type==='number')el.step='any';el.value=value;row.append(label,el);section.append(row);fields[key]=el}
  input('name','Название',obj.name,'text');input('color','Цвет материала',cfg.color,'color');
+ const vis=document.createElement('label');vis.className='world-field';const visBox=document.createElement('input');visBox.type='checkbox';visBox.checked=obj.visible!==false;visBox.setAttribute('aria-label','Видимость');vis.append('Видимость',visBox);body.append(vis);
  const axes=['X','Y','Z'];
  for(const [prefix,label,values] of [
   ['p','Положение, м',[obj.x,obj.y,obj.modelDepth||0].map(n=>Number((n/12).toFixed(3)))],
@@ -69,7 +70,7 @@ function worldProperties(){
  const descendants=new Set([obj.id]);for(let i=0;i<p.sprites.length;i++)for(const a of p.sprites)if(descendants.has(a.world?.parent))descendants.add(a.id);
  optionsRow(body,'Родитель',Object.fromEntries([['','Корень сцены'],...p.sprites.filter(a=>!descendants.has(a.id)).map(a=>[a.id,a.name])]),cfg.parent,v=>cfg.parent=v);
  body.append(actionButton('Применить',()=>{if(Object.values(fields).some(el=>el.type==='number'&&!Number.isFinite(el.valueAsNumber)))return;
- before();obj.name=fields.name.value.trim().slice(0,30)||obj.name;cfg.color=fields.color.value;obj.world=cfg;
+ before();obj.name=fields.name.value.trim().slice(0,30)||obj.name;obj.visible=visBox.checked;cfg.color=fields.color.value;obj.world=cfg;
  worldCommit(obj.id,[0,1,2].map(i=>+fields['p'+i].value),[0,1,2].map(i=>+fields['r'+i].value),[0,1,2].map(i=>+fields['s'+i].value*obj.size/100));$('dialog').close()},'primary'));
 }
 function worldTools(){
@@ -322,6 +323,16 @@ function worldShortcut(e,mod){
    for(const id of ids.slice(1))pickedWorld.add(id);
    worldSelect(ids[0],false,true);
   }
+  return true;
+ }
+ if(!mod&&(e.key==='Delete'||e.key==='Backspace')){
+  const targets=activeWorldSelection();
+  if(!targets.length)return false;
+  before();
+  const ids=new Set(targets.map(a=>a.id));
+  for(const a of p.sprites)if(ids.has(a.world?.parent))a.world.parent='';
+  p.sprites=p.sprites.filter(a=>!ids.has(a.id));
+  pickedWorld.clear();selected=p.sprites[0]?.id;changed();
   return true;
  }
  if(!mod&&e.code==='KeyR'){

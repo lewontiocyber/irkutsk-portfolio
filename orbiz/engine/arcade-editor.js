@@ -26,5 +26,5 @@ function selectVehicleScripts(){
  if(!usesVehicle3(p))return
  selected=p.sprites.find(a=>a.scripts.some(stack=>stack.some(b=>b.type==='vehicle3')))?.id||p.sprites[0]?.id
  category='vehicle3'
- selectWorldMode('blocks')
+ selectWorldMode('scene')
 }
