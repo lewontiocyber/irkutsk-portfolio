@@ -1,10 +1,13 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {applyMaps,surfaceMaps} from './surfaces.mjs'
 
 // One repeatable grain map for enamel, brushed surfaces and cast concrete.
 let grain
 function texture(){
  if(grain)return grain
+ const maps=typeof document!=='undefined'?surfaceMaps('steel'):null
+ if(maps?.albedo){grain=maps.albedo;return grain}
  const n=256,bytes=new Uint8Array(n*n*4)
  let seed=603
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -22,7 +25,13 @@ function texture(){
  return grain
 }
 export function casting(opts={}){
- return new T.MeshStandardMaterial({vertexColors:true,roughness:.39,metalness:.12,map:texture(),...opts})
+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.18,map:texture(),...opts})
+ if(typeof document!=='undefined'){
+  const steel=surfaceMaps('steel')
+  if(steel.rough)mat.roughnessMap=steel.rough
+  mat.metalness=opts.metalness??.22
+ }
+ return mat
 }
 export function bevel(w,h,d){
  const small=Math.min(w,h,d)
@@ -41,3 +50,4 @@ export function finish(geo,density=1){
  geo.setAttribute('uv',new T.BufferAttribute(uv,2))
  return geo
 }
+export {applyMaps}

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {finish,casting} from './finish.mjs'
 import {plaque} from './signage.mjs'
+import {pbr,applyMaps} from './surfaces.mjs'
 const tau=2*Math.PI
 function batch(parent,material){
  const parts=[]
@@ -24,7 +25,7 @@ function batch(parent,material){
  }
 }
 function terrain(root,rand){
- const N=416,R=43,points=[],colors=[],indices=[]
+ const N=192,R=28,points=[],colors=[],indices=[]
  function height(a,r){
   const n=a+.005*r+.025*Math.sin(a*7+r*.51)
   const ridges=1-Math.abs(Math.sin(n*9+.56*Math.sin(16*a)+.35*Math.cos(a*31+r*.24)))
@@ -33,7 +34,7 @@ function terrain(root,rand){
   return -5+Math.pow(Math.sin(Math.PI*r/R),1.25)*peak+rand()*3.8
  }
  for(let j=0;j<=R;j++)for(let i=0;i<N;i++){
-  const a=i*tau/N,d=94+j*3.23,y=height(a,j)
+  const a=i*tau/N,d=94+j*4.8,y=height(a,j)
   points.push(d*1.17*Math.sin(a),y,d*Math.cos(a))
   const snow=T.MathUtils.smoothstep(y+rand()*6+Math.sin(a*50)*3,42,55)
   const c=new T.Color(0x3e6047).lerp(new T.Color(0x64737e),T.MathUtils.smoothstep(y,4,27))
@@ -47,34 +48,51 @@ function terrain(root,rand){
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals()
- root.add(new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.96,flatShading:true,side:T.DoubleSide})))
+ const uv=new Float32Array(points.length/3*2)
+ for(let i=0,p=0;i<points.length;i+=3,p+=2){uv[p]=points[i]*.035;uv[p+1]=points[i+2]*.035}
+ geo.setAttribute('uv',new T.BufferAttribute(uv,2))
+ const rock=new T.MeshLambertMaterial({vertexColors:true,map:pbr('rock').map,side:T.DoubleSide,color:0xc8c2b4})
+ const mesh=new T.Mesh(geo,rock);mesh.receiveShadow=true;mesh.castShadow=false
+ root.add(mesh)
+}
+function pineGeometry(k,rand){
+ const pts=[],colors=[],uv=[]
+ function tri(a,b,c,col){
+  pts.push(...a,...b,...c)
+  uv.push(a[0]*2,a[2]*2,b[0]*2,b[2]*2,c[0]*2,c[2]*2)
+  for(const strength of [.78,.9,1.05])colors.push(col.r*strength,col.g*strength,col.b*strength)
+ }
+ const tiers=5+k
+ for(let j=0;j<tiers;j++){
+  const t=j/(tiers-1),y=.1+.13*j,r=(.26+.03*k)*(1-.12*j),count=10-Math.floor(j*.4)
+  const skirt=[]
+  for(let i=0;i<count;i++){
+   const a=tau*i/count+j*1.37,rad=r*(i%2?.58:.92+rand()*.28)
+   skirt.push([Math.cos(a)*rad,y+(i%2?.045:0)+rand()*.03,Math.sin(a)*rad])
+  }
+  for(let i=0;i<count;i++){
+   const col=new T.Color([0x2f5d3a,0x3a6a40,0x457448][k]).offsetHSL((rand()-.5)*.03,.04,(rand()-.5)*.05)
+   col.multiplyScalar(.86+.18*t)
+   tri(skirt[i],skirt[(i+1)%count],[0,y+.2-.012*j,0],col)
+   tri(skirt[(i+1)%count],skirt[i],[0,y-.01,0],col.clone().multiplyScalar(.42))
+  }
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(pts,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geo.computeVertexNormals()
+ return geo
 }
 function forest(root,rand){
- // Three reusable fir shapes with ragged, layered branch skirts.
+ const needle=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ const bark=new T.MeshLambertMaterial({color:0x6a4a32})
  for(let k=0;k<3;k++){
-  const pts=[],colors=[]
-  function tri(a,b,c,col){
-   pts.push(...a,...b,...c)
-   for(const strength of [.74,.81,1.08])colors.push(col.r*strength,col.g*strength,col.b*strength)
-  }
-  for(let j=0;j<9;j++){
-   const y=.115+.092*j,r=(.21+.024*k)*(1-.093*j),count=18-2*Math.floor(j*.5)
-   const skirt=[]
-   for(let i=0;i<count;i++){
-    const a=tau*i/count+j*1.52,rad=r*(i%2?.66:.88+rand()*.36)
-    skirt.push([Math.cos(a)*rad,y+rand()*.063+(i%2?.06:0),Math.sin(a)*rad])
-   }
-   for(let i=0;i<count;i++){
-    const col=new T.Color([0x155346,0x366847,0x497449][k]).multiplyScalar(.57+.5*rand()+j*.048)
-    tri(skirt[i],skirt[(i+1)%count],[.012,y+.237-.009*j,0],col)
-    tri(skirt[(i+1)%count],skirt[i],[0,y+.016,0],col.multiplyScalar(.47))
-   }
-  }
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(pts,3))
-  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals()
-  const trees=new T.InstancedMesh(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),142)
-  const trunks=new T.InstancedMesh(new T.CylinderGeometry(.013,.029,.44,6),new T.MeshStandardMaterial({color:0x59412e}),142)
+  const geo=pineGeometry(k,rand)
+  const trees=new T.InstancedMesh(geo,needle,142)
+  const trunks=new T.InstancedMesh(new T.CylinderGeometry(.016,.034,.48,7),bark,142)
+  trees.castShadow=trunks.castShadow=false
+  trees.receiveShadow=trunks.receiveShadow=true
   const o=new T.Object3D()
   let at=0
   for(let j=0;j<142;j++){
@@ -82,13 +100,48 @@ function forest(root,rand){
    const x=near?side*(95+rand()*18):rand()*191-95
    const z=near?rand()*174-87:side*(75+rand()*22)
    if(!near&&(z<0&&x> -58&&x<61||z>0&&x> -30&&x<62))continue
-   const h=5+rand()*12
-   o.position.set(x,-.38,z);o.rotation.y=rand()*tau;o.scale.setScalar(h);o.updateMatrix()
-   trees.setMatrixAt(at,o.matrix);trees.setColorAt(at,new T.Color().setScalar(.65+rand()*.57))
+   const h=5.4+rand()*11.5
+   o.position.set(x,-.38,z);o.rotation.y=rand()*tau;o.scale.set(h*(.92+rand()*.16),h,h*(.92+rand()*.16));o.updateMatrix()
+   trees.setMatrixAt(at,o.matrix);trees.setColorAt(at,new T.Color().setScalar(.72+rand()*.4))
    o.position.y+=h*.22;o.updateMatrix();trunks.setMatrixAt(at++,o.matrix)
   }
   trees.count=trunks.count=at;root.add(trees,trunks)
  }
+}
+function rocks(root,rand){
+ const geo=new T.IcosahedronGeometry(1,1)
+ const pos=geo.attributes.position
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+  const n=.78+.34*Math.abs(Math.sin(x*7.1+y*5.3+z*3.7))
+  pos.setXYZ(i,x*n,y*(.72+n*.2),z*n)
+ }
+ geo.computeVertexNormals()
+ const mesh=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color:0x8a8478,vertexColors:true}),48)
+ mesh.castShadow=false;mesh.receiveShadow=true
+ const o=new T.Object3D()
+ for(let j=0;j<48;j++){
+  const a=j*2.399,r=78+rand()*28
+  const s=1.6+rand()*3.4
+  o.position.set(Math.sin(a)*r,-.2+rand()*.4,Math.cos(a)*r*.92)
+  o.rotation.set(rand()*.6,rand()*tau,rand()*.5)
+  o.scale.set(s*(.8+rand()*.5),s*(.45+rand()*.4),s*(.8+rand()*.45))
+  o.updateMatrix();mesh.setMatrixAt(j,o.matrix)
+  mesh.setColorAt(j,new T.Color().setHSL(.08,.08,.42+rand()*.16))
+ }
+ root.add(mesh)
+}
+function skyDome(root){
+ const mat=new T.ShaderMaterial({
+  side:T.BackSide,depthWrite:false,fog:false,
+  uniforms:{top:{value:new T.Color(0x6ea4c4)},horizon:{value:new T.Color(0xd7c4a4)},bottom:{value:new T.Color(0x8aa0a4)}},
+  vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec3 v;uniform vec3 top;uniform vec3 horizon;uniform vec3 bottom;
+   void main(){float h=normalize(v).y;vec3 col=mix(horizon,top,smoothstep(.02,.72,h));
+   col=mix(bottom,col,smoothstep(-.18,.08,h));gl_FragColor=vec4(col,1.);}`
+ })
+ const sky=new T.Mesh(new T.SphereGeometry(420,20,12),mat)
+ sky.frustumCulled=false;sky.renderOrder=-20;root.add(sky)
 }
 function works(root,f,paint){
  const dark=0x203847,stone=0xb3b6ad,steel=0x60818b,amber=0xf5ab26,glass=0x28505e
@@ -202,6 +255,8 @@ export function valley(f){
  const root=new T.Group();root.name='Долина';f.root.add(root)
  for(const o of f.root.children){
   if(o.isInstancedMesh&&o.geometry.type==='DodecahedronGeometry'&&o.count>80)o.visible=false
+  if(o.isInstancedMesh&&o.geometry.type==='ConeGeometry'&&o.count>800)o.visible=false
+  if(o.isMesh&&o.scale.x===32&&o.position.y===-15)o.visible=false
   if(o.isInstancedMesh&&o.geometry.type==='CylinderGeometry'&&o.count>80){
    const m=new T.Matrix4(),v=new T.Color()
    for(let i=0;i<o.count;i++){
@@ -212,45 +267,34 @@ export function valley(f){
    o.instanceMatrix.needsUpdate=true
   }
  }
- terrain(root,rand);forest(root,rand);works(root,f,casting({metalness:.035,roughness:.65}))
- f.w.scene.fog.density=.0048
+ skyDome(root);terrain(root,rand);forest(root,rand);rocks(root,rand)
+ root.traverse(o=>{if(o.isMesh)o.castShadow=false})
+ const paint=casting({metalness:.08,roughness:.7})
+ applyMaps(paint,'concrete',{repeat:1.4})
+ paint.bumpMap=null
+ works(root,f,paint)
+ if(f.w?.scene?.fog)f.w.scene.fog.density=.0036
 }
 
 // Capture only distant static scenery. Local machines and the player never enter the probe.
 export function reflections(f){
- const {scene,renderer}=f.w,surface=f.pool.n.mesh.material
+ const surface=f.pool.n.mesh.material
  if(!surface.fragmentShader?.includes('gl_FragColor=vec4(col,opacity);'))return
- const target=new T.WebGLCubeRenderTarget(384,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
- const probe=new T.CubeCamera(.4,380,target)
- probe.position.set(0,1.5,0)
- const backgrounds=f.root.children.filter(o=>o.name==='Долина'||o.isInstancedMesh&&['BoxGeometry','CylinderGeometry'].includes(o.geometry.type)||o.material?.uniforms?.time&&o.renderOrder===-10)
- const saved=[]
- for(const o of [...backgrounds,f.w.sun,f.w.ambient])o.traverse(m=>{saved.push([m,m.layers.mask]);m.layers.enable(9)})
- probe.layers.set(9)
- const update=renderer.shadowMap.autoUpdate
- renderer.shadowMap.autoUpdate=false
- try{probe.update(renderer,scene)}finally{
-  renderer.shadowMap.autoUpdate=update
-  for(const [m,mask] of saved)m.layers.mask=mask
- }
- surface.uniforms.surround={value:target.texture}
- surface.fragmentShader='uniform samplerCube surround;\n'+surface.fragmentShader
-  .replace('(a-.5)*.24','(a-.5)*.13+.024*sin(p.y*1.52+t*1.14)')
-  .replace('(b-.5)*.29+(c-.5)*.12','(b-.5)*.155+(c-.5)*.067')
+ surface.fragmentShader=surface.fragmentShader
   .replace('gl_FragColor=vec4(col,opacity);',`
    vec3 ray=normalize(vec3(refl.x,max(.005,refl.y),refl.z));
-   vec2 travel=(vec2(95.,69.)-p*sign(ray.xz))/(abs(ray.xz)+.001);
-   vec3 lookup=q+ray*max(.5,min(travel.x,travel.y))-vec3(0.,1.5,0.);
-   vec3 viewCol=pow(max(textureCube(surround,lookup).rgb,vec3(0.)),vec3(.4545));
+   vec3 viewCol=mix(vec3(.55,.72,.82),vec3(.86,.93,.98),smoothstep(.05,.7,ray.y));
    float fringe=min(48.-abs(p.x),36.-abs(p.y));
    float froth=(1.-smoothstep(.0,.28+.15*a,fringe))*(.32+.54*c);
    vec3 pool=mix(vec3(.045,.65,.6),vec3(.018,.235,.315),smoothstep(.1,7.,h));
-   pool+=.055*(a+b-1.)+.022*sin(2.4*p.x+3.*a+t);
-   vec3 reflected=mix(viewCol,sky,.18+.6*smoothstep(.35,.68,ray.y));
-   vec3 water=mix(pool,reflected,.13+.68*fres);
-   water=mix(water,vec3(.9,1.,1.),clamp(white+froth+highlight*.35,0.,1.));
-   gl_FragColor=vec4(water,min(.985,opacity+.13+froth));
+   float flow=sin(p.x*.55+p.y*1.7-t*1.35)+.45*sin(p.y*2.4+p.x*.3-t*1.9);
+   pool+=.04*(a+b-1.)+.018*flow;
+   vec3 reflected=mix(viewCol,sky,.16+.58*smoothstep(.32,.7,ray.y));
+   vec3 water=mix(pool,reflected,.12+.7*fres);
+   float spec=pow(max(0.,dot(normalize(refl),normalize(vec3(.42,.78,-.46)))),96.);
+   water+=vec3(1.,.96,.86)*spec*.55;
+   water=mix(water,vec3(.86,.93,.94),clamp(white+froth+highlight*.28+spec*.2,0.,1.));
+   gl_FragColor=vec4(water,min(.97,opacity+.1+froth));
   `)
  surface.needsUpdate=true
- f.events.signal.addEventListener('abort',()=>target.dispose(),{once:true})
 }
