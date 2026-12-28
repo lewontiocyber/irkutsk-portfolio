@@ -119,6 +119,7 @@ function orbizLoadConfig(){
 async function libraryInfo(id){
  if(!id||!/^[-a-z0-9]{1,60}$/.test(id))throw Error('Некорректная ссылка на проект.');
  if(id.startsWith('example-')){
+  if(id==='example-crew')throw Error('Эта игра больше недоступна.');
   if(location.hostname==='orbiz.local')return {item:{kind:'project',title:id,id},file:new URL('examples/'+id.slice(8)+'.orbiz',location.href)};
   const name=id.replace(/^example-/,'');
   return {item:{kind:'project',title:name,id},file:new URL('examples/'+name+'.orbiz'+(name==='biscuit'?'?v=bake3':''),orbizLibraryRoot)};
