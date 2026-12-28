@@ -1,3 +1,4 @@
+import {register,operate} from './works.mjs'
 import {bottling} from './bottling.mjs'
 import {freight} from './freight.mjs'
 import {showroom,displayable,showroomCss} from './showroom.mjs'
@@ -11,8 +12,8 @@ import * as T from 'three'
 import data from './store.json'
 import {expand} from './expansion.mjs'
 const [items,icons]=data
-const tabs={container:'Тара',station:'Насосы',tank:'Баки',filter:'Фильтры',power:'Энергия',line:'Розлив',bottling:'Лёд',utility:'Снабжение'}
-const sections={containers:'Ёмкости',relay:'Гидранты · автопродажа',pump:'Насосы',tank:'Баки',station:'Станции очистки',cartridge:'Картриджи',gen:'Генераторы',overdrive:'Двигатели',line:'Розлив · 10 л на бутылку · до 12 в лотке',ice:'Лёд',pipe:'Трубы',wire:'Проводка',logistics:'Конвейеры',storage:'Хранение'}
+const tabs={works:'Переработка',container:'Тара',station:'Насосы',tank:'Баки',filter:'Фильтры',power:'Энергия',line:'Розлив',bottling:'Лёд',utility:'Снабжение'}
+const sections={processing:'Труба + питание · автоматическая продажа. Для напитков и водорода нужна чистая вода.',containers:'Ёмкости',relay:'Гидранты · автопродажа',pump:'Насосы',tank:'Баки',station:'Станции очистки',cartridge:'Картриджи',gen:'Генераторы',overdrive:'Двигатели',line:'Розлив · 10 л на бутылку · до 12 в лотке',ice:'Лёд',pipe:'Трубы',wire:'Проводка',logistics:'Конвейеры',storage:'Хранение'}
 const names='Линия розлива|Минеральный пакетик|Минеральная смесь|Дозатор минералов|Ледогенератор|Конвейер|Транспортный канал|Стакан|Бутылка|Кувшин|Ведро|Бочка|Гидрант I|Гидрант II|Гидрант III|Гидрант IV|Простой фильтр|Автофильтр|Продвинутый фильтр|Тканевый фильтр|Песочный фильтр|Угольный фильтр|Мембрана|Вечная мембрана|Лабораторный картридж|Вечный картридж|Электропровод|Разветвитель проводов|Солнечная панель|Ручной генератор|Малая ветротурбина|Большая ветротурбина|Аккумулятор|Заряжаемый аккумулятор|Усилитель|Форсаж|Ручной насос|Улучшенный насос|Тяжёлый ручной насос|Автонасос|Погружной насос|Дренажный насос|Промышленный насос|Сифонная система|Малый ящик|Большой ящик|Труба|Разветвитель труб|Малый бак|Бочка-накопитель|Еврокуб|Бак-башня'.split('|')
 Object.entries(items).forEach(([id,r],i)=>{r.title=names[i];r.kind=({pump:r.crank?'hand':'motor',tank:'tank',station:'filter',gen:'gen',relay:'sale',logistics:'sale',storage:'tank'})[r.sub]})
 for(const [id,cost] of Object.entries({bottling_line:2000,mineral_lite:42,mineral_filter:94,mineral_perm:10000}))Object.assign(items[id],{tab:'line',cost})
@@ -23,6 +24,7 @@ items.ice_block={title:'Блок льда',icon:items.ice_station.icon,cost:0}
 items.bottle_crate={title:'Упаковка',icon:'icon_bp_bottling',cost:0}
 import thumbs from './icons31.json'
 expand(items)
+register(items,icons)
 for(const [id,bonus] of Object.entries({cart_cloth:1,cart_sand:1.15,cart_charcoal:1.35,cart_ro:1.65,cart_ro_perm:1.65,cart_lab:2,cart_lab_perm:2}))items[id].bonus=bonus
 Object.assign(items.cart_ro_perm,{life:1800,title:'Мембрана усиленная'})
 for(const [id,r] of Object.entries(items))if(r.sub==='tank'&&r.cap>=800&&!id.startsWith('silo'))r.cost=Math.round(r.cost*1.65)
@@ -33,6 +35,7 @@ const price=v=>v<1?Math.round(v*100)+'¢':'$'+v.toLocaleString('en-US',{maximumF
 const img=key=>'<img alt="" src="'+icons[key]+'">'
 export function store(f,inside,hud,sheet){
  f.catalog=items
+ operate(f,items)
  const g=f.net,w=f.w,[info,goal,hint,,belt]=hud.children,layer=sheet.parentElement
  const state=()=>{
   const p=g.s.pack??={bag:[null,null,null,null],gear:{},v:g.s.big?3:g.s.bottle?1:0}
@@ -215,6 +218,11 @@ export function store(f,inside,hud,sheet){
   showcase.stop()
   const scroll=panel.querySelector('section')?.scrollTop||0
   panel.innerHTML='<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center"><span style="color:#aff7b9">'+money()+'</span><strong style="font-size:1.8em;letter-spacing:2px;text-shadow:2px 3px #122944">МАГАЗИН</strong><button style="justify-self:end;background:#cf392f;width:2em" aria-label="Закрыть">✕</button></div><div class="stabs"></div><section style="overflow:auto;min-height:0;flex:1"></section><div style="font-size:.77em;color:#e3f6ff">'+(message||'Покупка попадает в свободный слот · 1–5 выбор · 0 молоток')+'</div>'
+  if(g.s.city){
+   panel.querySelector('strong').textContent='ДЕПО 03'
+   panel.style.background='linear-gradient(130deg,#37241b,#111820 53%)'
+   panel.style.borderColor='#f89c48'
+  }else{panel.style.background='';panel.style.borderColor=''}
   panel.querySelector('button').onclick=()=>f.ui.resume()
   const qty=document.createElement('div')
   qty.style.cssText='display:flex;align-items:center;gap:6px;font-size:.8em'
@@ -235,9 +243,12 @@ export function store(f,inside,hud,sheet){
    if(!rows.length)continue
    if(sub==='tank')rows.sort((a,b)=>a[1].cap-b[1].cap)
    const h=document.createElement('div');h.className='hd17';h.textContent=title;list.append(h)
-   for(const [k,r] of rows){
+   for(const [k,base] of rows){
+    const scale=f.industrial?.()||1
+    const r=scale>1&&!base.process&&['tank','motor','filter'].includes(base.kind)&&!['storage_box_m','storage_box','bottling_line','ice_station'].includes(k)
+     ?{...base,lps:base.lps*scale,cap:base.cap*scale,title:(g.s.city?'R-03 · ':'М-02 · ')+base.title}:base
     const row=document.createElement('div');row.className='row17'
-    const stats=r.sub==='cartridge'?(r.life?r.life+' с при 100%':'Постоянный'):k.startsWith('mineral_')?'×'+r.mult+' · '+(r.life?r.life+' бут.':'∞'):k==='ice_station'?'3,5 кВт · ×2,5':r.sub==='storage'?(k==='storage_box_m'?'16 слотов':'6 слотов'):k==='bottling_line'?'1 кВт · ×1,75':r.liters||r.cap?(r.liters||r.cap)+' л':r.crank?r.crank+' л':r.lps?r.lps+' л/с · '+(r.watts||0)+' Вт':r.watts?r.watts+' Вт':r.mult?'×'+r.mult:r.sub==='relay'?([77.5,85,92.5,100][rows.findIndex(([id])=>id===k)])+'%':r.sub==='pipe'||r.sub==='wire'?k.endsWith('junction')?'Ветвление':'1 секция':''
+    const stats=r.process?r.cap+' л / '+r.seconds+' с · '+r.watts+' Вт · ×'+r.mult:r.sub==='cartridge'?(r.life?r.life+' с при 100%':'Постоянный'):k.startsWith('mineral_')?'×'+r.mult+' · '+(r.life?r.life+' бут.':'∞'):k==='ice_station'?'3,5 кВт · ×2,5':r.sub==='storage'?(k==='storage_box_m'?'16 слотов':'6 слотов'):k==='bottling_line'?'1 кВт · ×1,75':r.liters||r.cap?(r.liters||r.cap)+' л':r.crank?r.crank+' л':r.lps?r.lps+' л/с · '+(r.watts||0)+' Вт':r.watts?r.watts+' Вт':r.mult?'×'+r.mult:r.sub==='relay'?([77.5,85,92.5,100][rows.findIndex(([id])=>id===k)])+'%':r.sub==='pipe'||r.sub==='wire'?k.endsWith('junction')?'Ветвление':'1 секция':''
     row.innerHTML='<i>'+img(r.icon)+'</i><span style="flex:1">'+r.title+'</span><small>'+stats+'</small><button data-id="'+k+'">'+price(costOf(k)*(r.kind||lineItem(k)?quantity:1))+'</button>'
     if(displayable(k)){
      const view=row.querySelector('i')
@@ -497,7 +508,7 @@ export function store(f,inside,hud,sheet){
   if(f.closest(3.2)?.p?.kind==='market')return sellAll()
  },{capture:true,signal:f.events.signal})
  const baseLength=g.range.length
- const limit=u=>items[u?.sku]?.cap||g.max
+ const limit=u=>f.sim.cap(u)
  const transfer=f.transfer.bind(f)
  f.transfer=(kind,station)=>{transfer(kind,station);if(kind==='fill')f.transferJob.left=f.transferJob.seconds=vessel().scoop/(1+.3*(g.s.skills?.quick||0))}
  const oldReset=f.resetShift.bind(f)

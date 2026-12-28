@@ -16,7 +16,7 @@ const wallet=s=>copy(Object.fromEntries(personal.map(k=>[k,s[k]??null])))
 const shape=u=>[u.id,u.sku,u.x,u.y,u.z,u.r]
 const strip=u=>{const {branches,out,through,...v}=u;return v}
 function snapshot(s){
- return {money:s.money,sold:s.sold,level:s.level[1],elapsed:s.elapsed,phase:!!s.flood,won:!!s.won,part:!!s.part,installed:!!s.installed,seq:s.seq,units:s.units.map(strip),pipes:s.conduits||[]}
+ return {vehicle:s.industry?.truck>=0?[s.industry.truck,s.industry.x,s.industry.load,s.industry.z,s.industry.yaw||0]:null,money:s.money,sold:s.sold,level:s.level[1],elapsed:s.elapsed,city:!!s.city,phase:!!s.flood,won:!!s.won,part:!!s.part,installed:!!s.installed,seq:s.seq,units:s.units.map(strip),pipes:s.conduits||[]}
 }
 function patch(old,s){
  const prior=by(old.units,id),lines=by(old.pipes,key),add=[],edit=[],put=[]
@@ -37,7 +37,7 @@ function patch(old,s){
  for(const c of lines.values())put.push([c,null])
  const money=s.money-old.money,sold=s.sold-old.sold,water=old.level-s.level[1]
  if(!money&&!sold&&!water&&!edit.length&&!put.length&&!add.length&&!prior.size)return
- return copy({money,sold,water,edit,put,add,remove:[...prior.keys()],phase:!!s.flood})
+ return copy({money,sold,water,edit,put,add,remove:[...prior.keys()],city:!!s.city,phase:!!s.flood})
 }
 export function shared(f,guest,flood,capacity){
  const g=f.net,items=f.catalog
@@ -69,7 +69,7 @@ export function shared(f,guest,flood,capacity){
    if(!received)return 'Подключение к комнате…'
    if(!waiting.some(j=>j.p.beacon)){
     capture()
-    waiting.push({n:++serial,p:{beacon,phase:!!g.s.flood}})
+    waiting.push({n:++serial,p:{beacon,city:!!g.s.city,phase:!!g.s.flood}})
    }
    return 'Синхронизация маяка…'
   }
@@ -100,7 +100,7 @@ export function shared(f,guest,flood,capacity){
  }
  function commit(p){
   const s=g.s
-  if(f.cinematic||s.won||p.phase!==!!s.flood||!finite(p.money)||!finite(p.sold)||p.sold<0||!finite(p.water)||p.water<0||s.level[1]+1e-7<p.water||s.money+p.money< -1e-7)return false
+  if(f.cinematic||s.won||!!p.city!==!!s.city||p.phase!==!!s.flood||!finite(p.money)||!finite(p.sold)||p.sold<0||!finite(p.water)||p.water<0||s.level[1]+1e-7<p.water||s.money+p.money< -1e-7)return false
   if(p.money>p.sold*1e5+1e7||p.sold>1e5||p.water>3000.01)return false
   if(![p.edit,p.put,p.add,p.remove].every(Array.isArray))return false
   const units=copy(s.units),lines=by(s.conduits||[],key)
@@ -160,7 +160,7 @@ export function shared(f,guest,flood,capacity){
  }
  function beaconAction(p,pos){
   const s=g.s,lens=p.beacon==='lens'
-  if(f.cinematic||s.won||!!s.flood!==p.phase||!Array.isArray(pos))return false
+  if(f.cinematic||s.won||!!p.city!==!!s.city||!!s.flood!==p.phase||!Array.isArray(pos))return false
   const point=f.props.find(d=>d.p.kind===(lens?'part':'finish'))?.model.position
   if(!point||!(Math.hypot(pos[0]-point.x,pos[2]-point.z)<3.6&&Math.abs(pos[1]-point.y)<2.8))return false
   if(lens){
@@ -190,9 +190,9 @@ export function shared(f,guest,flood,capacity){
   if(waiting.length){
    if(ack?.n!==waiting[0].n)return
    if(waiting[0].p.beacon){
-    const {phase,beacon:step}=waiting.shift().p
-    const complete=data.won||phase!==data.phase||(step==='lens'&&data.part)||(step==='install'&&data.installed)
-    if(data.won||phase!==data.phase)f.msg('Маяк зажжён')
+    const {phase,city,beacon:step}=waiting.shift().p
+    const complete=data.won||!!city!==!!data.city||phase!==data.phase||(step==='lens'&&data.part)||(step==='install'&&data.installed)
+    if(data.won||!!city!==!!data.city||phase!==data.phase)f.msg('Маяк зажжён')
     else if(!ack.ok&&!complete)f.msg('Подойди ближе и проверь состояние маяка')
     else if(step!=='ignite')f.msg(step==='lens'?'Команда получила линзу':'Линза установлена · E зажечь')
    }else if(!ack.ok){
@@ -202,10 +202,17 @@ export function shared(f,guest,flood,capacity){
   }
   applying=true
   try{
-   if(data.phase&&!s.flood)flood()
+   if(data.phase&&(!s.flood||data.city&&!s.city))flood(!!data.city)
+   s.city=!!data.city
    s.flood=data.phase;capacity()
    for(const k of ['money','sold','elapsed','part','installed','won'])s[k]=data[k]
    s.level[1]=data.level
+   const car=data.vehicle
+   if(s.industry){
+    if(s.city&&Array.isArray(car)&&[0,1,2].includes(car[0])&&finite(car[1],90)&&finite(car[2],600000)){
+     Object.assign(s.industry,{truck:car[0],x:car[1],load:car[2],z:finite(car[3],61)?car[3]:54,yaw:finite(car[4])?car[4]:0})
+    }else s.industry.truck=-1
+   }
    const rebuild=!equal(s.units.map(shape),data.units.map(shape))||!equal(s.conduits,data.pipes)
    if(rebuild){
     s.units=copy(data.units);s.conduits=copy(data.pipes);f.refresh()

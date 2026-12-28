@@ -131,8 +131,15 @@ for(const [i,model] of window.OrbizModels.entries()){
  seed.push({...model,kind:'model',author:'Orbiz',license:'Коллекция Orbiz',downloads:0,created:-30-i,
    download:'./models/'+model.id.slice(6)+'.glb?v=facet2',mime:'model/gltf-binary',description:'Низкополигональная модель из подборки «'+model.collection+'».'});
 }
+const gameNotes={
+ 'example-below':'Три смены на гидроузле. Переживи прорыв плотины, запусти восемь производств и вывези воду из разрушенного города. N — цеха и гараж, P — сохранения.',
+ 'example-exile':'Исследуй мир у старой цитадели, строй убежище и переживи ночь. F6 сохранит одиночный мир. Продолжить можно из списка миров.',
+ 'example-biscuit':'Собери пекарню, лови бонусы и выполняй заказы. Вкладка «Наука» открывает пять исследований. Прогресс сохраняется в браузере.',
+ 'example-district':'Пролети 14 колец над крышами квартала. В свободном полёте F6 сохраняет точку, F7 возвращает к ней.',
+ 'example-signal':'Верни связь горному городу после бури. F6 сохранит позицию и пройденные кольца, F7 вернёт к сохранению.'
+};
 for(const [i,entry] of window.OrbizExamples.entries()){
- seed.push({...entry,license:'Пример Orbiz',downloads:0,stars:0,created:({'example-biscuit':1797852010,'example-exile':1797752010,'example-neon-run':1797552010,'example-sun-vault':1797552000,'example-below':1797177861,'example-hornli':1797155429,'example-matterhorn':1797087174,'example-park':1797069600,'example-signal':1797051372,'example-district':1797051371})[entry.id]??10-i});
+ seed.push({...entry,description:gameNotes[entry.id]||entry.description,license:'Пример Orbiz',downloads:0,stars:0,created:({'example-biscuit':1797852010,'example-exile':1797752010,'example-neon-run':1797552010,'example-sun-vault':1797552000,'example-below':1797177861,'example-hornli':1797155429,'example-matterhorn':1797087174,'example-park':1797069600,'example-signal':1797051372,'example-district':1797051371})[entry.id]??10-i});
 }
 seed.push(...window.OrbizPeople);
 let managing=false;

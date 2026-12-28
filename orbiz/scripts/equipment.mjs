@@ -1,3 +1,4 @@
+import {machine} from './works.mjs'
 import {casting,finish,bevel} from './finish.mjs'
 import {stations,mediaIds,station,cartridge} from './filtration.mjs'
 import {pump} from './pumps.mjs'
@@ -6,6 +7,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 const V=(...a)=>new T.Vector3(...a),steel=0xa7b4bd,dark=0x202c37,gold=0xf5a329,white=0xe6e8df,blue=0x2865b6
 const cache=new Map(),paint=casting()
 export function equipment(id){
+ if(id?.startsWith("works_")&&!cache.has(id))cache.set(id,machine(id))
  if(!cache.has(id))cache.set(id,build(id))
  const o=cache.get(id).clone()
  const gauge=o.getObjectByName('remaining');if(gauge)gauge.material=gauge.material.clone()

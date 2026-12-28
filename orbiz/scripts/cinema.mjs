@@ -1,3 +1,4 @@
+import {eventScene} from './impact.mjs'
 import * as T from 'three'
 const V=(...xyz)=>new T.Vector3(...xyz)
 const ease=(t,a,b)=>T.MathUtils.smoothstep(t,a,b)
@@ -197,6 +198,7 @@ export function finale(f,hud){
  overlay.hidden=true;hud.append(overlay)
  const caption=overlay.querySelector('section'),progress=overlay.querySelector('i')
  const audio=score()
+ let event
  let water,show,mode='',time=0,skip=false,last='',soundIndex=0,wasWon=!!g.s.won
  const text=(tag,title,sub,age)=>{
   if(last!==title){
@@ -206,9 +208,10 @@ export function finale(f,hud){
   caption.style.opacity=k;caption.style.transform='translateY('+((1-k)*14)+'px)'
  }
  function stop(){
-  water?.(0,0,0);show?.(0);audio.stop()
+  event?.('');water?.(0,0,0);show?.(0);audio.stop()
   hud.classList.remove('pitCinema');overlay.hidden=true
-  if(mode==='flood'&&g.s.flood)f.floodComplete()
+  if((mode==='strike'||mode==='flood')&&g.s.flood)f.floodComplete()
+  if(g.s.city)f.cityReveal?.()
   f.cinematic=null;f.fillProgress=1;mode='';skip=false;time=0;last='';soundIndex=0
   w.keys.clear()
  }
@@ -232,7 +235,7 @@ export function finale(f,hud){
   draw(dt,paused)
   if(g.s.won&&!wasWon&&g.s.flood)f.cinematic='victory'
   wasWon=!!g.s.won
-  if(mode&&(!f.cinematic||!g.s.flood||mode==='victory'&&!g.s.won))stop()
+  if(mode&&(!f.cinematic||mode!==f.cinematic||mode==='victory'&&!g.s.won))stop()
   if(!f.cinematic){
    const wet=g.s.level[1]>1e-6
    f.pool.n.mesh.visible=wet
@@ -246,12 +249,14 @@ export function finale(f,hud){
   if(!f.cinematic)return
   if(!mode){
    mode=f.cinematic;w.keys.clear();f.holding=false;f.transferJob=null;f.cancel()
-   if(mode==='flood')water??=floodWater(root,f.spillways||[])
-   else show??=fireworks(root)
+   if(mode==='arrival'||mode==='flood')water??=floodWater(root,f.spillways||[])
+   if(mode==='strike'||mode==='flood')event??=eventScene(root,cam)
+   if(mode==='victory')show??=fireworks(root)
   }
   overlay.hidden=paused;hud.classList.toggle('pitCinema',!paused)
   if(paused)return
-  const win=mode==='victory',duration=win?11:4.2+f.floodSeconds
+  const win=mode==='victory',hit=mode==='strike'?6.03:3.85
+  const duration=win?11:mode==='arrival'?9:hit+Math.max(8,f.floodSeconds)
   if(skip||time>=duration){
    stop()
    f.pool.n.root.position.y=g.height
@@ -270,21 +275,33 @@ export function finale(f,hud){
    w.sun.intensity*=.54;w.ambient.intensity*=.48
    const k=ease(t,0,10.9),angle=(1-k)*1.1
    view([bx+Math.sin(angle)*(19+48*k),11+19*k,bz-Math.cos(angle)*(19+57*k)],[bx,12-5*k,bz])
-   text('ГИДРОУЗЕЛ  07   /   ФИНАЛ','Долина спасена',g.units.length+' ед. техники   ·   '+Math.floor(g.s.sold).toLocaleString('ru')+' л продано   ·   '+Math.floor(g.s.elapsed/60)+' мин',t)
+   text('ГИДРОУЗЕЛ  07   /   ФИНАЛ','Город спасён',g.units.length+' ед. техники   ·   '+Math.floor(g.s.sold).toLocaleString('ru')+' л продано   ·   '+Math.floor(g.s.elapsed/60)+' мин',t)
    return
   }
+  if(mode!=='arrival'){
+   play([[0,123,50,3,.07],[hit-.34,220,35,.6,.16],[hit,0,0,3,.9,true],[hit,110,24,2.4,.33],[hit+.62,0,0,6,.49,true]],t)
+   const p=ease(t,hit+.5,duration-1)
+   f.fillProgress=p
+   const pool=f.pool.n
+   pool.root.position.y=g.height;pool.mesh.visible=pool.root.visible=p>0
+   if(mode==='flood')water(t,.93*p,g.height)
+   if(mode==='strike'&&t>=hit)f.cityReveal?.()
+   event(mode,t,g.height,view,text);return
+  }
   play(floodScore,t)
-  const p=T.MathUtils.clamp((t-4.2)/f.floodSeconds,0,1)
+  const p=T.MathUtils.clamp((t-3.5)/5.5,0,1)
   f.fillProgress=ease(p,.22,.93)
   const pool=f.pool.n
   pool.root.position.y=g.height
-  if(p<.19)pool.mesh.visible=false
+  if(p<.19)pool.mesh.visible=true
   else pool.mesh.visible=pool.root.visible=true
   water(t,p,g.height)
+  overlay.style.background='radial-gradient(ellipse at center,transparent 42%,rgba(4,14,24,.46))'
+  cam.rotation.z+=.028*Math.sin(t*1.6)
   if(t<2.6){
    const a=.87-t*.47
    view([bx+Math.sin(a)*16,11+t*2.15,bz-Math.cos(a)*16],[bx,12.6,bz])
-   text('СМЕНА  I   /   ЗАВЕРШЕНА','Маяк зажжён','Сигнал дошёл до гидроузла.',t)
+   text('ГИДРОУЗЕЛ  07   /   05:40','Ниже отметки','Последняя смена до запуска маяка.',t)
   }else if(p<.32){
    const h=t-2.6,k=ease(h,0,1.65+f.floodSeconds*.32)
    const shake=Math.sin(t*41)*.12*ease(h,.9,1.55)
@@ -293,11 +310,11 @@ export function finale(f,hud){
   }else if(p<.78){
    const q=ease(p,.32,.78)
    view([32-20*q,8+19*q,5+35*q],[-12+9*q,-4+4*q,-33+39*q])
-   text('АВАРИЙНЫЙ СБРОС','Вода возвращается','Техника и улучшения сохранены.',(p-.32)*f.floodSeconds)
+   text('АВАРИЙНЫЙ СБРОС','Вода прибывает','Срочно восстановите водоотвод.',(p-.32)*f.floodSeconds)
   }else{
    const q=ease(p,.78,1)
    view([12-17*q,27-19*q,40-7*q],[-3-9*q,4+4*q,6-47*q])
-   text('СМЕНА  II   /   ПАВОДОК  ×100','Откачайте '+g.zones[1].capacity.toLocaleString('ru')+' л','Осушите котлован и снова зажгите маяк.',(p-.78)*f.floodSeconds)
+   text('СМЕНА  I   /   ПЛОТИНА','Откачайте '+g.zones[1].capacity.toLocaleString('ru')+' л','Начните со стаканчика. У воды удерживайте E.',(p-.78)*f.floodSeconds)
   }
  }
 }

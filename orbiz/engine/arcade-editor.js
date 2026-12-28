@@ -5,6 +5,13 @@ function previewVehicle3(source){
  close.textContent='×  В редактор';close.onclick=()=>panel.close()
  async function send(e){
   if(e.source!==frame.contentWindow||e.origin!==location.origin||e.data!=='orbiz-ready')return
+  const doc=frame.contentDocument
+  if(doc&&!doc.querySelector('[data-orbiz-preview]')){
+    frame.contentWindow.ORBIZ_CONFIG=window.ORBIZ_CONFIG
+    for(const src of ['admin-tools.js?v=rift9','progress.js?v=rift9']){
+      const script=doc.createElement('script');script.dataset.orbizPreview='';script.src=src;doc.body.append(script)
+    }
+  }
   await connectScene(frame,source);
   if(!frame.isConnected)return;
   frame.contentWindow.postMessage({orbiz:source},location.origin==='null'?'*':location.origin)

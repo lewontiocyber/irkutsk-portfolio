@@ -17,6 +17,7 @@ if(typeof definitions!=='undefined'&&typeof field==='function')Object.assign(def
  flowFloodTime:['flow3','Финальный сброс воды, с',field('n',9,3,30)]
 })
 import {finale} from './cinema.mjs'
+import {district} from './district.mjs'
 window.studioValley=valley
 window.installBasin=f=>{
  tunePlay(f)
@@ -53,6 +54,8 @@ window.installBasin=f=>{
   }
   add(geo,new T.Matrix4().set(a,b,d,x,e,h,i,y,j,l,n,z,0,0,0,1),c)
  }
+ const dam=new T.Mesh(finish(mergeGeometries(list),.49),casting({roughness:.72,metalness:.035}))
+ dam.name='oldDam';dam.receiveShadow=dam.castShadow=true;f.root.add(dam);list.length=0
  const box=(x,y,z,w,h,d,c)=>add(new T.BoxGeometry(w,h,d),new T.Matrix4().makeTranslation(x+origin.x,y,z+origin.z),c)
  box(0,.041,-1.99,7.64,.08,7.8,'869797')
  box(0,3.54,-5,8.5,.9,.18,'133347')
@@ -103,5 +106,6 @@ window.installBasin=f=>{
  shore(f)
  weather(f,hud)
  campaign(f,hud)
+ district(f,hud,origin)
  finale(f,hud)
 }

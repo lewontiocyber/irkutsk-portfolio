@@ -8,14 +8,15 @@ export function campaign(f,hud){
  window.addEventListener('storage',e=>{
   if(e.key===f.key&&!replaced){replaced=true;f.msg('Мир открыт в другом окне · автосохранение остановлено')}
  },{signal:f.events.signal})
- const capacity=()=>g.zones[1].capacity=base*(g.s.flood?100:1)
+ const scale=()=>g.s.city?10000:g.s.flood?100:1
+ const capacity=()=>g.zones[1].capacity=base*scale()
  const guest=f.guest=/^#pit-[a-f0-9-]{36}$/.test(location.hash)
  let notice=0
  f.floodComplete=()=>{notice=performance.now()+3600}
  const height=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g),'height')?.get
  if(height)Object.defineProperty(g,'height',{get(){
   const h=height.call(g)
-  return f.cinematic==='flood'?h-g.zones[1].depth*g.ratio(1)*(1-(f.fillProgress||0)):h
+  return ['flood','strike'].includes(f.cinematic)?h-g.zones[1].depth*g.ratio(1)*(1-(f.fillProgress||0)):h
  }})
  const step=g.tick
  g.tick=dt=>{if(!f.cinematic)step(dt)}
@@ -35,21 +36,24 @@ export function campaign(f,hud){
   return action(...args)
  }
  // Store a normalized depth for the original loader's capacity validation.
- if(g.s.flood){capacity();g.s.level[1]*=100}
+ if(g.s.flood){capacity();g.s.level[1]*=scale()}
  f.save=()=>{
   if(replaced)return
   const s=g.s,v=s.level[1]
   if(!s.flood)return save()
-  try{s.level[1]=v/100;save()}finally{s.level[1]=v}
+  try{s.level[1]=v/scale();save()}finally{s.level[1]=v}
  }
  g.reset=()=>{notice=0;f.cinematic=null;g.zones[1].capacity=base;reset()}
- function flood(){
-  Object.assign(g.s,{part:false,installed:false,won:false,flood:true})
+ function flood(city=!!g.s.flood){
+  Object.assign(g.s,{part:false,installed:false,won:false,flood:true,city})
   g.s.level[1]=capacity()
   f.transferJob=null;f.holding=false;f.cranking=null;f.lever=null;f.cancel()
-  f.w.keys.clear();f.home();f.fillProgress=0;f.cinematic='flood';f.save()
+  f.w.keys.clear();f.home();f.fillProgress=0;f.cinematic=city?'strike':'flood';f.save()
  }
- if(g.s.won&&!g.s.flood&&!guest)flood()
+ if(g.s.won&&!g.s.city&&!guest)flood()
+ else if(!guest&&!g.s.introSeen&&!g.s.flood&&g.s.elapsed<2&&!g.s.sold){
+  g.s.introSeen=true;f.cinematic='arrival'
+ }
  g.use=(a,...args)=>{
   if(f.cinematic)return ''
   if(a.kind!=='finish')return use(a,...args)
@@ -58,8 +62,8 @@ export function campaign(f,hud){
   if(!g.s.part)return 'Нужна линза из шлюза'
   if(guest)return f.requestBeacon(g.s.installed?'ignite':'install')
   const msg=use(a,...args)
-  if(g.s.won&&!g.s.flood){flood();return 'Маяк зажжён'}
-  if(g.s.won&&g.s.flood)f.cinematic='victory'
+  if(g.s.won&&!g.s.city){flood();return 'Маяк зажжён'}
+  if(g.s.won&&g.s.city)f.cinematic='victory'
   return msg
  }
  const party=f.party=connect(f,guest,flood,capacity,hud)
@@ -73,8 +77,8 @@ export function campaign(f,hud){
   bar.hidden=paused
   if(paused)return
   const s=g.s,litres=Math.ceil(Math.max(0,s.level[1]-1e-6)),alert=performance.now()<notice
-  const top=s.won?'Маяк спасён · обе смены пройдены':(s.flood?'II · Паводок ×100':'I · Плотина')+'  ·  '+litres.toLocaleString('ru')+' л'+party.status()
-  const sub=s.won?'Плотина закрыта':alert?'Откачай воду снова · техника сохранена':!litres?(s.part?(s.installed?'E · Зажги маяк':'Установи линзу на маяке'):'Забери линзу из шлюза'):'P · Прокачка и кооператив'
+  const top=s.won?'Маяк спасён · три смены пройдены':(s.city?'III · Разлом ×10 000':s.flood?'II · Паводок ×100':'I · Плотина')+'  ·  '+litres.toLocaleString('ru')+' л'+party.status()
+  const sub=s.won?'Плотина закрыта':alert?'Откачай воду снова · техника сохранена':!litres?(s.part?(s.installed?'E · Зажги маяк':'Установи линзу на маяке'):'Забери линзу из шлюза'):'N · Гараж   /   P · Меню'
   if(bar.firstChild.textContent!==top)bar.firstChild.textContent=top
   if(bar.lastChild.textContent!==sub)bar.lastChild.textContent=sub
   bar.children[1].firstChild.style.width=(100*g.ratio(1)).toFixed(2)+'%'
@@ -111,7 +115,7 @@ function connect(f,guest,flood,capacity,hud){
   live=busy=false;error=msg
   peers.forEach((p,k)=>remove(k,p));socialUI.failed(msg);refresh()
  }
- f.remoteHands=new Map()
+ f.roster=peers;f.remoteHands=new Map()
  function receive(m){
   if(!Array.isArray(m.pos)||m.pos.length!==3||!m.pos.every(x=>Number.isFinite(x)&&Math.abs(x)<500))return
   if(guest&&m.host){
