@@ -5,7 +5,7 @@
   const body = document.body;
   const orbit = $("#orbitView"),
     city = $("#irkutskView"),
-    dock = $(".irkutsk-showcase");
+    dock = $("#projectSheet");
   const beacon = $("#irkutskBeaconBtn"),
     pinLayer = $("#mapPinLayer"),
     flash = $("#diveOverlay");
@@ -244,55 +244,53 @@
     for (const el of [p.btn, p.hit, p.line]) el.dataset.pin = p.id;
     leaders.append(p.line);
     pinLayer.append(p.hit, p.btn);
-    p.btn.onclick = p.hit.onclick = () => focusProject(p.id, true);
-    p.card.addEventListener("click", (e) => {
-      if (p.card.classList.contains("is-active")) return;
-      e.preventDefault();
-      e.stopPropagation();
-      focusProject(p.id, true);
-    });
+    p.btn.onclick = p.hit.onclick = () => openProject(p.id);
   }
   const deckPills = all(".deck-pill");
+  let hoverPin = null;
+  let sheetOpen = false,
+    sheetTimer = 0;
   function layoutDeck() {
-    const n = projects.length;
-    const activeIndex = Math.max(0, projects.indexOf(active));
-    const compact = W <= 880;
-    projects.forEach((item, i) => {
-      let offset = i - activeIndex;
-      if (offset > n / 2) offset -= n;
-      if (offset < -n / 2) offset += n;
-      const abs = Math.abs(offset);
-      const dir = Math.sign(offset);
-      const x = offset * (compact ? 72 : 68);
-      const z = abs === 0 ? 80 : -abs * (compact ? 90 : 150);
-      const rot = dir * (abs === 0 ? 0 : compact ? 38 : 46);
-      const scale = abs === 0 ? 1 : abs === 1 ? 0.84 : 0.7;
-      const y = abs === 0 ? 0 : 8;
-      item.card.style.transform =
-        "translate(-50%, -50%) translateX(" +
-        x +
-        "%) translateY(" +
-        y +
-        "px) translateZ(" +
-        z +
-        "px) rotateY(" +
-        -rot +
-        "deg) scale(" +
-        scale +
-        ")";
-      item.card.style.opacity = abs > 2 ? "0" : abs === 0 ? "1" : abs === 1 ? "0.78" : "0.38";
-      item.card.style.zIndex = String(6 - abs);
-      item.card.style.pointerEvents = abs > 2 ? "none" : "auto";
-      item.card.setAttribute("aria-hidden", abs === 0 ? "false" : "true");
-    });
+    for (const item of projects) {
+      const on = item === active;
+      item.card.classList.toggle("is-shown", on);
+      item.card.setAttribute("aria-hidden", on && sheetOpen ? "false" : "true");
+    }
+    const idx = Math.max(0, projects.indexOf(active));
+    const count = $("#projectSheetCount");
+    if (count) count.innerHTML = String(idx + 1).padStart(2, "0") + ' <i>/ 0' + projects.length + "</i>";
+  }
+  function openProject(id) {
+    focusProject(id, true);
+    if (!dock) return;
+    clearTimeout(sheetTimer);
+    dock.hidden = false;
+    sheetOpen = true;
+    pinLayer.style.visibility = "hidden";
+    layoutDeck();
+    requestAnimationFrame(() => requestAnimationFrame(() => dock.classList.add("is-open")));
+    $("#sheetClose").focus({ preventScroll: true });
+  }
+  function closeProject() {
+    if (!dock || dock.hidden) return;
+    sheetOpen = false;
+    dock.classList.remove("is-open");
+    clearTimeout(sheetTimer);
+    sheetTimer = setTimeout(() => {
+      dock.hidden = true;
+      pinLayer.style.visibility = "";
+    }, reduced.matches ? 0 : 380);
+    layoutDeck();
+    const pill = document.querySelector('.deck-pill[data-pin="' + active.id + '"]');
+    pill?.focus({ preventScroll: true });
   }
   function focusProject(id, go = false) {
     const p = projects.find((item) => item.id === id);
     if (!p) return;
     if (state !== "irkutsk" && !go) return;
     active = p;
-    aimX = (p.x - 0.28) * 0.43;
-    aimZ = (p.z - 1.05) * 0.44;
+    aimX = (p.x - 0.35) * 0.5;
+    aimZ = (p.z - 1.11) * 0.5;
     panVX = panVZ = 0;
     for (const item of projects) {
       item.btn.classList.toggle("is-active", item === p);
@@ -308,14 +306,27 @@
     requestDraw();
   }
   function stepDeck(dir) {
-    if (state !== "irkutsk") return;
+    if (state !== "irkutsk" || !sheetOpen) return;
     const i = projects.indexOf(active);
     const next = projects[(i + dir + projects.length) % projects.length];
     focusProject(next.id, true);
   }
-  $("#deckPrev").onclick = () => stepDeck(-1);
-  $("#deckNext").onclick = () => stepDeck(1);
-  for (const pill of deckPills) pill.onclick = () => focusProject(pill.dataset.pin, true);
+  $("#sheetPrev").onclick = () => stepDeck(-1);
+  $("#sheetNext").onclick = () => stepDeck(1);
+  $("#sheetClose").onclick = () => closeProject();
+  $("#projectBackdrop").onclick = () => closeProject();
+  for (const pill of deckPills) pill.onclick = () => openProject(pill.dataset.pin);
+  addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && sheetOpen) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeProject();
+      }
+    },
+    true,
+  );
   dock.addEventListener("keydown", (e) => {
     if (state !== "irkutsk") return;
     if (e.key === "ArrowRight") {
@@ -337,7 +348,7 @@
     }
   });
   let swipe = null;
-  const stageEl = $("#projectDeck");
+  const stageEl = $("#projectSheetCards");
   stageEl.addEventListener(
     "pointerdown",
     (e) => {
@@ -382,6 +393,16 @@
     const intersects = (l, t, w, h, b) =>
       Math.max(0, Math.min(l + w, b.r) - Math.max(l, b.l)) * Math.max(0, Math.min(t + h, b.b) - Math.max(t, b.t));
     const obstacles = projects.map((p) => ({ l: p.sx - 15, r: p.sx + 15, t: p.sy - 13, b: p.base + 6 }));
+    const hud = document.querySelector(".irkutsk-view .map-hud");
+    if (hud) {
+      const hr = hud.getBoundingClientRect();
+      obstacles.push({ l: hr.left - 8, r: hr.right + 8, t: hr.top - 8, b: hr.bottom + 8 });
+    }
+    const pillsBar = document.querySelector(".irkutsk-view .deck-pills");
+    if (pillsBar) {
+      const pr = pillsBar.getBoundingClientRect();
+      obstacles.push({ l: pr.left - 6, r: pr.right + 6, t: pr.top - 6, b: H + 10 });
+    }
     for (const p of [projects[2], projects[3], projects[1], projects[4], projects[0]]) {
       const { sx: x, sy: y, w, h } = p;
       const locked = compactNow && labelLock.get(p.id);
@@ -448,10 +469,11 @@
     pinLayer.hidden = !inCity;
     body.dataset.mode = inCity ? "irkutsk" : "orbit";
     body.classList.remove("scrolled");
+    if (sheetOpen) closeProject();
     if (inCity) {
       dock.scrollTop = 0;
-      aimX = (projects[0].x - 0.28) * 0.43;
-      aimZ = (projects[0].z - 1.05) * 0.44;
+      aimX = 0;
+      aimZ = 0;
       panX = aimX;
       panZ = aimZ;
       panVX = panVZ = 0;
@@ -494,8 +516,7 @@
     body.classList.remove("flying");
     orbit.inert = city.inert = false;
     if (inCity) {
-      focusProject("teremok");
-      projects[0].btn.focus({ preventScroll: true });
+      $("#mapStage").focus?.({ preventScroll: true });
     } else {
       rotX = homeX;
       rotY = homeY;
@@ -1302,12 +1323,17 @@
       mesh.count = count;
       land.add(mesh);
     }
-    const beamGeo = new T.CylinderGeometry(0.13, 0.33, 1, 24, 1, true);
-    const ringGeo = new T.RingGeometry(0.938, 1, 64);
-    const gemGeo = new T.OctahedronGeometry(1);
-    const gemEdges = new T.EdgesGeometry(gemGeo);
+    const beamGeo = new T.CylinderGeometry(0.07, 0.26, 1, 28, 1, true);
+    const ringGeo = new T.RingGeometry(0.9, 1, 72);
+    // Sculpted crystal: elongated hexagonal bipyramid with a cut girdle.
+    const gemGeo = new T.CylinderGeometry(0.0, 0.62, 1.05, 6, 1);
+    const gemLowGeo = new T.CylinderGeometry(0.62, 0.0, 0.62, 6, 1);
+    const frameGeo = new T.EdgesGeometry(new T.OctahedronGeometry(1, 0));
     const anchors = [];
+    const metalDark = new T.MeshBasicMaterial({ color: 0x22324f });
+    const metalTop = new T.MeshBasicMaterial({ color: 0x3a5078 });
     for (const p of projects) {
+      const flagship = p.id === "teremok";
       const group = new T.Group();
       group.position.set(p.x, 0.012, p.z);
       land.add(group);
@@ -1330,44 +1356,104 @@
       varying vec2 st;
       varying vec3 n,v;
       void main(){
-        float core=pow(abs(dot(normalize(n),normalize(v))),6.);
-        gl_FragColor=vec4(color,(.09+.79*core)*(.72+.28*st.y));
+        float core=pow(abs(dot(normalize(n),normalize(v))),5.);
+        float fade=smoothstep(0.,.25,st.y)*(1.-smoothstep(.55,1.,st.y));
+        gl_FragColor=vec4(color,(.05+.7*core)*fade);
       }`,
           additive,
         ),
       );
       ray.position.y = 0.5;
       group.add(ray);
-      const gem = new T.Mesh(
-        gemGeo,
-        shader(
-          { color: u(color) },
-          `
+
+      // Pedestal: dark metallic plinth + emissive rim.
+      const pedestal = new T.Group();
+      const plinth = new T.Mesh(new T.CylinderGeometry(0.3, 0.38, 0.07, 32), metalDark);
+      plinth.position.y = 0.035;
+      const plinthTop = new T.Mesh(new T.CylinderGeometry(0.2, 0.28, 0.05, 32), metalTop);
+      plinthTop.position.y = 0.095;
+      const rim = new T.Mesh(
+        new T.TorusGeometry(0.31, 0.012, 8, 48),
+        new T.MeshBasicMaterial({ color: p.color, ...additive, opacity: 0.9 }),
+      );
+      rim.rotation.x = PI / 2;
+      rim.position.y = 0.07;
+      pedestal.add(plinth, plinthTop, rim);
+      group.add(pedestal);
+
+      const crystal = new T.Group();
+      const gemMat = shader(
+        { color: u(color), glow: u(0) },
+        `
       varying vec3 pos;
+      varying vec3 nrm;
       void main(){
         vec4 mv=modelViewMatrix*vec4(position,1.);
         pos=mv.xyz;
+        nrm=normalMatrix*normal;
         gl_Position=projectionMatrix*mv;
       }`,
-          `
+        `
       varying vec3 pos;
+      varying vec3 nrm;
       uniform vec3 color;
+      uniform float glow;
       void main(){
         vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
-        float facet=dot(n,normalize(vec3(.72,.58,.4)));
-        gl_FragColor=vec4(color*(.77+.49*facet)+vec3(.31)*pow(max(0.,facet),3.),1.);
+        vec3 v=normalize(-pos);
+        float facet=dot(n,normalize(vec3(.62,.66,.42)));
+        float fres=pow(1.-abs(dot(n,v)),2.2);
+        vec3 col=color*(.55+.62*max(facet,0.))+vec3(.55)*pow(max(0.,facet),6.);
+        col+=mix(color,vec3(1.),.5)*fres*.85;
+        col+=color*glow*.45;
+        gl_FragColor=vec4(col,.96);
       }`,
-        ),
+        { transparent: true },
       );
-      const edges = new T.LineSegments(
-        gemEdges,
-        new T.LineBasicMaterial({ color: 0xffffff, ...additive, opacity: 0.66 }),
+      const gemTop = new T.Mesh(gemGeo, gemMat);
+      gemTop.position.y = 0.62 * 0.5 + 0.0;
+      const gemLow = new T.Mesh(gemLowGeo, gemMat);
+      gemLow.position.y = -0.31;
+      // align: top cone sits on girdle
+      gemTop.position.y = 0.525;
+      crystal.add(gemTop, gemLow);
+      const frame = new T.LineSegments(
+        frameGeo,
+        new T.LineBasicMaterial({ color: p.color, ...additive, opacity: 0.85 }),
       );
-      gem.add(edges);
-      gem.scale.set(0.215, 0.38, 0.215);
-      group.add(gem);
+      frame.scale.set(0.95, 1.25, 0.95);
+      frame.position.y = 0.12;
+      crystal.add(frame);
+      const innerEdge = new T.LineSegments(
+        new T.EdgesGeometry(gemGeo),
+        new T.LineBasicMaterial({ color: 0xffffff, ...additive, opacity: 0.45 }),
+      );
+      gemTop.add(innerEdge);
+      crystal.scale.setScalar(flagship ? 0.4 : 0.34);
+      crystal.position.y = 0.62;
+      group.add(crystal);
+
+      // Tilted orbiting halo ring.
+      const orbitRing = new T.Mesh(
+        new T.TorusGeometry(flagship ? 0.62 : 0.54, 0.012, 8, 80),
+        new T.MeshBasicMaterial({ color: p.color, ...additive, opacity: 0.8 }),
+      );
+      const orbitPivot = new T.Group();
+      orbitPivot.rotation.z = 0.42;
+      orbitPivot.rotation.x = 0.25;
+      orbitRing.rotation.x = PI / 2;
+      orbitPivot.add(orbitRing);
+      const bead = new T.Mesh(
+        new T.SphereGeometry(0.035, 10, 8),
+        new T.MeshBasicMaterial({ color: 0xffffff, ...additive }),
+      );
+      orbitPivot.add(bead);
+      orbitPivot.position.y = 0.66;
+      group.add(orbitPivot);
+
+      const gem = crystal;
       const halo = new T.Mesh(
-        new T.PlaneGeometry(1.7, 1.7),
+        new T.PlaneGeometry(2.1, 2.1),
         shader(
           { color: u(color) },
           `
@@ -1382,11 +1468,12 @@
       varying vec2 st;
       uniform vec3 color;
       void main(){
-        gl_FragColor=vec4(color,.52*pow(max(0.,1.-2.*length(st-.5)),3.));
+        gl_FragColor=vec4(color,.5*pow(max(0.,1.-2.*length(st-.5)),3.));
       }`,
           additive,
         ),
       );
+      halo.position.y = 0.7;
       group.add(halo);
       const rings = [0, 1, 2].map(() => {
         const ring = new T.Mesh(
@@ -1398,7 +1485,14 @@
         group.add(ring);
         return ring;
       });
-      anchors.push({ p, group, gem, halo, rings, ray });
+      p.pick = new T.Mesh(
+        new T.SphereGeometry(0.75, 8, 6),
+        new T.MeshBasicMaterial({ visible: false }),
+      );
+      p.pick.position.y = 0.6;
+      p.pick.userData.pin = p.id;
+      group.add(p.pick);
+      anchors.push({ p, group, gem, halo, rings, ray, crystal, frame, orbitPivot, orbitRing, bead, gemMat, flagship });
     }
 
     // A shared time parameter drives the descent and the reverse climb.
@@ -1603,17 +1697,27 @@
       cityCam.lookAt(target);
       offset(cityCam, mix(cx, W * 0.5, rise), mix(cy, H * 0.5, rise));
       const show = step(0.68, 0.95, s);
-      for (const [i, { p, group, gem, halo, rings, ray }] of anchors.entries()) {
-        const current = p === active;
+      for (const [i, { p, group, gem, halo, rings, ray, crystal, frame, orbitPivot, bead, gemMat, flagship }] of anchors.entries()) {
+        const current = p === active && sheetOpen;
+        const hovered = p.id === hoverPin;
         const depth = distance - p.forward * cp;
-        const scale = ((px * depth) / focal) * (current ? 1.13 : 0.93) * show;
+        const scale = ((px * depth) / focal) * (compact ? 1.2 : 1.5) * (current ? 1.16 : 1) * (hovered ? 1.08 : 1) * (flagship ? 1.12 : 1) * show;
         group.visible = scale > 0.001;
         group.scale.setScalar(scale);
-        const stretch = p.id === "teremok" ? 1.34 : 1;
-        ray.scale.y = stretch;
-        ray.position.y = stretch * 0.5;
-        gem.position.y = halo.position.y = stretch + 0.025 + 0.047 * Math.sin(time * 2.7 + i);
-        gem.rotation.y = time * 0.93 + i;
+        const stretch = flagship ? 1.7 : 1.4;
+        ray.scale.y = stretch * (hovered || current ? 1.15 : 1);
+        ray.position.y = ray.scale.y * 0.5;
+        const bob = 0.04 * Math.sin(time * 2.2 + i) + (hovered ? 0.1 : 0) + (current ? 0.06 : 0);
+        crystal.position.y = 0.66 + bob;
+        crystal.rotation.y = time * 0.7 + i;
+        frame.rotation.y = -time * 0.45 + i;
+        halo.position.y = crystal.position.y + 0.05;
+        orbitPivot.position.y = crystal.position.y + 0.04;
+        orbitPivot.rotation.y = time * (flagship ? 0.9 : 0.7) + i;
+        const br = flagship ? 0.62 : 0.54;
+        bead.position.set(Math.cos(time * 1.3 + i) * br, 0, Math.sin(time * 1.3 + i) * br);
+        gemMat.uniforms.glow.value = (hovered ? 0.8 : 0) + (current ? 0.5 : 0);
+        gem.rotation.y = 0;
         rings.forEach((ring, j) => {
           const k = (time * 0.57 + i * 0.17 + j * 0.5) % 1;
           ring.scale.setScalar(j ? 0.19 + k * 0.52 : 0.21);
@@ -1623,7 +1727,7 @@
           tmp.copy(group.position).project(cityCam);
           p.base = (1 - tmp.y) * H * 0.5;
           tmp.copy(group.position);
-          tmp.y += scale * (compact ? stretch + 0.025 : gem.position.y);
+          tmp.y += scale * (crystal.position.y + 1.05 * crystal.scale.y);
           tmp.project(cityCam);
           p.sx = (1 + tmp.x) * W * 0.5;
           p.sy = (1 - tmp.y) * H * 0.5;
@@ -1649,6 +1753,42 @@
         renderer.autoClear = true;
       }
     }
+    // Click / hover directly on a 3D beacon (in addition to its label and hit area).
+    const raycaster = new T.Raycaster();
+    const ndc = new T.Vector2();
+    function pickBeacon(clientX, clientY) {
+      if (state !== "irkutsk") return null;
+      ndc.set((clientX / W) * 2 - 1, -(clientY / H) * 2 + 1);
+      raycaster.setFromCamera(ndc, cityCam);
+      const hits = raycaster.intersectObjects(
+        anchors.filter((a) => a.group.visible).map((a) => a.p.pick),
+        false,
+      );
+      return hits.length ? hits[0].object.userData.pin : null;
+    }
+    let tapStart = null;
+    canvas.style.pointerEvents = "none";
+    const mapArea = $("#mapStage");
+    mapArea.addEventListener("pointerdown", (e) => {
+      tapStart = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
+    });
+    mapArea.addEventListener("pointerup", (e) => {
+      if (!tapStart || tapStart.id !== e.pointerId) return;
+      const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
+      tapStart = null;
+      if (moved > 7 || sheetOpen) return;
+      const id = pickBeacon(e.clientX, e.clientY);
+      if (id) openProject(id);
+    });
+    mapArea.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const id = sheetOpen ? null : pickBeacon(e.clientX, e.clientY);
+      if (id !== hoverPin) {
+        hoverPin = id;
+        mapArea.style.cursor = id ? "pointer" : "";
+        requestDraw();
+      }
+    });
     function lowerResolution() {
       // Keep the satellite map at full device resolution so streets stay sharp.
       return;
@@ -1760,6 +1900,86 @@
     requestDraw();
   });
   canvas.addEventListener("webglcontextrestored", () => start());
+
+  // Conditions: interactive launch configurator.
+  const launch = $("#launchConsole");
+  if (launch) {
+    const formats = all(".launch__format");
+    const opts = all(".launch__opt");
+    const base = {
+      card: ["Одна страница: услуги, цены и контакты", "Адаптация под телефон"],
+      catalog: ["Каталог услуг или работ", "Адаптация под телефон"],
+      flagship: ["Индивидуальный дизайн под нишу", "Подготовка к 2ГИС и поиску", "Адаптация под телефон"],
+    };
+    const render = () => {
+      const f = formats.find((b) => b.classList.contains("is-active")) || formats[0];
+      const chosen = opts.filter((o) => o.classList.contains("is-on")).map((o) => o.dataset.opt);
+      let days = Number(f.dataset.days);
+      if (f.dataset.format === "card" && chosen.includes("Калькулятор стоимости")) days = 3;
+      $("#launchDays").textContent = String(days);
+      $("#launchDaysWord").textContent = days === 2 ? "дня" : "дня";
+      $("#launchFormatName").textContent = f.querySelector("b").textContent;
+      all("#launchTrack li").forEach((li, i) => li.classList.toggle("is-on", i < days));
+      const items = [...base[f.dataset.format], ...chosen.filter((c) => !c.startsWith("Быстрый"))];
+      $("#launchIncl").innerHTML = items.map((t) => "<li>" + t + "</li>").join("");
+      const text =
+        "Здравствуйте! Интересует сайт: " +
+        f.querySelector("b").textContent +
+        (chosen.length ? ". Опции: " + chosen.join(", ") : "") +
+        ".";
+      $("#launchCta").href = "https://t.me/LEVOUY?text=" + encodeURIComponent(text);
+    };
+    for (const b of formats)
+      b.onclick = () => {
+        for (const o of formats) {
+          o.classList.toggle("is-active", o === b);
+          o.setAttribute("aria-checked", String(o === b));
+        }
+        render();
+      };
+    for (const o of opts)
+      o.onclick = () => {
+        const on = o.classList.toggle("is-on");
+        o.setAttribute("aria-pressed", String(on));
+        render();
+      };
+    render();
+  }
+
+  // Contacts: live Irkutsk time + copy phone.
+  const contactClock = $("#contactClock");
+  if (contactClock) {
+    const fmt = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Irkutsk", hour: "2-digit", minute: "2-digit" });
+    const upd = () => (contactClock.textContent = fmt.format(new Date()));
+    upd();
+    setInterval(upd, 15000);
+  }
+  const copyBtn = $("#copyPhone");
+  if (copyBtn) {
+    let badgeTimer = 0;
+    copyBtn.onclick = async () => {
+      const phone = "+7 950 081-17-35";
+      try {
+        await navigator.clipboard.writeText(phone);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = phone;
+        document.body.append(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      const badge = $("#copyBadge");
+      badge.classList.add("is-on");
+      copyBtn.textContent = "Скопировано ✓";
+      clearTimeout(badgeTimer);
+      badgeTimer = setTimeout(() => {
+        badge.classList.remove("is-on");
+        copyBtn.textContent = "Скопировать номер";
+      }, 1800);
+    };
+  }
+
   async function start() {
     measure();
     trackScroll();
