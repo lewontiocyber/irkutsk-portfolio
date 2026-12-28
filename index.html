@@ -58,24 +58,92 @@
     <header class="hud-top">
       <div class="wrap hud-top__inner">
         <a href="#orbit" class="brand" data-nav="orbit" aria-label="LEV // 38 — на орбиту">
-          <svg width="48" height="38" viewBox="0 0 52 40" fill="none" aria-hidden="true">
-            <circle cx="26" cy="20" r="13.8" fill="url(#metal)" />
+          <svg class="brand__mark" width="38" height="34" viewBox="0 0 64 52" fill="none" aria-hidden="true">
             <defs>
-              <linearGradient id="metal" x1="30%" y1="0%" x2="78%" y2="100%">
-                <stop stop-color="#fff" />
-                <stop offset=".6" stop-color="#8ecbff" />
-                <stop offset="1" stop-color="#345bea" />
+              <radialGradient id="satBody" cx="33%" cy="27%" r="78%">
+                <stop offset="0" stop-color="#f2fbff" />
+                <stop offset=".22" stop-color="#a6dcff" />
+                <stop offset=".5" stop-color="#3f86ee" />
+                <stop offset=".8" stop-color="#1a3f9c" />
+                <stop offset="1" stop-color="#07153c" />
+              </radialGradient>
+              <radialGradient id="satShade" cx="30%" cy="26%" r="92%">
+                <stop offset=".45" stop-color="#02081c" stop-opacity="0" />
+                <stop offset=".82" stop-color="#02081c" stop-opacity=".42" />
+                <stop offset="1" stop-color="#01040f" stop-opacity=".78" />
+              </radialGradient>
+              <radialGradient id="satRim" cx="50%" cy="50%" r="50%">
+                <stop offset=".8" stop-color="#8fe6ff" stop-opacity="0" />
+                <stop offset=".95" stop-color="#8fe6ff" stop-opacity=".38" />
+                <stop offset="1" stop-color="#d8f7ff" stop-opacity=".95" />
+              </radialGradient>
+              <linearGradient id="satRingBack" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#5f8fd6" />
+                <stop offset=".5" stop-color="#d8efff" />
+                <stop offset="1" stop-color="#6d9be0" />
               </linearGradient>
+              <linearGradient id="satRingFront" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#8fbdf0" />
+                <stop offset=".32" stop-color="#ffffff" />
+                <stop offset=".62" stop-color="#cfeaff" />
+                <stop offset="1" stop-color="#6f9fe2" />
+              </linearGradient>
+              <linearGradient id="satSpec" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity="0" />
+                <stop offset=".5" stop-color="#fff" stop-opacity=".95" />
+                <stop offset="1" stop-color="#fff" stop-opacity="0" />
+              </linearGradient>
+              <radialGradient id="satGlint">
+                <stop offset="0" stop-color="#fff" />
+                <stop offset=".35" stop-color="#bff0ff" stop-opacity=".9" />
+                <stop offset="1" stop-color="#7fdcff" stop-opacity="0" />
+              </radialGradient>
+              <clipPath id="satPlanetClip"><circle cx="32" cy="26" r="12.6" /></clipPath>
+              <clipPath id="satFrontClip"><rect x="-6" y="26" width="76" height="34" /></clipPath>
+              <clipPath id="satBackClip"><rect x="-6" y="-8" width="76" height="34" /></clipPath>
             </defs>
-            <path d="M12 21C-13 43 27 27 44 12C51 6 46 5 38 8" stroke="#070f22" stroke-width="4" />
-            <path
-              d="M13 21C-14 44 29 26 44 12C51 6 46 5 38 8"
-              stroke="#e0f3ff"
-              stroke-width="1.7"
-              stroke-linecap="round"
-            />
+            <g class="brand__rings">
+              <g transform="rotate(-20 32 26)">
+                <g clip-path="url(#satBackClip)">
+                  <ellipse cx="32" cy="26" rx="27.5" ry="8.1" stroke="url(#satRingBack)" stroke-width="3.1" opacity=".92" />
+                  <ellipse cx="32" cy="26" rx="22.9" ry="6.55" stroke="#bfe2ff" stroke-width="1.25" opacity=".5" />
+                  <ellipse cx="32" cy="26" rx="25.25" ry="7.35" stroke="#040a1c" stroke-width=".75" opacity=".9" />
+                </g>
+              </g>
+            </g>
+            <circle cx="32" cy="26" r="12.6" fill="url(#satBody)" />
+            <g clip-path="url(#satPlanetClip)">
+              <g transform="rotate(-20 32 26)" fill="none">
+                <ellipse cx="32" cy="22.6" rx="13" ry="1.35" stroke="#e6f6ff" stroke-width="1.1" opacity=".34" />
+                <ellipse cx="32" cy="27.2" rx="13" ry="1.7" stroke="#0a2460" stroke-width="1.6" opacity=".38" />
+                <ellipse cx="32" cy="30.4" rx="13" ry=".9" stroke="#bfe6ff" stroke-width=".8" opacity=".28" />
+              </g>
+              <ellipse cx="27" cy="20.4" rx="4.2" ry="2.5" fill="#fff" opacity=".42" transform="rotate(-32 27 20.4)" />
+            </g>
+            <circle cx="32" cy="26" r="12.6" fill="url(#satShade)" />
+            <circle cx="32" cy="26" r="12.6" fill="url(#satRim)" />
+            <g clip-path="url(#satPlanetClip)">
+              <g transform="rotate(-20 32 26)">
+                <g clip-path="url(#satFrontClip)">
+                  <ellipse cx="32" cy="28.3" rx="21.5" ry="6.1" stroke="#010512" stroke-width="2.6" opacity=".5" />
+                </g>
+              </g>
+            </g>
+            <g transform="rotate(-20 32 26)">
+              <g clip-path="url(#satFrontClip)">
+                <ellipse cx="32" cy="26" rx="27.5" ry="8.1" stroke="url(#satRingFront)" stroke-width="3.3" />
+                <ellipse cx="32" cy="26" rx="22.9" ry="6.55" stroke="#e8f6ff" stroke-width="1.3" opacity=".62" />
+                <ellipse cx="32" cy="26" rx="25.25" ry="7.35" stroke="#05102a" stroke-width=".8" opacity=".92" />
+                <path d="M9 29.5A27.5 8.1 0 0 0 30 34.1" stroke="url(#satSpec)" stroke-width=".7" stroke-linecap="round" />
+              </g>
+            </g>
+            <g class="brand__glint">
+              <circle cx="56.6" cy="18.1" r="3.1" fill="url(#satGlint)" />
+              <path d="M56.6 15.2v5.8M53.7 18.1h5.8" stroke="#eaf9ff" stroke-width=".55" stroke-linecap="round" opacity=".9" />
+              <circle cx="56.6" cy="18.1" r=".75" fill="#fff" />
+            </g>
           </svg>
-          <span>LEV <i>//</i> 38</span>
+          <span class="brand__word"><b class="brand__lev">LEV</b><i class="brand__slash">//</i><b class="brand__num">38</b></span>
         </a>
         <nav class="hud-nav" id="navigation" aria-label="Навигация">
           <button type="button" class="hud-nav__btn is-active" data-nav="orbit">Орбита</button>
@@ -176,41 +244,42 @@
             </p>
           </div>
 
-          <div class="terms-grid">
-            <article class="term-card lg tilt-card">
-              <span class="term-card__num">01</span>
-              <h3>Запуск за 2–3 дня</h3>
-              <p>
-                Без месячных брифов и агентской бюрократии. Быстро собираю готовую страницу с услугами, ценами и
-                контактами.
-              </p>
-            </article>
-
-            <article class="term-card lg tilt-card">
-              <span class="term-card__num">02</span>
-              <h3>Без Тильды и шаблонов</h3>
-              <p>
-                Ручная вёрстка под характер бизнеса: высокая скорость загрузки, свой визуальный язык и ноль чужих
-                конструкторов.
-              </p>
-            </article>
-
-            <article class="term-card lg tilt-card">
-              <span class="term-card__num">03</span>
-              <h3>Ваши реальные фото</h3>
-              <p>
-                Никаких пластиковых стоков — оформляю сайт настоящими фотографиями пространства, команды и работ.
-              </p>
-            </article>
-
-            <article class="term-card lg tilt-card">
-              <span class="term-card__num">04</span>
-              <h3>Заявки с телефона</h3>
-              <p>
-                Продуманный мобильный интерфейс для трафика из 2ГИС и поиска: калькулятор, прайс и запись в
-                Telegram, WhatsApp или MAX.
-              </p>
-            </article>
+          <div class="launch lg tilt-card" id="launchConsole">
+            <div class="launch__config">
+              <div class="launch__label"><span>01</span> Формат сайта</div>
+              <div class="launch__formats" role="radiogroup" aria-label="Формат сайта">
+                <button type="button" class="launch__format is-active" role="radio" aria-checked="true" data-format="card" data-days="2">
+                  <b>Визитка / лендинг</b><small>Услуги, цены, контакты</small>
+                </button>
+                <button type="button" class="launch__format" role="radio" aria-checked="false" data-format="catalog" data-days="3">
+                  <b>Каталог + калькулятор</b><small>Позиции, расчёт, заявка</small>
+                </button>
+                <button type="button" class="launch__format" role="radio" aria-checked="false" data-format="flagship" data-days="3">
+                  <b>Флагман + 2ГИС и поиск</b><small>Свой стиль и вывод в поиск</small>
+                </button>
+              </div>
+              <div class="launch__label"><span>02</span> Что добавить</div>
+              <div class="launch__options">
+                <button type="button" class="launch__opt is-on" aria-pressed="true" data-opt="Запись в Telegram / MAX"><i></i>Запись в Telegram / MAX</button>
+                <button type="button" class="launch__opt" aria-pressed="false" data-opt="Калькулятор стоимости"><i></i>Калькулятор стоимости</button>
+                <button type="button" class="launch__opt is-on" aria-pressed="true" data-opt="Ваши реальные фото"><i></i>Ваши реальные фото</button>
+                <button type="button" class="launch__opt is-on" aria-pressed="true" data-opt="Быстрый запуск за 2–3 дня"><i></i>Быстрый запуск за 2–3 дня</button>
+              </div>
+            </div>
+            <div class="launch__result" aria-live="polite">
+              <div class="launch__label"><span>03</span> План запуска</div>
+              <div class="launch__eta">
+                <strong id="launchDays">2</strong>
+                <span><b id="launchDaysWord">дня</b><small id="launchFormatName">Визитка / лендинг</small></span>
+              </div>
+              <ol class="launch__track" id="launchTrack">
+                <li class="is-on"><i></i><b>День 1</b><span>Живой макет</span></li>
+                <li class="is-on"><i></i><b>День 2</b><span>Чистый код</span></li>
+                <li><i></i><b>День 3</b><span>Запуск и поиск</span></li>
+              </ol>
+              <ul class="launch__incl" id="launchIncl"></ul>
+              <a class="btn btn--primary launch__cta" id="launchCta" href="https://t.me/LEVOUY" target="_blank" rel="noopener noreferrer">Обсудить в Telegram <span aria-hidden="true">→</span></a>
+            </div>
           </div>
 
           <div class="terms-cta">
@@ -237,51 +306,33 @@
               за 2–3 дня.
             </p>
 
-            <div class="contact__grid">
-              <a
-                class="contact-card contact-card--accent tilt-card"
-                href="https://t.me/LEVOUY"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span class="contact-card__kicker">TELEGRAM</span>
-                <strong class="contact-card__val">@LEVOUY ↗</strong>
-                <span class="contact-card__hint">Отвечаю быстрее всего</span>
-              </a>
-
-              <a
-                class="contact-card tilt-card"
-                href="https://wa.me/79500811735"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span class="contact-card__kicker">WHATSAPP</span>
-                <strong class="contact-card__val">+7 950 081-17-35 ↗</strong>
-                <span class="contact-card__hint">Чат и быстрый созвон</span>
-              </a>
-
-              <a
-                class="contact-card tilt-card"
-                href="https://web.max.ru/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="MAX: поиск по номеру +7 950 081-17-35"
-              >
-                <span class="contact-card__kicker">MAX</span>
-                <strong class="contact-card__val">+7 950 081-17-35 ↗</strong>
-                <span class="contact-card__hint">Поиск по номеру телефона</span>
-              </a>
-
-              <a
-                class="contact-card tilt-card"
-                href="https://github.com/lewontiocyber"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span class="contact-card__kicker">GITHUB</span>
-                <strong class="contact-card__val">@lewontiocyber ↗</strong>
-                <span class="contact-card__hint">Исходный код и проекты</span>
-              </a>
+            <div class="mission">
+              <div class="mission__status"><span class="mission__dot"></span>На связи · Иркутск<time id="contactClock">--:--</time></div>
+              <div class="mission__grid">
+                <a class="mission__tg tilt-card" href="https://t.me/LEVOUY" target="_blank" rel="noopener noreferrer">
+                  <span class="mission__kicker">TELEGRAM · ОСНОВНОЙ КАНАЛ</span>
+                  <strong>@LEVOUY <span aria-hidden="true">↗</span></strong>
+                  <span class="mission__hint">Отвечаю быстрее всего — пишите нишу и пару слов о деле</span>
+                  <span class="mission__go">Написать <span aria-hidden="true">→</span></span>
+                </a>
+                <div class="mission__side">
+                  <div class="mission__tile tilt-card">
+                    <span class="mission__kicker">ТЕЛЕФОН · WHATSAPP · MAX</span>
+                    <a class="mission__phone" href="tel:+79500811735">+7 950 081-17-35</a>
+                    <div class="mission__actions">
+                      <button type="button" class="mission__copy" id="copyPhone" data-phone="+79500811735">Скопировать номер</button>
+                      <a href="https://wa.me/79500811735" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+                      <a href="https://web.max.ru/" target="_blank" rel="noopener noreferrer" aria-label="MAX: поиск по номеру +7 950 081-17-35">MAX ↗</a>
+                    </div>
+                    <span class="mission__copied" id="copyBadge" role="status" aria-live="polite">Скопировано ✓</span>
+                  </div>
+                  <a class="mission__tile mission__gh tilt-card" href="https://github.com/lewontiocyber" target="_blank" rel="noopener noreferrer">
+                    <span class="mission__kicker">GITHUB</span>
+                    <strong>@lewontiocyber <span aria-hidden="true">↗</span></strong>
+                    <span class="mission__hint">Исходный код и проекты</span>
+                  </a>
+                </div>
+              </div>
             </div>
 
             <footer class="foot">
@@ -303,23 +354,34 @@
        ========================================================= -->
     <section id="irkutskView" class="irkutsk-view" aria-label="3D спутниковая карта проектов в Иркутске" hidden>
       <div class="irkutsk-map-window">
-        <div class="wrap map-layout">
-          <div class="map-hud">
-            <div class="eyebrow"><span class="live-dot"></span>52.2869° N &nbsp; 104.2807° E</div>
-            <h2 class="map-hud__title">Проекты <span>в Иркутске</span></h2>
-            <p>Выберите маяк на карте или листайте проекты внизу.</p>
-            <button type="button" class="terms-link" id="backToOrbitMain">← На орбиту</button>
-          </div>
-          <div id="mapStage"></div>
+        <div id="mapStage"></div>
+        <div class="map-hud">
+          <div class="eyebrow"><span class="live-dot"></span>52.2869° N &nbsp; 104.2807° E</div>
+          <h2 class="map-hud__title">Проекты <span>в Иркутске</span></h2>
+          <p>Нажмите на маяк на карте</p>
+          <button type="button" class="terms-link" id="backToOrbitMain">← На орбиту</button>
         </div>
       </div>
-      <div class="irkutsk-showcase" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Проекты в Иркутске">
-        <div class="deck">
-          <button type="button" class="deck-nav deck-nav--prev" id="deckPrev" aria-label="Предыдущий проект">
-            <span aria-hidden="true">‹</span>
-          </button>
-          <div class="deck-stage" id="projectDeck">
-<article data-deck="0" class="deck-card case-card lg is-active" data-pin="teremok" id="card-teremok">
+      <div class="deck-pills" role="tablist" aria-label="Проекты">
+        <button type="button" class="deck-pill is-active" data-pin="teremok" aria-label="Теремок" aria-pressed="true"><span>Теремок</span></button>
+        <button type="button" class="deck-pill" data-pin="avtopraktik" aria-label="АвтоПрактик" aria-pressed="false"><span>АвтоПрактик</span></button>
+        <button type="button" class="deck-pill" data-pin="beauty" aria-label="Люмьер" aria-pressed="false"><span>Люмьер</span></button>
+        <button type="button" class="deck-pill" data-pin="coffee" aria-label="Тёплый край" aria-pressed="false"><span>Тёплый край</span></button>
+        <button type="button" class="deck-pill" data-pin="gulchin" aria-label="Gulchin Nails" aria-pressed="false"><span>Gulchin Nails</span></button>
+        </div>
+      <div class="project-sheet" id="projectSheet" hidden>
+        <button type="button" class="project-sheet__backdrop" id="projectBackdrop" aria-label="Закрыть карточку" tabindex="-1"></button>
+        <div class="project-sheet__dialog lg" role="dialog" aria-modal="true" aria-label="Карточка проекта">
+          <div class="project-sheet__bar">
+            <span class="project-sheet__count" id="projectSheetCount">01 <i>/ 05</i></span>
+            <div class="project-sheet__steps">
+              <button type="button" class="project-sheet__step" id="sheetPrev" aria-label="Предыдущий проект">‹</button>
+              <button type="button" class="project-sheet__step" id="sheetNext" aria-label="Следующий проект">›</button>
+            </div>
+            <button type="button" class="project-sheet__close" id="sheetClose" aria-label="Закрыть">×</button>
+          </div>
+          <div class="project-sheet__cards" id="projectSheetCards">
+<article data-deck="0" class="deck-card sheet-card case-card lg is-active" data-pin="teremok" id="card-teremok">
             <div class="deck-face lg tilt-card">
             <a
               class="case-card__media"
@@ -387,7 +449,7 @@
             </div>
                       </div>
           </article>
-<article data-deck="1" class="deck-card project-card lg" data-pin="avtopraktik" id="card-avtopraktik">
+<article data-deck="1" class="deck-card sheet-card project-card lg" data-pin="avtopraktik" id="card-avtopraktik">
             <div class="deck-face lg tilt-card">
               <a
                 class="project-card__media"
@@ -421,7 +483,7 @@
               </div>
                         </div>
           </article>
-<article data-deck="2" class="deck-card project-card lg" data-pin="beauty" id="card-beauty">
+<article data-deck="2" class="deck-card sheet-card project-card lg" data-pin="beauty" id="card-beauty">
             <div class="deck-face lg tilt-card">
               <a class="project-card__media" href="beauty.html" target="_blank" rel="noopener noreferrer">
                 <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -446,7 +508,7 @@
               </div>
                         </div>
           </article>
-<article data-deck="3" class="deck-card project-card lg" data-pin="coffee" id="card-coffee">
+<article data-deck="3" class="deck-card sheet-card project-card lg" data-pin="coffee" id="card-coffee">
             <div class="deck-face lg tilt-card">
               <a class="project-card__media" href="coffee.html" target="_blank" rel="noopener noreferrer">
                 <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -471,7 +533,7 @@
               </div>
                         </div>
           </article>
-<article data-deck="4" class="deck-card project-card lg" data-pin="gulchin" id="card-gulchin">
+<article data-deck="4" class="deck-card sheet-card project-card lg" data-pin="gulchin" id="card-gulchin">
             <div class="deck-face lg tilt-card">
               <a
                 class="project-card__media"
@@ -506,30 +568,8 @@
                         </div>
           </article>
           </div>
-          <button type="button" class="deck-nav deck-nav--next" id="deckNext" aria-label="Следующий проект">
-            <span aria-hidden="true">›</span>
-          </button>
         </div>
-        <div class="deck-pills" role="tablist" aria-label="Выбор проекта">
-        <button type="button" class="deck-pill is-active" data-pin="teremok" aria-label="Теремок" aria-pressed="true"><span>Теремок</span></button>
-        <button type="button" class="deck-pill" data-pin="avtopraktik" aria-label="АвтоПрактик" aria-pressed="false"><span>АвтоПрактик</span></button>
-        <button type="button" class="deck-pill" data-pin="beauty" aria-label="Люмьер" aria-pressed="false"><span>Люмьер</span></button>
-        <button type="button" class="deck-pill" data-pin="coffee" aria-label="Тёплый край" aria-pressed="false"><span>Тёплый край</span></button>
-        <button type="button" class="deck-pill" data-pin="gulchin" aria-label="Gulchin Nails" aria-pressed="false"><span>Gulchin Nails</span></button>
-        </div>
-        <!-- Bottom Action Strip inside Irkutsk View -->
-          <div class="irkutsk-foot lg">
-            <div class="irkutsk-foot__text">
-              <strong>Нужен сайт в таком же качестве?</strong>
-              <span>Соберём прототип под ваш бизнес в Иркутске за 2–3 дня.</span>
-            </div>
-            <div class="irkutsk-foot__btns">
-              <button type="button" class="btn btn--primary" id="irkutskOrderBtn">Обсудить проект</button>
-              <button type="button" class="btn btn--glass lg lg--pill" id="backToOrbitBottom">← На орбиту</button>
-            </div>
-          </div>
       </div>
-
     </section>
 
     <!-- Order Modal -->
