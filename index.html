@@ -34,7 +34,7 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="home.css?v=44" />
+    <link rel="stylesheet" href="home.css?v=45" />
   </head>
   <body data-mode="orbit">
     <canvas id="earthCanvas" class="webgl-stage" aria-hidden="true"></canvas>
@@ -567,6 +567,28 @@
               </div>
                         </div>
           </article>
+          <section class="sheet-config" id="sheetConfig" aria-labelledby="sheetConfigTitle">
+            <div class="sheet-config__head">
+              <h3 class="sheet-config__title" id="sheetConfigTitle">Собрать похожий сайт</h3>
+              <span class="sheet-config__niche" id="sheetConfigNiche">Ниша: Зоогостиница</span>
+            </div>
+            <div class="sheet-config__opts" role="group" aria-label="Что добавить на сайт">
+              <button type="button" class="sheet-config__opt is-on" aria-pressed="true" data-cfg="booking"><i aria-hidden="true"></i>Онлайн-запись / бронь по часам</button>
+              <button type="button" class="sheet-config__opt" aria-pressed="false" data-cfg="catalog"><i aria-hidden="true"></i>Каталог и прайс</button>
+              <button type="button" class="sheet-config__opt is-on" aria-pressed="true" data-cfg="reviews"><i aria-hidden="true"></i>Отзывы и 2ГИС</button>
+              <button type="button" class="sheet-config__opt" aria-pressed="false" data-cfg="map"><i aria-hidden="true"></i>Интерактивная карта</button>
+            </div>
+            <div class="sheet-config__foot">
+              <div class="sheet-config__eta" aria-live="polite">
+                <span class="sheet-config__eta-label">Срок</span>
+                <strong id="sheetConfigDays">2–3 дня</strong>
+              </div>
+              <div class="sheet-config__cta">
+                <a class="btn btn--primary" id="sheetConfigWa" href="https://wa.me/79500811735" target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
+                <a class="btn btn--glass lg lg--pill" id="sheetConfigTg" href="https://t.me/LEVOUY" target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </section>
           </div>
         </div>
       </div>
@@ -596,6 +618,6 @@
       </div>
     </dialog>
 
-    <script defer src="home3d.js?v=44"></script>
+    <script defer src="home3d.js?v=45"></script>
   </body>
 </html>

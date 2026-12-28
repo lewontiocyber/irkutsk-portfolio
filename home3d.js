@@ -371,6 +371,55 @@
   );
   layoutDeck();
 
+  // «Собрать похожий сайт» configurator inside the project sheet.
+  const sheetConfig = $("#sheetConfig");
+  if (sheetConfig) {
+    const cfgNiches = {
+      teremok: ["Теремок", "Зоогостиница", "зоогостиница"],
+      avtopraktik: ["АвтоПрактик", "Автосервис", "автосервис"],
+      beauty: ["Люмьер", "Салон красоты", "салон красоты"],
+      coffee: ["Тёплый край", "Кофейня", "кофейня"],
+      gulchin: ["Gulchin Nails", "Студия маникюра", "студия маникюра"],
+    };
+    const cfgOpts = all(".sheet-config__opt");
+    const cfgOn = (key) => cfgOpts.some((b) => b.dataset.cfg === key && b.classList.contains("is-on"));
+    const renderConfig = () => {
+      const [name, niche, nicheLower] = cfgNiches[active.id] || cfgNiches.teremok;
+      // Base 2–3 дня; +1 day for catalog together with booking, +1 day for the interactive map.
+      let lo = 2;
+      if (cfgOn("booking") && cfgOn("catalog")) lo += 1;
+      if (cfgOn("map")) lo += 1;
+      const hi = lo + 1;
+      const days = lo + "–" + hi + " " + (hi === 5 ? "дней" : "дня");
+      const chosen = cfgOpts.filter((b) => b.classList.contains("is-on")).map((b) => b.textContent.trim());
+      $("#sheetConfigNiche").textContent = "Ниша: " + niche;
+      $("#sheetConfigDays").textContent = days;
+      const text =
+        "Привет, Лев! Хочу похожий сайт (ниша: «" + name + "» / " + nicheLower + "). " +
+        (chosen.length ? "Нужно: " + chosen.join(", ") + ". " : "Нужен базовый сайт. ") +
+        "Ориентир по сроку: " + days + ".";
+      $("#sheetConfigWa").href = "https://wa.me/79500811735?text=" + encodeURIComponent(text);
+      $("#sheetConfigTg").href = "https://t.me/LEVOUY?text=" + encodeURIComponent(text);
+    };
+    for (const b of cfgOpts)
+      b.onclick = () => {
+        const on = !b.classList.contains("is-on");
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", String(on));
+        renderConfig();
+      };
+    // Arrow keys on a pill should not flip the project.
+    sheetConfig.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") e.stopPropagation();
+    });
+    const baseLayoutDeck = layoutDeck;
+    layoutDeck = function () {
+      baseLayoutDeck();
+      renderConfig();
+    };
+    renderConfig();
+  }
+
   // Keep each label outside the five crystal silhouettes. Evaluate several
   // leader directions before using a second row in narrow portrait layouts.
   // Mobile: keep each label at a fixed offset from its pin once placed, so the
