@@ -1971,3 +1971,331 @@ body:not(.flying) #mapPinLayer:not([hidden]) {
       0 0 28px rgb(var(--tint) / 0.22);
   }
 }
+
+/* Mobile redesign (<=768px): bigger, steeper Irkutsk map + compact cards.
+   Uses svh so the iOS URL bar showing/hiding never reflows the layout. */
+@media (max-width: 768px) {
+  :root {
+    --head: 64px;
+    --map: clamp(292px, 46svh, 400px);
+  }
+  .irkutsk-view {
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .irkutsk-map-window {
+    flex: 0 0 var(--map);
+    height: var(--map);
+    padding-top: var(--head);
+  }
+  .map-layout {
+    grid-template-rows: 40px 1fr;
+  }
+  .map-hud__title {
+    font-size: 22px;
+  }
+  #mapStage {
+    touch-action: none;
+  }
+  .irkutsk-showcase {
+    position: relative;
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+    padding: 6px 0 6px;
+    justify-content: flex-start;
+  }
+  .deck {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    width: 100%;
+    align-items: center;
+  }
+  .deck-stage {
+    height: 100%;
+  }
+  .deck-card,
+  .deck-card.lg {
+    width: min(344px, calc(100% - 24px));
+    height: auto;
+    max-height: calc(100% - 4px);
+  }
+  .deck-face,
+  .deck-card.project-card .deck-face {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 7px;
+    padding: 12px 14px;
+    border-radius: 20px;
+  }
+  .deck-face .browser-bar {
+    height: 18px;
+  }
+  .deck-face .browser-bar i {
+    width: 5px;
+    height: 5px;
+  }
+  .deck-face .viewport {
+    aspect-ratio: 16 / 9;
+    height: auto;
+    max-height: 150px;
+    border-radius: 9px;
+  }
+  .deck-face .card-meta {
+    margin: 0;
+  }
+  .deck-face h3,
+  .deck-card.project-card h3,
+  .deck-face .case-card__title {
+    font-size: 18px;
+    line-height: 1.15;
+    margin: 2px 0 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .deck-face p {
+    font-size: 12.5px;
+    line-height: 1.32;
+    -webkit-line-clamp: 2;
+  }
+  .deck-face .case-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    margin: 3px 0 2px;
+  }
+  .deck-face .case-card__links {
+    padding-top: 2px;
+    gap: 6px;
+  }
+  .deck-face .case-card__links .btn {
+    height: 30px;
+    min-height: 30px;
+  }
+  .deck-face .project-card__link {
+    padding-top: 2px;
+  }
+  /* Arrows sit beside the bottom pills instead of crowding the card edges */
+  .deck-nav {
+    position: absolute;
+    top: auto;
+    bottom: 5px;
+    width: 32px;
+    height: 30px;
+    border-radius: 10px;
+    font-size: 20px;
+    z-index: 8;
+  }
+  .deck-nav--prev {
+    left: 6px;
+  }
+  .deck-nav--next {
+    right: 6px;
+  }
+  .deck-pills {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding: 6px 42px 2px;
+  }
+  .deck-pill {
+    padding: 5px 7px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 768px) and (max-height: 720px) {
+  :root {
+    --map: clamp(290px, 46svh, 330px);
+  }
+  .irkutsk-showcase {
+    padding: 4px 0 4px;
+  }
+  .deck-face,
+  .deck-card.project-card .deck-face {
+    padding: 10px 12px;
+    gap: 5px;
+  }
+  .deck-face .viewport {
+    max-height: 128px;
+  }
+  .deck-face h3,
+  .deck-card.project-card h3,
+  .deck-face .case-card__title {
+    font-size: 17px;
+  }
+  .deck-face p {
+    font-size: 12px;
+  }
+  .deck-pills {
+    padding-top: 4px;
+  }
+}
+@media (max-width: 360px) {
+  .deck-pill {
+    padding: 5px 5px;
+    font-size: 9.5px;
+  }
+}
+
+/* Compact mobile cards: drop inherited demo-grid margins, keep Teremok actions on one row */
+@media (max-width: 768px) {
+  .deck-card .deck-face,
+  .deck-card.project-card .deck-face {
+    height: auto !important;
+  }
+  .deck-face .project-card__body {
+    margin-top: 0;
+  }
+  .deck-face .project-card__link {
+    margin-top: 4px;
+  }
+  .deck-face .case-card__links {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .deck-face .case-card__links .btn {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+  .deck-face .case-card__links .text-link {
+    padding: 4px 2px;
+    font-size: 11.5px;
+  }
+  .deck-stage {
+    overflow: visible;
+  }
+}
+@media (max-width: 768px) and (max-height: 720px) {
+  .deck-face .viewport {
+    max-height: 112px;
+  }
+  .deck-face .case-card__links .btn {
+    height: 28px;
+    min-height: 28px;
+  }
+}
+@media (max-width: 768px) {
+  .deck {
+    position: static;
+  }
+  .deck-nav {
+    bottom: 4px;
+  }
+  .deck-face .case-card__links .btn {
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  .deck-face .case-card__links .text-link {
+    font-size: 11px;
+  }
+  .deck-card,
+  .deck-card.lg {
+    width: min(336px, calc(100% - 20px));
+  }
+}
+
+/* Full-bleed Irkutsk map: terrain continues behind the carousel */
+.irkutsk-map-window {
+  background:
+    linear-gradient(90deg, #030711d9, #0307118c 23%, transparent 44%),
+    linear-gradient(180deg, #030711a6, transparent 30%);
+}
+.irkutsk-showcase {
+  background: linear-gradient(180deg, transparent 0%, #0306112e 45%, #0306118c 100%);
+}
+@media (max-width: 880px) {
+  .irkutsk-map-window {
+    background: linear-gradient(180deg, #040815c4, transparent 38%);
+  }
+  .irkutsk-showcase {
+    background: linear-gradient(180deg, transparent 0%, #03061126 50%, #03061180 100%);
+  }
+}
+@media (max-width: 768px) {
+  .deck-pills {
+    padding-left: 44px;
+    padding-right: 44px;
+    gap: 3px;
+  }
+  .deck-pill {
+    padding: 5px 5px;
+    font-size: 9.5px;
+  }
+  .deck-face .case-card__links {
+    gap: 5px;
+  }
+  .deck-face .case-card__links .btn {
+    padding: 0 7px;
+    font-size: 10.5px;
+  }
+  .deck-face .case-card__links .text-link {
+    font-size: 10.5px;
+  }
+}
+@media (max-width: 768px) {
+  .deck-nav {
+    width: 28px;
+  }
+  .deck-nav--prev {
+    left: 4px;
+  }
+  .deck-nav--next {
+    right: 4px;
+  }
+  .deck-pills {
+    gap: 3px;
+  }
+  .deck-pill {
+    padding: 5px 4px;
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 899px) {
+  .irkutsk-view {
+    height: var(--app-h, 100svh);
+  }
+}
+@media (max-width: 768px) {
+  :root {
+    --map: clamp(292px, calc(var(--app-h, 100svh) * 0.46), 400px);
+  }
+}
+@media (max-width: 768px) and (max-height: 720px) {
+  :root {
+    --map: clamp(290px, calc(var(--app-h, 100svh) * 0.46), 330px);
+  }
+}
+
+/* Fix mobile preview viewport filling full browser frame width cleanly */
+@media (max-width: 768px) {
+  .deck-face .viewport {
+    width: 100%;
+    height: 140px;
+    aspect-ratio: auto;
+  }
+  .deck-face .viewport img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+}
+@media (max-width: 768px) and (max-height: 720px) {
+  .deck-face .viewport {
+    width: 100%;
+    height: 114px;
+    aspect-ratio: auto;
+  }
+}

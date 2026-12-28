@@ -165,9 +165,42 @@
     requestDraw();
   }
   addEventListener("scroll", trackScroll, { passive: true });
-  function measure() {
-    W = innerWidth;
-    H = innerHeight;
+  // Touch / narrow screens: iOS shows and hides its URL bar while scrolling or
+  // swiping, which fires resize with a height-only change (50-180px). Re-measuring
+  // would resize the WebGL buffer and recompute the camera projection, so the map
+  // jumps. On mobile, ignore height-only changes (rotation changes the width).
+  // Layout itself uses svh so it does not reflow either.
+  const coarsePointer = matchMedia("(pointer: coarse)");
+  const isTouchLayout = () => coarsePointer.matches || innerWidth < 900;
+  let measuredW = 0,
+    measuredH = 0;
+  function lockCanvasBox() {
+    if (!isTouchLayout()) {
+      canvas.style.width = "";
+      canvas.style.height = "";
+      document.documentElement.style.removeProperty("--app-h");
+      return;
+    }
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    // Freeze the layout height too: in some mobile browsers svh follows the
+    // URL bar, so pin the stage to the measured height until the width changes.
+    document.documentElement.style.setProperty("--app-h", H + "px");
+  }
+  function measure(force) {
+    const nw = innerWidth,
+      nh = innerHeight;
+    const ignoreChrome =
+      force !== true && measuredW && isTouchLayout() && nw === measuredW && Math.abs(nh - measuredH) < 260;
+    if (!ignoreChrome) {
+      measuredW = nw;
+      measuredH = nh;
+      W = nw;
+      H = nh;
+      lockCanvasBox();
+    }
+    // Layout boxes (map window, orbit stage) are always re-measured: the view
+    // switch calls measure() and the map cannot be drawn without mapBox.
     if (!orbit.hidden) {
       const r = $("#orbitStage").getBoundingClientRect();
       stage = {
@@ -189,8 +222,10 @@
     layoutDeck();
     requestDraw();
   }
-  addEventListener("resize", measure);
-  document.fonts.ready.then(measure);
+  addEventListener("resize", () => measure());
+  if (window.visualViewport) visualViewport.addEventListener("resize", () => measure());
+  addEventListener("orientationchange", () => setTimeout(() => measure(true), 250));
+  document.fonts.ready.then(() => measure(true));
 
   const svgNS = "http://www.w3.org/2000/svg";
   const leaders = document.createElementNS(svgNS, "svg");
@@ -327,7 +362,17 @@
 
   // Keep each label outside the five crystal silhouettes. Evaluate several
   // leader directions before using a second row in narrow portrait layouts.
+  // Mobile: keep each label at a fixed offset from its pin once placed, so the
+  // slot search cannot flip between frames (which reads as label vibration).
+  const labelLock = new Map();
+  let labelLockKey = "";
   function placeLabels() {
+    const compactNow = W <= 880;
+    const key = [W, H, mapBox && Math.round(mapBox.height), active.id, compactNow ? 1 : 0].join(":");
+    if (key !== labelLockKey) {
+      labelLock.clear();
+      labelLockKey = key;
+    }
     const used = [],
       compact = W <= 880;
     const minX = compact ? 5 : mapBox.left,
@@ -339,6 +384,19 @@
     const obstacles = projects.map((p) => ({ l: p.sx - 15, r: p.sx + 15, t: p.sy - 13, b: p.base + 6 }));
     for (const p of [projects[2], projects[3], projects[1], projects[4], projects[0]]) {
       const { sx: x, sy: y, w, h } = p;
+      const locked = compactNow && labelLock.get(p.id);
+      if (locked) {
+        const left = clamp(x + locked[0], minX, Math.max(minX, maxX - w));
+        const top = clamp(y + locked[1], minY, Math.max(minY, maxY - h));
+        used.push({ l: left - 5, t: top - 5, r: left + w + 5, b: top + h + 5 });
+        p.btn.style.transform = "translate3d(" + Math.round(left) + "px," + Math.round(top) + "px,0)";
+        p.hit.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+        p.line.setAttribute("x1", x);
+        p.line.setAttribute("y1", y);
+        p.line.setAttribute("x2", clamp(x, left + 5, left + w - 5));
+        p.line.setAttribute("y2", clamp(y, top + 4, top + h - 4));
+        continue;
+      }
       const sign = p.id === "coffee" || p.id === "avtopraktik" ? -1 : 1;
       let best = Infinity,
         left,
@@ -368,8 +426,10 @@
         }
       }
       used.push({ l: left - 5, t: top - 5, r: left + w + 5, b: top + h + 5 });
-      p.btn.style.transform = "translate3d(" + left.toFixed(1) + "px," + top.toFixed(1) + "px,0)";
-      p.hit.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+      if (compactNow) labelLock.set(p.id, [left - x, top - y]);
+      p.btn.style.transform =
+        "translate3d(" + (compactNow ? Math.round(left) : left.toFixed(1)) + "px," + (compactNow ? Math.round(top) : top.toFixed(1)) + "px,0)";
+      p.hit.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
       p.line.setAttribute("x1", x);
       p.line.setAttribute("y1", y);
       p.line.setAttribute("x2", clamp(x, left + 5, left + w - 5));
@@ -456,7 +516,14 @@
   for (const area of all("#orbitStage,#mapStage")) {
     area.onpointerdown = (e) => {
       if (e.button !== 0 || !e.isPrimary || body.classList.contains("flying")) return;
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
+      drag = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        t: e.timeStamp,
+        map: area.id === "mapStage",
+        touch: e.pointerType !== "mouse",
+      };
       area.setPointerCapture(e.pointerId);
       vx = vy = panVX = panVZ = idle = 0;
     };
@@ -468,9 +535,15 @@
   addEventListener(
     "pointermove",
     (e) => {
-      mouseX = (e.clientX / W) * 2 - 1;
-      mouseY = 1 - (e.clientY / H) * 2;
+      // Touch never drives hover parallax: finger swipes (carousel included)
+      // would otherwise tilt the camera and make the map jitter.
+      if (e.pointerType === "mouse" && !coarsePointer.matches) {
+        mouseX = (e.clientX / W) * 2 - 1;
+        mouseY = 1 - (e.clientY / H) * 2;
+      }
       if (drag?.id !== e.pointerId) return;
+      // Only a drag that began on the map canvas pans the map.
+      if (state === "irkutsk" && drag.map !== true) return;
       const dx = e.clientX - drag.x,
         dy = e.clientY - drag.y,
         dt = Math.max(0.012, (e.timeStamp - drag.t) * 0.001);
@@ -487,8 +560,9 @@
         const k = 5 / mapBox.width;
         aimX = clamp(aimX - dx * k, -2.8, 2.8);
         aimZ = clamp(aimZ - dy * k * 1.6, -2, 2);
-        panVX = clamp((-dx * k) / dt, -5, 5);
-        panVZ = clamp((-dy * k) / dt, -5, 5);
+        const glide = drag.touch ? 0.45 : 1;
+        panVX = clamp(((-dx * k) / dt) * glide, -5, 5);
+        panVZ = clamp(((-dy * k) / dt) * glide, -5, 5);
       }
       requestDraw();
     },
@@ -802,40 +876,250 @@
     trails.frustumCulled = false;
     trails.renderOrder = 5;
     decorations.add(trails);
-    function satellite(parent) {
+    // ---- Detailed orbital satellites (procedural, lightweight) ----
+    function solarTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 128;
+      const g = c.getContext("2d");
+      const bg = g.createLinearGradient(0, 0, 256, 128);
+      bg.addColorStop(0, "#0b1d4a");
+      bg.addColorStop(0.5, "#16357e");
+      bg.addColorStop(1, "#081638");
+      g.fillStyle = bg;
+      g.fillRect(0, 0, 256, 128);
+      const cols = 8,
+        rows = 4,
+        pad = 3;
+      const cw = (256 - pad) / cols,
+        ch = (128 - pad) / rows;
+      for (let i = 0; i < cols; i++)
+        for (let j = 0; j < rows; j++) {
+          const x = pad + i * cw,
+            y = pad + j * ch;
+          const cell = g.createLinearGradient(x, y, x + cw, y + ch);
+          cell.addColorStop(0, "#1d3f93");
+          cell.addColorStop(0.55, "#122a6b");
+          cell.addColorStop(1, "#0c1f55");
+          g.fillStyle = cell;
+          g.fillRect(x + 1, y + 1, cw - 3, ch - 3);
+          g.strokeStyle = "#6f93d855";
+          g.lineWidth = 0.6;
+          for (let k = 1; k < 4; k++) {
+            g.beginPath();
+            g.moveTo(x + 1 + ((cw - 3) * k) / 4, y + 1);
+            g.lineTo(x + 1 + ((cw - 3) * k) / 4, y + ch - 2);
+            g.stroke();
+          }
+          g.strokeStyle = "#9fc0ff33";
+          g.beginPath();
+          g.moveTo(x + 1, y + ch * 0.5);
+          g.lineTo(x + cw - 2, y + ch * 0.5);
+          g.stroke();
+        }
+      // specular sheen streak
+      const sheen = g.createLinearGradient(40, 0, 150, 128);
+      sheen.addColorStop(0, "#ffffff00");
+      sheen.addColorStop(0.5, "#cfe4ff3a");
+      sheen.addColorStop(1, "#ffffff00");
+      g.fillStyle = sheen;
+      g.fillRect(0, 0, 256, 128);
+      const tex = new T.CanvasTexture(c);
+      tex.colorSpace = T.SRGBColorSpace;
+      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      return tex;
+    }
+    function foilTexture() {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const g = c.getContext("2d");
+      g.fillStyle = "#d9a441";
+      g.fillRect(0, 0, 128, 128);
+      // crinkled MLI foil: soft facets
+      let seed = 7;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < 90; i++) {
+        const x = rnd() * 128,
+          y = rnd() * 128,
+          s = 8 + rnd() * 22;
+        g.fillStyle = rnd() > 0.5 ? "#f2c76633" : "#8a5e1633";
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + s, y + s * (rnd() - 0.5));
+        g.lineTo(x + s * (rnd() - 0.3), y + s);
+        g.closePath();
+        g.fill();
+      }
+      g.strokeStyle = "#7a521444";
+      g.lineWidth = 1;
+      for (let i = 16; i < 128; i += 16) {
+        g.beginPath();
+        g.moveTo(i, 0);
+        g.lineTo(i, 128);
+        g.moveTo(0, i);
+        g.lineTo(128, i);
+        g.stroke();
+      }
+      const tex = new T.CanvasTexture(c);
+      tex.colorSpace = T.SRGBColorSpace;
+      tex.wrapS = tex.wrapT = T.RepeatWrapping;
+      return tex;
+    }
+    const solarMap = solarTexture();
+    const foilMap = foilTexture();
+    const matFoil = new T.MeshStandardMaterial({ map: foilMap, color: 0xffd27a, metalness: 0.82, roughness: 0.34 });
+    const matTitanium = new T.MeshStandardMaterial({ color: 0xc9d1dc, metalness: 0.92, roughness: 0.28 });
+    const matDark = new T.MeshStandardMaterial({ color: 0x2a3140, metalness: 0.7, roughness: 0.45 });
+    const matPanel = new T.MeshStandardMaterial({ map: solarMap, color: 0xffffff, metalness: 0.35, roughness: 0.32 });
+    const matPanelBack = new T.MeshStandardMaterial({ color: 0x1a1d24, metalness: 0.4, roughness: 0.7 });
+    const matDish = new T.MeshStandardMaterial({ color: 0xe8edf5, metalness: 0.55, roughness: 0.3, side: T.DoubleSide });
+    const matLens = new T.MeshStandardMaterial({ color: 0x0a1a33, metalness: 0.9, roughness: 0.08 });
+    const beacons = [];
+    function mesh(parent, geo, mat, pos, rot) {
+      const m = new T.Mesh(geo, mat);
+      if (pos) m.position.set(pos[0], pos[1], pos[2]);
+      if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
+      parent.add(m);
+      return m;
+    }
+    function strut(parent, a, b, r, mat) {
+      const va = new V(...a),
+        vb = new V(...b);
+      const len = va.distanceTo(vb);
+      const m = new T.Mesh(new T.CylinderGeometry(r, r, len, 6), mat);
+      m.position.copy(va).add(vb).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(new V(0, 1, 0), vb.sub(va).normalize());
+      parent.add(m);
+      return m;
+    }
+    // Solar wing: boom + hinge + N segments of photovoltaic panels.
+    function solarWing(parent, side, segments, segLen, width, tilt) {
+      const wing = new T.Group();
+      wing.rotation.x = tilt || 0;
+      parent.add(wing);
+      const boomLen = 0.05;
+      mesh(wing, new T.CylinderGeometry(0.0035, 0.0035, boomLen, 6), matTitanium, [side * (0.036 + boomLen / 2), 0, 0], [0, 0, PI / 2]);
+      mesh(wing, new T.CylinderGeometry(0.007, 0.007, 0.012, 10), matDark, [side * (0.036 + boomLen), 0, 0], [0, 0, PI / 2]);
+      const start = 0.036 + boomLen + 0.008;
+      for (let i = 0; i < segments; i++) {
+        const cx = side * (start + segLen * (i + 0.5) + i * 0.004);
+        const panel = new T.Mesh(new T.BoxGeometry(segLen, 0.0025, width), [matPanelBack, matPanelBack, matPanel, matPanelBack, matPanelBack, matPanelBack]);
+        panel.position.set(cx, 0, 0);
+        wing.add(panel);
+        // silver frame rails
+        mesh(wing, new T.BoxGeometry(segLen + 0.002, 0.0032, 0.003), matTitanium, [cx, 0, width / 2]);
+        mesh(wing, new T.BoxGeometry(segLen + 0.002, 0.0032, 0.003), matTitanium, [cx, 0, -width / 2]);
+        if (i < segments - 1)
+          mesh(wing, new T.BoxGeometry(0.005, 0.004, width * 0.92), matTitanium, [side * (start + segLen * (i + 1) + i * 0.004 + 0.002), 0, 0]);
+      }
+      return wing;
+    }
+    function dishAntenna(parent, radius, pos, aim) {
+      const dish = new T.Group();
+      dish.position.set(pos[0], pos[1], pos[2]);
+      dish.rotation.set(aim[0], aim[1], aim[2]);
+      parent.add(dish);
+      const pts = [];
+      for (let i = 0; i <= 10; i++) {
+        const rr = (radius * i) / 10;
+        pts.push(new T.Vector2(rr, (rr * rr) / (radius * 1.6)));
+      }
+      mesh(dish, new T.LatheGeometry(pts, 28), matDish);
+      mesh(dish, new T.TorusGeometry(radius, 0.0022, 6, 28), matTitanium, [0, radius / 1.6, 0], [PI / 2, 0, 0]);
+      const hornY = radius * 1.25;
+      mesh(dish, new T.CylinderGeometry(0.004, 0.007, 0.014, 8), matDark, [0, hornY, 0]);
+      for (let k = 0; k < 3; k++) {
+        const a = (k / 3) * PI * 2;
+        strut(dish, [Math.cos(a) * radius * 0.92, radius * 0.53, Math.sin(a) * radius * 0.92], [0, hornY - 0.004, 0], 0.0012, matTitanium);
+      }
+      return dish;
+    }
+    function beaconLed(parent, pos, color) {
+      const m = new T.Mesh(
+        new T.SphereGeometry(0.0045, 8, 6),
+        new T.MeshBasicMaterial({ color, transparent: true, blending: T.AdditiveBlending, depthWrite: false }),
+      );
+      m.position.set(pos[0], pos[1], pos[2]);
+      parent.add(m);
+      beacons.push({ m, phase: beacons.length * 1.7 });
+      return m;
+    }
+    function thruster(parent, pos) {
+      mesh(parent, new T.CylinderGeometry(0.006, 0.017, 0.022, 14, 1, true), matDark, pos, [PI / 2, 0, 0]);
+      mesh(parent, new T.CylinderGeometry(0.005, 0.005, 0.006, 10), matTitanium, [pos[0], pos[1], pos[2] - 0.012]);
+    }
+    function satellite(parent, kind) {
       const sat = new T.Group();
-      function part(w, h, d, x, color) {
-        const m = new T.Mesh(
-          new T.BoxGeometry(w, h, d),
-          new T.MeshStandardMaterial({ color, roughness: 0.36, metalness: 0.48 }),
-        );
-        m.position.x = x;
-        sat.add(m);
+      if (kind === "comms") {
+        // hexagonal gold-foil bus
+        mesh(sat, new T.CylinderGeometry(0.034, 0.034, 0.078, 6), matFoil, [0, 0, 0], [PI / 2, 0, 0]);
+        mesh(sat, new T.CylinderGeometry(0.036, 0.036, 0.008, 6), matTitanium, [0, 0, 0.04], [PI / 2, 0, 0]);
+        mesh(sat, new T.CylinderGeometry(0.036, 0.036, 0.008, 6), matTitanium, [0, 0, -0.04], [PI / 2, 0, 0]);
+        // instrument ring + boxes
+        mesh(sat, new T.TorusGeometry(0.037, 0.0025, 6, 24), matTitanium, [0, 0, 0.012]);
+        mesh(sat, new T.BoxGeometry(0.016, 0.012, 0.018), matTitanium, [0.03, 0.012, -0.01]);
+        thruster(sat, [0, 0, -0.056]);
+        solarWing(sat, 1, 3, 0.062, 0.05, 0);
+        solarWing(sat, -1, 3, 0.062, 0.05, 0);
+        dishAntenna(sat, 0.04, [0, 0.036, 0.03], [-0.55, 0, 0]);
+        strut(sat, [0, 0.03, 0.03], [0, 0.04, 0.03], 0.003, matTitanium);
+        mesh(sat, new T.CylinderGeometry(0.0012, 0.0012, 0.06, 5), matTitanium, [0.012, -0.06, -0.01]);
+        mesh(sat, new T.CylinderGeometry(0.0012, 0.0012, 0.045, 5), matTitanium, [-0.014, -0.052, 0.012], [0.3, 0, 0.2]);
+        beaconLed(sat, [0, 0.012, 0.047], 0x66e0ff);
+        beaconLed(sat, [0, -0.036, 0.0], 0xffb347);
+      } else if (kind === "observer") {
+        // octagonal bus with optical lens barrel
+        mesh(sat, new T.CylinderGeometry(0.032, 0.032, 0.07, 8), matFoil, [0, 0, 0], [PI / 2, 0, PI / 8]);
+        mesh(sat, new T.CylinderGeometry(0.034, 0.034, 0.006, 8), matTitanium, [0, 0, 0.037], [PI / 2, 0, PI / 8]);
+        mesh(sat, new T.CylinderGeometry(0.034, 0.034, 0.006, 8), matTitanium, [0, 0, -0.037], [PI / 2, 0, PI / 8]);
+        // telescope barrel pointing down toward Earth (+z is forward)
+        mesh(sat, new T.CylinderGeometry(0.017, 0.02, 0.05, 18), matTitanium, [0, -0.012, 0.058], [PI / 2, 0, 0]);
+        mesh(sat, new T.CylinderGeometry(0.014, 0.014, 0.004, 18), matLens, [0, -0.012, 0.084], [PI / 2, 0, 0]);
+        mesh(sat, new T.TorusGeometry(0.0185, 0.0022, 6, 18), matDark, [0, -0.012, 0.08]);
+        mesh(sat, new T.BoxGeometry(0.014, 0.018, 0.012), matDark, [0.026, 0.02, -0.012]);
+        thruster(sat, [0, 0.004, -0.052]);
+        solarWing(sat, 1, 2, 0.07, 0.046, 0.42);
+        solarWing(sat, -1, 2, 0.07, 0.046, -0.42);
+        dishAntenna(sat, 0.022, [0.0, 0.04, -0.02], [-1.1, 0.4, 0]);
+        mesh(sat, new T.CylinderGeometry(0.0012, 0.0012, 0.05, 5), matTitanium, [-0.02, 0.05, 0.01], [0, 0, 0.35]);
+        beaconLed(sat, [0.0, 0.034, 0.03], 0xffb347);
+      } else {
+        // compact relay: box bus, single wing pair, twin whip antennas
+        mesh(sat, new T.BoxGeometry(0.05, 0.046, 0.06), matFoil);
+        mesh(sat, new T.BoxGeometry(0.054, 0.006, 0.064), matTitanium, [0, 0.024, 0]);
+        mesh(sat, new T.BoxGeometry(0.054, 0.006, 0.064), matTitanium, [0, -0.024, 0]);
+        mesh(sat, new T.BoxGeometry(0.02, 0.014, 0.01), matDark, [0.012, 0.0, 0.034]);
+        thruster(sat, [0, 0, -0.042]);
+        solarWing(sat, 1, 2, 0.058, 0.04, 0.15);
+        solarWing(sat, -1, 2, 0.058, 0.04, 0.15);
+        dishAntenna(sat, 0.026, [0, 0.03, 0.012], [-0.8, 0, 0]);
+        mesh(sat, new T.CylinderGeometry(0.0011, 0.0011, 0.055, 5), matTitanium, [0.018, -0.048, 0.0], [0, 0, -0.25]);
+        mesh(sat, new T.CylinderGeometry(0.0011, 0.0011, 0.04, 5), matTitanium, [-0.018, -0.042, -0.01], [0.2, 0, 0.3]);
+        beaconLed(sat, [-0.02, 0.028, 0.03], 0x66e0ff);
       }
-      part(0.048, 0.051, 0.056, 0, 0xdec49b);
-      part(0.175, 0.006, 0.008, 0, 0xb4dcff);
-      for (const side of [-1, 1]) {
-        for (let j = 0; j < 3; j++) part(0.022, 0.042, 0.006, side * (0.05 + j * 0.024), 0x4267b4);
-        part(0.003, 0.044, 0.008, 0.111 * side, 0xa6c8ff);
-      }
-      const lamp = dot(sat, 0.006, 0xd5f3ff);
-      lamp.position.set(0, 0.026, 0.022);
       parent.add(sat);
       return sat;
     }
-    for (let i = 0; i < 2; i++) {
+    const satKinds = ["comms", "observer", "relay"];
+    for (let i = 0; i < 3; i++) {
       const band = new T.Group();
       orbits.add(band);
-      band.rotation.set(i ? -0.32 : 0.26, i ? 0.12 : -0.33, i ? -0.5 : 0.36, "ZXY");
-      const r = i ? 1.23 : 1.41;
+      const tilt = [
+        [0.26, -0.33, 0.36],
+        [-0.32, 0.12, -0.5],
+        [0.62, 0.42, 0.1],
+      ][i];
+      band.rotation.set(tilt[0], tilt[1], tilt[2], "ZXY");
+      const r = [1.41, 1.23, 1.33][i];
       const circle = (s) => new V(Math.cos(s) * r, 0, Math.sin(s) * r);
       line(
         band,
         Array.from({ length: 201 }, (_, j) => circle((PI * 2 * j) / 200)),
         0x91cfff,
-        i ? 0.24 : 0.42,
+        i === 0 ? 0.42 : i === 1 ? 0.24 : 0.18,
       );
-      satellites.push({ mesh: satellite(band), circle });
+      satellites.push({ mesh: satellite(band, satKinds[i]), circle, kind: i });
     }
     sky.add(new T.AmbientLight(0xaccaff, 1.9));
     const light = new T.DirectionalLight(0xe4f6ff, 3.2);
@@ -1204,12 +1488,22 @@
         }
         trailPos.needsUpdate = trailLight.needsUpdate = true;
       }
-      satellites.forEach(({ mesh, circle }, i) => {
-        const a = i ? 0.73 - time * 0.061 : 3.38 + time * 0.042;
+      satellites.forEach(({ mesh, circle, kind }, i) => {
+        const a = i === 0 ? 3.38 + time * 0.042 : i === 1 ? 0.73 - time * 0.061 : 5.1 + time * 0.05;
         mesh.position.copy(circle(a));
-        mesh.rotation.set(0.28, a, 0.12 + time * 0.08);
-        mesh.scale.setScalar(Math.max(1, 230 / radius) * alpha);
+        // Orient each craft along its orbit with its own attitude.
+        mesh.rotation.set(
+          kind === 1 ? 0.55 : 0.22,
+          a + (kind === 2 ? 0.8 : kind === 1 ? -0.4 : 0.15),
+          kind === 1 ? -0.35 : 0.12 + Math.sin(time * 0.3 + i) * 0.05,
+        );
+        mesh.scale.setScalar(Math.max(1, 230 / radius) * alpha * 1.18);
       });
+      for (const { m, phase } of beacons) {
+        const pulse = 0.5 + 0.5 * Math.sin(time * 4.2 + phase);
+        m.material.opacity = 0.25 + 0.75 * pulse * pulse;
+        m.scale.setScalar(0.8 + pulse * 0.7);
+      }
       particles.rotation.y = time * 0.035 - 0.33 + mx * 0.1;
       particles.rotation.x = 0.26 + my * 0.07;
       renderer.render(sky, camera);
@@ -1233,8 +1527,11 @@
       const rise = 1 - descent;
       const focal = Math.min(box.height * 0.95, W * 1.2);
       cityCam.fov = (2 * Math.atan(H / (2 * focal))) / rad;
-      const pitch = mix(0.54 + (compact ? 0.24 : 0) + panZ * 0.05 + my * 0.014, 1.51, rise);
-      const yaw = mix(-0.11 + panX * 0.145 + mx * 0.028, 0, rise);
+      const phone = W <= 768;
+      const parX = coarsePointer.matches || compact ? 0 : mx,
+        parY = coarsePointer.matches || compact ? 0 : my;
+      const pitch = mix(0.54 + (compact ? 0.24 : 0) + (phone ? 0.2 : 0) + panZ * 0.05 + parY * 0.014, 1.51, rise);
+      const yaw = mix(-0.11 + panX * 0.145 + parX * 0.028, 0, rise);
       const cp = Math.cos(pitch),
         sp = Math.sin(pitch),
         sn = Math.sin(yaw),
@@ -1326,15 +1623,15 @@
           tmp.copy(group.position).project(cityCam);
           p.base = (1 - tmp.y) * H * 0.5;
           tmp.copy(group.position);
-          tmp.y += scale * gem.position.y;
+          tmp.y += scale * (compact ? stretch + 0.025 : gem.position.y);
           tmp.project(cityCam);
           p.sx = (1 + tmp.x) * W * 0.5;
           p.sy = (1 - tmp.y) * H * 0.5;
         }
       }
       if (state === "irkutsk") {
-        renderer.setScissor(0, H - mapHeight, W, mapHeight);
-        renderer.setScissorTest(true);
+        // Full-bleed: the satellite terrain keeps rendering behind and around the
+        // carousel instead of being cut off at the bottom of the map window.
         placeLabels();
       }
       renderer.render(land, cityCam);
@@ -1400,7 +1697,7 @@
     frameId = 0;
     if (!scene || document.hidden) return;
     const delta = last ? (now - last) * 0.001 : 1 / 60;
-    const dt = Math.min(0.066, delta);
+    const dt = Math.min(0.05, delta);
     last = now;
     const quiet = reduced.matches;
     if (!quiet) {
