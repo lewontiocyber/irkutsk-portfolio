@@ -393,6 +393,11 @@
     const intersects = (l, t, w, h, b) =>
       Math.max(0, Math.min(l + w, b.r) - Math.max(l, b.l)) * Math.max(0, Math.min(t + h, b.b) - Math.max(t, b.t));
     const obstacles = projects.map((p) => ({ l: p.sx - 15, r: p.sx + 15, t: p.sy - 13, b: p.base + 6 }));
+    const hudText = document.querySelector(".irkutsk-view .map-hud");
+    if (hudText) {
+      const hr = hudText.getBoundingClientRect();
+      obstacles.push({ l: hr.left - 6, r: hr.right + 6, t: hr.top - 6, b: hr.bottom + 6 });
+    }
     const hud = document.querySelector(".irkutsk-view .map-hud");
     if (hud) {
       const hr = hud.getBoundingClientRect();
@@ -418,7 +423,7 @@
         p.line.setAttribute("y2", clamp(y, top + 4, top + h - 4));
         continue;
       }
-      const sign = p.id === "coffee" || p.id === "avtopraktik" ? -1 : 1;
+      const sign = p.id === "coffee" || (p.id === "avtopraktik" && compact) ? -1 : 1;
       let best = Infinity,
         left,
         top;
@@ -446,6 +451,10 @@
           top = t;
         }
       }
+      if (!compact && p.id === "avtopraktik") {
+        left = clamp(x + 78, minX, maxX - w);
+        top = clamp(y + 18, minY, maxY - h);
+      }
       used.push({ l: left - 5, t: top - 5, r: left + w + 5, b: top + h + 5 });
       if (compactNow) labelLock.set(p.id, [left - x, top - y]);
       p.btn.style.transform =
@@ -457,11 +466,23 @@
       p.line.setAttribute("y2", clamp(y, top + 4, top + h - 4));
     }
   }
-  function showBeacon(x, y, visible) {
+  const beaconNote = beacon.querySelector("small");
+  let rimDirX = 0,
+    rimDirY = -1;
+  function showBeacon(x, y, visible, behind = false) {
     beacon.hidden = !visible;
-    if (!visible) return;
-    beacon.classList.toggle("flip", x > W - (W <= 880 ? 160 : 196));
-    beacon.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+    if (!visible) {
+      beacon.classList.remove("is-behind");
+      return;
+    }
+    const compact = W <= 880;
+    beacon.classList.toggle("is-behind", behind);
+    beacon.classList.toggle("flip", x > W - (compact ? 168 : 210));
+    // Keep the label on screen: drop it under the dot near the header, lift it near the bottom.
+    beacon.classList.toggle("below", y < (compact ? 150 : 176));
+    beacon.classList.toggle("above-edge", y > H - (compact ? 96 : 110));
+    if (beaconNote) beaconNote.textContent = behind ? "за планетой · нажми" : "5 проектов";
+    beacon.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
   }
   function switchView(inCity) {
     orbit.hidden = inCity;
@@ -1325,13 +1346,317 @@
     }
     const beamGeo = new T.CylinderGeometry(0.07, 0.26, 1, 28, 1, true);
     const ringGeo = new T.RingGeometry(0.9, 1, 72);
-    // Sculpted crystal: elongated hexagonal bipyramid with a cut girdle.
-    const gemGeo = new T.CylinderGeometry(0.0, 0.62, 1.05, 6, 1);
-    const gemLowGeo = new T.CylinderGeometry(0.62, 0.0, 0.62, 6, 1);
-    const frameGeo = new T.EdgesGeometry(new T.OctahedronGeometry(1, 0));
+    // Bespoke miniature sculptures, one per business niche.
     const anchors = [];
     const metalDark = new T.MeshBasicMaterial({ color: 0x22324f });
     const metalTop = new T.MeshBasicMaterial({ color: 0x3a5078 });
+    const sculptVS = [
+      "varying vec3 vPos; varying vec3 vN;",
+      "void main(){",
+      "  vec4 mv=modelViewMatrix*vec4(position,1.);",
+      "  vPos=mv.xyz; vN=normalMatrix*normal;",
+      "  gl_Position=projectionMatrix*mv;",
+      "}"].join("\n");
+    const sculptFS = [
+      "varying vec3 vPos; varying vec3 vN;",
+      "uniform vec3 color; uniform float glow; uniform float metal; uniform float alpha; uniform float glassy;",
+      "void main(){",
+      "  vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n;",
+      "  vec3 v=normalize(-vPos);",
+      "  vec3 l=normalize(vec3(.38,.82,.42));",
+      "  vec3 l2=normalize(vec3(-.7,.25,-.35));",
+      "  float diff=max(dot(n,l),0.);",
+      "  float fill=max(dot(n,l2),0.);",
+      "  vec3 h=normalize(l+v);",
+      "  float spec=pow(max(dot(n,h),0.),48.);",
+      "  float fres=pow(1.-abs(dot(n,v)),2.4);",
+      "  vec3 col=color*(.34+.7*diff+.16*fill);",
+      "  col+=vec3(1.,.98,.94)*spec*(.3+.8*metal);",
+      "  col+=mix(color,vec3(1.),.5)*fres*(.45+.5*glassy);",
+      "  col+=color*glow;",
+      "  float a=alpha;",
+      "  if(glassy>0.) a=alpha*(.55+.45*fres);",
+      "  gl_FragColor=vec4(col,a);",
+      "}"].join("\n");
+    function sculpt(hex, opt = {}) {
+      const { metal = 0.7, glow = 0, alpha = 1, glassy = 0 } = opt;
+      return shader(
+        { color: u(new T.Color(hex)), glow: u(glow), metal: u(metal), alpha: u(alpha), glassy: u(glassy) },
+        sculptVS,
+        sculptFS,
+        { transparent: alpha < 1 || glassy > 0, depthWrite: !(alpha < 1 || glassy > 0), side: T.DoubleSide },
+      );
+    }
+    const glowMat = (hex, opacity = 1) => new T.MeshBasicMaterial({ color: hex, transparent: opacity < 1, opacity });
+    function roundedRect(w, h, r) {
+      const sh = new T.Shape();
+      const x = -w / 2, y = 0;
+      sh.moveTo(x + r, y);
+      sh.lineTo(x + w - r, y);
+      sh.quadraticCurveTo(x + w, y, x + w, y + r);
+      sh.lineTo(x + w, y + h - r);
+      sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      sh.lineTo(x + r, y + h);
+      sh.quadraticCurveTo(x, y + h, x, y + h - r);
+      sh.lineTo(x, y + r);
+      sh.quadraticCurveTo(x, y, x + r, y);
+      return sh;
+    }
+    function extrudeZ(shape, depth, bevel = 0.02) {
+      const g = new T.ExtrudeGeometry(shape, {
+        depth: depth - bevel * 2,
+        bevelEnabled: bevel > 0,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelSegments: 3,
+        curveSegments: 10,
+      });
+      g.translate(0, 0, -(depth - bevel * 2) / 2);
+      return g;
+    }
+    function makeChalet() {
+      const g = new T.Group();
+      const wall = sculpt(0xeae0cf, { metal: 0.12, glow: 0.04 });
+      const gold = sculpt(0x9c8a74, { metal: 0.2, glow: 0.02 });
+      const roofMat = sculpt(0x8b4a2b, { metal: 0.25, glow: 0.03 });
+      const body = new T.Mesh(extrudeZ(roundedRect(0.7, 0.62, 0.02), 0.56, 0.016), wall);
+      g.add(body);
+      const plinth = new T.Mesh(new T.BoxGeometry(0.8, 0.04, 0.64), gold);
+      plinth.position.y = 0.018;
+      g.add(plinth);
+      // Triangular gables face the camera (+z) so the chalet reads as an A-frame, not a box.
+      const tri = new T.Shape();
+      tri.moveTo(-0.37, 0);
+      tri.lineTo(0.37, 0);
+      tri.lineTo(0, 0.5);
+      tri.closePath();
+      for (const z of [0.278, -0.302]) {
+        const gable = new T.Mesh(new T.ExtrudeGeometry(tri, { depth: 0.022, bevelEnabled: false }), wall);
+        gable.position.set(0, 0.62, z);
+        g.add(gable);
+      }
+      const roof = new T.Shape();
+      roof.moveTo(-0.5, 0.56);
+      roof.lineTo(0, 1.16);
+      roof.lineTo(0.5, 0.56);
+      roof.lineTo(0.46, 0.52);
+      roof.lineTo(0, 1.1);
+      roof.lineTo(-0.46, 0.52);
+      roof.closePath();
+      const roofGeo = new T.ExtrudeGeometry(roof, {
+        depth: 0.72,
+        bevelEnabled: true,
+        bevelThickness: 0.008,
+        bevelSize: 0.006,
+        bevelSegments: 2,
+      });
+      roofGeo.translate(0, 0, -0.36);
+      const roofMesh = new T.Mesh(roofGeo, roofMat);
+      roofMesh.position.z = 0.02;
+      roofMesh.add(
+        new T.LineSegments(
+          new T.EdgesGeometry(roofGeo, 18),
+          new T.LineBasicMaterial({ color: 0x5e3019, transparent: true, opacity: 0.7 }),
+        ),
+      );
+      g.add(roofMesh);
+      const ridge = new T.Mesh(new T.BoxGeometry(0.04, 0.035, 0.94), sculpt(0x6e3820, { metal: 0.2 }));
+      ridge.position.set(0, 1.17, 0.02);
+      g.add(ridge);
+      const chimney = new T.Mesh(new T.BoxGeometry(0.085, 0.26, 0.085), sculpt(0x7a695c, { metal: 0.15 }));
+      chimney.position.set(0.16, 1.02, -0.12);
+      const chimTop = new T.Mesh(new T.BoxGeometry(0.115, 0.028, 0.115), sculpt(0x5f5147, { metal: 0.15 }));
+      chimTop.position.set(0.16, 1.16, -0.12);
+      g.add(chimney, chimTop);
+      const warm = glowMat(0xffcf70);
+      const door = new T.Mesh(new T.BoxGeometry(0.15, 0.24, 0.018), warm);
+      door.position.set(0, 0.14, 0.305);
+      const arch = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 0.018, 22, 1, false, 0, PI), warm);
+      arch.rotation.x = PI / 2;
+      arch.rotation.z = PI;
+      arch.position.set(0, 0.26, 0.305);
+      g.add(door, arch);
+      const doorFrame = new T.LineSegments(
+        new T.EdgesGeometry(new T.BoxGeometry(0.19, 0.32, 0.01)),
+        new T.LineBasicMaterial({ color: 0x8a6a45 }),
+      );
+      doorFrame.position.set(0, 0.17, 0.312);
+      g.add(doorFrame);
+      for (const sx of [-0.378, 0.378]) {
+        const win = new T.Mesh(new T.BoxGeometry(0.018, 0.13, 0.16), glowMat(0xffcf70));
+        win.position.set(sx, 0.27, 0.02);
+        const fr = new T.LineSegments(
+          new T.EdgesGeometry(new T.BoxGeometry(0.02, 0.16, 0.19)),
+          new T.LineBasicMaterial({ color: 0x8a6a45 }),
+        );
+        fr.position.copy(win.position);
+        g.add(win, fr);
+      }
+      const gableWin = new T.Mesh(new T.BoxGeometry(0.1, 0.1, 0.016), glowMat(0xffcf70));
+      gableWin.position.set(0, 0.62, 0.312);
+      g.add(gableWin);
+      g.rotation.y = -0.28;
+      g.userData.chalet = true;
+      return g;
+    }
+    function makeCoupe() {
+      const g = new T.Group();
+      const paint = sculpt(0xd2dae4, { metal: 0.95, glow: 0.08 });
+      const glass = sculpt(0x1b222c, { metal: 0.85, glassy: 0.6, alpha: 0.96 });
+      const sh = new T.Shape();
+      sh.moveTo(-0.86, 0.09);
+      sh.quadraticCurveTo(-0.92, 0.12, -0.88, 0.2);
+      sh.lineTo(-0.74, 0.26);
+      sh.lineTo(-0.46, 0.29);
+      sh.quadraticCurveTo(-0.3, 0.46, -0.1, 0.48);
+      sh.lineTo(0.12, 0.47);
+      sh.quadraticCurveTo(0.34, 0.4, 0.5, 0.27);
+      sh.lineTo(0.8, 0.22);
+      sh.quadraticCurveTo(0.92, 0.18, 0.88, 0.1);
+      sh.lineTo(0.74, 0.07);
+      sh.lineTo(-0.72, 0.07);
+      sh.closePath();
+      const bodyGeo = extrudeZ(sh, 0.42, 0.02);
+      g.add(new T.Mesh(bodyGeo, paint));
+      g.add(
+        new T.LineSegments(
+          new T.EdgesGeometry(bodyGeo, 28),
+          new T.LineBasicMaterial({ color: 0xf2f6fb, transparent: true, opacity: 0.35 }),
+        ),
+      );
+      const cab = new T.Shape();
+      cab.moveTo(-0.42, 0.3);
+      cab.quadraticCurveTo(-0.26, 0.45, -0.08, 0.455);
+      cab.lineTo(0.1, 0.445);
+      cab.quadraticCurveTo(0.3, 0.38, 0.44, 0.28);
+      cab.closePath();
+      const cabin = new T.Mesh(extrudeZ(cab, 0.36, 0.01), glass);
+      g.add(cabin);
+      const tire = sculpt(0x14171c, { metal: 0.2 });
+      const rimMat = sculpt(0xd0d8e2, { metal: 1 });
+      for (const x of [-0.5, 0.52]) {
+        for (const z of [-0.22, 0.22]) {
+          const wheel = new T.Mesh(new T.CylinderGeometry(0.145, 0.145, 0.075, 28), tire);
+          wheel.rotation.x = PI / 2;
+          wheel.position.set(x, 0.145, z);
+          const rim = new T.Mesh(new T.TorusGeometry(0.095, 0.016, 8, 28), rimMat);
+          rim.position.set(x, 0.145, z + Math.sign(z) * 0.04);
+          const hub = new T.Mesh(new T.CylinderGeometry(0.032, 0.032, 0.08, 14), sculpt(0xd0d8e2, { metal: 1 }));
+          hub.rotation.x = PI / 2;
+          hub.position.set(x, 0.145, z);
+          g.add(wheel, rim, hub);
+        }
+      }
+      const head = new T.Mesh(new T.BoxGeometry(0.025, 0.028, 0.34), glowMat(0xffffff));
+      head.position.set(0.89, 0.18, 0);
+      const tail = new T.Mesh(new T.BoxGeometry(0.022, 0.03, 0.34), glowMat(0xff3838));
+      tail.position.set(-0.89, 0.22, 0);
+      const skirt = new T.Mesh(new T.BoxGeometry(1.28, 0.016, 0.43), sculpt(0x1a1d22, { metal: 0.3 }));
+      skirt.position.y = 0.062;
+      g.add(head, tail, skirt);
+      g.rotation.y = -0.42;
+      return g;
+    }
+    function makeCup() {
+      const g = new T.Group();
+      const ceramic = sculpt(0xf4f2ee, { metal: 0.3, glow: 0.06 });
+      const teal = sculpt(0xe2ddd4, { metal: 0.35, glow: 0.04 });
+      const saucerPts = [[0, 0], [0.3, 0], [0.46, 0.03], [0.56, 0.07], [0.55, 0.085], [0.3, 0.05], [0, 0.045]].map(([x, y]) => new T.Vector2(x, y));
+      g.add(new T.Mesh(new T.LatheGeometry(saucerPts, 48), ceramic));
+      const saucerRim = new T.Mesh(new T.TorusGeometry(0.55, 0.01, 8, 64), teal);
+      saucerRim.rotation.x = PI / 2;
+      saucerRim.position.y = 0.07;
+      g.add(saucerRim);
+      const cupPts = [[0, 0.05], [0.2, 0.05], [0.24, 0.1], [0.29, 0.3], [0.31, 0.5], [0.3, 0.52], [0.27, 0.51], [0.25, 0.3], [0.2, 0.12], [0, 0.11]].map(([x, y]) => new T.Vector2(x, y));
+      g.add(new T.Mesh(new T.LatheGeometry(cupPts, 48), ceramic));
+      const lip = new T.Mesh(new T.TorusGeometry(0.29, 0.012, 8, 48), teal);
+      lip.rotation.x = PI / 2;
+      lip.position.y = 0.515;
+      g.add(lip);
+      const coffee = new T.Mesh(new T.CircleGeometry(0.265, 40), sculpt(0x4a2511, { metal: 0.45, glow: 0.04 }));
+      coffee.rotation.x = -PI / 2;
+      coffee.position.y = 0.47;
+      g.add(coffee);
+      const crema = new T.Mesh(new T.RingGeometry(0.2, 0.262, 48), sculpt(0x9a643a, { metal: 0.3, glow: 0.05 }));
+      crema.rotation.x = -PI / 2;
+      crema.position.y = 0.472;
+      g.add(crema);
+      const handle = new T.Mesh(new T.TorusGeometry(0.13, 0.028, 10, 32, PI * 1.25), ceramic);
+      handle.position.set(0.31, 0.32, 0);
+      handle.rotation.z = -PI * 0.62;
+      g.add(handle);
+      const steam = [];
+      for (const [ox, ph] of [[-0.08, 0], [0.09, 1.7]]) {
+        const curve = new T.CatmullRomCurve3([
+          new T.Vector3(ox, 0.56, 0),
+          new T.Vector3(ox + 0.06, 0.7, 0.01),
+          new T.Vector3(ox - 0.05, 0.84, -0.01),
+          new T.Vector3(ox + 0.03, 1.0, 0),
+        ]);
+        const wisp = new T.Mesh(new T.TubeGeometry(curve, 24, 0.014, 6, false), new T.MeshBasicMaterial({ color: 0xf5f5f5, transparent: true, depthWrite: false, opacity: 0.55 }));
+        wisp.userData.phase = ph;
+        g.add(wisp);
+        steam.push(wisp);
+      }
+      g.userData.steam = steam;
+      return g;
+    }
+    function makeFlacon() {
+      const g = new T.Group();
+      const glass = sculpt(0xeef3f8, { metal: 0.5, glassy: 0.8, alpha: 0.42 });
+      const silver = sculpt(0xd8b263, { metal: 1 });
+      const gold = sculpt(0xd8b263, { metal: 1 });
+      const bodyGeo = extrudeZ(roundedRect(0.62, 0.62, 0.08), 0.34, 0.035);
+      const body = new T.Mesh(bodyGeo, glass);
+      body.position.y = 0.02;
+      body.add(new T.LineSegments(new T.EdgesGeometry(bodyGeo, 25), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 })));
+      g.add(body);
+      const core = new T.Mesh(new T.BoxGeometry(0.34, 0.36, 0.16), sculpt(0xe6be78, { metal: 0.35, glow: 0.12 }));
+      core.position.y = 0.33;
+      g.add(core);
+      const base = new T.Mesh(new T.BoxGeometry(0.66, 0.035, 0.38), gold);
+      base.position.y = 0.018;
+      g.add(base);
+      const neck = new T.Mesh(new T.CylinderGeometry(0.1, 0.12, 0.12, 24), silver);
+      neck.position.y = 0.72;
+      const collar = new T.Mesh(new T.CylinderGeometry(0.135, 0.135, 0.045, 24), gold);
+      collar.position.y = 0.67;
+      g.add(neck, collar);
+      const cap = new T.Mesh(new T.IcosahedronGeometry(0.17, 1), sculpt(0xf2f4f8, { metal: 0.6, glassy: 0.6, alpha: 0.92 }));
+      cap.scale.y = 0.85;
+      cap.position.y = 0.9;
+      const capRing = new T.Mesh(new T.TorusGeometry(0.15, 0.012, 8, 32), silver);
+      capRing.rotation.x = PI / 2;
+      capRing.position.y = 0.9;
+      g.add(cap, capRing);
+      return g;
+    }
+    function makePolish() {
+      const g = new T.Group();
+      const glass = sculpt(0xf1f4f8, { metal: 0.45, glassy: 0.8, alpha: 0.38 });
+      const lacquer = sculpt(0xd8325c, { metal: 0.55, glow: 0.08 });
+      const capMat = sculpt(0x17181d, { metal: 0.8, glow: 0.04 });
+      const chrome = sculpt(0xd8dee8, { metal: 1 });
+      const bottleGeo = extrudeZ(roundedRect(0.5, 0.56, 0.14), 0.4, 0.04);
+      const bottle = new T.Mesh(bottleGeo, glass);
+      bottle.add(new T.LineSegments(new T.EdgesGeometry(bottleGeo, 30), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 })));
+      g.add(bottle);
+      const fill = new T.Mesh(extrudeZ(roundedRect(0.4, 0.44, 0.11), 0.3, 0.03), lacquer);
+      fill.position.y = 0.05;
+      g.add(fill);
+      const neck = new T.Mesh(new T.CylinderGeometry(0.1, 0.12, 0.08, 24), glass);
+      neck.position.y = 0.62;
+      g.add(neck);
+      const cap = new T.Mesh(new T.CylinderGeometry(0.13, 0.17, 0.5, 32), capMat);
+      cap.position.y = 0.9;
+      const band = new T.Mesh(new T.CylinderGeometry(0.175, 0.175, 0.05, 32), chrome);
+      band.position.y = 0.67;
+      const capTop = new T.Mesh(new T.CylinderGeometry(0.1, 0.13, 0.03, 32), chrome);
+      capTop.position.y = 1.16;
+      g.add(cap, band, capTop);
+      return g;
+    }
+    const makers = { teremok: makeChalet, avtopraktik: makeCoupe, coffee: makeCup, beauty: makeFlacon, gulchin: makePolish };
     for (const p of projects) {
       const flagship = p.id === "teremok";
       const group = new T.Group();
@@ -1364,135 +1689,58 @@
         ),
       );
       ray.position.y = 0.5;
+      ray.visible = false;
       group.add(ray);
 
-      // Pedestal: dark metallic plinth + emissive rim.
+      // No pedestal: the miniature floats cleanly over the map.
       const pedestal = new T.Group();
-      const plinth = new T.Mesh(new T.CylinderGeometry(0.3, 0.38, 0.07, 32), metalDark);
-      plinth.position.y = 0.035;
-      const plinthTop = new T.Mesh(new T.CylinderGeometry(0.2, 0.28, 0.05, 32), metalTop);
-      plinthTop.position.y = 0.095;
-      const rim = new T.Mesh(
-        new T.TorusGeometry(0.31, 0.012, 8, 48),
-        new T.MeshBasicMaterial({ color: p.color, ...additive, opacity: 0.9 }),
-      );
-      rim.rotation.x = PI / 2;
-      rim.position.y = 0.07;
-      pedestal.add(plinth, plinthTop, rim);
-      group.add(pedestal);
+      pedestal.visible = false;
 
       const crystal = new T.Group();
-      const gemMat = shader(
-        { color: u(color), glow: u(0) },
-        `
-      varying vec3 pos;
-      varying vec3 nrm;
-      void main(){
-        vec4 mv=modelViewMatrix*vec4(position,1.);
-        pos=mv.xyz;
-        nrm=normalMatrix*normal;
-        gl_Position=projectionMatrix*mv;
-      }`,
-        `
-      varying vec3 pos;
-      varying vec3 nrm;
-      uniform vec3 color;
-      uniform float glow;
-      void main(){
-        vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
-        vec3 v=normalize(-pos);
-        float facet=dot(n,normalize(vec3(.62,.66,.42)));
-        float fres=pow(1.-abs(dot(n,v)),2.2);
-        vec3 col=color*(.55+.62*max(facet,0.))+vec3(.55)*pow(max(0.,facet),6.);
-        col+=mix(color,vec3(1.),.5)*fres*.85;
-        col+=color*glow*.45;
-        gl_FragColor=vec4(col,.96);
-      }`,
-        { transparent: true },
-      );
-      const gemTop = new T.Mesh(gemGeo, gemMat);
-      gemTop.position.y = 0.62 * 0.5 + 0.0;
-      const gemLow = new T.Mesh(gemLowGeo, gemMat);
-      gemLow.position.y = -0.31;
-      // align: top cone sits on girdle
-      gemTop.position.y = 0.525;
-      crystal.add(gemTop, gemLow);
-      const frame = new T.LineSegments(
-        frameGeo,
-        new T.LineBasicMaterial({ color: p.color, ...additive, opacity: 0.85 }),
-      );
-      frame.scale.set(0.95, 1.25, 0.95);
-      frame.position.y = 0.12;
-      crystal.add(frame);
-      const innerEdge = new T.LineSegments(
-        new T.EdgesGeometry(gemGeo),
-        new T.LineBasicMaterial({ color: 0xffffff, ...additive, opacity: 0.45 }),
-      );
-      gemTop.add(innerEdge);
-      crystal.scale.setScalar(flagship ? 0.4 : 0.34);
-      crystal.position.y = 0.62;
+      const gemMat = { uniforms: { glow: { value: 0 } } };
+      const model = makers[p.id]();
+      crystal.add(model);
+      crystal.scale.setScalar(flagship ? 0.92 : p.id === "avtopraktik" ? 0.9 : 0.78);
+      crystal.position.y = 0.2;
+      crystal.userData.model = model;
       group.add(crystal);
 
-      // Tilted orbiting halo ring.
-      const orbitRing = new T.Mesh(
-        new T.TorusGeometry(flagship ? 0.62 : 0.54, 0.012, 8, 80),
-        new T.MeshBasicMaterial({ color: p.color, ...additive, opacity: 0.8 }),
-      );
+      // No orbit ring, halo or radar rings: only a tiny soft contact shadow on the ground.
       const orbitPivot = new T.Group();
-      orbitPivot.rotation.z = 0.42;
-      orbitPivot.rotation.x = 0.25;
-      orbitRing.rotation.x = PI / 2;
-      orbitPivot.add(orbitRing);
-      const bead = new T.Mesh(
-        new T.SphereGeometry(0.035, 10, 8),
-        new T.MeshBasicMaterial({ color: 0xffffff, ...additive }),
-      );
-      orbitPivot.add(bead);
-      orbitPivot.position.y = 0.66;
-      group.add(orbitPivot);
-
+      orbitPivot.visible = false;
+      const orbitRing = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial());
+      const bead = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial());
       const gem = crystal;
-      const halo = new T.Mesh(
-        new T.PlaneGeometry(2.1, 2.1),
-        shader(
-          { color: u(color) },
-          `
-      varying vec2 st;
-      void main(){
-        st=uv;
-        vec4 mv=modelViewMatrix*vec4(0.,0.,0.,1.);
-        mv.xy+=position.xy*length(modelMatrix[0].xyz);
-        gl_Position=projectionMatrix*mv;
-      }`,
-          `
-      varying vec2 st;
-      uniform vec3 color;
-      void main(){
-        gl_FragColor=vec4(color,.5*pow(max(0.,1.-2.*length(st-.5)),3.));
-      }`,
-          additive,
-        ),
+      const halo = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial());
+      halo.visible = false;
+      const shadowTex = (() => {
+        const c = document.createElement("canvas");
+        c.width = c.height = 128;
+        const ctx = c.getContext("2d");
+        const grd = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+        grd.addColorStop(0, "rgba(0,0,0,0.55)");
+        grd.addColorStop(0.45, "rgba(0,0,0,0.28)");
+        grd.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = grd;
+        ctx.fillRect(0, 0, 128, 128);
+        return new T.CanvasTexture(c);
+      })();
+      const shadow = new T.Mesh(
+        new T.PlaneGeometry(1.3, 0.9),
+        new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
       );
-      halo.position.y = 0.7;
-      group.add(halo);
-      const rings = [0, 1, 2].map(() => {
-        const ring = new T.Mesh(
-          ringGeo,
-          new T.MeshBasicMaterial({ color: p.color, ...additive, side: T.DoubleSide }),
-        );
-        ring.rotation.x = -PI * 0.5;
-        ring.position.y = 0.012;
-        group.add(ring);
-        return ring;
-      });
+      shadow.rotation.x = -PI * 0.5;
+      shadow.position.y = 0.006;
+      group.add(shadow);
+      const rings = [];
       p.pick = new T.Mesh(
-        new T.SphereGeometry(0.75, 8, 6),
+        new T.SphereGeometry(0.95, 8, 6),
         new T.MeshBasicMaterial({ visible: false }),
       );
       p.pick.position.y = 0.6;
       p.pick.userData.pin = p.id;
       group.add(p.pick);
-      anchors.push({ p, group, gem, halo, rings, ray, crystal, frame, orbitPivot, orbitRing, bead, gemMat, flagship });
+      anchors.push({ p, group, gem, halo, rings, ray, crystal, orbitPivot, orbitRing, bead, gemMat, flagship });
     }
 
     // A shared time parameter drives the descent and the reverse climb.
@@ -1602,15 +1850,42 @@
       particles.rotation.x = 0.26 + my * 0.07;
       renderer.render(sky, camera);
       tmp.copy(beaconPos).applyMatrix4(globe.matrixWorld);
-      const front = tmp.z > 1 / camera.position.z + 0.03;
+      // Silhouette of the unit sphere seen from camera z: world z = 1 / zCam.
+      // Stay pinned to Irkutsk until it is essentially on the limb itself.
+      const limbZ = 1 / camera.position.z;
+      const front = tmp.z > limbZ - 0.004;
+      const vxw = tmp.x,
+        vyw = tmp.y;
       tmp.project(camera);
-      const x = (tmp.x + 1) * W * 0.5,
-        y = (1 - tmp.y) * H * 0.5;
-      showBeacon(
-        x,
-        y,
-        state === "orbit" && scroll < 0.08 && front && x > 26 && x < W - 26 && y > (W <= 880 ? 160 : 196),
-      );
+      let bx = (tmp.x + 1) * W * 0.5,
+        by = (1 - tmp.y) * H * 0.5;
+      const behind = !front;
+      if (behind) {
+        // Irkutsk is on the far side: park the indicator on the glowing rim,
+        // in the screen direction of Irkutsk, so it can still be found and tapped.
+        let dx = vxw,
+          dy = -vyw;
+        const len = Math.hypot(dx, dy);
+        if (len > 0.012) {
+          rimDirX = dx / len;
+          rimDirY = dy / len;
+        }
+        const rim = disk.value.z * 1.015;
+        bx = cx + rimDirX * rim;
+        by = cy + rimDirY * rim;
+      } else {
+        const dx = bx - cx,
+          dy = by - cy,
+          len = Math.hypot(dx, dy);
+        if (len > 6) {
+          rimDirX = dx / len;
+          rimDirY = dy / len;
+        }
+      }
+      const compactB = W <= 880;
+      bx = clamp(bx, 30, W - 30);
+      by = clamp(by, compactB ? 84 : 112, H - 34);
+      showBeacon(bx, by, state === "orbit" && scroll < 0.08, behind);
     }
 
     function drawMap(s) {
@@ -1668,7 +1943,9 @@
           const hx = (focal * p.lateral) / headDepth;
           const hy = (focal * (p.forward * sp - lift * cp)) / headDepth;
           const safe = Math.max(26, px * 0.77);
-          edgeL = Math.max(edgeL, box.left + safe - Math.min(hx, x));
+          // The coupe is wide and sits on the western edge; keep its nose inside the phone frame.
+          const leftSafe = safe + (phone && p.id === "avtopraktik" ? 46 : 0);
+          edgeL = Math.max(edgeL, box.left + leftSafe - Math.min(hx, x));
           edgeR = Math.min(edgeR, box.right - safe - Math.max(hx, x));
           edgeT = Math.max(edgeT, box.top + safe - Math.min(hy, y));
           edgeB = Math.min(edgeB, box.bottom - safe - Math.max(hy, y));
@@ -1697,7 +1974,7 @@
       cityCam.lookAt(target);
       offset(cityCam, mix(cx, W * 0.5, rise), mix(cy, H * 0.5, rise));
       const show = step(0.68, 0.95, s);
-      for (const [i, { p, group, gem, halo, rings, ray, crystal, frame, orbitPivot, bead, gemMat, flagship }] of anchors.entries()) {
+      for (const [i, { p, group, gem, halo, rings, ray, crystal, orbitPivot, bead, gemMat, flagship }] of anchors.entries()) {
         const current = p === active && sheetOpen;
         const hovered = p.id === hoverPin;
         const depth = distance - p.forward * cp;
@@ -1708,13 +1985,22 @@
         ray.scale.y = stretch * (hovered || current ? 1.15 : 1);
         ray.position.y = ray.scale.y * 0.5;
         const bob = 0.04 * Math.sin(time * 2.2 + i) + (hovered ? 0.1 : 0) + (current ? 0.06 : 0);
-        crystal.position.y = 0.66 + bob;
-        crystal.rotation.y = time * 0.7 + i;
-        frame.rotation.y = -time * 0.45 + i;
+        crystal.position.y = 0.2 + bob;
+        // Gentle sway keeps each sculpture front toward the camera so silhouettes stay readable.
+        crystal.rotation.y = Math.sin(time * 0.55 + i * 1.3) * 0.38;
+        if (crystal.userData.model && crystal.userData.model.userData.chalet) {
+          crystal.userData.model.rotation.y = W <= 768 ? -0.28 : -0.78;
+        }
+        const steam = crystal.userData.model && crystal.userData.model.userData.steam;
+        if (steam) for (const w of steam) {
+          const k = (time * 0.35 + w.userData.phase) % 1;
+          w.position.y = k * 0.12;
+          w.material.opacity = 0.25 + 0.6 * Math.sin(k * PI);
+        }
         halo.position.y = crystal.position.y + 0.05;
         orbitPivot.position.y = crystal.position.y + 0.04;
         orbitPivot.rotation.y = time * (flagship ? 0.9 : 0.7) + i;
-        const br = flagship ? 0.62 : 0.54;
+        const br = flagship ? 0.86 : 0.78;
         bead.position.set(Math.cos(time * 1.3 + i) * br, 0, Math.sin(time * 1.3 + i) * br);
         gemMat.uniforms.glow.value = (hovered ? 0.8 : 0) + (current ? 0.5 : 0);
         gem.rotation.y = 0;
@@ -1727,7 +2013,7 @@
           tmp.copy(group.position).project(cityCam);
           p.base = (1 - tmp.y) * H * 0.5;
           tmp.copy(group.position);
-          tmp.y += scale * (crystal.position.y + 1.05 * crystal.scale.y);
+          tmp.y += scale * (crystal.position.y + (p.id === "avtopraktik" ? 1.7 : 1.25) * crystal.scale.y);
           tmp.project(cityCam);
           p.sx = (1 + tmp.x) * W * 0.5;
           p.sy = (1 - tmp.y) * H * 0.5;
@@ -1760,11 +2046,24 @@
       if (state !== "irkutsk") return null;
       ndc.set((clientX / W) * 2 - 1, -(clientY / H) * 2 + 1);
       raycaster.setFromCamera(ndc, cityCam);
+      const visible = anchors.filter((a) => a.group.visible);
       const hits = raycaster.intersectObjects(
-        anchors.filter((a) => a.group.visible).map((a) => a.p.pick),
+        visible.map((a) => a.p.pick),
         false,
       );
-      return hits.length ? hits[0].object.userData.pin : null;
+      if (hits.length) return hits[0].object.userData.pin;
+      const meshHits = raycaster.intersectObjects(
+        visible.map((a) => a.crystal),
+        true,
+      );
+      if (!meshHits.length) return null;
+      let node = meshHits[0].object;
+      while (node) {
+        const found = visible.find((a) => a.crystal === node || a.group === node);
+        if (found) return found.p.id;
+        node = node.parent;
+      }
+      return null;
     }
     let tapStart = null;
     canvas.style.pointerEvents = "none";
@@ -1861,10 +2160,10 @@
       rotY += vy * dt;
       vx *= Math.exp(-5.3 * dt);
       vy *= Math.exp(-5.3 * dt);
-      if (idle > 3.4) {
+      if (idle > 6) {
         const target = homeY + 0.19 * Math.sin(time * 0.15) + mx * 0.026;
-        rotY += Math.atan2(Math.sin(target - rotY), Math.cos(target - rotY)) * (1 - Math.exp(-0.72 * dt));
-        rotX = damp(rotX, homeX + my * 0.017, 0.72, dt);
+        rotY += Math.atan2(Math.sin(target - rotY), Math.cos(target - rotY)) * (1 - Math.exp(-0.55 * dt));
+        rotX = damp(rotX, homeX + my * 0.017, 0.55, dt);
       }
     }
     if (!drag && !quiet) {
