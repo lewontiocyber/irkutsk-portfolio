@@ -1,0 +1,13 @@
+{
+  "name": "library-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/migrate.mjs",
+    "start": "node src/server.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "pg": "^8.16.3"
+  }
+}
